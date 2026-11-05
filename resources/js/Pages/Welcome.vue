@@ -1,27 +1,27 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
-    ArrowDown,
+    ArrowRight,
     BookOpen,
     CheckCircle2,
     ChevronDown,
-    ExternalLink,
-    Heart,
+    ChevronLeft,
+    ChevronRight,
     Info,
     Mail,
     MapPin,
     MessageCircle,
-    Network,
     Phone,
     RotateCcw,
     Search,
-    User,
+    Star,
+    TreeDeciduous,
     Users,
     X,
     ZoomIn,
     ZoomOut,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 interface FamilyMember {
     id: number;
@@ -38,20 +38,100 @@ interface FamilyMember {
     children?: FamilyMember[];
 }
 
+interface SlideItem {
+    id: number;
+    title: string;
+    subtitle: string;
+    caption: string;
+    generationBadge: string;
+    image: string;
+    accentWord: string;
+}
+
 defineProps<{
     canLogin?: boolean;
     canRegister?: boolean;
 }>();
 
-// State
+// ==========================================
+// HERO SLIDER STATE & LOGIC
+// ==========================================
+const currentSlide = ref(0);
+const isSliderHovered = ref(false);
+let sliderInterval: ReturnType<typeof setInterval> | null = null;
+
+const slides: SlideItem[] = [
+    {
+        id: 1,
+        title: 'Mbah Sukopuro',
+        subtitle: 'Perintis Garis Keturunan',
+        caption:
+            'Leluhur pendiri keluarga besar Sukopuro. Tonggak awal sejarah, nilai luhur, dan ikatan trah yang kita rawat bersama.',
+        generationBadge: 'Generasi 1 • Akar Keluarga',
+        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80',
+        accentWord: 'Leluhur',
+    },
+    {
+        id: 2,
+        title: 'H. Ahmad Sukopuro & Hj. Aminah',
+        subtitle: 'Pilar Penerus & Pendidik',
+        caption:
+            'Membina generasi kedua dengan keteladanan, memperluas cabang keluarga, dan menjaga silaturahmi tetap guyub rukun.',
+        generationBadge: 'Generasi 2 • Cabang Utama',
+        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80',
+        accentWord: 'Keluarga',
+    },
+    {
+        id: 3,
+        title: 'Generasi Muda KWS',
+        subtitle: 'Penjaga Warisan di Era Modern',
+        caption:
+            'Meneruskan semangat gotong royong melalui arsip silsilah digital agar anak cucu kelak senantiasa mengenal akarnya.',
+        generationBadge: 'Generasi 3 & 4 • Tunas Masa Depan',
+        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
+        accentWord: 'Generasi',
+    },
+];
+
+function nextSlide() {
+    currentSlide.value = (currentSlide.value + 1) % slides.length;
+}
+
+function prevSlide() {
+    currentSlide.value =
+        (currentSlide.value - 1 + slides.length) % slides.length;
+}
+
+function goToSlide(index: number) {
+    currentSlide.value = index;
+}
+
+function startSlider() {
+    stopSlider();
+    sliderInterval = setInterval(() => {
+        if (!isSliderHovered.value) {
+            nextSlide();
+        }
+    }, 4500);
+}
+
+function stopSlider() {
+    if (sliderInterval) {
+        clearInterval(sliderInterval);
+        sliderInterval = null;
+    }
+}
+
+// ==========================================
+// SEARCH & INTERACTIVE TREE STATE
+// ==========================================
 const searchQuery = ref('');
 const isSearchOpen = ref(false);
-const activeTab = ref<'empty' | 'preview'>('empty');
-const openFaqIndex = ref<number | null>(null);
+const activeTab = ref<'preview' | 'empty'>('preview');
+const openFaqIndex = ref<number | null>(0);
 const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
 
-// Demo data for preview mode
 const demoTree: FamilyMember = {
     id: 1,
     name: 'Mbah Sukopuro',
@@ -62,7 +142,7 @@ const demoTree: FamilyMember = {
     birthPlace: 'Sukopuro',
     spouse: 'Ny. Sukopuro',
     childrenCount: 3,
-    notes: 'Leluhur perintis keluarga besar Sukopuro.',
+    notes: 'Leluhur perintis keluarga besar Sukopuro yang menjadi akar keturunan seluruh warga trah.',
     children: [
         {
             id: 2,
@@ -75,7 +155,7 @@ const demoTree: FamilyMember = {
             spouse: 'Hj. Siti Aminah',
             parents: 'Mbah Sukopuro & Ny. Sukopuro',
             childrenCount: 2,
-            notes: 'Tokoh masyarakat dan pembina yayasan keluarga.',
+            notes: 'Tokoh masyarakat dan pembina paguyuban keluarga besar.',
             children: [
                 {
                     id: 5,
@@ -86,7 +166,7 @@ const demoTree: FamilyMember = {
                     birthDate: '1988',
                     birthPlace: 'Malang',
                     parents: 'H. Ahmad Sukopuro & Hj. Siti Aminah',
-                    notes: 'Generasi penerus yang aktif mengelola data silsilah digital.',
+                    notes: 'Generasi penerus yang menginisiasi digitalisasi silsilah KWS.',
                 },
                 {
                     id: 6,
@@ -98,7 +178,7 @@ const demoTree: FamilyMember = {
                     birthPlace: 'Surabaya',
                     spouse: 'Budi Santoso',
                     parents: 'H. Ahmad Sukopuro & Hj. Siti Aminah',
-                    notes: 'Alumni Universitas Brawijaya.',
+                    notes: 'Alumni Universitas Brawijaya, aktif dalam dokumentasi arsip.',
                 },
             ],
         },
@@ -113,7 +193,7 @@ const demoTree: FamilyMember = {
             spouse: 'H. Ridwan',
             parents: 'Mbah Sukopuro & Ny. Sukopuro',
             childrenCount: 1,
-            notes: 'Pendidik dan pemerhati arsip sejarah keluarga.',
+            notes: 'Pendidik dan pemerhati catatan riwayat keluarga.',
             children: [
                 {
                     id: 7,
@@ -124,7 +204,7 @@ const demoTree: FamilyMember = {
                     birthDate: '1995',
                     birthPlace: 'Malang',
                     parents: 'H. Ridwan & Hj. Fatimah',
-                    notes: 'Praktisi teknologi informasi.',
+                    notes: 'Praktisi teknologi dan pengembang arsip silsilah.',
                 },
             ],
         },
@@ -139,7 +219,7 @@ const demoTree: FamilyMember = {
             spouse: 'Ratna Dewi',
             parents: 'Mbah Sukopuro & Ny. Sukopuro',
             childrenCount: 1,
-            notes: 'Wiraswasta di bidang kerajinan lokal.',
+            notes: 'Wiraswasta di bidang kerajinan dan pegiat kebudayaan desa.',
             children: [
                 {
                     id: 8,
@@ -150,14 +230,13 @@ const demoTree: FamilyMember = {
                     birthDate: '2001',
                     birthPlace: 'Sukopuro',
                     parents: 'Drs. Bambang & Ratna Dewi',
-                    notes: 'Sedang menempuh pendidikan perguruan tinggi.',
+                    notes: 'Generasi muda yang sedang menempuh pendidikan perguruan tinggi.',
                 },
             ],
         },
     ],
 };
 
-// Flatten demo tree for search
 function flattenMembers(member: FamilyMember): FamilyMember[] {
     const list: FamilyMember[] = [member];
     if (member.children && member.children.length > 0) {
@@ -183,15 +262,15 @@ const searchResults = computed(() => {
     );
 });
 
-// FAQ Items exactly from screenshot
+// FAQ Items
 const faqs = [
     {
         q: 'Apa itu Silsilah Keluarga KWS?',
-        a: 'Silsilah Keluarga KWS (Kumpulan Warga Sukopuro) adalah platform digital yang mendokumentasikan garis keturunan, hubungan kekerabatan, dan riwayat sejarah keluarga besar Sukopuro dari generasi ke generasi.',
+        a: 'Silsilah Keluarga KWS (Kumpulan Warga Sukopuro) adalah platform digital resmi yang mendokumentasikan garis keturunan, ikatan kekerabatan, dan riwayat sejarah leluhur warga Sukopuro dari generasi ke generasi.',
     },
     {
         q: 'Mengapa website ini dibuat?',
-        a: 'Website ini dibuat untuk menjaga kelestarian sejarah keluarga, mempererat tali silaturahmi antar generasi, serta memudahkan anggota keluarga baru untuk mengenal para leluhur dan kerabat besarnya.',
+        a: 'Website ini dibuat untuk menjaga kelestarian arsip sejarah trah, mempererat tali silaturahmi antar generasi, serta memastikan generasi penerus dapat dengan mudah mengenali para leluhur dan sanak saudaranya.',
     },
     {
         q: 'Bagaimana cara membaca pohon keluarga?',
@@ -199,19 +278,19 @@ const faqs = [
     },
     {
         q: 'Bagaimana cara mencari anggota keluarga?',
-        a: 'Anda dapat menggunakan kolom pencarian di bagian navigasi atas. Masukkan nama lengkap atau nama panggilan untuk melihat detail hubungan keluarga dan posisinya dalam diagram.',
+        a: 'Gunakan kolom pencarian di bagian atas atau tombol navigasi. Ketik nama lengkap atau nama panggilan untuk melihat posisinya di diagram serta biodata lengkapnya.',
     },
     {
         q: 'Bagaimana jika nama saya belum ada di pohon keluarga?',
-        a: 'Silakan gunakan tombol "Chat Admin" di bagian bawah FAQ untuk melaporkan data diri atau anggota keluarga Anda yang belum tercatat kepada pengurus silsilah keluarga.',
+        a: 'Silakan gunakan tombol "Chat Admin" di formulir kontak untuk mengajukan penambahan data atau pembaruan anggota keluarga kepada pengurus silsilah.',
     },
     {
         q: 'Apakah data pribadi saya aman?',
-        a: 'Ya, data disimpan secara aman dan website ini dirancang untuk kepentingan dokumentasi internal keluarga besar KWS tanpa menyebarkan informasi sensitif ke pihak luar.',
+        a: 'Ya, data disimpan secara aman dan website ini dirancang untuk dokumentasi internal keluarga besar KWS tanpa menyebarkan informasi sensitif ke pihak luar.',
     },
     {
         q: 'Bagaimana cara menambahkan foto keluarga?',
-        a: 'Hubungi pengurus/admin melalui WhatsApp dengan menyertakan foto berkualitas baik, nama lengkap anggota keluarga, dan nomor generasi untuk diperbarui di sistem.',
+        a: 'Hubungi pengurus/admin melalui WhatsApp dengan menyertakan foto yang jelas, nama lengkap anggota keluarga, dan nomor generasi yang bersangkutan.',
     },
 ];
 
@@ -225,6 +304,12 @@ function scrollToTree() {
         ?.scrollIntoView({ behavior: 'smooth' });
 }
 
+function scrollToFaq() {
+    document
+        .getElementById('faq-section')
+        ?.scrollIntoView({ behavior: 'smooth' });
+}
+
 function openMemberDetail(member: FamilyMember) {
     selectedMember.value = member;
 }
@@ -234,7 +319,7 @@ function closeMemberDetail() {
 }
 
 function zoomIn() {
-    if (zoomLevel.value < 1.5) {
+    if (zoomLevel.value < 1.4) {
         zoomLevel.value = +(zoomLevel.value + 0.1).toFixed(1);
     }
 }
@@ -248,629 +333,828 @@ function zoomOut() {
 function resetZoom() {
     zoomLevel.value = 1;
 }
+
+onMounted(() => {
+    startSlider();
+});
+
+onUnmounted(() => {
+    stopSlider();
+});
 </script>
 
 <template>
-    <Head title="Silsilah Keluarga KWS - Jelajahi Silsilah, Kenali Akar" />
+    <Head title="KWS Silsilah Keluarga - Jelajahi Silsilah, Kenali Akar" />
 
+    <!-- Main Outer Wrapper: Deep Charcoal Canvas with Warm Amber Accents (Reference Design Aesthetic) -->
     <div
-        class="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white"
+        class="min-h-screen bg-[#111114] text-zinc-100 antialiased selection:bg-[#FF5722] selection:text-white"
+        style="
+            font-family:
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                'Segoe UI',
+                Roboto,
+                'Helvetica Neue',
+                Arial,
+                sans-serif;
+        "
     >
-        <!-- Floating Navigation Bar -->
-        <header class="sticky top-0 z-40 w-full px-4 pt-3 sm:px-6 lg:px-8">
-            <nav
-                class="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border border-slate-200/80 bg-white/95 px-5 py-2.5 shadow-md shadow-slate-200/50 backdrop-blur-md transition-all sm:px-6"
-            >
-                <!-- Brand Logo -->
-                <a href="#" class="flex items-center gap-2.5">
-                    <div
-                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 to-blue-500 text-white shadow-sm shadow-blue-500/30"
-                    >
-                        <Network class="h-5 w-5" />
-                    </div>
-                    <div class="flex flex-col">
-                        <span
-                            class="text-base font-bold leading-tight tracking-tight text-blue-900"
-                            >KWS</span
-                        >
-                        <span
-                            class="hidden text-[10px] font-medium leading-none text-slate-500 sm:inline"
-                        >
-                            Silsilah Keluarga
-                        </span>
-                    </div>
-                </a>
+        <!-- Top Ambient Glow -->
+        <div
+            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#FF5722]/10 via-transparent to-transparent blur-3xl"
+        ></div>
 
-                <!-- Search Input with Dropdown -->
-                <div class="relative max-w-xs flex-1 sm:max-w-md">
-                    <div class="relative">
-                        <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                        />
-                        <input
-                            v-model="searchQuery"
-                            type="text"
-                            placeholder="Cari anggota keluarga..."
-                            class="w-full rounded-full border border-slate-200 bg-slate-100/80 py-1.5 pl-10 pr-4 text-xs text-slate-800 placeholder-slate-400 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:text-sm"
-                            @focus="isSearchOpen = true"
-                        />
-                        <button
-                            v-if="searchQuery"
-                            type="button"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                            @click="searchQuery = ''"
-                        >
-                            <X class="h-3.5 w-3.5" />
-                        </button>
-                    </div>
-
-                    <!-- Search Result Popover -->
-                    <div
-                        v-if="isSearchOpen && searchQuery.trim()"
-                        class="absolute left-0 right-0 top-full mt-2 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
-                    >
-                        <div
-                            class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
-                        >
-                            Hasil Pencarian
-                        </div>
-                        <div
-                            v-if="searchResults.length === 0"
-                            class="px-3 py-4 text-center text-xs text-slate-500"
-                        >
-                            Tidak ditemukan anggota dengan kata kunci "{{
-                                searchQuery
-                            }}"
-                        </div>
-                        <ul v-else class="space-y-1">
-                            <li
-                                v-for="res in searchResults"
-                                :key="res.id"
-                                class="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition hover:bg-blue-50"
-                                @click="
-                                    openMemberDetail(res);
-                                    isSearchOpen = false;
-                                "
-                            >
-                                <div class="flex items-center gap-2.5">
-                                    <div
-                                        class="flex h-7 w-7 items-center justify-center rounded-lg"
-                                        :class="
-                                            res.gender === 'male'
-                                                ? 'bg-blue-100 text-blue-700'
-                                                : 'bg-pink-100 text-pink-700'
-                                        "
-                                    >
-                                        <User class="h-3.5 w-3.5" />
-                                    </div>
-                                    <div>
-                                        <div
-                                            class="font-semibold text-slate-800"
-                                        >
-                                            {{ res.name }}
-                                        </div>
-                                        <div class="text-[10px] text-slate-500">
-                                            {{
-                                                res.alias || 'Anggota Keluarga'
-                                            }}
-                                        </div>
-                                    </div>
-                                </div>
-                                <span
-                                    class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600"
-                                >
-                                    Gen {{ res.generation }}
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Navigation Links -->
-                <div class="flex items-center gap-1 sm:gap-2">
-                    <a
-                        href="#"
-                        class="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:text-blue-600 sm:text-sm md:inline-block"
-                    >
-                        Beranda
-                    </a>
-                    <button
-                        type="button"
-                        class="rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:text-blue-600 sm:text-sm"
-                        @click="scrollToTree"
-                    >
-                        Pohon
-                    </button>
-                    <a
-                        href="#faq"
-                        class="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:text-blue-600 sm:inline-block sm:text-sm"
-                    >
-                        Tentang
-                    </a>
-                    <a
-                        href="#footer"
-                        class="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:text-blue-600 sm:text-sm lg:inline-block"
-                    >
-                        Galeri
-                    </a>
-
-                    <Link
-                        v-if="canLogin && $page.props.auth?.user"
-                        :href="route('dashboard')"
-                        class="ml-1 rounded-full bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
-                    >
-                        Dashboard
-                    </Link>
-                    <Link
-                        v-else-if="canLogin"
-                        :href="route('login')"
-                        class="ml-1 rounded-full border border-blue-600 px-3.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50"
-                    >
-                        Masuk
-                    </Link>
-                </div>
-            </nav>
-        </header>
-
-        <!-- HERO SECTION -->
-        <section
-            class="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-800 pb-20 pt-12 text-white sm:pt-16 lg:pb-28"
+        <div
+            class="relative mx-auto max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8"
         >
-            <!-- Decorative Vector Background SVGs (No emojis!) -->
+            <!-- ============================================================== -->
+            <!-- HERO CONTAINER CARD (Light Background with Graph Grid Pattern) -->
+            <!-- ============================================================== -->
             <div
-                class="pointer-events-none absolute -left-12 top-10 opacity-10"
+                class="relative overflow-hidden rounded-[2.5rem] bg-white text-zinc-900 shadow-2xl transition-all sm:rounded-[3rem]"
+                style="
+                    background-image:
+                        linear-gradient(
+                            to right,
+                            rgba(0, 0, 0, 0.04) 1px,
+                            transparent 1px
+                        ),
+                        linear-gradient(
+                            to bottom,
+                            rgba(0, 0, 0, 0.04) 1px,
+                            transparent 1px
+                        );
+                    background-size: 36px 36px;
+                "
             >
-                <Users class="h-64 w-64 text-white" />
-            </div>
-            <div
-                class="pointer-events-none absolute -right-12 top-6 opacity-10"
-            >
-                <Heart class="h-72 w-72 text-white" />
-            </div>
-
-            <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-                    <!-- Left Hero Content -->
-                    <div class="lg:col-span-7">
-                        <h1
-                            class="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl"
+                <!-- TOP EMBEDDED NAVIGATION BAR (Capsule Pill Style) -->
+                <div class="px-4 pt-4 sm:px-8 sm:pt-6">
+                    <nav
+                        class="mx-auto flex max-w-4xl items-center justify-between rounded-full bg-zinc-900/90 px-4 py-2 text-white shadow-lg backdrop-blur-md sm:px-6 sm:py-2.5"
+                    >
+                        <!-- Left Navigation Links -->
+                        <div
+                            class="flex items-center gap-4 text-xs font-medium sm:gap-6 sm:text-sm"
                         >
-                            Jelajahi Silsilah,<br />
-                            <span class="text-blue-200">Kenali Akar</span>
-                        </h1>
-                        <p
-                            class="mt-4 max-w-xl text-sm leading-relaxed text-blue-100/90 sm:text-base"
-                        >
-                            Selamat datang di Silsilah Keluarga KWS. Temukan
-                            sejarah, warisan, dan ikatan keluarga yang
-                            menghubungkan generasi. Setiap cabang menceritakan
-                            kisah, setiap anggota memiliki tempat dalam pohon
-                            keluarga kita.
-                        </p>
+                            <a
+                                href="#about-kws"
+                                class="text-zinc-300 transition hover:text-white"
+                                >Tentang Kami</a
+                            >
+                            <a
+                                href="#hubungi-kami"
+                                class="text-zinc-300 transition hover:text-white"
+                                >Kontak</a
+                            >
+                        </div>
 
-                        <!-- CTA Button -->
-                        <div class="mt-7 flex flex-wrap items-center gap-4">
+                        <!-- Center Brand Logo -->
+                        <a href="#" class="flex items-center gap-1.5 px-2">
+                            <span
+                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722] text-sm font-black text-white shadow-sm"
+                            >
+                                K
+                            </span>
+                            <span
+                                class="text-base font-extrabold tracking-tight text-white sm:text-lg"
+                            >
+                                Silsilah<span class="text-[#FF5722]">-KWS</span>
+                            </span>
+                        </a>
+
+                        <!-- Right Navigation Links -->
+                        <div
+                            class="flex items-center gap-3 text-xs font-medium sm:gap-5 sm:text-sm"
+                        >
                             <button
                                 type="button"
-                                class="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-900 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300 hover:shadow-amber-500/30 active:scale-95"
+                                class="text-zinc-300 transition hover:text-white"
                                 @click="scrollToTree"
                             >
-                                <ArrowDown class="h-4 w-4" />
-                                <span>Lihat Pohon Keluarga</span>
+                                Pohon Silsilah
+                            </button>
+                            <button
+                                type="button"
+                                class="text-zinc-300 transition hover:text-white"
+                                @click="scrollToFaq"
+                            >
+                                FAQ
+                            </button>
+                            <Link
+                                v-if="canLogin && $page.props.auth?.user"
+                                :href="route('dashboard')"
+                                class="hidden rounded-full bg-[#FF5722] px-3.5 py-1 text-xs font-bold text-white transition hover:bg-[#EA580C] sm:inline-block"
+                            >
+                                Dashboard
+                            </Link>
+                            <Link
+                                v-else-if="canLogin"
+                                :href="route('login')"
+                                class="hidden rounded-full border border-zinc-700 bg-zinc-800 px-3.5 py-1 text-xs font-bold text-white transition hover:bg-zinc-700 sm:inline-block"
+                            >
+                                Masuk
+                            </Link>
+                        </div>
+                    </nav>
+                </div>
+
+                <!-- HERO MAIN CONTENT -->
+                <div
+                    class="relative px-6 pb-12 pt-8 sm:px-10 sm:pb-16 sm:pt-10 lg:px-14 lg:pb-20"
+                >
+                    <!-- Top Headline Title Area with Editorial Styling -->
+                    <div class="relative mx-auto max-w-3xl text-center">
+                        <!-- Decorative Star Vector -->
+                        <div
+                            class="absolute -left-2 -top-4 text-[#FF5722] sm:-left-8 sm:-top-6"
+                        >
+                            <svg
+                                class="h-8 w-8 animate-pulse fill-current sm:h-10 sm:w-10"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"
+                                />
+                            </svg>
+                        </div>
+
+                        <h1
+                            class="text-3xl font-extrabold leading-[1.15] tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl"
+                        >
+                            Jelajahi Silsilah untuk<br />
+                            Keluarga
+                            <span
+                                class="text-[#FF5722] underline decoration-[#FF5722]/30 decoration-wavy"
+                                >KITA!</span
+                            >
+                        </h1>
+
+                        <!-- Hand-drawn Style Vector Arrow -->
+                        <div
+                            class="absolute -right-6 top-14 hidden text-[#FF5722] sm:block"
+                        >
+                            <svg
+                                class="h-8 w-16 -rotate-12 fill-none stroke-current"
+                                viewBox="0 0 70 30"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                            >
+                                <path d="M5 25 C 25 10, 45 35, 60 12" />
+                                <path d="M50 10 L 62 12 L 58 24" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 3-COLUMN HERO GRID (Left text, Center Auto-Slider, Right metric) -->
+                    <div
+                        class="mt-8 grid items-center gap-8 lg:grid-cols-12 lg:gap-6"
+                    >
+                        <!-- Left Column: Description & Search Trigger -->
+                        <div class="text-center lg:col-span-3 lg:text-left">
+                            <p
+                                class="text-xs font-normal leading-relaxed text-zinc-600 sm:text-sm"
+                            >
+                                Dokumentasi digital garis keturunan keluarga
+                                besar Sukopuro. Menghubungkan setiap cabang,
+                                merawat kisah leluhur, dan mempererat
+                                silaturahmi antar generasi.
+                            </p>
+
+                            <!-- Interactive Search Trigger Pill -->
+                            <div class="relative mt-5">
+                                <div class="relative">
+                                    <Search
+                                        class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                                    />
+                                    <input
+                                        v-model="searchQuery"
+                                        type="text"
+                                        placeholder="Cari nama keluarga..."
+                                        class="w-full rounded-full border border-zinc-300 bg-white/90 py-2 pl-9 pr-8 text-xs text-zinc-800 placeholder-zinc-400 shadow-sm transition focus:border-[#FF5722] focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20"
+                                        @focus="isSearchOpen = true"
+                                    />
+                                    <button
+                                        v-if="searchQuery"
+                                        type="button"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                                        @click="searchQuery = ''"
+                                    >
+                                        <X class="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+
+                                <!-- Search Dropdown Results -->
+                                <div
+                                    v-if="isSearchOpen && searchQuery.trim()"
+                                    class="absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-2 text-left shadow-2xl"
+                                >
+                                    <div
+                                        class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                    >
+                                        Hasil Temuan
+                                    </div>
+                                    <div
+                                        v-if="searchResults.length === 0"
+                                        class="px-3 py-3 text-center text-xs text-zinc-500"
+                                    >
+                                        Nama "{{ searchQuery }}" tidak ditemukan
+                                    </div>
+                                    <ul v-else class="space-y-1">
+                                        <li
+                                            v-for="res in searchResults"
+                                            :key="res.id"
+                                            class="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition hover:bg-orange-50"
+                                            @click="
+                                                openMemberDetail(res);
+                                                isSearchOpen = false;
+                                            "
+                                        >
+                                            <div>
+                                                <div
+                                                    class="font-bold text-zinc-900"
+                                                >
+                                                    {{ res.name }}
+                                                </div>
+                                                <div
+                                                    class="text-[10px] text-zinc-500"
+                                                >
+                                                    {{ res.alias }}
+                                                </div>
+                                            </div>
+                                            <span
+                                                class="rounded-full bg-orange-100 px-2 py-0.5 text-[9px] font-bold text-[#EA580C]"
+                                            >
+                                                Gen {{ res.generation }}
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-zinc-900/80 bg-zinc-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-zinc-800"
+                                @click="scrollToTree"
+                            >
+                                <span>Buka Silsilah Lengkap</span>
+                                <ArrowRight
+                                    class="h-3.5 w-3.5 text-[#FF5722]"
+                                />
                             </button>
                         </div>
 
-                        <!-- Status Indicators -->
+                        <!-- Center Column: THE AUTO-IMAGE SLIDER (Reference Pedestal Cutout) -->
                         <div
-                            class="mt-6 flex flex-wrap items-center gap-4 text-xs font-medium text-blue-100"
+                            class="flex flex-col items-center justify-center lg:col-span-6"
+                            @mouseenter="isSliderHovered = true"
+                            @mouseleave="isSliderHovered = false"
                         >
-                            <div class="flex items-center gap-2">
-                                <span class="relative flex h-2 w-2">
-                                    <span
-                                        class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
-                                    ></span>
-                                    <span
-                                        class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"
-                                    ></span>
-                                </span>
-                                <span>0+ Anggota Keluarga</span>
-                            </div>
-                            <span class="text-blue-300/40">•</span>
-                            <div class="flex items-center gap-2">
-                                <span
-                                    class="h-2 w-2 rounded-full bg-emerald-400"
-                                ></span>
-                                <span>Diperbarui Berkala</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Right Hero Graphic / Tree Icon Card -->
-                    <div
-                        class="flex justify-center lg:col-span-5 lg:justify-end"
-                    >
-                        <div
-                            class="relative flex h-60 w-60 items-center justify-center rounded-3xl border border-white/20 bg-white/10 p-8 shadow-2xl backdrop-blur-md sm:h-72 sm:w-72"
-                        >
-                            <div
-                                class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-white/5 to-transparent"
-                            ></div>
-                            <!-- Hierarchy Vector Icon Illustration -->
-                            <div class="flex flex-col items-center">
+                            <!-- Radial Pedestal Background & Image Frame -->
+                            <div class="relative flex flex-col items-center">
+                                <!-- Pedestal Arch Halo Background -->
                                 <div
-                                    class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 shadow-inner"
+                                    class="sm:h-84 sm:w-84 relative flex h-72 w-72 items-center justify-center rounded-full bg-gradient-to-b from-zinc-200/90 to-zinc-100/30 p-2 shadow-inner md:h-96 md:w-96"
                                 >
-                                    <Network class="h-7 w-7 text-white" />
+                                    <!-- Inner Slide Card with Cutout Arch -->
+                                    <div
+                                        class="relative h-full w-full overflow-hidden rounded-full shadow-2xl"
+                                    >
+                                        <div
+                                            v-for="(slide, index) in slides"
+                                            :key="slide.id"
+                                            class="absolute inset-0 transition-all duration-700 ease-in-out"
+                                            :class="{
+                                                'z-10 scale-100 opacity-100':
+                                                    currentSlide === index,
+                                                'pointer-events-none z-0 scale-95 opacity-0':
+                                                    currentSlide !== index,
+                                            }"
+                                        >
+                                            <img
+                                                :src="slide.image"
+                                                :alt="slide.title"
+                                                class="saturate-105 h-full w-full object-cover object-center filter"
+                                            />
+                                            <!-- Subtle vignette overlay -->
+                                            <div
+                                                class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
+                                            ></div>
+
+                                            <!-- Bottom Text inside slide -->
+                                            <div
+                                                class="absolute inset-x-0 bottom-4 px-6 text-center text-white"
+                                            >
+                                                <span
+                                                    class="inline-block rounded-full bg-[#FF5722] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-md"
+                                                >
+                                                    {{ slide.generationBadge }}
+                                                </span>
+                                                <h3
+                                                    class="mt-1 text-base font-bold text-white drop-shadow sm:text-lg"
+                                                >
+                                                    {{ slide.title }}
+                                                </h3>
+                                                <p
+                                                    class="line-clamp-1 text-[11px] text-zinc-300 drop-shadow"
+                                                >
+                                                    {{ slide.subtitle }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Prev / Next Manual Nav Buttons -->
+                                    <button
+                                        type="button"
+                                        aria-label="Previous Slide"
+                                        class="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-md transition hover:bg-white active:scale-95"
+                                        @click="prevSlide"
+                                    >
+                                        <ChevronLeft class="h-4 w-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label="Next Slide"
+                                        class="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-md transition hover:bg-white active:scale-95"
+                                        @click="nextSlide"
+                                    >
+                                        <ChevronRight class="h-4 w-4" />
+                                    </button>
                                 </div>
-                                <div class="h-6 w-0.5 bg-white/40"></div>
-                                <div class="h-0.5 w-28 bg-white/40"></div>
-                                <div class="flex w-28 justify-between">
-                                    <div class="h-4 w-0.5 bg-white/40"></div>
-                                    <div class="h-4 w-0.5 bg-white/40"></div>
-                                    <div class="h-4 w-0.5 bg-white/40"></div>
+
+                                <!-- Floating Action Pill Buttons (Matching Reference Design: Hire Now / Get Enquiry) -->
+                                <div
+                                    class="relative z-20 -mt-6 flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/95 p-1.5 shadow-xl backdrop-blur-md"
+                                >
+                                    <button
+                                        type="button"
+                                        class="rounded-full bg-[#FF5722] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#EA580C] active:scale-95"
+                                        @click="scrollToTree"
+                                    >
+                                        Lihat Pohon Silsilah
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-zinc-800 active:scale-95"
+                                        @click="scrollToFaq"
+                                    >
+                                        Tanya Admin
+                                    </button>
                                 </div>
-                                <div class="flex w-36 justify-between pt-1">
-                                    <div
-                                        class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20"
-                                    >
-                                        <User class="h-4 w-4 text-white" />
-                                    </div>
-                                    <div
-                                        class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20"
-                                    >
-                                        <User class="h-4 w-4 text-white" />
-                                    </div>
-                                    <div
-                                        class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20"
-                                    >
-                                        <User class="h-4 w-4 text-white" />
-                                    </div>
+
+                                <!-- Slider Pagination Dots -->
+                                <div class="mt-4 flex items-center gap-2">
+                                    <button
+                                        v-for="(slide, index) in slides"
+                                        :key="slide.id"
+                                        type="button"
+                                        :aria-label="`Slide ${index + 1}`"
+                                        class="h-2 rounded-full transition-all"
+                                        :class="
+                                            currentSlide === index
+                                                ? 'w-6 bg-[#FF5722]'
+                                                : 'w-2 bg-zinc-300 hover:bg-zinc-400'
+                                        "
+                                        @click="goToSlide(index)"
+                                    ></button>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- 4 Stats Metric Cards -->
-                <div
-                    class="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4"
-                >
-                    <div
-                        class="rounded-2xl border border-white/15 bg-white/10 p-4 text-left backdrop-blur-md transition hover:bg-white/15 sm:p-5"
-                    >
-                        <div
-                            class="text-2xl font-extrabold text-white sm:text-3xl"
-                        >
-                            0+
-                        </div>
-                        <div
-                            class="mt-1 text-xs font-medium text-blue-100/90 sm:text-sm"
-                        >
-                            Anggota Keluarga
-                        </div>
-                    </div>
-                    <div
-                        class="rounded-2xl border border-white/15 bg-white/10 p-4 text-left backdrop-blur-md transition hover:bg-white/15 sm:p-5"
-                    >
-                        <div
-                            class="text-2xl font-extrabold text-white sm:text-3xl"
-                        >
-                            0+
-                        </div>
-                        <div
-                            class="mt-1 text-xs font-medium text-blue-100/90 sm:text-sm"
-                        >
-                            Generasi
-                        </div>
-                    </div>
-                    <div
-                        class="rounded-2xl border border-white/15 bg-white/10 p-4 text-left backdrop-blur-md transition hover:bg-white/15 sm:p-5"
-                    >
-                        <div
-                            class="text-2xl font-extrabold text-white sm:text-3xl"
-                        >
-                            0+
-                        </div>
-                        <div
-                            class="mt-1 text-xs font-medium text-blue-100/90 sm:text-sm"
-                        >
-                            Pasangan Menikah
-                        </div>
-                    </div>
-                    <div
-                        class="rounded-2xl border border-white/15 bg-white/10 p-4 text-left backdrop-blur-md transition hover:bg-white/15 sm:p-5"
-                    >
-                        <div
-                            class="text-2xl font-extrabold text-white sm:text-3xl"
-                        >
-                            0+
-                        </div>
-                        <div
-                            class="mt-1 text-xs font-medium text-blue-100/90 sm:text-sm"
-                        >
-                            Tahun Sejarah
+                        <!-- Right Column: Rating & Heritage Experience Metric -->
+                        <div class="text-center lg:col-span-3 lg:text-right">
+                            <div
+                                class="flex items-center justify-center gap-1 text-[#FF5722] lg:justify-end"
+                            >
+                                <Star class="h-4 w-4 fill-current" />
+                                <Star class="h-4 w-4 fill-current" />
+                                <Star class="h-4 w-4 fill-current" />
+                                <Star class="h-4 w-4 fill-current" />
+                                <Star class="h-4 w-4 fill-current" />
+                            </div>
+                            <div
+                                class="mt-2 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl"
+                            >
+                                4+ Generasi
+                            </div>
+                            <div
+                                class="text-xs font-bold uppercase tracking-wider text-zinc-500"
+                            >
+                                Terdata & Terverifikasi
+                            </div>
+                            <p
+                                class="mt-3 text-xs font-normal leading-relaxed text-zinc-600"
+                            >
+                                Dari perintis awal Sukopuro hingga generasi muda
+                                masa kini, terhubung dalam satu rantai silsilah
+                                yang utuh.
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
-        </section>
 
-        <!-- POHON SILSILAH KELUARGA SECTION -->
-        <section
-            id="pohon-keluarga"
-            class="relative mx-auto -mt-6 max-w-6xl px-4 sm:-mt-10 sm:px-6 lg:px-8"
-        >
-            <div
-                class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8 md:p-10"
-            >
-                <!-- Section Header -->
-                <div class="text-center">
-                    <h2
-                        class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
-                    >
-                        Pohon Silsilah Keluarga
-                    </h2>
-                    <p class="mt-2 text-xs text-slate-500 sm:text-sm">
-                        Klik pada anggota keluarga untuk melihat detail lengkap
-                    </p>
-                </div>
-
-                <!-- Cara Membaca Pohon Keluarga Guide Box -->
+            <!-- ============================================================== -->
+            <!-- STATS BAR (Dark Frosted Cards Row below the White Hero Card) -->
+            <!-- ============================================================== -->
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
                 <div
-                    class="mt-8 rounded-2xl border border-blue-100 bg-blue-50/70 p-5 sm:p-6"
+                    class="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 text-center shadow-lg backdrop-blur-sm transition hover:border-[#FF5722]/50 hover:bg-zinc-900 sm:p-5"
                 >
                     <div
-                        class="flex items-center gap-2 text-xs font-bold text-blue-900 sm:text-sm"
+                        class="text-2xl font-extrabold text-[#FF5722] sm:text-3xl"
                     >
-                        <Info class="h-4 w-4 text-blue-600" />
-                        <span>Cara Membaca Pohon Keluarga</span>
+                        200+
                     </div>
-
-                    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div class="rounded-xl bg-white/80 p-3.5 shadow-sm">
-                            <div class="text-xs font-bold text-slate-800">
-                                Arah Baca
-                            </div>
-                            <p
-                                class="mt-1 text-[11px] leading-relaxed text-slate-600"
-                            >
-                                Baca dari atas ke bawah. Generasi tertua di
-                                atas, generasi muda di bawah.
-                            </p>
-                        </div>
-                        <div class="rounded-xl bg-white/80 p-3.5 shadow-sm">
-                            <div class="text-xs font-bold text-slate-800">
-                                Garis Penghubung
-                            </div>
-                            <p
-                                class="mt-1 text-[11px] leading-relaxed text-slate-600"
-                            >
-                                Garis menghubungkan orang tua dengan
-                                anak-anaknya.
-                            </p>
-                        </div>
-                        <div class="rounded-xl bg-white/80 p-3.5 shadow-sm">
-                            <div class="text-xs font-bold text-slate-800">
-                                Generasi
-                            </div>
-                            <p
-                                class="mt-1 text-[11px] leading-relaxed text-slate-600"
-                            >
-                                Angka generasi menunjukkan tingkat keturunan
-                                dari pendiri keluarga.
-                            </p>
-                        </div>
-                        <div class="rounded-xl bg-white/80 p-3.5 shadow-sm">
-                            <div class="text-xs font-bold text-slate-800">
-                                Detail Anggota
-                            </div>
-                            <p
-                                class="mt-1 text-[11px] leading-relaxed text-slate-600"
-                            >
-                                Klik pada kotak nama untuk melihat informasi
-                                lengkap anggota keluarga.
-                            </p>
-                        </div>
+                    <div class="mt-1 text-xs font-semibold text-zinc-300">
+                        Anggota Keluarga
                     </div>
-
+                </div>
+                <div
+                    class="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 text-center shadow-lg backdrop-blur-sm transition hover:border-[#FF5722]/50 hover:bg-zinc-900 sm:p-5"
+                >
                     <div
-                        class="mt-4 border-t border-blue-100/80 pt-3 text-[11px] text-slate-600"
+                        class="text-2xl font-extrabold text-[#FF5722] sm:text-3xl"
                     >
-                        <span class="font-semibold text-blue-900">Tips:</span>
-                        Klik pada kartu nama anggota untuk melihat informasi
-                        lengkap seperti tempat/tgl lahir, kontak, dan riwayat
-                        hidup. Gunakan scroll horizontal jika pohon keluarga
-                        sangat lebar.
+                        98%
+                    </div>
+                    <div class="mt-1 text-xs font-semibold text-zinc-300">
+                        Data Terverifikasi
+                    </div>
+                </div>
+                <div
+                    class="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 text-center shadow-lg backdrop-blur-sm transition hover:border-[#FF5722]/50 hover:bg-zinc-900 sm:p-5"
+                >
+                    <div
+                        class="text-2xl font-extrabold text-[#FF5722] sm:text-3xl"
+                    >
+                        4
+                    </div>
+                    <div class="mt-1 text-xs font-semibold text-zinc-300">
+                        Tingkat Generasi
+                    </div>
+                </div>
+                <div
+                    class="rounded-2xl border border-zinc-800/80 bg-zinc-900/90 p-4 text-center shadow-lg backdrop-blur-sm transition hover:border-[#FF5722]/50 hover:bg-zinc-900 sm:p-5"
+                >
+                    <div
+                        class="text-2xl font-extrabold text-[#FF5722] sm:text-3xl"
+                    >
+                        50+
+                    </div>
+                    <div class="mt-1 text-xs font-semibold text-zinc-300">
+                        Tahun Warisan Sejarah
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- SECTION 2: EDITORIAL INTRO ("Turn your Ideas into Reality")   -->
+            <!-- ============================================================== -->
+            <section id="about-kws" class="py-16 sm:py-20">
+                <div class="grid items-center gap-8 lg:grid-cols-12">
+                    <div class="lg:col-span-5">
+                        <h2
+                            class="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl"
+                        >
+                            Merawat Ikatan<br />
+                            Menjadi <span class="text-[#FF5722]">Abadi!</span>
+                        </h2>
+                    </div>
+                    <div class="lg:col-span-7">
+                        <p
+                            class="text-sm leading-relaxed text-zinc-400 sm:text-base"
+                        >
+                            Di
+                            <strong class="text-white"
+                                >Kumpulan Warga Sukopuro (KWS)</strong
+                            >, kami tidak sekadar mencatat nama: kami
+                            mendengarkan cerita para sesepuh, merangkum sejarah
+                            setiap cabang, dan menyatukannya dalam sistem pohon
+                            digital. Setiap anggota keluarga memiliki tempat,
+                            setiap generasi mewarisi kebanggaan.
+                        </p>
                     </div>
                 </div>
 
-                <!-- View Mode Controls (Allows toggling between Empty State and Demo Tree Preview) -->
-                <div
-                    class="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4"
-                >
-                    <div class="inline-flex rounded-xl bg-slate-100 p-1">
-                        <button
-                            type="button"
-                            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-                            :class="
-                                activeTab === 'empty'
-                                    ? 'bg-white text-blue-700 shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                            "
-                            @click="activeTab = 'empty'"
+                <!-- 3 Feature Highlight Cards (Dark Rounded Cards with Accents) -->
+                <div class="mt-10 grid gap-6 sm:grid-cols-3">
+                    <div
+                        class="group rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:bg-zinc-900"
+                    >
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF5722]/10 text-[#FF5722]"
                         >
-                            Tampilan Asli (Kosong)
-                        </button>
-                        <button
-                            type="button"
-                            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-                            :class="
-                                activeTab === 'preview'
-                                    ? 'bg-white text-blue-700 shadow-sm'
-                                    : 'text-slate-600 hover:text-slate-900'
-                            "
-                            @click="activeTab = 'preview'"
-                        >
-                            Pratinjau Pohon Interaktif
-                        </button>
+                            <TreeDeciduous class="h-5 w-5" />
+                        </div>
+                        <h3 class="mt-4 text-base font-bold text-white">
+                            Struktur Trah Terorganisir
+                        </h3>
+                        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+                            Navigasi vertikal memudahkan melihat jalur keturunan
+                            dari kakek-nenek buyut hingga cicit.
+                        </p>
                     </div>
 
-                    <!-- Zoom Controls (for tree) -->
+                    <div
+                        class="group rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:bg-zinc-900"
+                    >
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-400"
+                        >
+                            <BookOpen class="h-5 w-5" />
+                        </div>
+                        <h3 class="mt-4 text-base font-bold text-white">
+                            Arsip Kisah & Riwayat
+                        </h3>
+                        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+                            Simpan memori, tempat/tanggal lahir, serta catatan
+                            perjuangan keluarga besar Sukopuro.
+                        </p>
+                    </div>
+
+                    <div
+                        class="group rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:bg-zinc-900"
+                    >
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400"
+                        >
+                            <Users class="h-5 w-5" />
+                        </div>
+                        <h3 class="mt-4 text-base font-bold text-white">
+                            Ruang Silaturahmi Digital
+                        </h3>
+                        <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+                            Memudahkan anggota keluarga yang merantau untuk
+                            tetap saling mengenal saudara satu garis keturunan.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================== -->
+            <!-- SECTION 3: POHON SILSILAH KELUARGA (Interactive Visualizer)   -->
+            <!-- ============================================================== -->
+            <section id="pohon-keluarga" class="relative pb-16">
+                <!-- White Clean Container Card -->
+                <div
+                    class="rounded-[2.5rem] bg-white p-6 text-zinc-900 shadow-2xl sm:p-10"
+                    style="
+                        background-image:
+                            linear-gradient(
+                                to right,
+                                rgba(0, 0, 0, 0.03) 1px,
+                                transparent 1px
+                            ),
+                            linear-gradient(
+                                to bottom,
+                                rgba(0, 0, 0, 0.03) 1px,
+                                transparent 1px
+                            );
+                        background-size: 32px 32px;
+                    "
+                >
+                    <!-- Header -->
+                    <div
+                        class="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end"
+                    >
+                        <div>
+                            <span
+                                class="text-xs font-bold uppercase tracking-wider text-[#FF5722]"
+                                >Diagram Silsilah</span
+                            >
+                            <h2
+                                class="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl"
+                            >
+                                Pohon Silsilah Keluarga
+                            </h2>
+                            <p class="mt-1 text-xs text-zinc-500 sm:text-sm">
+                                Klik pada salah satu kotak anggota keluarga
+                                untuk melihat rincian biodata lengkap
+                            </p>
+                        </div>
+
+                        <!-- Zoom & View Mode Controls -->
+                        <div class="flex items-center gap-2">
+                            <div
+                                class="inline-flex rounded-full bg-zinc-100 p-1"
+                            >
+                                <button
+                                    type="button"
+                                    class="rounded-full px-3 py-1 text-xs font-bold transition"
+                                    :class="
+                                        activeTab === 'preview'
+                                            ? 'bg-zinc-900 text-white shadow-sm'
+                                            : 'text-zinc-600 hover:text-zinc-900'
+                                    "
+                                    @click="activeTab = 'preview'"
+                                >
+                                    Diagram Interaktif
+                                </button>
+                                <button
+                                    type="button"
+                                    class="rounded-full px-3 py-1 text-xs font-bold transition"
+                                    :class="
+                                        activeTab === 'empty'
+                                            ? 'bg-zinc-900 text-white shadow-sm'
+                                            : 'text-zinc-600 hover:text-zinc-900'
+                                    "
+                                    @click="activeTab = 'empty'"
+                                >
+                                    Status Kosong
+                                </button>
+                            </div>
+
+                            <div
+                                v-if="activeTab === 'preview'"
+                                class="flex items-center gap-1 border-l border-zinc-200 pl-2"
+                            >
+                                <button
+                                    type="button"
+                                    title="Perkecil"
+                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50"
+                                    @click="zoomOut"
+                                >
+                                    <ZoomOut class="h-4 w-4" />
+                                </button>
+                                <span
+                                    class="px-1 text-xs font-bold text-zinc-600"
+                                    >{{ Math.round(zoomLevel * 100) }}%</span
+                                >
+                                <button
+                                    type="button"
+                                    title="Perbesar"
+                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50"
+                                    @click="zoomIn"
+                                >
+                                    <ZoomIn class="h-4 w-4" />
+                                </button>
+                                <button
+                                    type="button"
+                                    title="Reset Zoom"
+                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50"
+                                    @click="resetZoom"
+                                >
+                                    <RotateCcw class="h-4 w-4" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guide Instructions Card -->
+                    <div
+                        class="mt-6 rounded-2xl border border-orange-100 bg-orange-50/70 p-4 sm:p-5"
+                    >
+                        <div
+                            class="flex items-center gap-2 text-xs font-bold text-zinc-900"
+                        >
+                            <Info class="h-4 w-4 text-[#FF5722]" />
+                            <span>Panduan Membaca Diagram</span>
+                        </div>
+                        <div class="mt-3 grid gap-3 text-xs sm:grid-cols-4">
+                            <div class="shadow-xs rounded-xl bg-white p-3">
+                                <strong class="text-zinc-800"
+                                    >1. Arah Vertikal:</strong
+                                >
+                                <p class="mt-0.5 text-[11px] text-zinc-600">
+                                    Generasi pendiri di paling atas, garis anak
+                                    menurun ke bawah.
+                                </p>
+                            </div>
+                            <div class="shadow-xs rounded-xl bg-white p-3">
+                                <strong class="text-zinc-800"
+                                    >2. Garis Cabang:</strong
+                                >
+                                <p class="mt-0.5 text-[11px] text-zinc-600">
+                                    Menghubungkan orang tua dengan anak
+                                    kandungnya.
+                                </p>
+                            </div>
+                            <div class="shadow-xs rounded-xl bg-white p-3">
+                                <strong class="text-zinc-800"
+                                    >3. Tingkat Generasi:</strong
+                                >
+                                <p class="mt-0.5 text-[11px] text-zinc-600">
+                                    Setiap baris mengelompokkan generasi
+                                    keturunan yang setara.
+                                </p>
+                            </div>
+                            <div class="shadow-xs rounded-xl bg-white p-3">
+                                <strong class="text-zinc-800"
+                                    >4. Klik Kartu:</strong
+                                >
+                                <p class="mt-0.5 text-[11px] text-zinc-600">
+                                    Klik kotak nama untuk membuka rincian
+                                    riwayat lengkap.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TREE CANVAS -->
                     <div
                         v-if="activeTab === 'preview'"
-                        class="flex items-center gap-1 text-slate-600"
+                        class="relative my-8 overflow-x-auto rounded-3xl border border-zinc-200 bg-zinc-50/70 p-6 sm:p-10"
                     >
-                        <button
-                            type="button"
-                            title="Perkecil"
-                            class="rounded-lg border border-slate-200 bg-white p-1.5 transition hover:bg-slate-50"
-                            @click="zoomOut"
+                        <div
+                            class="flex min-w-[760px] flex-col items-center transition-transform duration-200"
+                            :style="{
+                                transform: `scale(${zoomLevel})`,
+                                transformOrigin: 'top center',
+                            }"
                         >
-                            <ZoomOut class="h-4 w-4" />
-                        </button>
-                        <span class="px-2 text-xs font-medium text-slate-500"
-                            >{{ Math.round(zoomLevel * 100) }}%</span
-                        >
-                        <button
-                            type="button"
-                            title="Perbesar"
-                            class="rounded-lg border border-slate-200 bg-white p-1.5 transition hover:bg-slate-50"
-                            @click="zoomIn"
-                        >
-                            <ZoomIn class="h-4 w-4" />
-                        </button>
-                        <button
-                            type="button"
-                            title="Reset Zoom"
-                            class="rounded-lg border border-slate-200 bg-white p-1.5 transition hover:bg-slate-50"
-                            @click="resetZoom"
-                        >
-                            <RotateCcw class="h-4 w-4" />
-                        </button>
-                    </div>
-                </div>
-
-                <!-- TREE CANVAS AREA -->
-                <!-- 1. EMPTY STATE (Exact match to uploaded design) -->
-                <div
-                    v-if="activeTab === 'empty'"
-                    class="my-10 flex min-h-[300px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center"
-                >
-                    <div
-                        class="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-400"
-                    >
-                        <Users class="h-8 w-8" />
-                    </div>
-                    <h3 class="mt-4 text-base font-bold text-slate-800">
-                        Belum ada data anggota keluarga yang tersedia.
-                    </h3>
-                    <p class="mt-1 text-xs text-slate-500">
-                        Silakan hubungi admin untuk menambahkan anggota
-                        keluarga.
-                    </p>
-                    <button
-                        type="button"
-                        class="mt-5 inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
-                        @click="activeTab = 'preview'"
-                    >
-                        <span>Coba Pratinjau Pohon Interaktif</span>
-                        <ExternalLink class="h-3.5 w-3.5" />
-                    </button>
-                </div>
-
-                <!-- 2. INTERACTIVE DEMO TREE VISUALIZER -->
-                <div
-                    v-else
-                    class="relative my-8 overflow-x-auto rounded-2xl border border-slate-100 bg-slate-50/50 p-6"
-                >
-                    <div
-                        class="flex min-w-[700px] flex-col items-center transition-transform duration-200"
-                        :style="{
-                            transform: `scale(${zoomLevel})`,
-                            transformOrigin: 'top center',
-                        }"
-                    >
-                        <!-- Gen 1 Root Node -->
-                        <div class="flex flex-col items-center">
-                            <div
-                                class="group w-56 cursor-pointer rounded-2xl border border-blue-200 bg-white p-4 text-center shadow-md transition hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg"
-                                @click="openMemberDetail(demoTree)"
-                            >
-                                <span
-                                    class="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-blue-700"
-                                >
-                                    Generasi 1 (Akar)
-                                </span>
-                                <div class="mt-2 font-bold text-slate-800">
-                                    {{ demoTree.name }}
-                                </div>
-                                <div class="text-[11px] text-slate-500">
-                                    {{ demoTree.spouse }}
-                                </div>
-                            </div>
-                            <!-- Connector Line -->
-                            <div class="h-8 w-0.5 bg-blue-300"></div>
-                            <!-- Crossbar for children -->
-                            <div class="h-0.5 w-[500px] bg-blue-300"></div>
-                        </div>
-
-                        <!-- Gen 2 Children Nodes -->
-                        <div class="mt-0 flex w-[600px] justify-between">
-                            <div
-                                v-for="child in demoTree.children"
-                                :key="child.id"
-                                class="flex flex-col items-center"
-                            >
-                                <div class="h-6 w-0.5 bg-blue-300"></div>
+                            <!-- Gen 1 Root Node -->
+                            <div class="flex flex-col items-center">
                                 <div
-                                    class="group w-44 cursor-pointer rounded-2xl border border-slate-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-blue-400 hover:shadow-md"
-                                    @click="openMemberDetail(child)"
+                                    class="group w-60 cursor-pointer rounded-2xl border-2 border-[#FF5722] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+                                    @click="openMemberDetail(demoTree)"
                                 >
                                     <span
-                                        class="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-600"
+                                        class="inline-block rounded-full bg-[#FF5722] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
                                     >
-                                        Generasi 2
+                                        Generasi 1 • Akar
                                     </span>
                                     <div
-                                        class="mt-1 text-xs font-bold text-slate-800"
+                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover:text-[#FF5722]"
                                     >
-                                        {{ child.name }}
+                                        {{ demoTree.name }}
                                     </div>
-                                    <div class="text-[10px] text-slate-400">
-                                        {{ child.alias }}
+                                    <div
+                                        class="text-[11px] font-medium text-zinc-500"
+                                    >
+                                        Pasangan: {{ demoTree.spouse }}
                                     </div>
                                 </div>
-
-                                <!-- Gen 3 Grandchildren -->
+                                <!-- Connector -->
+                                <div class="h-8 w-0.5 bg-orange-400"></div>
                                 <div
-                                    v-if="
-                                        child.children &&
-                                        child.children.length > 0
-                                    "
+                                    class="h-0.5 w-[560px] bg-orange-400"
+                                ></div>
+                            </div>
+
+                            <!-- Gen 2 Children Nodes -->
+                            <div class="mt-0 flex w-[640px] justify-between">
+                                <div
+                                    v-for="child in demoTree.children"
+                                    :key="child.id"
                                     class="flex flex-col items-center"
                                 >
-                                    <div class="h-6 w-0.5 bg-slate-300"></div>
-                                    <div class="flex gap-2">
-                                        <div
-                                            v-for="gc in child.children"
-                                            :key="gc.id"
-                                            class="w-32 cursor-pointer rounded-xl border border-slate-200 bg-white p-2.5 text-center shadow-sm transition hover:border-blue-400"
-                                            @click="openMemberDetail(gc)"
+                                    <div class="h-6 w-0.5 bg-orange-400"></div>
+                                    <div
+                                        class="group w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#FF5722] hover:shadow-md"
+                                        @click="openMemberDetail(child)"
+                                    >
+                                        <span
+                                            class="rounded-full bg-zinc-100 px-2 py-0.5 text-[9px] font-bold text-zinc-600"
                                         >
-                                            <span
-                                                class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[8px] font-semibold text-emerald-700"
-                                            >
-                                                Gen 3
-                                            </span>
+                                            Generasi 2
+                                        </span>
+                                        <div
+                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover:text-[#FF5722]"
+                                        >
+                                            {{ child.name }}
+                                        </div>
+                                        <div class="text-[10px] text-zinc-400">
+                                            {{ child.alias }}
+                                        </div>
+                                    </div>
+
+                                    <!-- Gen 3 Grandchildren -->
+                                    <div
+                                        v-if="
+                                            child.children &&
+                                            child.children.length > 0
+                                        "
+                                        class="flex flex-col items-center"
+                                    >
+                                        <div
+                                            class="h-6 w-0.5 bg-zinc-300"
+                                        ></div>
+                                        <div class="flex gap-2">
                                             <div
-                                                class="mt-1 truncate text-[11px] font-bold text-slate-800"
+                                                v-for="gc in child.children"
+                                                :key="gc.id"
+                                                class="shadow-xs group w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#FF5722]"
+                                                @click="openMemberDetail(gc)"
                                             >
-                                                {{ gc.name }}
-                                            </div>
-                                            <div
-                                                class="text-[9px] text-slate-400"
-                                            >
-                                                {{ gc.alias }}
+                                                <span
+                                                    class="rounded-full bg-orange-50 px-1.5 py-0.5 text-[8px] font-bold text-[#EA580C]"
+                                                >
+                                                    Gen 3
+                                                </span>
+                                                <div
+                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover:text-[#FF5722]"
+                                                >
+                                                    {{ gc.name }}
+                                                </div>
+                                                <div
+                                                    class="text-[9px] text-zinc-400"
+                                                >
+                                                    {{ gc.alias }}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -878,301 +1162,302 @@ function resetZoom() {
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
 
-        <!-- FAQ SECTION -->
-        <section id="faq" class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <h2
-                    class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
-                >
-                    Pertanyaan yang Sering Diajukan
-                </h2>
-                <p class="mt-2 text-xs text-slate-500 sm:text-sm">
-                    Temukan jawaban untuk pertanyaan umum tentang Silsilah
-                    Keluarga KWS
-                </p>
-            </div>
-
-            <!-- Accordion List -->
-            <div class="mt-10 space-y-3">
-                <div
-                    v-for="(faq, index) in faqs"
-                    :key="index"
-                    class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-slate-300"
-                >
-                    <button
-                        type="button"
-                        class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-slate-800 transition hover:bg-slate-50"
-                        @click="toggleFaq(index)"
-                    >
-                        <span class="text-xs sm:text-sm">{{ faq.q }}</span>
-                        <ChevronDown
-                            class="h-4 w-4 flex-shrink-0 text-slate-400 transition-transform duration-200"
-                            :class="{
-                                'rotate-180 text-blue-600':
-                                    openFaqIndex === index,
-                            }"
-                        />
-                    </button>
+                    <!-- EMPTY STATE ALTERNATIVE -->
                     <div
-                        v-if="openFaqIndex === index"
-                        class="border-t border-slate-100 bg-slate-50/60 px-5 py-3.5 text-xs leading-relaxed text-slate-600 sm:text-sm"
+                        v-else
+                        class="my-8 flex min-h-[300px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-zinc-200 p-8 text-center"
                     >
-                        {{ faq.a }}
+                        <div
+                            class="flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 text-zinc-400"
+                        >
+                            <Users class="h-7 w-7" />
+                        </div>
+                        <h3 class="mt-4 text-base font-bold text-zinc-800">
+                            Belum ada data anggota keluarga yang aktif.
+                        </h3>
+                        <p class="mt-1 text-xs text-zinc-500">
+                            Silakan beralih ke tab "Diagram Interaktif" untuk
+                            melihat contoh silsilah.
+                        </p>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Masih Ada Pertanyaan CTA Banner -->
-            <div
-                class="mt-12 rounded-3xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 p-8 text-center text-white shadow-xl"
-            >
-                <h3 class="text-xl font-bold sm:text-2xl">
-                    Masih Ada Pertanyaan?
-                </h3>
-                <p
-                    class="mx-auto mt-2 max-w-lg text-xs text-blue-100 sm:text-sm"
-                >
-                    Tim kami siap membantu Anda. Jangan ragu untuk menghubungi
-                    admin utama kami.
-                </p>
-                <div
-                    class="mt-6 flex flex-wrap items-center justify-center gap-3"
-                >
-                    <a
-                        href="https://wa.me/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-blue-700 shadow-md transition hover:bg-blue-50 active:scale-95 sm:text-sm"
-                    >
-                        <MessageCircle class="h-4 w-4" />
-                        <span>Chat Admin</span>
-                    </a>
-                    <a
-                        href="#footer"
-                        class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-xs font-bold text-white backdrop-blur transition hover:bg-white/20 active:scale-95 sm:text-sm"
-                    >
-                        <BookOpen class="h-4 w-4" />
-                        <span>Pelajari Lebih Lanjut</span>
-                    </a>
-                </div>
-            </div>
-        </section>
+            <!-- ============================================================== -->
+            <!-- SECTION 4: FAQ & CONTACT SECTION ("Bring Your Vision to Life") -->
+            <!-- ============================================================== -->
+            <section id="faq-section" class="py-12 sm:py-16">
+                <div class="grid gap-12 lg:grid-cols-12 lg:gap-8">
+                    <!-- Left: FAQ Accordion -->
+                    <div class="lg:col-span-7">
+                        <span
+                            class="text-xs font-bold uppercase tracking-wider text-[#FF5722]"
+                            >Tanya Jawab</span
+                        >
+                        <h2
+                            class="mt-1 text-3xl font-extrabold tracking-tight text-white"
+                        >
+                            Pertanyaan yang Sering Diajukan
+                        </h2>
+                        <p class="mt-2 text-xs text-zinc-400 sm:text-sm">
+                            Temukan jawaban seputar pendaftaran anggota
+                            keluarga, pembacaan trah, dan privasi data silsilah
+                            KWS.
+                        </p>
 
-        <!-- FOOTER SECTION -->
-        <footer
-            id="footer"
-            class="border-t border-slate-800 bg-[#0A1128] text-slate-400"
-        >
-            <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-                <div
-                    class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8"
-                >
-                    <!-- Brand Column -->
-                    <div class="lg:col-span-6">
-                        <div class="flex items-center gap-3">
+                        <div class="mt-8 space-y-3">
                             <div
-                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md"
+                                v-for="(faq, index) in faqs"
+                                :key="index"
+                                class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70 transition hover:border-zinc-700"
                             >
-                                <Network class="h-5 w-5" />
-                            </div>
-                            <div>
-                                <span
-                                    class="text-lg font-bold tracking-tight text-white"
-                                    >KWS</span
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-bold text-white transition hover:bg-zinc-800/50"
+                                    @click="toggleFaq(index)"
                                 >
+                                    <span class="text-xs sm:text-sm">{{
+                                        faq.q
+                                    }}</span>
+                                    <ChevronDown
+                                        class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-200"
+                                        :class="{
+                                            'rotate-180 text-[#FF5722]':
+                                                openFaqIndex === index,
+                                        }"
+                                    />
+                                </button>
                                 <div
-                                    class="text-[11px] font-medium text-slate-400"
+                                    v-if="openFaqIndex === index"
+                                    class="border-t border-zinc-800/80 bg-zinc-950/40 px-5 py-3.5 text-xs leading-relaxed text-zinc-300 sm:text-sm"
                                 >
-                                    Kumpulan Warga Sukopuro
+                                    {{ faq.a }}
                                 </div>
                             </div>
                         </div>
-                        <p
-                            class="mt-4 max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm"
-                        >
-                            Dokumentasi lengkap silsilah keluarga untuk generasi
-                            sekarang dan yang akan datang. Menjaga warisan
-                            keluarga tetap hidup dengan teknologi modern.
-                        </p>
-
-                        <!-- Social Media Vector Icons (No Windows emojis!) -->
-                        <div class="mt-6 flex items-center gap-2.5">
-                            <a
-                                href="#"
-                                title="Facebook"
-                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/80 text-slate-300 transition hover:bg-blue-600 hover:text-white"
-                            >
-                                <svg
-                                    class="h-4 w-4 fill-current"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
-                                    />
-                                </svg>
-                            </a>
-                            <a
-                                href="#"
-                                title="Instagram"
-                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/80 text-slate-300 transition hover:bg-pink-600 hover:text-white"
-                            >
-                                <svg
-                                    class="h-4 w-4 fill-current"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"
-                                    />
-                                </svg>
-                            </a>
-                            <a
-                                href="#"
-                                title="Twitter / X"
-                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/80 text-slate-300 transition hover:bg-slate-700 hover:text-white"
-                            >
-                                <svg
-                                    class="h-3.5 w-3.5 fill-current"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-                                    />
-                                </svg>
-                            </a>
-                            <a
-                                href="#"
-                                title="YouTube"
-                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/80 text-slate-300 transition hover:bg-red-600 hover:text-white"
-                            >
-                                <svg
-                                    class="h-4 w-4 fill-current"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
-                                    />
-                                </svg>
-                            </a>
-                        </div>
                     </div>
 
-                    <!-- Menu Cepat Column -->
-                    <div class="lg:col-span-3">
+                    <!-- Right: Call to Action Card (Reference Card: Bring Your Vision to Life!) -->
+                    <div id="hubungi-kami" class="lg:col-span-5">
                         <div
-                            class="text-xs font-bold uppercase tracking-wider text-white"
+                            class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/90 p-6 shadow-2xl sm:p-8"
                         >
-                            Menu Cepat
-                        </div>
-                        <ul class="mt-4 space-y-2 text-xs sm:text-sm">
-                            <li>
-                                <a href="#" class="transition hover:text-white"
-                                    >Beranda</a
-                                >
-                            </li>
-                            <li>
-                                <button
-                                    type="button"
-                                    class="transition hover:text-white"
-                                    @click="scrollToTree"
-                                >
-                                    Pohon Keluarga
-                                </button>
-                            </li>
-                            <li>
-                                <a
-                                    href="#faq"
-                                    class="transition hover:text-white"
-                                    >Tentang Kami</a
-                                >
-                            </li>
-                            <li>
-                                <a
-                                    href="#footer"
-                                    class="transition hover:text-white"
-                                    >Galeri Foto</a
-                                >
-                            </li>
-                        </ul>
-                    </div>
+                            <!-- Background Accent Glow -->
+                            <div
+                                class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FF5722]/20 blur-2xl"
+                            ></div>
 
-                    <!-- Hubungi Kami Column -->
-                    <div class="lg:col-span-3">
-                        <div
-                            class="text-xs font-bold uppercase tracking-wider text-white"
-                        >
-                            Hubungi Kami
+                            <span
+                                class="inline-block rounded-full bg-[#FF5722]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
+                            >
+                                Layanan Anggota
+                            </span>
+                            <h3 class="mt-3 text-2xl font-extrabold text-white">
+                                Tambahkan Anggota <br />Keluarga Anda!
+                            </h3>
+                            <p
+                                class="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm"
+                            >
+                                Nama Anda atau keluarga belum tercatat dalam
+                                diagram pohon silsilah? Hubungi admin utama kami
+                                untuk proses verifikasi dan penambahan nama
+                                secara resmi.
+                            </p>
+
+                            <!-- Quick Form / Action Trigger -->
+                            <div class="mt-6 space-y-3">
+                                <a
+                                    href="https://wa.me/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF5722] py-3 text-xs font-bold text-white shadow-lg shadow-orange-600/30 transition hover:bg-[#EA580C] active:scale-95 sm:text-sm"
+                                >
+                                    <MessageCircle class="h-4 w-4" />
+                                    <span>Chat WhatsApp Admin</span>
+                                </a>
+
+                                <a
+                                    href="mailto:info@kwsilsilah.com"
+                                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-700 bg-zinc-800 py-3 text-xs font-bold text-zinc-200 transition hover:bg-zinc-700 active:scale-95 sm:text-sm"
+                                >
+                                    <Mail class="h-4 w-4 text-[#FF5722]" />
+                                    <span>Kirim Arsip via Email</span>
+                                </a>
+                            </div>
+
+                            <div
+                                class="mt-6 flex items-center gap-2 text-[11px] text-zinc-500"
+                            >
+                                <CheckCircle2
+                                    class="h-4 w-4 flex-shrink-0 text-emerald-500"
+                                />
+                                <span
+                                    >Verifikasi dilakukan bersama pengurus
+                                    paguyuban KWS.</span
+                                >
+                            </div>
                         </div>
-                        <ul class="mt-4 space-y-3 text-xs sm:text-sm">
-                            <li class="flex items-start gap-2.5">
-                                <Mail
-                                    class="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-400"
-                                />
-                                <span>info@kwsilsilah.com</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <Phone
-                                    class="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-400"
-                                />
-                                <span>+62 xxx-xxxx-xxxx</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <MapPin
-                                    class="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-400"
-                                />
-                                <span>Sukopuro, Indonesia</span>
-                            </li>
-                        </ul>
                     </div>
                 </div>
+            </section>
 
-                <!-- Copyright Bar -->
-                <div
-                    class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800/80 pt-6 text-xs sm:flex-row"
-                >
-                    <p>
-                        © 2025 Kumpulan Warga Sukopuro (KWS). Hak Cipta
-                        Dilindungi.
-                    </p>
-                    <a href="#" class="transition hover:text-white"
-                        >Kebijakan Privasi</a
+            <!-- ============================================================== -->
+            <!-- FOOTER (Matching Reference Lower Style with Orange Accent Bar) -->
+            <!-- ============================================================== -->
+            <footer
+                class="mt-8 overflow-hidden rounded-t-[2.5rem] bg-white text-zinc-800 shadow-2xl"
+            >
+                <div class="px-6 py-12 sm:px-10 sm:py-16">
+                    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+                        <!-- Brand -->
+                        <div class="lg:col-span-5">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5722] text-sm font-black text-white"
+                                >
+                                    K
+                                </span>
+                                <span
+                                    class="text-xl font-extrabold tracking-tight text-zinc-900"
+                                >
+                                    Silsilah<span class="text-[#FF5722]"
+                                        >-KWS</span
+                                    >
+                                </span>
+                            </div>
+                            <p
+                                class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-600 sm:text-sm"
+                            >
+                                Dokumentasi resmi garis keturunan Kumpulan Warga
+                                Sukopuro. Merawat ikatan leluhur, mempererat
+                                silaturahmi antar generasi melalui arsip
+                                silsilah digital.
+                            </p>
+                        </div>
+
+                        <!-- Site Map Links -->
+                        <div class="lg:col-span-3">
+                            <div
+                                class="text-xs font-bold uppercase tracking-wider text-zinc-900"
+                            >
+                                Navigasi Cepat
+                            </div>
+                            <ul
+                                class="mt-4 space-y-2 text-xs text-zinc-600 sm:text-sm"
+                            >
+                                <li>
+                                    <a
+                                        href="#"
+                                        class="transition hover:text-[#FF5722]"
+                                        >Beranda</a
+                                    >
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="transition hover:text-[#FF5722]"
+                                        @click="scrollToTree"
+                                    >
+                                        Pohon Silsilah
+                                    </button>
+                                </li>
+                                <li>
+                                    <a
+                                        href="#about-kws"
+                                        class="transition hover:text-[#FF5722]"
+                                        >Tentang Sukopuro</a
+                                    >
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="transition hover:text-[#FF5722]"
+                                        @click="scrollToFaq"
+                                    >
+                                        Pertanyaan Umum
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Contact Column -->
+                        <div class="lg:col-span-4">
+                            <div
+                                class="text-xs font-bold uppercase tracking-wider text-zinc-900"
+                            >
+                                Hubungi Kami
+                            </div>
+                            <ul
+                                class="mt-4 space-y-2.5 text-xs text-zinc-600 sm:text-sm"
+                            >
+                                <li class="flex items-center gap-2">
+                                    <Phone class="h-4 w-4 text-[#FF5722]" />
+                                    <span>+62 812-3456-7890</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <Mail class="h-4 w-4 text-[#FF5722]" />
+                                    <span>info@kwsilsilah.com</span>
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <MapPin class="h-4 w-4 text-[#FF5722]" />
+                                    <span>Sukopuro, Jawa Timur, Indonesia</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Copyright Bar -->
+                    <div
+                        class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 sm:flex-row"
                     >
+                        <p>
+                            © 2025 Kumpulan Warga Sukopuro (KWS). Seluruh hak
+                            cipta dilindungi.
+                        </p>
+                        <div class="flex items-center gap-4">
+                            <a href="#" class="hover:text-zinc-800"
+                                >Kebijakan Privasi</a
+                            >
+                            <span>•</span>
+                            <a href="#" class="hover:text-zinc-800"
+                                >Ketentuan Layanan</a
+                            >
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </footer>
 
-        <!-- MEMBER DETAIL MODAL -->
+                <!-- Bottom Orange Vibrant Accent Stripe (Exact Reference Detail) -->
+                <div class="h-2 w-full bg-[#FF5722]"></div>
+            </footer>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- MEMBER DETAIL MODAL                                            -->
+        <!-- ============================================================== -->
         <div
             v-if="selectedMember"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
             @click.self="closeMemberDetail"
         >
             <div
-                class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl transition-all"
+                class="w-full max-w-md overflow-hidden rounded-[2rem] border border-zinc-200 bg-white text-zinc-900 shadow-2xl transition-all"
             >
                 <!-- Modal Header -->
                 <div
-                    class="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4"
+                    class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50 px-6 py-4"
                 >
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2.5">
                         <div
-                            class="flex h-8 w-8 items-center justify-center rounded-xl"
-                            :class="
-                                selectedMember.gender === 'male'
-                                    ? 'bg-blue-100 text-blue-700'
-                                    : 'bg-pink-100 text-pink-700'
-                            "
+                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-xs font-bold text-[#FF5722]"
                         >
-                            <User class="h-4 w-4" />
+                            G{{ selectedMember.generation }}
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-slate-800">
-                                Detail Anggota Keluarga
+                            <h3 class="text-sm font-bold text-zinc-900">
+                                Biodata Anggota Keluarga
                             </h3>
-                            <span class="text-[10px] text-slate-500"
+                            <span class="text-[10px] text-zinc-500"
                                 >Tingkat Generasi ke-{{
                                     selectedMember.generation
                                 }}</span
@@ -1181,7 +1466,7 @@ function resetZoom() {
                     </div>
                     <button
                         type="button"
-                        class="rounded-full p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600"
+                        class="rounded-full p-1 text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-700"
                         @click="closeMemberDetail"
                     >
                         <X class="h-5 w-5" />
@@ -1192,61 +1477,61 @@ function resetZoom() {
                 <div class="space-y-4 p-6 text-xs sm:text-sm">
                     <div>
                         <div
-                            class="text-[11px] font-semibold uppercase text-slate-400"
+                            class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
                         >
                             Nama Lengkap
                         </div>
-                        <div class="text-base font-bold text-slate-900">
+                        <div class="text-lg font-extrabold text-zinc-900">
                             {{ selectedMember.name }}
                         </div>
                         <div
                             v-if="selectedMember.alias"
-                            class="text-xs font-medium text-blue-600"
+                            class="text-xs font-semibold text-[#FF5722]"
                         >
                             {{ selectedMember.alias }}
                         </div>
                     </div>
 
                     <div
-                        class="grid grid-cols-2 gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3.5"
+                        class="grid grid-cols-2 gap-3 rounded-2xl border border-zinc-100 bg-zinc-50 p-4"
                     >
                         <div>
                             <div
-                                class="text-[10px] font-semibold uppercase text-slate-400"
+                                class="text-[10px] font-bold uppercase text-zinc-400"
                             >
                                 Tahun Lahir
                             </div>
-                            <div class="font-medium text-slate-700">
+                            <div class="font-semibold text-zinc-800">
                                 {{ selectedMember.birthDate || '-' }}
                             </div>
                         </div>
                         <div>
                             <div
-                                class="text-[10px] font-semibold uppercase text-slate-400"
+                                class="text-[10px] font-bold uppercase text-zinc-400"
                             >
                                 Tempat Lahir
                             </div>
-                            <div class="font-medium text-slate-700">
+                            <div class="font-semibold text-zinc-800">
                                 {{ selectedMember.birthPlace || '-' }}
                             </div>
                         </div>
                         <div v-if="selectedMember.spouse" class="col-span-2">
                             <div
-                                class="text-[10px] font-semibold uppercase text-slate-400"
+                                class="text-[10px] font-bold uppercase text-zinc-400"
                             >
                                 Pasangan
                             </div>
-                            <div class="font-medium text-slate-700">
+                            <div class="font-semibold text-zinc-800">
                                 {{ selectedMember.spouse }}
                             </div>
                         </div>
                         <div v-if="selectedMember.parents" class="col-span-2">
                             <div
-                                class="text-[10px] font-semibold uppercase text-slate-400"
+                                class="text-[10px] font-bold uppercase text-zinc-400"
                             >
                                 Orang Tua
                             </div>
-                            <div class="font-medium text-slate-700">
+                            <div class="font-semibold text-zinc-800">
                                 {{ selectedMember.parents }}
                             </div>
                         </div>
@@ -1254,33 +1539,32 @@ function resetZoom() {
 
                     <div v-if="selectedMember.notes">
                         <div
-                            class="text-[11px] font-semibold uppercase text-slate-400"
+                            class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
                         >
-                            Catatan / Riwayat
+                            Catatan Riwayat Hidup
                         </div>
-                        <p class="mt-1 leading-relaxed text-slate-600">
+                        <p class="mt-1 leading-relaxed text-zinc-600">
                             {{ selectedMember.notes }}
                         </p>
                     </div>
 
                     <div
-                        class="flex items-center gap-2 pt-2 text-[11px] text-emerald-600"
+                        class="flex items-center gap-2 pt-2 text-[11px] font-medium text-emerald-600"
                     >
                         <CheckCircle2 class="h-4 w-4" />
                         <span
-                            >Data terverifikasi oleh pengurus silsilah keluarga
-                            KWS.</span
+                            >Data terverifikasi dalam arsip paguyuban KWS.</span
                         >
                     </div>
                 </div>
 
                 <!-- Modal Footer -->
                 <div
-                    class="border-t border-slate-100 bg-slate-50 px-6 py-3 text-right"
+                    class="border-t border-zinc-100 bg-zinc-50 px-6 py-3 text-right"
                 >
                     <button
                         type="button"
-                        class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                        class="rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-zinc-800"
                         @click="closeMemberDetail"
                     >
                         Tutup
