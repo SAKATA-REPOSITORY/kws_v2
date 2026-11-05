@@ -189,9 +189,9 @@ defineExpose({
                 <div
                     class="relative mx-1 max-w-[240px] flex-1 sm:max-w-xs md:max-w-sm lg:max-w-md"
                 >
-                    <div class="relative">
+                    <div class="group relative">
                         <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors duration-500"
+                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-300 group-focus-within:text-[#FF5722]"
                             :class="
                                 isNavbarLight
                                     ? 'text-zinc-500'
@@ -216,7 +216,7 @@ defineExpose({
                         <button
                             v-if="searchQuery"
                             type="button"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
+                            class="absolute right-3 top-1/2 z-10 -translate-y-1/2 transition-colors duration-200"
                             :class="
                                 isNavbarLight
                                     ? 'text-zinc-400 hover:text-zinc-800'
