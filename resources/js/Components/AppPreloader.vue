@@ -4,17 +4,17 @@ import { onMounted, onUnmounted, ref } from 'vue';
 interface Props {
     /**
      * Optional custom icon image URL.
-     * When user sends their custom icon later, pass the URL here or put it in public/.
+     * When user sends their custom icon file later, pass the URL here.
      */
     iconSrc?: string;
     /**
      * Color theme for the preloader logo:
-     * 'cyan' matches the reference image (layered cyan & blue hexagons)
-     * 'brand' uses KWS warm orange & amber sunset gradient
+     * 'brand' uses KWS signature orange & amber sunset gradient from landing page (default)
+     * 'cyan' uses the reference cyan/blue palette
      */
-    colorScheme?: 'cyan' | 'brand';
+    colorScheme?: 'brand' | 'cyan';
     /**
-     * Text displayed below the logo (default: 'kws', styled like 'oxa' in reference)
+     * Text displayed below the logo (default: 'KWS' - uppercase capslock)
      */
     brandText?: string;
     /**
@@ -29,9 +29,9 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
     iconSrc: '',
-    colorScheme: 'cyan',
-    brandText: 'kws',
-    subtitle: '',
+    colorScheme: 'brand',
+    brandText: 'KWS',
+    subtitle: 'Silsilah & Trah Sukopuro',
     minDuration: 850,
 });
 
@@ -84,7 +84,7 @@ onUnmounted(() => {
 <template>
     <div
         v-if="!isDestroyed"
-        class="duration-600 fixed inset-0 z-[9999] flex select-none flex-col items-center justify-between bg-[#040711] px-6 py-12 transition-all ease-out sm:py-16"
+        class="duration-600 fixed inset-0 z-[9999] flex select-none flex-col items-center justify-between bg-[#06080e] px-6 py-12 transition-all ease-out sm:py-16"
         :class="[
             isLeaving
                 ? 'pointer-events-none scale-105 opacity-0'
@@ -93,10 +93,19 @@ onUnmounted(() => {
         aria-label="Memuat KWS Silsilah"
         role="status"
     >
-        <!-- Top Spacer (matches phone screen status bar clearance) -->
-        <div class="h-8 w-full"></div>
+        <!-- Top Spacer (with subtle brand pill) -->
+        <div class="flex h-8 w-full items-center justify-center">
+            <span
+                class="inline-flex items-center gap-2 rounded-full border border-white/5 bg-white/[0.03] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 backdrop-blur-md"
+            >
+                <span
+                    class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722]"
+                ></span>
+                KWS Official Portal
+            </span>
+        </div>
 
-        <!-- Center: Logo Icon & Brand Typography (Faithful to Reference Image) -->
+        <!-- Center: Animated Brand Icon & Capslock KWS Typography -->
         <div class="flex flex-col items-center justify-center text-center">
             <!-- Custom Image Icon if provided by user -->
             <div
@@ -104,12 +113,7 @@ onUnmounted(() => {
                 class="relative mb-6 flex h-28 w-28 items-center justify-center transition-transform duration-500 hover:scale-105"
             >
                 <div
-                    class="absolute inset-0 rounded-full blur-2xl"
-                    :class="
-                        colorScheme === 'brand'
-                            ? 'bg-[#FF5722]/30'
-                            : 'bg-cyan-500/30'
-                    "
+                    class="absolute inset-0 animate-pulse rounded-full bg-[#FF5722]/30 blur-2xl"
                 ></div>
                 <img
                     :src="iconSrc"
@@ -118,32 +122,67 @@ onUnmounted(() => {
                 />
             </div>
 
-            <!-- Layered Geometric Icon (Matches exact reference design in attached image) -->
-            <div
-                v-else
-                class="relative mb-8 flex items-center justify-center transition-transform duration-700 ease-out"
-            >
-                <!-- Subtle Ambient Glow -->
+            <!-- Layered Geometric Icon with KWS Landing Page Sunset Gradient -->
+            <div v-else class="relative mb-8 flex items-center justify-center">
+                <!-- Warm Amber & Orange Ambient Glow -->
                 <div
-                    class="absolute -inset-6 rounded-full opacity-60 blur-3xl"
+                    class="absolute -inset-8 rounded-full opacity-70 blur-3xl"
                     :class="
                         colorScheme === 'brand'
-                            ? 'bg-gradient-to-r from-[#FF5722]/30 via-amber-500/20 to-[#E11D48]/30'
-                            : 'bg-gradient-to-r from-[#00D5FF]/30 via-[#0072FF]/25 to-[#002878]/30'
+                            ? 'animate-pulse bg-gradient-to-r from-[#FF5722]/40 via-amber-500/35 to-[#E11D48]/35'
+                            : 'animate-pulse bg-gradient-to-r from-cyan-400/35 via-blue-500/30 to-indigo-600/35'
                     "
+                    style="animation-duration: 3s"
                 ></div>
 
-                <!-- 3 Overlapping Rounded Hexagons Matching Reference -->
+                <!-- 3 Overlapping Rounded Hexagons with Organic Floating Waves -->
                 <svg
-                    class="relative h-20 w-44 sm:h-24 sm:w-52"
+                    class="icon-floating h-22 sm:h-26 relative w-48 sm:w-56"
                     viewBox="0 0 200 90"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
                 >
                     <defs>
-                        <!-- Reference Cyan / Electric Blue Palette -->
+                        <!-- KWS Signature Sunset Orange Palette (Matches Landing Page) -->
                         <linearGradient
-                            id="refCyan1"
+                            id="kwsSunset1"
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="100%"
+                        >
+                            <stop offset="0%" stop-color="#FFA040" />
+                            <stop offset="45%" stop-color="#FF6B2B" />
+                            <stop offset="100%" stop-color="#FF5722" />
+                        </linearGradient>
+
+                        <linearGradient
+                            id="kwsSunset2"
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="100%"
+                        >
+                            <stop offset="0%" stop-color="#FF5722" />
+                            <stop offset="60%" stop-color="#EA580C" />
+                            <stop offset="100%" stop-color="#C2410C" />
+                        </linearGradient>
+
+                        <linearGradient
+                            id="kwsSunset3"
+                            x1="0%"
+                            y1="0%"
+                            x2="100%"
+                            y2="100%"
+                        >
+                            <stop offset="0%" stop-color="#C2410C" />
+                            <stop offset="60%" stop-color="#9A3412" />
+                            <stop offset="100%" stop-color="#691605" />
+                        </linearGradient>
+
+                        <!-- Cyan/Blue Alternative Palette -->
+                        <linearGradient
+                            id="kwsCyan1"
                             x1="0%"
                             y1="0%"
                             x2="100%"
@@ -153,7 +192,7 @@ onUnmounted(() => {
                             <stop offset="100%" stop-color="#00B8F5" />
                         </linearGradient>
                         <linearGradient
-                            id="refCyan2"
+                            id="kwsCyan2"
                             x1="0%"
                             y1="0%"
                             x2="100%"
@@ -163,7 +202,7 @@ onUnmounted(() => {
                             <stop offset="100%" stop-color="#0066FF" />
                         </linearGradient>
                         <linearGradient
-                            id="refCyan3"
+                            id="kwsCyan3"
                             x1="0%"
                             y1="0%"
                             x2="100%"
@@ -173,95 +212,71 @@ onUnmounted(() => {
                             <stop offset="100%" stop-color="#002275" />
                         </linearGradient>
 
-                        <!-- Brand KWS Warm Sunset Palette -->
-                        <linearGradient
-                            id="refBrand1"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#FF7A33" />
-                            <stop offset="100%" stop-color="#FF5722" />
-                        </linearGradient>
-                        <linearGradient
-                            id="refBrand2"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#FF5722" />
-                            <stop offset="100%" stop-color="#D93800" />
-                        </linearGradient>
-                        <linearGradient
-                            id="refBrand3"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#B82E00" />
-                            <stop offset="100%" stop-color="#6E1600" />
-                        </linearGradient>
-
-                        <!-- Soft Drop Shadow -->
+                        <!-- Soft Drop Shadow with Warm Glow -->
                         <filter
                             id="hexShadow"
-                            x="-15%"
-                            y="-15%"
+                            x="-20%"
+                            y="-20%"
                             width="140%"
                             height="140%"
                         >
                             <feDropShadow
                                 dx="1"
-                                dy="4"
-                                stdDeviation="3.5"
+                                dy="5"
+                                stdDeviation="4"
                                 flood-color="#000000"
-                                flood-opacity="0.4"
+                                flood-opacity="0.5"
                             />
                         </filter>
                     </defs>
 
-                    <!-- Hexagon 1 (Left - Lightest Layer) -->
+                    <!-- Hexagon 1 (Left - Bright Coral / Amber Layer) -->
                     <path
+                        class="shape-wave-1"
                         d="M32 15 C36 10, 44 10, 48 15 L74 38 C78 41, 78 49, 74 52 L48 75 C44 80, 36 80, 32 75 L6 52 C2 49, 2 41, 6 38 Z"
                         :fill="
                             colorScheme === 'brand'
-                                ? 'url(#refBrand1)'
-                                : 'url(#refCyan1)'
+                                ? 'url(#kwsSunset1)'
+                                : 'url(#kwsCyan1)'
                         "
                         filter="url(#hexShadow)"
                     />
 
-                    <!-- Hexagon 2 (Middle - Mid Tone Layer) -->
+                    <!-- Hexagon 2 (Middle - Signature KWS Deep Orange Layer) -->
                     <path
+                        class="shape-wave-2"
                         d="M92 15 C96 10, 104 10, 108 15 L134 38 C138 41, 138 49, 134 52 L108 75 C104 80, 96 80, 92 75 L66 52 C62 49, 62 41, 66 38 Z"
                         :fill="
                             colorScheme === 'brand'
-                                ? 'url(#refBrand2)'
-                                : 'url(#refCyan2)'
+                                ? 'url(#kwsSunset2)'
+                                : 'url(#kwsCyan2)'
                         "
                         filter="url(#hexShadow)"
                     />
 
-                    <!-- Hexagon 3 (Right - Deep Contrast Layer) -->
+                    <!-- Hexagon 3 (Right - Terracotta / Deep Sunset Layer) -->
                     <path
+                        class="shape-wave-3"
                         d="M152 15 C156 10, 164 10, 168 15 L194 38 C198 41, 198 49, 194 52 L168 75 C164 80, 156 80, 152 75 L126 52 C122 49, 122 41, 126 38 Z"
                         :fill="
                             colorScheme === 'brand'
-                                ? 'url(#refBrand3)'
-                                : 'url(#refCyan3)'
+                                ? 'url(#kwsSunset3)'
+                                : 'url(#kwsCyan3)'
                         "
                         filter="url(#hexShadow)"
                     />
                 </svg>
             </div>
 
-            <!-- Brand Typography: 'kws' (Styled like 'oxa' in the reference) -->
-            <div class="space-y-2">
+            <!-- Brand Typography: 'KWS' (CAPSLOCK + Shimmering Gradient Animation) -->
+            <div class="relative space-y-2">
+                <!-- Warm Subtle Aura behind KWS text -->
+                <div
+                    class="absolute -inset-4 animate-pulse rounded-full bg-[#FF5722]/15 blur-xl"
+                ></div>
+
                 <h1
-                    class="font-sans text-5xl font-bold lowercase tracking-[0.22em] text-white sm:text-6xl"
+                    class="kws-shimmer-text relative font-sans text-5xl font-black uppercase tracking-[0.28em] sm:text-6xl"
                     style="
                         font-family:
                             system-ui,
@@ -274,25 +289,26 @@ onUnmounted(() => {
                 >
                     {{ brandText }}
                 </h1>
+
                 <p
                     v-if="subtitle"
-                    class="text-xs font-medium uppercase tracking-[0.25em] text-zinc-400"
+                    class="relative text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 drop-shadow"
                 >
                     {{ subtitle }}
                 </p>
             </div>
         </div>
 
-        <!-- Bottom: Radial Dot Spinner & 'L O A D I N G' (Faithful to Reference Image) -->
+        <!-- Bottom: Radial Dot Spinner & 'L O A D I N G' (Themed with Warm Glow) -->
         <div class="flex flex-col items-center justify-center gap-3.5 pb-4">
-            <!-- Native iOS-Style 12-Dot Radial Spinner -->
+            <!-- Native iOS-Style 12-Dot Radial Spinner in KWS Sunset Orange -->
             <div class="relative flex h-6 w-6 items-center justify-center">
                 <svg
-                    class="h-5 w-5 animate-spin text-zinc-400"
+                    class="h-5 w-5 animate-spin text-[#FF5722] drop-shadow-[0_0_8px_rgba(255,87,34,0.6)]"
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
-                    style="animation-duration: 0.9s"
+                    style="animation-duration: 0.85s"
                 >
                     <!-- 12 Radial Dots arranged in a circle with decreasing opacities -->
                     <circle
@@ -384,10 +400,77 @@ onUnmounted(() => {
 
             <!-- LOADING text with wide letter-spacing -->
             <span
-                class="text-[10px] font-semibold uppercase tracking-[0.38em] text-zinc-400"
+                class="animate-pulse text-[10px] font-bold uppercase tracking-[0.4em] text-zinc-400"
             >
                 L O A D I N G
             </span>
         </div>
     </div>
 </template>
+
+<style scoped>
+/* Icon Floating & Breathing Animation */
+.icon-floating {
+    animation: iconFloat 3.2s ease-in-out infinite;
+    transform-origin: center;
+}
+
+@keyframes iconFloat {
+    0%,
+    100% {
+        transform: translateY(0px) scale(1);
+    }
+    50% {
+        transform: translateY(-5px) scale(1.02);
+    }
+}
+
+/* Staggered Organic Wave for the 3 Layered Shapes */
+.shape-wave-1 {
+    animation: shapeWave 3s ease-in-out infinite;
+}
+.shape-wave-2 {
+    animation: shapeWave 3s ease-in-out 0.25s infinite;
+}
+.shape-wave-3 {
+    animation: shapeWave 3s ease-in-out 0.5s infinite;
+}
+
+@keyframes shapeWave {
+    0%,
+    100% {
+        opacity: 0.95;
+    }
+    50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 8px rgba(255, 87, 34, 0.45));
+    }
+}
+
+/* Shimmering Gradient Text Animation for KWS */
+.kws-shimmer-text {
+    background: linear-gradient(
+        90deg,
+        #ffffff 0%,
+        #ffe0d3 20%,
+        #ff7a33 40%,
+        #ffffff 60%,
+        #ffe0d3 80%,
+        #ffffff 100%
+    );
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmerSweep 3.5s ease-in-out infinite;
+    display: inline-block;
+}
+
+@keyframes shimmerSweep {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+</style>

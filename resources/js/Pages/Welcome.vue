@@ -290,7 +290,7 @@ function resetZoom() {
     <Head title="KWS Silsilah Keluarga - Jelajahi Silsilah, Kenali Akar" />
 
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
-    <AppPreloader brand-text="kws" />
+    <AppPreloader brand-text="KWS" color-scheme="brand" />
 
     <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->
     <div
