@@ -161,7 +161,7 @@ defineExpose({
                         ? 'border border-zinc-200/90 bg-white/90 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.08),inset_0_1px_1px_0_rgba(255,255,255,1)]'
                         : 'border border-white/15 bg-zinc-950/75 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.15)]',
                 ]"
-                aria-label="Navigasi Utama KWS"
+                aria-label="Navigasi Utama KWS (Kumpulan Wargi Sukapura)"
             >
                 <!-- Brand Logo on Far Left -->
                 <a

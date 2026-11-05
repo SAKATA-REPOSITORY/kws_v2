@@ -76,28 +76,28 @@ const zoomLevel = ref(1);
 
 const demoTree: FamilyMember = {
     id: 1,
-    name: 'Mbah Sukopuro',
+    name: 'Mbah Sukapura',
     alias: 'Generasi Pertama (Pendiri)',
     gender: 'male',
     generation: 1,
     birthDate: '1935',
-    birthPlace: 'Sukopuro',
-    spouse: 'Ny. Sukopuro',
+    birthPlace: 'Sukapura',
+    spouse: 'Ny. Sukapura',
     childrenCount: 3,
-    notes: 'Leluhur perintis keluarga besar Sukopuro yang menjadi akar keturunan seluruh warga trah.',
+    notes: 'Leluhur perintis keluarga besar Sukapura yang menjadi akar keturunan seluruh wargi trah.',
     children: [
         {
             id: 2,
-            name: 'H. Ahmad Sukopuro',
+            name: 'H. Ahmad Sukapura',
             alias: 'Putra Sulung',
             gender: 'male',
             generation: 2,
             birthDate: '1960',
-            birthPlace: 'Sukopuro',
+            birthPlace: 'Sukapura',
             spouse: 'Hj. Siti Aminah',
-            parents: 'Mbah Sukopuro & Ny. Sukopuro',
+            parents: 'Mbah Sukapura & Ny. Sukapura',
             childrenCount: 2,
-            notes: 'Tokoh masyarakat dan pembina paguyuban keluarga besar.',
+            notes: 'Tokoh masyarakat dan pembina paguyuban wargi Sukapura.',
             children: [
                 {
                     id: 5,
@@ -106,8 +106,8 @@ const demoTree: FamilyMember = {
                     gender: 'male',
                     generation: 3,
                     birthDate: '1988',
-                    birthPlace: 'Malang',
-                    parents: 'H. Ahmad Sukopuro & Hj. Siti Aminah',
+                    birthPlace: 'Tasikmalaya',
+                    parents: 'H. Ahmad Sukapura & Hj. Siti Aminah',
                     notes: 'Generasi penerus yang menginisiasi digitalisasi silsilah KWS.',
                 },
                 {
@@ -117,10 +117,10 @@ const demoTree: FamilyMember = {
                     gender: 'female',
                     generation: 3,
                     birthDate: '1992',
-                    birthPlace: 'Surabaya',
+                    birthPlace: 'Bandung',
                     spouse: 'Budi Santoso',
-                    parents: 'H. Ahmad Sukopuro & Hj. Siti Aminah',
-                    notes: 'Alumni Universitas Brawijaya, aktif dalam dokumentasi arsip.',
+                    parents: 'H. Ahmad Sukapura & Hj. Siti Aminah',
+                    notes: 'Alumni Universitas Padjadjaran, aktif dalam dokumentasi arsip.',
                 },
             ],
         },
@@ -131,9 +131,9 @@ const demoTree: FamilyMember = {
             gender: 'female',
             generation: 2,
             birthDate: '1964',
-            birthPlace: 'Sukopuro',
+            birthPlace: 'Sukapura',
             spouse: 'H. Ridwan',
-            parents: 'Mbah Sukopuro & Ny. Sukopuro',
+            parents: 'Mbah Sukapura & Ny. Sukapura',
             childrenCount: 1,
             notes: 'Pendidik dan pemerhati catatan riwayat keluarga.',
             children: [
@@ -144,7 +144,7 @@ const demoTree: FamilyMember = {
                     gender: 'male',
                     generation: 3,
                     birthDate: '1995',
-                    birthPlace: 'Malang',
+                    birthPlace: 'Tasikmalaya',
                     parents: 'H. Ridwan & Hj. Fatimah',
                     notes: 'Praktisi teknologi dan pengembang arsip silsilah.',
                 },
@@ -157,11 +157,11 @@ const demoTree: FamilyMember = {
             gender: 'male',
             generation: 2,
             birthDate: '1970',
-            birthPlace: 'Sukopuro',
+            birthPlace: 'Sukapura',
             spouse: 'Ratna Dewi',
-            parents: 'Mbah Sukopuro & Ny. Sukopuro',
+            parents: 'Mbah Sukapura & Ny. Sukapura',
             childrenCount: 1,
-            notes: 'Wiraswasta di bidang kerajinan dan pegiat kebudayaan desa.',
+            notes: 'Wiraswasta di bidang kerajinan dan pegiat kebudayaan Sukapura.',
             children: [
                 {
                     id: 8,
@@ -170,7 +170,7 @@ const demoTree: FamilyMember = {
                     gender: 'male',
                     generation: 3,
                     birthDate: '2001',
-                    birthPlace: 'Sukopuro',
+                    birthPlace: 'Sukapura',
                     parents: 'Drs. Bambang & Ratna Dewi',
                     notes: 'Generasi muda yang sedang menempuh pendidikan perguruan tinggi.',
                 },
@@ -195,7 +195,7 @@ const allMembers = computed(() => flattenMembers(demoTree));
 const faqs = [
     {
         q: 'Apa itu Silsilah Keluarga KWS?',
-        a: 'Silsilah Keluarga KWS (Kumpulan Warga Sukopuro) adalah platform digital resmi yang mendokumentasikan garis keturunan, ikatan kekerabatan, dan riwayat sejarah leluhur warga Sukopuro dari generasi ke generasi.',
+        a: 'Silsilah Keluarga KWS (Kumpulan Wargi Sukapura) adalah platform digital resmi yang mendokumentasikan garis keturunan, ikatan kekerabatan, dan riwayat sejarah leluhur wargi Sukapura dari generasi ke generasi.',
     },
     {
         q: 'Mengapa website ini dibuat?',
@@ -315,7 +315,7 @@ function resetZoom() {
 </script>
 
 <template>
-    <Head title="KWS Silsilah Keluarga - Jelajahi Silsilah, Kenali Akar" />
+    <Head title="Silsilah Kumpulan Wargi Sukapura (KWS)" />
 
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
     <AppPreloader brand-text="KWS" :min-duration="2400" />
@@ -426,8 +426,8 @@ function resetZoom() {
                             <p
                                 class="max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base"
                             >
-                                Dokumentasi digital garis keturunan keluarga
-                                besar Sukopuro. Menghubungkan setiap cabang,
+                                Dokumentasi digital garis keturunan Kumpulan
+                                Wargi Sukapura. Menghubungkan setiap cabang,
                                 merawat kisah leluhur, dan mempererat
                                 silaturahmi antar generasi dalam arsip silsilah
                                 terpadu.
@@ -543,7 +543,7 @@ function resetZoom() {
                                 <p
                                     class="mt-2 text-xs leading-relaxed text-zinc-300 drop-shadow"
                                 >
-                                    Dari perintis awal Sukopuro hingga generasi
+                                    Dari perintis awal Sukapura hingga generasi
                                     muda masa kini, terhubung dalam satu rantai
                                     silsilah yang utuh.
                                 </p>
@@ -703,7 +703,7 @@ function resetZoom() {
                         >
                             Di
                             <strong class="text-zinc-900 dark:text-white"
-                                >Kumpulan Warga Sukopuro (KWS)</strong
+                                >Kumpulan Wargi Sukapura (KWS)</strong
                             >, kami tidak sekadar mencatat nama: kami
                             mendengarkan cerita para sesepuh, merangkum sejarah
                             setiap cabang, dan menyatukannya dalam sistem pohon
@@ -753,7 +753,7 @@ function resetZoom() {
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
                             Simpan memori, tempat/tanggal lahir, serta catatan
-                            perjuangan keluarga besar Sukopuro.
+                            perjuangan keluarga besar Sukapura.
                         </p>
                     </div>
 
@@ -1245,8 +1245,8 @@ function resetZoom() {
                             <p
                                 class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                             >
-                                Dokumentasi resmi garis keturunan Kumpulan Warga
-                                Sukopuro. Merawat ikatan leluhur, mempererat
+                                Dokumentasi resmi garis keturunan Kumpulan Wargi
+                                Sukapura. Merawat ikatan leluhur, mempererat
                                 silaturahmi antar generasi melalui arsip
                                 silsilah digital.
                             </p>
@@ -1282,7 +1282,7 @@ function resetZoom() {
                                     <a
                                         href="#about-kws"
                                         class="transition hover:text-[#FF5722]"
-                                        >Tentang Sukopuro</a
+                                        >Tentang Sukapura</a
                                     >
                                 </li>
                                 <li>
@@ -1317,7 +1317,10 @@ function resetZoom() {
                                 </li>
                                 <li class="flex items-center gap-2">
                                     <MapPin class="h-4 w-4 text-[#FF5722]" />
-                                    <span>Sukopuro, Jawa Timur, Indonesia</span>
+                                    <span
+                                        >Sukapura, Tasikmalaya, Jawa Barat,
+                                        Indonesia</span
+                                    >
                                 </li>
                             </ul>
                         </div>
@@ -1328,7 +1331,7 @@ function resetZoom() {
                         class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row"
                     >
                         <p>
-                            © 2025 Kumpulan Warga Sukopuro (KWS). Seluruh hak
+                            © 2025 Kumpulan Wargi Sukapura (KWS). Seluruh hak
                             cipta dilindungi.
                         </p>
                         <div class="flex items-center gap-4">

@@ -104,7 +104,7 @@ onUnmounted(() => {
                 ? 'pointer-events-none scale-105 opacity-0'
                 : 'scale-100 opacity-100',
         ]"
-        aria-label="Memuat KWS Silsilah"
+        aria-label="Memuat Silsilah Kumpulan Wargi Sukapura (KWS)"
         role="status"
     >
         <!-- Top Spacer (Clean, no badges) -->
