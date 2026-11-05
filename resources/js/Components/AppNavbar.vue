@@ -88,21 +88,23 @@ onUnmounted(() => {
 });
 
 /**
- * Logika adaptif warna navbar (Aturan Kontras Tinggi):
- * - Ketika background di belakang navbar adalah GELAP (Hero video gelap, atau halaman Mode Gelap):
- *   -> Navbar BERUBAH PUTIH (White Glassmorphism), tombol Masuk jadi hitam kontras, track ThemeToggle terang.
- * - Ketika background di belakang navbar adalah TERANG (halaman Mode Terang setelah scroll):
- *   -> Navbar BERUBAH GELAP (Dark Glassmorphism), tombol Masuk jadi putih kontras, track ThemeToggle gelap.
+ * Logika adaptif warna navbar:
+ * - Mode Terang (Light Mode):
+ *   1. Di area paling atas (Hero): PUTIH (isNavbarLight = true)
+ *   2. Setelah di-scroll ke bawah melewati Hero: GELAP (isNavbarLight = false)
+ *
+ * - Mode Gelap (Dark Mode) - Berlawanan persis dengan Mode Terang:
+ *   1. Di area paling atas (Hero): GELAP (isNavbarLight = false)
+ *   2. Setelah di-scroll ke bawah melewati Hero: PUTIH (isNavbarLight = true)
  */
-const isBackgroundDark = computed(() => {
-    if (!isPastHero.value) {
-        return true; // Hero section selalu berlatar belakang video gelap
+const isNavbarLight = computed(() => {
+    if (isDarkMode.value) {
+        // Mode Gelap: Paling atas jadi GELAP (false), saat scroll ke bawah jadi PUTIH (true)
+        return isPastHero.value;
     }
-    return isDarkMode.value; // Di bawah hero, mengikuti mode tema halaman (Dark = gelap, Light = terang)
+    // Mode Terang: Paling atas jadi PUTIH (true), saat scroll ke bawah jadi GELAP (false)
+    return !isPastHero.value;
 });
-
-// Aturan kontras tinggi: background gelap -> navbar putih, background terang -> navbar gelap
-const isNavbarLight = computed(() => isBackgroundDark.value);
 
 const searchResults = computed(() => {
     if (!searchQuery.value.trim() || !props.members.length) {
