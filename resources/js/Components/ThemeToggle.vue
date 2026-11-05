@@ -53,26 +53,26 @@ onUnmounted(() => {
         <!-- Main Quick Toggle Button -->
         <button
             type="button"
-            class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/80 px-2.5 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-zinc-800 active:scale-95 dark:border-white/15 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-[#FF5722]"
+            class="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-zinc-900/80 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-zinc-800 active:scale-95 dark:border-white/15 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-[#FF5722] sm:px-3.5 sm:py-2 sm:text-sm"
             :title="`Tema saat ini: ${currentLabel}. Klik untuk mengganti.`"
             @click="isDropdownOpen = !isDropdownOpen"
         >
             <!-- Animated Icon Based on Mode -->
             <Sun
                 v-if="mode === 'light'"
-                class="h-3.5 w-3.5 text-amber-400 transition-transform duration-300 group-hover:rotate-45"
+                class="h-4 w-4 text-amber-400 transition-transform duration-300 group-hover:rotate-45"
             />
             <Moon
                 v-else-if="mode === 'dark'"
-                class="h-3.5 w-3.5 text-indigo-400 transition-transform duration-300 group-hover:-rotate-12"
+                class="h-4 w-4 text-indigo-400 transition-transform duration-300 group-hover:-rotate-12"
             />
             <Monitor
                 v-else
-                class="h-3.5 w-3.5 text-[#FF5722] transition-transform duration-300 group-hover:scale-110"
+                class="h-4 w-4 text-[#FF5722] transition-transform duration-300 group-hover:scale-110"
             />
 
             <!-- Subtle Mode Text Label (Hidden on small screens) -->
-            <span class="hidden text-[11px] sm:inline">
+            <span class="hidden text-xs sm:inline">
                 {{
                     mode === 'dark'
                         ? 'Gelap'
@@ -83,7 +83,7 @@ onUnmounted(() => {
             </span>
 
             <ChevronDown
-                class="h-3 w-3 text-zinc-400 transition-transform duration-200"
+                class="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200"
                 :class="{ 'rotate-180 text-white': isDropdownOpen }"
             />
         </button>

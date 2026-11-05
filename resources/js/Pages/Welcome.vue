@@ -317,7 +317,7 @@ function resetZoom() {
         <!-- VIEWPORT 1 (1 SCREEN PAS): Hero Section Card + 4 Stats Cards   -->
         <!-- ============================================================== -->
         <div
-            class="relative mx-auto flex min-h-[100dvh] min-h-screen w-full max-w-7xl flex-col justify-between px-4 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5"
+            class="relative mx-auto flex min-h-[100dvh] min-h-screen w-full max-w-[1720px] flex-col justify-between px-3 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5 2xl:px-10"
         >
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport) -->
             <div
@@ -329,23 +329,25 @@ function resetZoom() {
                     v-model:is-playing="isVideoPlaying"
                 />
 
-                <!-- TOP EMBEDDED NAVIGATION BAR (Capsule Pill Style - 1080p Standard) -->
-                <div class="relative z-30 px-3 pt-3 sm:px-6 sm:pt-4">
+                <!-- TOP EMBEDDED NAVIGATION BAR (Capsule Pill Style - Slightly Enlarged & Proportionate) -->
+                <div
+                    class="relative z-30 px-3 pt-3 sm:px-6 sm:pt-4 lg:px-8 lg:pt-5"
+                >
                     <nav
-                        class="mx-auto flex max-w-5xl items-center justify-between gap-2.5 rounded-full border border-white/15 bg-zinc-950/80 px-3.5 py-1.5 text-white shadow-xl backdrop-blur-md sm:gap-4 sm:px-5 sm:py-2"
+                        class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-white/20 bg-zinc-950/85 px-4 py-2 text-white shadow-2xl backdrop-blur-xl sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
                     >
                         <!-- Brand Logo on the Far Left -->
                         <a
                             href="#"
-                            class="flex flex-shrink-0 items-center gap-2 pr-1"
+                            class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition hover:opacity-95"
                         >
                             <span
-                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722] text-xs font-black text-white shadow-sm sm:h-7 sm:w-7 sm:text-sm"
+                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5722] text-sm font-black text-white shadow-md sm:h-9 sm:w-9 sm:text-base"
                             >
                                 K
                             </span>
                             <span
-                                class="text-sm font-extrabold tracking-tight text-white sm:text-base"
+                                class="text-base font-black tracking-tight text-white sm:text-lg"
                             >
                                 KWS
                             </span>
@@ -353,18 +355,18 @@ function resetZoom() {
 
                         <!-- CENTER: Live Family Search Bar (Mengisi Bagian Tengah Agar Tidak Kosong) -->
                         <div
-                            class="relative mx-1 max-w-[200px] flex-1 sm:max-w-xs md:max-w-sm"
+                            class="relative mx-1 max-w-[220px] flex-1 sm:max-w-xs md:max-w-sm lg:max-w-md"
                         >
                             <div class="relative">
                                 <Search
-                                    class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+                                    class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
                                 />
                                 <input
                                     ref="navbarSearchInput"
                                     v-model="searchQuery"
                                     type="text"
                                     placeholder="Cari anggota keluarga..."
-                                    class="w-full rounded-full border border-white/15 bg-white/10 py-1 pl-8 pr-7 text-xs text-white placeholder-zinc-400 backdrop-blur-md transition focus:border-[#FF5722] focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-1.5 sm:text-xs"
+                                    class="w-full rounded-full border border-white/20 bg-white/10 py-1.5 pl-10 pr-8 text-xs text-white placeholder-zinc-400 backdrop-blur-md transition focus:border-[#FF5722] focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-2 sm:text-sm"
                                     @focus="isSearchOpen = true"
                                     @blur="onSearchBlur"
                                     @keydown.esc="isSearchOpen = false"
@@ -372,13 +374,13 @@ function resetZoom() {
                                 <button
                                     v-if="searchQuery"
                                     type="button"
-                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
                                     @click="
                                         searchQuery = '';
                                         isSearchOpen = false;
                                     "
                                 >
-                                    <X class="h-3 w-3" />
+                                    <X class="h-3.5 w-3.5" />
                                 </button>
                             </div>
 
@@ -445,7 +447,7 @@ function resetZoom() {
 
                         <!-- Right Navigation Links & Controls -->
                         <div
-                            class="flex flex-shrink-0 items-center gap-2 text-xs font-medium sm:gap-3.5 lg:gap-4"
+                            class="flex flex-shrink-0 items-center gap-2.5 text-xs font-semibold sm:gap-4 sm:text-sm md:gap-5"
                         >
                             <a
                                 href="#about-kws"
@@ -478,14 +480,14 @@ function resetZoom() {
                             <Link
                                 v-if="canLogin && $page.props.auth?.user"
                                 :href="route('dashboard')"
-                                class="hidden rounded-full bg-[#FF5722] px-3.5 py-1 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] sm:inline-block"
+                                class="hidden rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                             >
                                 Dashboard
                             </Link>
                             <Link
                                 v-else-if="canLogin"
                                 :href="route('login')"
-                                class="hidden rounded-full border border-zinc-700 bg-zinc-800 px-3.5 py-1 text-xs font-bold text-white transition hover:bg-zinc-700 sm:inline-block"
+                                class="hidden rounded-full border border-zinc-700 bg-zinc-800 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-zinc-700 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                             >
                                 Masuk
                             </Link>
@@ -495,18 +497,18 @@ function resetZoom() {
 
                 <!-- HERO MAIN CONTENT (Centered Vertically with my-auto) -->
                 <div
-                    class="relative z-10 my-auto flex flex-col justify-center px-5 py-3 sm:px-8 sm:py-5 lg:px-10 lg:py-6"
+                    class="relative z-10 my-auto flex flex-col justify-center px-5 py-3 sm:px-8 sm:py-5 lg:px-12 lg:py-6"
                 >
                     <!-- TOP HEADLINE: Center with Reference Editorial Accent (Star & Arrow) -->
                     <div
-                        class="relative mx-auto max-w-2xl text-center sm:max-w-3xl"
+                        class="relative mx-auto max-w-2xl text-center sm:max-w-3xl lg:max-w-4xl"
                     >
                         <!-- Decorative Orange Star Vector (Left Accent) -->
                         <div
-                            class="absolute -left-2 -top-2 text-[#FF5722] sm:-left-6 sm:-top-3"
+                            class="absolute -left-2 -top-2 text-[#FF5722] sm:-left-6 sm:-top-3 lg:-left-8 lg:-top-4"
                         >
                             <svg
-                                class="h-6 w-6 animate-pulse fill-current sm:h-8 sm:w-8"
+                                class="h-6 w-6 animate-pulse fill-current sm:h-8 sm:w-8 lg:h-9 lg:w-9"
                                 viewBox="0 0 24 24"
                             >
                                 <path
@@ -516,7 +518,7 @@ function resetZoom() {
                         </div>
 
                         <h1
-                            class="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-3xl lg:text-4xl"
+                            class="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-3xl lg:text-4xl xl:text-[2.75rem]"
                         >
                             Jelajahi Silsilah untuk<br />
                             Keluarga
@@ -528,10 +530,10 @@ function resetZoom() {
 
                         <!-- Hand-drawn Style Vector Arrow (Right Accent) -->
                         <div
-                            class="absolute -right-3 top-8 hidden text-[#FF5722] sm:-right-6 sm:top-10 sm:block"
+                            class="absolute -right-3 top-8 hidden text-[#FF5722] sm:-right-6 sm:top-10 sm:block lg:-right-8 lg:top-12"
                         >
                             <svg
-                                class="h-6 w-12 -rotate-12 fill-none stroke-current sm:h-7 sm:w-14"
+                                class="h-6 w-12 -rotate-12 fill-none stroke-current sm:h-7 sm:w-14 lg:h-8 lg:w-16"
                                 viewBox="0 0 70 30"
                                 stroke-width="2.5"
                                 stroke-linecap="round"
@@ -784,7 +786,9 @@ function resetZoom() {
         <!-- ============================================================== -->
         <!-- LOWER SECTIONS (HANYA MUNCUL KETIKA DI-SCROLL KE BAWAH)        -->
         <!-- ============================================================== -->
-        <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div
+            class="relative mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:max-w-[1680px] 2xl:px-10"
+        >
             <!-- ============================================================== -->
             <!-- SECTION 2: EDITORIAL INTRO ("Turn your Ideas into Reality")   -->
             <!-- ============================================================== -->
