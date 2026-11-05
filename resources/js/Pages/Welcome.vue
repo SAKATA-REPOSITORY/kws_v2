@@ -227,16 +227,66 @@ function toggleFaq(index: number) {
     openFaqIndex.value = openFaqIndex.value === index ? null : index;
 }
 
-function scrollToTree() {
-    document
-        .getElementById('pohon-keluarga')
-        ?.scrollIntoView({ behavior: 'smooth' });
+/**
+ * Custom smooth scroll animation with cubic easing.
+ * Creates a slow, cinematic gliding transition instead of an abrupt teleport.
+ */
+function smoothScrollToY(targetY: number, duration: number = 1500) {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    const startY = window.scrollY || window.pageYOffset;
+    const diff = targetY - startY;
+    if (Math.abs(diff) < 5) {
+        return;
+    }
+
+    let startTime: number | null = null;
+
+    // Luxurious cubic bezier easing for smooth cinematic acceleration & deceleration
+    function easeInOutCubic(t: number): number {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(timestamp: number) {
+        if (!startTime) {
+            startTime = timestamp;
+        }
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = easeInOutCubic(progress);
+
+        window.scrollTo(0, startY + diff * ease);
+
+        if (progress < 1) {
+            window.requestAnimationFrame(step);
+        }
+    }
+
+    window.requestAnimationFrame(step);
 }
 
-function scrollToFaq() {
-    document
-        .getElementById('faq-section')
-        ?.scrollIntoView({ behavior: 'smooth' });
+function scrollToTree(duration?: number | Event) {
+    const dur = typeof duration === 'number' ? duration : 1500;
+    const target = document.getElementById('pohon-keluarga');
+    if (target) {
+        const navbarOffset = 80;
+        const targetY =
+            target.getBoundingClientRect().top + window.scrollY - navbarOffset;
+        smoothScrollToY(targetY, dur);
+    }
+}
+
+function scrollToFaq(duration?: number | Event) {
+    const dur = typeof duration === 'number' ? duration : 1500;
+    const target = document.getElementById('faq-section');
+    if (target) {
+        const navbarOffset = 80;
+        const targetY =
+            target.getBoundingClientRect().top + window.scrollY - navbarOffset;
+        smoothScrollToY(targetY, dur);
+    }
 }
 
 function openMemberDetail(member: FamilyMember) {
@@ -523,9 +573,10 @@ function resetZoom() {
                     class="relative z-20 flex flex-col items-center justify-center pb-3 pt-1 text-center sm:pb-4"
                 >
                     <a
-                        href="#about-kws"
+                        href="#pohon-keluarga"
                         class="group inline-flex flex-col items-center gap-1.5 transition hover:opacity-95"
-                        aria-label="Scroll ke Konten Berikutnya"
+                        aria-label="Scroll ke Pohon Silsilah Keluarga"
+                        @click.prevent="scrollToTree(1500)"
                     >
                         <span
                             class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
