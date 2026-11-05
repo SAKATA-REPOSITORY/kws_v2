@@ -268,7 +268,7 @@ function resetZoom() {
     <Head title="KWS Silsilah Keluarga - Jelajahi Silsilah, Kenali Akar" />
 
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
-    <AppPreloader brand-text="KWS" color-scheme="brand" />
+    <AppPreloader brand-text="KWS" :min-duration="2400" />
 
     <!-- Global Floating & Sticky Capsule Navbar (Follows on Scroll & Reusable) -->
     <AppNavbar

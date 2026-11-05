@@ -3,36 +3,25 @@ import { onMounted, onUnmounted, ref } from 'vue';
 
 interface Props {
     /**
-     * Optional custom icon image URL.
-     * When user sends their custom icon file later, pass the URL here.
+     * Optional custom icon image URL if provided later by the user.
      */
     iconSrc?: string;
     /**
-     * Color theme for the preloader logo:
-     * 'brand' uses KWS signature orange & amber sunset gradient from landing page (default)
-     * 'cyan' uses the reference cyan/blue palette
-     */
-    colorScheme?: 'brand' | 'cyan';
-    /**
-     * Text displayed below the logo (default: 'KWS' - uppercase capslock)
+     * Brand text to display (default: 'KWS')
      */
     brandText?: string;
     /**
-     * Optional subtitle displayed below the brand text
-     */
-    subtitle?: string;
-    /**
-     * Minimum display time in milliseconds to prevent flashing (default: 850ms)
+     * Minimum display time in milliseconds.
+     * Default: 2400ms (2.4s) to allow letter-by-letter entrance animation
+     * to play smoothly while preparing background assets/video.
      */
     minDuration?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     iconSrc: '',
-    colorScheme: 'brand',
     brandText: 'KWS',
-    subtitle: 'Silsilah & Trah Sukopuro',
-    minDuration: 850,
+    minDuration: 2400,
 });
 
 const emit = defineEmits<{
@@ -41,10 +30,12 @@ const emit = defineEmits<{
 
 const isLeaving = ref(false);
 const isDestroyed = ref(false);
+const progressPercent = ref(0);
 
 const startTime = Date.now();
+let progressTimer: number | null = null;
 
-function finishLoading() {
+function triggerFinish() {
     if (isLeaving.value || isDestroyed.value) {
         return;
     }
@@ -53,30 +44,53 @@ function finishLoading() {
     const remainingTime = Math.max(0, props.minDuration - elapsed);
 
     setTimeout(() => {
-        isLeaving.value = true;
-        // Wait for exit transition (600ms) before unmounting completely
+        progressPercent.value = 100;
+        if (progressTimer) {
+            clearInterval(progressTimer);
+        }
+
+        // Brief delay at 100% completion before smooth fade-out
         setTimeout(() => {
-            isDestroyed.value = true;
-            document.body.style.overflow = '';
-            emit('finished');
-        }, 600);
+            isLeaving.value = true;
+            // 700ms smooth fade transition before unmounting
+            setTimeout(() => {
+                isDestroyed.value = true;
+                document.body.style.overflow = '';
+                emit('finished');
+            }, 700);
+        }, 220);
     }, remainingTime);
 }
 
 onMounted(() => {
-    // Lock scroll while preloader is active
+    // Lock scroll during preloader
     document.body.style.overflow = 'hidden';
 
+    // Progress bar incremental tracker
+    const intervalTime = 30;
+    const step = 100 / (props.minDuration / intervalTime);
+    progressTimer = window.setInterval(() => {
+        if (progressPercent.value < 96) {
+            progressPercent.value = Math.min(
+                96,
+                Math.round(progressPercent.value + step),
+            );
+        }
+    }, intervalTime);
+
     if (document.readyState === 'complete') {
-        finishLoading();
+        triggerFinish();
     } else {
-        window.addEventListener('load', finishLoading, { once: true });
-        // Fallback max wait 2.5s in case external assets or slow networks hang
-        setTimeout(finishLoading, 2500);
+        window.addEventListener('load', triggerFinish, { once: true });
+        // Fallback max wait 3.5s in case external video assets or slow networks hang
+        setTimeout(triggerFinish, 3500);
     }
 });
 
 onUnmounted(() => {
+    if (progressTimer) {
+        clearInterval(progressTimer);
+    }
     document.body.style.overflow = '';
 });
 </script>
@@ -84,7 +98,7 @@ onUnmounted(() => {
 <template>
     <div
         v-if="!isDestroyed"
-        class="duration-600 fixed inset-0 z-[9999] flex select-none flex-col items-center justify-between bg-[#06080e] px-6 py-12 transition-all ease-out sm:py-16"
+        class="fixed inset-0 z-[9999] flex select-none flex-col items-center justify-between bg-[#04060d] px-6 py-12 transition-all duration-700 ease-out sm:py-16"
         :class="[
             isLeaving
                 ? 'pointer-events-none scale-105 opacity-0'
@@ -93,24 +107,15 @@ onUnmounted(() => {
         aria-label="Memuat KWS Silsilah"
         role="status"
     >
-        <!-- Top Spacer (with subtle brand pill) -->
-        <div class="flex h-8 w-full items-center justify-center">
-            <span
-                class="inline-flex items-center gap-2 rounded-full border border-white/5 bg-white/[0.03] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 backdrop-blur-md"
-            >
-                <span
-                    class="h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722]"
-                ></span>
-                KWS Official Portal
-            </span>
-        </div>
+        <!-- Top Clearance Spacer -->
+        <div class="h-8 w-full"></div>
 
-        <!-- Center: Animated Brand Icon & Capslock KWS Typography -->
+        <!-- Center: Pure KWS Branding with Sequential Staggered Letter Entrance -->
         <div class="flex flex-col items-center justify-center text-center">
-            <!-- Custom Image Icon if provided by user -->
+            <!-- Custom Image Icon if provided later by user -->
             <div
                 v-if="iconSrc"
-                class="relative mb-6 flex h-28 w-28 items-center justify-center transition-transform duration-500 hover:scale-105"
+                class="relative mb-6 flex h-24 w-24 items-center justify-center transition-transform duration-500 hover:scale-105"
             >
                 <div
                     class="absolute inset-0 animate-pulse rounded-full bg-[#FF5722]/30 blur-2xl"
@@ -122,189 +127,48 @@ onUnmounted(() => {
                 />
             </div>
 
-            <!-- Layered Geometric Icon with KWS Landing Page Sunset Gradient -->
-            <div v-else class="relative mb-8 flex items-center justify-center">
-                <!-- Warm Amber & Orange Ambient Glow -->
+            <!-- Main KWS Typography (Only KWS, Animated Per Letter on Entrance) -->
+            <div class="relative flex items-center justify-center">
+                <!-- Warm Sunset Glow radiating behind the letters -->
                 <div
-                    class="absolute -inset-8 rounded-full opacity-70 blur-3xl"
-                    :class="
-                        colorScheme === 'brand'
-                            ? 'animate-pulse bg-gradient-to-r from-[#FF5722]/40 via-amber-500/35 to-[#E11D48]/35'
-                            : 'animate-pulse bg-gradient-to-r from-cyan-400/35 via-blue-500/30 to-indigo-600/35'
-                    "
-                    style="animation-duration: 3s"
+                    class="absolute -inset-10 animate-pulse rounded-full bg-gradient-to-r from-[#FF5722]/40 via-amber-500/30 to-[#E11D48]/30 opacity-80 blur-3xl"
+                    style="animation-duration: 2.5s"
                 ></div>
 
-                <!-- 3 Overlapping Rounded Hexagons with Organic Floating Waves -->
-                <svg
-                    class="icon-floating h-22 sm:h-26 relative w-48 sm:w-56"
-                    viewBox="0 0 200 90"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                >
-                    <defs>
-                        <!-- KWS Signature Sunset Orange Palette (Matches Landing Page) -->
-                        <linearGradient
-                            id="kwsSunset1"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#FFA040" />
-                            <stop offset="45%" stop-color="#FF6B2B" />
-                            <stop offset="100%" stop-color="#FF5722" />
-                        </linearGradient>
-
-                        <linearGradient
-                            id="kwsSunset2"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#FF5722" />
-                            <stop offset="60%" stop-color="#EA580C" />
-                            <stop offset="100%" stop-color="#C2410C" />
-                        </linearGradient>
-
-                        <linearGradient
-                            id="kwsSunset3"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#C2410C" />
-                            <stop offset="60%" stop-color="#9A3412" />
-                            <stop offset="100%" stop-color="#691605" />
-                        </linearGradient>
-
-                        <!-- Cyan/Blue Alternative Palette -->
-                        <linearGradient
-                            id="kwsCyan1"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#00E5FF" />
-                            <stop offset="100%" stop-color="#00B8F5" />
-                        </linearGradient>
-                        <linearGradient
-                            id="kwsCyan2"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#0091FF" />
-                            <stop offset="100%" stop-color="#0066FF" />
-                        </linearGradient>
-                        <linearGradient
-                            id="kwsCyan3"
-                            x1="0%"
-                            y1="0%"
-                            x2="100%"
-                            y2="100%"
-                        >
-                            <stop offset="0%" stop-color="#0047D4" />
-                            <stop offset="100%" stop-color="#002275" />
-                        </linearGradient>
-
-                        <!-- Soft Drop Shadow with Warm Glow -->
-                        <filter
-                            id="hexShadow"
-                            x="-20%"
-                            y="-20%"
-                            width="140%"
-                            height="140%"
-                        >
-                            <feDropShadow
-                                dx="1"
-                                dy="5"
-                                stdDeviation="4"
-                                flood-color="#000000"
-                                flood-opacity="0.5"
-                            />
-                        </filter>
-                    </defs>
-
-                    <!-- Hexagon 1 (Left - Bright Coral / Amber Layer) -->
-                    <path
-                        class="shape-wave-1"
-                        d="M32 15 C36 10, 44 10, 48 15 L74 38 C78 41, 78 49, 74 52 L48 75 C44 80, 36 80, 32 75 L6 52 C2 49, 2 41, 6 38 Z"
-                        :fill="
-                            colorScheme === 'brand'
-                                ? 'url(#kwsSunset1)'
-                                : 'url(#kwsCyan1)'
-                        "
-                        filter="url(#hexShadow)"
-                    />
-
-                    <!-- Hexagon 2 (Middle - Signature KWS Deep Orange Layer) -->
-                    <path
-                        class="shape-wave-2"
-                        d="M92 15 C96 10, 104 10, 108 15 L134 38 C138 41, 138 49, 134 52 L108 75 C104 80, 96 80, 92 75 L66 52 C62 49, 62 41, 66 38 Z"
-                        :fill="
-                            colorScheme === 'brand'
-                                ? 'url(#kwsSunset2)'
-                                : 'url(#kwsCyan2)'
-                        "
-                        filter="url(#hexShadow)"
-                    />
-
-                    <!-- Hexagon 3 (Right - Terracotta / Deep Sunset Layer) -->
-                    <path
-                        class="shape-wave-3"
-                        d="M152 15 C156 10, 164 10, 168 15 L194 38 C198 41, 198 49, 194 52 L168 75 C164 80, 156 80, 152 75 L126 52 C122 49, 122 41, 126 38 Z"
-                        :fill="
-                            colorScheme === 'brand'
-                                ? 'url(#kwsSunset3)'
-                                : 'url(#kwsCyan3)'
-                        "
-                        filter="url(#hexShadow)"
-                    />
-                </svg>
-            </div>
-
-            <!-- Brand Typography: 'KWS' (CAPSLOCK + Shimmering Gradient Animation) -->
-            <div class="relative space-y-2">
-                <!-- Warm Subtle Aura behind KWS text -->
+                <!-- Animated Container for KWS with subtle floating after entry -->
                 <div
-                    class="absolute -inset-4 animate-pulse rounded-full bg-[#FF5722]/15 blur-xl"
-                ></div>
-
-                <h1
-                    class="kws-shimmer-text relative font-sans text-5xl font-black uppercase tracking-[0.28em] sm:text-6xl"
-                    style="
-                        font-family:
-                            system-ui,
-                            -apple-system,
-                            BlinkMacSystemFont,
-                            'Segoe UI',
-                            Roboto,
-                            sans-serif;
-                    "
+                    class="kws-container relative flex items-center justify-center"
                 >
-                    {{ brandText }}
-                </h1>
+                    <!-- Letter K (Enters 1st at 0.15s) -->
+                    <span
+                        class="letter-anim letter-k kws-letter inline-block font-sans text-6xl font-black uppercase tracking-[0.25em] text-white drop-shadow-[0_10px_35px_rgba(255,87,34,0.4)] sm:text-7xl md:text-8xl lg:text-9xl"
+                    >
+                        K
+                    </span>
 
-                <p
-                    v-if="subtitle"
-                    class="relative text-xs font-semibold uppercase tracking-[0.28em] text-zinc-400 drop-shadow"
-                >
-                    {{ subtitle }}
-                </p>
+                    <!-- Letter W (Enters 2nd at 0.45s) -->
+                    <span
+                        class="letter-anim letter-w kws-letter inline-block font-sans text-6xl font-black uppercase tracking-[0.25em] text-white drop-shadow-[0_10px_35px_rgba(255,87,34,0.4)] sm:text-7xl md:text-8xl lg:text-9xl"
+                    >
+                        W
+                    </span>
+
+                    <!-- Letter S (Enters 3rd at 0.75s) -->
+                    <span
+                        class="letter-anim letter-s kws-letter inline-block font-sans text-6xl font-black uppercase tracking-[0.25em] text-white drop-shadow-[0_10px_35px_rgba(255,87,34,0.4)] sm:text-7xl md:text-8xl lg:text-9xl"
+                    >
+                        S
+                    </span>
+                </div>
             </div>
         </div>
 
-        <!-- Bottom: Radial Dot Spinner & 'L O A D I N G' (Themed with Warm Glow) -->
-        <div class="flex flex-col items-center justify-center gap-3.5 pb-4">
+        <!-- Bottom: Radial Dot Spinner, LOADING Text & Smooth Minimalist Progress Line -->
+        <div class="flex flex-col items-center justify-center gap-3 pb-4">
             <!-- Native iOS-Style 12-Dot Radial Spinner in KWS Sunset Orange -->
             <div class="relative flex h-6 w-6 items-center justify-center">
                 <svg
-                    class="h-5 w-5 animate-spin text-[#FF5722] drop-shadow-[0_0_8px_rgba(255,87,34,0.6)]"
+                    class="h-5 w-5 animate-spin text-[#FF5722] drop-shadow-[0_0_10px_rgba(255,87,34,0.7)]"
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -400,72 +264,95 @@ onUnmounted(() => {
 
             <!-- LOADING text with wide letter-spacing -->
             <span
-                class="animate-pulse text-[10px] font-bold uppercase tracking-[0.4em] text-zinc-400"
+                class="animate-pulse text-[10px] font-bold uppercase tracking-[0.42em] text-zinc-400"
             >
                 L O A D I N G
             </span>
+
+            <!-- Minimalist Slim Progress Bar (Shows Preparation of Page Assets) -->
+            <div
+                class="mt-1 h-0.5 w-28 overflow-hidden rounded-full bg-white/10 sm:w-36"
+            >
+                <div
+                    class="h-full rounded-full bg-gradient-to-r from-[#FF5722] to-amber-400 transition-all duration-150 ease-out"
+                    :style="{ width: `${progressPercent}%` }"
+                ></div>
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-/* Icon Floating & Breathing Animation */
-.icon-floating {
-    animation: iconFloat 3.2s ease-in-out infinite;
-    transform-origin: center;
+/* Sequential Staggered Letter Entrance Animation */
+.letter-anim {
+    opacity: 0;
+    transform: translateY(35px) scale(0.85);
+    filter: blur(8px);
+    animation: letterEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes iconFloat {
-    0%,
-    100% {
-        transform: translateY(0px) scale(1);
-    }
-    50% {
-        transform: translateY(-5px) scale(1.02);
-    }
+.letter-k {
+    animation-delay: 0.15s;
 }
 
-/* Staggered Organic Wave for the 3 Layered Shapes */
-.shape-wave-1 {
-    animation: shapeWave 3s ease-in-out infinite;
-}
-.shape-wave-2 {
-    animation: shapeWave 3s ease-in-out 0.25s infinite;
-}
-.shape-wave-3 {
-    animation: shapeWave 3s ease-in-out 0.5s infinite;
+.letter-w {
+    animation-delay: 0.45s;
 }
 
-@keyframes shapeWave {
-    0%,
-    100% {
-        opacity: 0.95;
+.letter-s {
+    animation-delay: 0.75s;
+}
+
+@keyframes letterEntrance {
+    0% {
+        opacity: 0;
+        transform: translateY(35px) scale(0.85);
+        filter: blur(8px);
     }
-    50% {
+    60% {
         opacity: 1;
-        filter: drop-shadow(0 0 8px rgba(255, 87, 34, 0.45));
+        transform: translateY(-5px) scale(1.05);
+        filter: blur(0px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
     }
 }
 
-/* Shimmering Gradient Text Animation for KWS */
-.kws-shimmer-text {
+/* Subtle Breathing Motion for KWS Container After Letters Have Entered */
+.kws-container {
+    animation: containerFloat 3.2s ease-in-out infinite 1.2s;
+}
+
+@keyframes containerFloat {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+/* Continuous Shimmer Light Sweep on the Letters */
+.kws-letter {
     background: linear-gradient(
-        90deg,
+        105deg,
         #ffffff 0%,
-        #ffe0d3 20%,
-        #ff7a33 40%,
-        #ffffff 60%,
-        #ffe0d3 80%,
+        #ffe2d6 25%,
+        #ff7a33 50%,
+        #ffe2d6 75%,
         #ffffff 100%
     );
     background-size: 250% 100%;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    animation: shimmerSweep 3.5s ease-in-out infinite;
-    display: inline-block;
+    animation: letterShimmer 3.5s ease-in-out infinite 1.2s;
 }
 
-@keyframes shimmerSweep {
+@keyframes letterShimmer {
     0% {
         background-position: 100% 0;
     }
