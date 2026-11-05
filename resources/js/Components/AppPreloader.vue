@@ -489,6 +489,7 @@ onUnmounted(() => {
     );
     background-size: 250% 100%;
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 4px 18px rgba(255, 87, 34, 0.45));
     animation: charShimmer 3.8s ease-in-out infinite 0.9s;
