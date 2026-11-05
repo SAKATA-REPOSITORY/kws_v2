@@ -11,7 +11,9 @@ import {
     Mail,
     MapPin,
     MessageCircle,
+    Pause,
     Phone,
+    Play,
     RotateCcw,
     Search,
     Star,
@@ -119,6 +121,25 @@ function stopSlider() {
     if (sliderInterval) {
         clearInterval(sliderInterval);
         sliderInterval = null;
+    }
+}
+
+// ==========================================
+// BACKGROUND VIDEO CONTROLS
+// ==========================================
+const heroVideoRef = ref<HTMLVideoElement | null>(null);
+const isVideoPlaying = ref(true);
+
+function toggleVideoPlayback() {
+    if (!heroVideoRef.value) {
+        return;
+    }
+    if (heroVideoRef.value.paused) {
+        heroVideoRef.value.play();
+        isVideoPlaying.value = true;
+    } else {
+        heroVideoRef.value.pause();
+        isVideoPlaying.value = false;
     }
 }
 
@@ -371,31 +392,62 @@ onUnmounted(() => {
             class="relative mx-auto w-full max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6 lg:px-8 2xl:max-w-[1720px] 2xl:px-12 2xl:pt-8 3xl:max-w-[2120px] 3xl:px-16 3xl:pt-10 4xl:max-w-[2450px] 4xl:px-20"
         >
             <!-- ============================================================== -->
-            <!-- HERO CONTAINER CARD (Light Background with Graph Grid Pattern) -->
+            <!-- HERO CONTAINER CARD (Fixed Video Background with Shadow Scrim) -->
             <!-- ============================================================== -->
             <div
-                class="relative overflow-hidden rounded-[2.5rem] bg-white text-zinc-900 shadow-2xl transition-all sm:rounded-[3rem] 2xl:rounded-[3.5rem] 3xl:rounded-[4rem]"
-                style="
-                    background-image:
-                        linear-gradient(
-                            to right,
-                            rgba(0, 0, 0, 0.04) 1px,
-                            transparent 1px
-                        ),
-                        linear-gradient(
-                            to bottom,
-                            rgba(0, 0, 0, 0.04) 1px,
-                            transparent 1px
-                        );
-                    background-size: 36px 36px;
-                "
+                class="relative overflow-hidden rounded-[2.5rem] bg-zinc-950 text-white shadow-2xl transition-all sm:rounded-[3rem] 2xl:rounded-[3.5rem] 3xl:rounded-[4rem]"
             >
+                <!-- Background Looping Video (Fixed Cover with Shadow & Scrim) -->
+                <video
+                    ref="heroVideoRef"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                >
+                    <source src="/videos/hero-bg.mp4" type="video/mp4" />
+                    <source
+                        src="https://www.w3schools.com/howto/rain.mp4"
+                        type="video/mp4"
+                    />
+                </video>
+
+                <!-- Deep Gradient Shadow Scrim (Ensures text is 100% crystal-clear and readable) -->
+                <div
+                    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/80"
+                ></div>
+
+                <!-- Radial Vignette Shadow for Cinematic Focus -->
+                <div
+                    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.2)_0%,_rgba(0,0,0,0.85)_100%)]"
+                ></div>
+
+                <!-- Subtle Grid Texture for Genealogy Architectural Texture -->
+                <div
+                    class="pointer-events-none absolute inset-0 opacity-10"
+                    style="
+                        background-image:
+                            linear-gradient(
+                                to right,
+                                rgba(255, 255, 255, 0.2) 1px,
+                                transparent 1px
+                            ),
+                            linear-gradient(
+                                to bottom,
+                                rgba(255, 255, 255, 0.2) 1px,
+                                transparent 1px
+                            );
+                        background-size: 36px 36px;
+                    "
+                ></div>
+
                 <!-- TOP EMBEDDED NAVIGATION BAR (Capsule Pill Style) -->
                 <div
-                    class="px-4 pt-4 sm:px-8 sm:pt-6 2xl:px-12 2xl:pt-8 3xl:px-16 3xl:pt-10"
+                    class="relative z-20 px-4 pt-4 sm:px-8 sm:pt-6 2xl:px-12 2xl:pt-8 3xl:px-16 3xl:pt-10"
                 >
                     <nav
-                        class="mx-auto flex max-w-4xl items-center justify-between rounded-full bg-zinc-900/90 px-4 py-2 text-white shadow-lg backdrop-blur-md sm:px-6 sm:py-2.5 2xl:max-w-5xl 2xl:px-8 2xl:py-3.5 3xl:max-w-6xl 3xl:px-10 3xl:py-4 4xl:max-w-7xl"
+                        class="mx-auto flex max-w-4xl items-center justify-between rounded-full border border-white/15 bg-zinc-950/80 px-4 py-2 text-white shadow-2xl backdrop-blur-md sm:px-6 sm:py-2.5 2xl:max-w-5xl 2xl:px-8 2xl:py-3.5 3xl:max-w-6xl 3xl:px-10 3xl:py-4 4xl:max-w-7xl"
                     >
                         <!-- Brand Logo on the Far Left -->
                         <a
@@ -445,7 +497,7 @@ onUnmounted(() => {
                             <Link
                                 v-if="canLogin && $page.props.auth?.user"
                                 :href="route('dashboard')"
-                                class="hidden rounded-full bg-[#FF5722] px-3.5 py-1 text-xs font-bold text-white transition hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-1.5 sm:text-sm 2xl:px-6 2xl:py-2 2xl:text-base 3xl:px-7 3xl:py-2.5 3xl:text-lg"
+                                class="hidden rounded-full bg-[#FF5722] px-3.5 py-1 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-1.5 sm:text-sm 2xl:px-6 2xl:py-2 2xl:text-base 3xl:px-7 3xl:py-2.5 3xl:text-lg"
                             >
                                 Dashboard
                             </Link>
@@ -462,7 +514,7 @@ onUnmounted(() => {
 
                 <!-- HERO MAIN CONTENT -->
                 <div
-                    class="3xl:pt-18 relative px-6 pb-12 pt-8 sm:px-10 sm:pb-16 sm:pt-10 lg:px-14 lg:pb-20 2xl:px-20 2xl:pb-28 2xl:pt-14 3xl:px-28 3xl:pb-32 4xl:px-36 4xl:pb-36 4xl:pt-20"
+                    class="3xl:pt-18 relative z-10 px-6 pb-12 pt-8 sm:px-10 sm:pb-16 sm:pt-10 lg:px-14 lg:pb-20 2xl:px-20 2xl:pb-28 2xl:pt-14 3xl:px-28 3xl:pb-32 4xl:px-36 4xl:pb-36 4xl:pt-20"
                 >
                     <!-- Top Headline Title Area with Editorial Styling -->
                     <div
@@ -483,12 +535,12 @@ onUnmounted(() => {
                         </div>
 
                         <h1
-                            class="text-3xl font-extrabold leading-[1.12] tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl 2xl:text-7xl 3xl:text-8xl 4xl:text-[6.5rem]"
+                            class="text-3xl font-extrabold leading-[1.12] tracking-tight text-white drop-shadow-md sm:text-5xl lg:text-6xl 2xl:text-7xl 3xl:text-8xl 4xl:text-[6.5rem]"
                         >
                             Jelajahi Silsilah untuk<br />
                             Keluarga
                             <span
-                                class="text-[#FF5722] underline decoration-[#FF5722]/30 decoration-wavy"
+                                class="text-[#FF5722] underline decoration-[#FF5722]/50 decoration-wavy"
                                 >KITA!</span
                             >
                         </h1>
@@ -509,14 +561,14 @@ onUnmounted(() => {
                         </div>
                     </div>
 
-                    <!-- 3-COLUMN HERO GRID (Left text, Center Auto-Slider, Right metric) -->
+                    <!-- 3-COLUMN HERO GRID (Left text, Center Glassmorphic Card, Right metric) -->
                     <div
                         class="mt-8 grid items-center gap-8 lg:grid-cols-12 lg:gap-8 2xl:mt-12 2xl:gap-12 3xl:mt-16 3xl:gap-16 4xl:gap-20"
                     >
                         <!-- Left Column: Description & Search Trigger -->
                         <div class="text-center lg:col-span-3 lg:text-left">
                             <p
-                                class="text-xs font-normal leading-relaxed text-zinc-600 sm:text-sm 2xl:text-base 3xl:text-xl 4xl:text-2xl"
+                                class="text-xs font-normal leading-relaxed text-zinc-200 drop-shadow sm:text-sm 2xl:text-base 3xl:text-xl 4xl:text-2xl"
                             >
                                 Dokumentasi digital garis keturunan keluarga
                                 besar Sukopuro. Menghubungkan setiap cabang,
@@ -534,13 +586,13 @@ onUnmounted(() => {
                                         v-model="searchQuery"
                                         type="text"
                                         placeholder="Cari nama keluarga..."
-                                        class="3xl:py-4.5 w-full rounded-full border border-zinc-300 bg-white/90 py-2 pl-9 pr-8 text-xs text-zinc-800 placeholder-zinc-400 shadow-sm transition focus:border-[#FF5722] focus:outline-none focus:ring-2 focus:ring-[#FF5722]/20 2xl:py-3.5 2xl:pl-12 2xl:pr-10 2xl:text-sm 3xl:pl-14 3xl:pr-12 3xl:text-lg"
+                                        class="3xl:py-4.5 w-full rounded-full border border-white/20 bg-zinc-900/80 py-2 pl-9 pr-8 text-xs text-white placeholder-zinc-400 shadow-md backdrop-blur-md transition focus:border-[#FF5722] focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 2xl:py-3.5 2xl:pl-12 2xl:pr-10 2xl:text-sm 3xl:pl-14 3xl:pr-12 3xl:text-lg"
                                         @focus="isSearchOpen = true"
                                     />
                                     <button
                                         v-if="searchQuery"
                                         type="button"
-                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 2xl:right-4 3xl:right-5"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white 2xl:right-4 3xl:right-5"
                                         @click="searchQuery = ''"
                                     >
                                         <X
@@ -552,7 +604,7 @@ onUnmounted(() => {
                                 <!-- Search Dropdown Results -->
                                 <div
                                     v-if="isSearchOpen && searchQuery.trim()"
-                                    class="absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-2 text-left shadow-2xl 2xl:max-h-80 2xl:p-3"
+                                    class="absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-900/95 p-2 text-left shadow-2xl backdrop-blur-xl 2xl:max-h-80 2xl:p-3"
                                 >
                                     <div
                                         class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400 2xl:text-xs 3xl:text-sm"
@@ -561,7 +613,7 @@ onUnmounted(() => {
                                     </div>
                                     <div
                                         v-if="searchResults.length === 0"
-                                        class="px-3 py-3 text-center text-xs text-zinc-500 2xl:text-sm 3xl:text-base"
+                                        class="px-3 py-3 text-center text-xs text-zinc-400 2xl:text-sm 3xl:text-base"
                                     >
                                         Nama "{{ searchQuery }}" tidak ditemukan
                                     </div>
@@ -569,7 +621,7 @@ onUnmounted(() => {
                                         <li
                                             v-for="res in searchResults"
                                             :key="res.id"
-                                            class="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition hover:bg-orange-50 2xl:px-4 2xl:py-2.5 2xl:text-sm 3xl:text-base"
+                                            class="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs transition hover:bg-zinc-800 2xl:px-4 2xl:py-2.5 2xl:text-sm 3xl:text-base"
                                             @click="
                                                 openMemberDetail(res);
                                                 isSearchOpen = false;
@@ -577,18 +629,18 @@ onUnmounted(() => {
                                         >
                                             <div>
                                                 <div
-                                                    class="font-bold text-zinc-900"
+                                                    class="font-bold text-white"
                                                 >
                                                     {{ res.name }}
                                                 </div>
                                                 <div
-                                                    class="text-[10px] text-zinc-500 2xl:text-xs 3xl:text-sm"
+                                                    class="text-[10px] text-zinc-400 2xl:text-xs 3xl:text-sm"
                                                 >
                                                     {{ res.alias }}
                                                 </div>
                                             </div>
                                             <span
-                                                class="rounded-full bg-orange-100 px-2 py-0.5 text-[9px] font-bold text-[#EA580C] 2xl:text-xs 3xl:text-sm"
+                                                class="rounded-full bg-orange-500/20 px-2 py-0.5 text-[9px] font-bold text-orange-400 2xl:text-xs 3xl:text-sm"
                                             >
                                                 Gen {{ res.generation }}
                                             </span>
@@ -599,7 +651,7 @@ onUnmounted(() => {
 
                             <button
                                 type="button"
-                                class="3xl:py-4.5 mt-4 inline-flex items-center gap-1.5 rounded-full border border-zinc-900/80 bg-zinc-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-zinc-800 2xl:mt-6 2xl:px-7 2xl:py-3.5 2xl:text-sm 3xl:mt-8 3xl:px-9 3xl:text-lg"
+                                class="3xl:py-4.5 mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/20 2xl:mt-6 2xl:px-7 2xl:py-3.5 2xl:text-sm 3xl:mt-8 3xl:px-9 3xl:text-lg"
                                 @click="scrollToTree"
                             >
                                 <span>Buka Silsilah Lengkap</span>
@@ -609,127 +661,151 @@ onUnmounted(() => {
                             </button>
                         </div>
 
-                        <!-- Center Column: THE AUTO-IMAGE SLIDER (Reference Pedestal Cutout) -->
+                        <!-- Center Column: GLASSMORPHIC GENERATION SHOWCASE & CONTROLS -->
                         <div
                             class="flex flex-col items-center justify-center lg:col-span-6"
                             @mouseenter="isSliderHovered = true"
                             @mouseleave="isSliderHovered = false"
                         >
-                            <!-- Radial Pedestal Background & Image Frame -->
-                            <div class="relative flex flex-col items-center">
-                                <!-- Pedestal Arch Halo Background -->
+                            <!-- Glassmorphic Generation Card -->
+                            <div
+                                class="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/20 bg-zinc-950/60 p-5 shadow-2xl backdrop-blur-xl transition hover:border-[#FF5722]/60 2xl:max-w-lg 2xl:p-7 3xl:max-w-xl 3xl:p-8"
+                            >
+                                <!-- Ambient Card Glow -->
                                 <div
-                                    class="sm:h-84 sm:w-84 relative flex h-72 w-72 items-center justify-center rounded-full bg-gradient-to-b from-zinc-200/90 to-zinc-100/30 p-2 shadow-inner md:h-96 md:w-96 2xl:h-[500px] 2xl:w-[500px] 3xl:h-[600px] 3xl:w-[600px] 4xl:h-[680px] 4xl:w-[680px]"
+                                    class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FF5722]/20 blur-2xl"
+                                ></div>
+
+                                <div
+                                    class="relative flex flex-col items-center text-center"
                                 >
-                                    <!-- Inner Slide Card with Cutout Arch -->
-                                    <div
-                                        class="relative h-full w-full overflow-hidden rounded-full shadow-2xl"
-                                    >
+                                    <!-- Slide Items with Smooth Transitions -->
+                                    <div class="w-full">
                                         <div
                                             v-for="(slide, index) in slides"
                                             :key="slide.id"
-                                            class="absolute inset-0 transition-all duration-700 ease-in-out"
-                                            :class="{
-                                                'z-10 scale-100 opacity-100':
-                                                    currentSlide === index,
-                                                'pointer-events-none z-0 scale-95 opacity-0':
-                                                    currentSlide !== index,
-                                            }"
+                                            v-show="currentSlide === index"
+                                            class="flex flex-col items-center transition-all duration-500"
                                         >
-                                            <img
-                                                :src="slide.image"
-                                                :alt="slide.title"
-                                                class="saturate-105 h-full w-full object-cover object-center filter"
-                                            />
-                                            <!-- Subtle vignette overlay -->
-                                            <div
-                                                class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
-                                            ></div>
-
-                                            <!-- Bottom Text inside slide -->
-                                            <div
-                                                class="absolute inset-x-0 bottom-4 px-6 text-center text-white 2xl:bottom-8 2xl:px-8 3xl:bottom-12 3xl:px-12"
-                                            >
+                                            <!-- Patriarch/Branch Avatar with Glowing Ring -->
+                                            <div class="relative">
+                                                <img
+                                                    :src="slide.image"
+                                                    :alt="slide.title"
+                                                    class="h-20 w-20 rounded-full object-cover object-center shadow-xl ring-2 ring-[#FF5722] 2xl:h-24 2xl:w-24 3xl:h-28 3xl:w-28"
+                                                />
                                                 <span
-                                                    class="inline-block rounded-full bg-[#FF5722] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-md 2xl:px-4 2xl:py-1 2xl:text-xs 3xl:px-5 3xl:py-1.5 3xl:text-sm"
+                                                    class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FF5722] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-md 2xl:text-[10px]"
                                                 >
                                                     {{ slide.generationBadge }}
                                                 </span>
-                                                <h3
-                                                    class="mt-1 text-base font-bold text-white drop-shadow sm:text-lg 2xl:mt-2 2xl:text-2xl 3xl:mt-3 3xl:text-3xl"
-                                                >
-                                                    {{ slide.title }}
-                                                </h3>
-                                                <p
-                                                    class="line-clamp-1 text-[11px] text-zinc-300 drop-shadow 2xl:text-sm 3xl:text-base"
-                                                >
-                                                    {{ slide.subtitle }}
-                                                </p>
                                             </div>
+
+                                            <h3
+                                                class="mt-4 text-base font-extrabold text-white drop-shadow sm:text-lg 2xl:text-2xl 3xl:text-3xl"
+                                            >
+                                                {{ slide.title }}
+                                            </h3>
+                                            <div
+                                                class="mt-0.5 text-xs font-semibold text-orange-300 drop-shadow 2xl:text-sm"
+                                            >
+                                                {{ slide.subtitle }}
+                                            </div>
+                                            <p
+                                                class="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-300 drop-shadow 2xl:text-sm"
+                                            >
+                                                {{ slide.caption }}
+                                            </p>
                                         </div>
                                     </div>
 
-                                    <!-- Prev / Next Manual Nav Buttons -->
-                                    <button
-                                        type="button"
-                                        aria-label="Previous Slide"
-                                        class="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-md transition hover:bg-white active:scale-95 2xl:left-4 2xl:h-12 2xl:w-12 3xl:left-6 3xl:h-14 3xl:w-14"
-                                        @click="prevSlide"
+                                    <!-- Slider Controls: Prev/Next & Dots -->
+                                    <div
+                                        class="mt-4 flex w-full items-center justify-between border-t border-white/10 pt-3"
                                     >
-                                        <ChevronLeft
-                                            class="h-4 w-4 2xl:h-6 2xl:w-6 3xl:h-7 3xl:w-7"
-                                        />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        aria-label="Next Slide"
-                                        class="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-md transition hover:bg-white active:scale-95 2xl:right-4 2xl:h-12 2xl:w-12 3xl:right-6 3xl:h-14 3xl:w-14"
-                                        @click="nextSlide"
-                                    >
-                                        <ChevronRight
-                                            class="h-4 w-4 2xl:h-6 2xl:w-6 3xl:h-7 3xl:w-7"
-                                        />
-                                    </button>
-                                </div>
+                                        <button
+                                            type="button"
+                                            aria-label="Previous Slide"
+                                            class="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/20 active:scale-95 2xl:h-9 2xl:w-9"
+                                            @click="prevSlide"
+                                        >
+                                            <ChevronLeft class="h-4 w-4" />
+                                        </button>
 
-                                <!-- Floating Action Pill Buttons (Matching Reference Design: Hire Now / Get Enquiry) -->
-                                <div
-                                    class="relative z-20 -mt-6 flex items-center gap-2 rounded-full border border-zinc-200/80 bg-white/95 p-1.5 shadow-xl backdrop-blur-md 2xl:-mt-8 2xl:gap-3 2xl:p-2 3xl:-mt-10 3xl:gap-4 3xl:p-2.5"
-                                >
-                                    <button
-                                        type="button"
-                                        class="rounded-full bg-[#FF5722] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#EA580C] active:scale-95 2xl:px-8 2xl:py-3.5 2xl:text-sm 3xl:px-10 3xl:py-4 3xl:text-base 4xl:px-12 4xl:py-5 4xl:text-lg"
-                                        @click="scrollToTree"
-                                    >
-                                        Lihat Pohon Silsilah
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-zinc-800 active:scale-95 2xl:px-8 2xl:py-3.5 2xl:text-sm 3xl:px-10 3xl:py-4 3xl:text-base 4xl:px-12 4xl:py-5 4xl:text-lg"
-                                        @click="scrollToFaq"
-                                    >
-                                        Tanya Admin
-                                    </button>
-                                </div>
+                                        <div
+                                            class="flex items-center gap-1.5 2xl:gap-2"
+                                        >
+                                            <button
+                                                v-for="(slide, index) in slides"
+                                                :key="slide.id"
+                                                type="button"
+                                                :aria-label="`Slide ${index + 1}`"
+                                                class="h-1.5 rounded-full transition-all 2xl:h-2"
+                                                :class="
+                                                    currentSlide === index
+                                                        ? 'w-5 bg-[#FF5722] 2xl:w-8'
+                                                        : 'w-1.5 bg-white/30 hover:bg-white/50 2xl:w-2'
+                                                "
+                                                @click="goToSlide(index)"
+                                            ></button>
+                                        </div>
 
-                                <!-- Slider Pagination Dots -->
-                                <div
-                                    class="mt-4 flex items-center gap-2 2xl:mt-6 2xl:gap-3 3xl:mt-8 3xl:gap-4"
-                                >
-                                    <button
-                                        v-for="(slide, index) in slides"
-                                        :key="slide.id"
-                                        type="button"
-                                        :aria-label="`Slide ${index + 1}`"
-                                        class="h-2 rounded-full transition-all 2xl:h-2.5 3xl:h-3"
-                                        :class="
-                                            currentSlide === index
-                                                ? 'w-6 bg-[#FF5722] 2xl:w-9 3xl:w-12'
-                                                : 'w-2 bg-zinc-300 hover:bg-zinc-400 2xl:w-2.5 3xl:w-3'
-                                        "
-                                        @click="goToSlide(index)"
-                                    ></button>
+                                        <button
+                                            type="button"
+                                            aria-label="Next Slide"
+                                            class="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/20 active:scale-95 2xl:h-9 2xl:w-9"
+                                            @click="nextSlide"
+                                        >
+                                            <ChevronRight class="h-4 w-4" />
+                                        </button>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <!-- Floating Action Pill Buttons & Video Toggle -->
+                            <div
+                                class="relative z-20 mt-4 flex flex-wrap items-center justify-center gap-2 2xl:mt-6 2xl:gap-3"
+                            >
+                                <button
+                                    type="button"
+                                    class="rounded-full bg-[#FF5722] px-5 py-2 text-xs font-bold text-white shadow-lg shadow-orange-600/30 transition hover:bg-[#EA580C] active:scale-95 2xl:px-8 2xl:py-3.5 2xl:text-sm 3xl:px-10 3xl:py-4 3xl:text-base 4xl:px-12 4xl:py-5 4xl:text-lg"
+                                    @click="scrollToTree"
+                                >
+                                    Lihat Pohon Silsilah
+                                </button>
+                                <button
+                                    type="button"
+                                    class="rounded-full border border-white/20 bg-zinc-950/80 px-5 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-zinc-900 active:scale-95 2xl:px-8 2xl:py-3.5 2xl:text-sm 3xl:px-10 3xl:py-4 3xl:text-base 4xl:px-12 4xl:py-5 4xl:text-lg"
+                                    @click="scrollToFaq"
+                                >
+                                    Tanya Admin
+                                </button>
+
+                                <!-- Video Playback Toggle Button -->
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-3.5 py-2 text-xs font-semibold text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white"
+                                    :title="
+                                        isVideoPlaying
+                                            ? 'Jeda Video Latar'
+                                            : 'Putar Video Latar'
+                                    "
+                                    @click="toggleVideoPlayback"
+                                >
+                                    <Pause
+                                        v-if="isVideoPlaying"
+                                        class="h-3.5 w-3.5 text-[#FF5722]"
+                                    />
+                                    <Play
+                                        v-else
+                                        class="h-3.5 w-3.5 text-[#FF5722]"
+                                    />
+                                    <span class="hidden sm:inline">{{
+                                        isVideoPlaying
+                                            ? 'Jeda Latar'
+                                            : 'Putar Latar'
+                                    }}</span>
+                                </button>
                             </div>
                         </div>
 
@@ -739,33 +815,33 @@ onUnmounted(() => {
                                 class="flex items-center justify-center gap-1 text-[#FF5722] lg:justify-end 2xl:gap-1.5 3xl:gap-2"
                             >
                                 <Star
-                                    class="h-4 w-4 fill-current 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
+                                    class="h-4 w-4 fill-current drop-shadow 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
                                 />
                                 <Star
-                                    class="h-4 w-4 fill-current 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
+                                    class="h-4 w-4 fill-current drop-shadow 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
                                 />
                                 <Star
-                                    class="h-4 w-4 fill-current 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
+                                    class="h-4 w-4 fill-current drop-shadow 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
                                 />
                                 <Star
-                                    class="h-4 w-4 fill-current 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
+                                    class="h-4 w-4 fill-current drop-shadow 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
                                 />
                                 <Star
-                                    class="h-4 w-4 fill-current 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
+                                    class="h-4 w-4 fill-current drop-shadow 2xl:h-6 2xl:w-6 3xl:h-8 3xl:w-8"
                                 />
                             </div>
                             <div
-                                class="mt-2 text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl 2xl:text-5xl 3xl:text-6xl 4xl:text-7xl"
+                                class="mt-2 text-3xl font-extrabold tracking-tight text-white drop-shadow sm:text-4xl 2xl:text-5xl 3xl:text-6xl 4xl:text-7xl"
                             >
                                 4+ Generasi
                             </div>
                             <div
-                                class="text-xs font-bold uppercase tracking-wider text-zinc-500 2xl:text-sm 3xl:text-base 4xl:text-lg"
+                                class="text-xs font-bold uppercase tracking-wider text-orange-400 drop-shadow 2xl:text-sm 3xl:text-base 4xl:text-lg"
                             >
                                 Terdata & Terverifikasi
                             </div>
                             <p
-                                class="mt-3 text-xs font-normal leading-relaxed text-zinc-600 2xl:text-base 3xl:text-xl 4xl:text-2xl"
+                                class="mt-3 text-xs font-normal leading-relaxed text-zinc-200 drop-shadow 2xl:text-base 3xl:text-xl 4xl:text-2xl"
                             >
                                 Dari perintis awal Sukopuro hingga generasi muda
                                 masa kini, terhubung dalam satu rantai silsilah
