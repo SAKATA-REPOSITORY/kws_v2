@@ -2,11 +2,13 @@
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
-    ArrowRight,
+    ArrowUpRight,
     BookOpen,
     CheckCircle2,
     ChevronDown,
+    Clock,
     Info,
+    Layers,
     Mail,
     MapPin,
     MessageCircle,
@@ -15,14 +17,13 @@ import {
     Play,
     RotateCcw,
     Search,
-    Star,
     TreeDeciduous,
     Users,
     X,
     ZoomIn,
     ZoomOut,
 } from 'lucide-vue-next';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 interface FamilyMember {
     id: number;
@@ -39,84 +40,10 @@ interface FamilyMember {
     children?: FamilyMember[];
 }
 
-interface SlideItem {
-    id: number;
-    title: string;
-    subtitle: string;
-    caption: string;
-    generationBadge: string;
-    image: string;
-    accentWord: string;
-}
-
 defineProps<{
     canLogin?: boolean;
     canRegister?: boolean;
 }>();
-
-// ==========================================
-// HERO SLIDER STATE & LOGIC
-// ==========================================
-const currentSlide = ref(0);
-const isSliderHovered = ref(false);
-let sliderInterval: ReturnType<typeof setInterval> | null = null;
-
-const slides: SlideItem[] = [
-    {
-        id: 1,
-        title: 'Mbah Sukopuro',
-        subtitle: 'Perintis Garis Keturunan',
-        caption:
-            'Leluhur pendiri keluarga besar Sukopuro. Tonggak awal sejarah, nilai luhur, dan ikatan trah yang kita rawat bersama.',
-        generationBadge: 'Generasi 1 • Akar Keluarga',
-        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=80',
-        accentWord: 'Leluhur',
-    },
-    {
-        id: 2,
-        title: 'H. Ahmad Sukopuro & Hj. Aminah',
-        subtitle: 'Pilar Penerus & Pendidik',
-        caption:
-            'Membina generasi kedua dengan keteladanan, memperluas cabang keluarga, dan menjaga silaturahmi tetap guyub rukun.',
-        generationBadge: 'Generasi 2 • Cabang Utama',
-        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80',
-        accentWord: 'Keluarga',
-    },
-    {
-        id: 3,
-        title: 'Generasi Muda KWS',
-        subtitle: 'Penjaga Warisan di Era Modern',
-        caption:
-            'Meneruskan semangat gotong royong melalui arsip silsilah digital agar anak cucu kelak senantiasa mengenal akarnya.',
-        generationBadge: 'Generasi 3 & 4 • Tunas Masa Depan',
-        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
-        accentWord: 'Generasi',
-    },
-];
-
-function nextSlide() {
-    currentSlide.value = (currentSlide.value + 1) % slides.length;
-}
-
-function goToSlide(index: number) {
-    currentSlide.value = index;
-}
-
-function startSlider() {
-    stopSlider();
-    sliderInterval = setInterval(() => {
-        if (!isSliderHovered.value) {
-            nextSlide();
-        }
-    }, 4500);
-}
-
-function stopSlider() {
-    if (sliderInterval) {
-        clearInterval(sliderInterval);
-        sliderInterval = null;
-    }
-}
 
 // ==========================================
 // BACKGROUND VIDEO CONTROLS
@@ -343,14 +270,6 @@ function zoomOut() {
 function resetZoom() {
     zoomLevel.value = 1;
 }
-
-onMounted(() => {
-    startSlider();
-});
-
-onUnmounted(() => {
-    stopSlider();
-});
 </script>
 
 <template>
@@ -462,92 +381,67 @@ onUnmounted(() => {
                     </nav>
                 </div>
 
-                <!-- HERO MAIN CONTENT (Compact vertically so 4 stats cards fit on initial viewport) -->
+                <!-- HERO MAIN CONTENT (2-Column Layout matching reference website) -->
                 <div
-                    class="relative z-10 px-4 pb-5 pt-3 sm:px-8 sm:pb-6 sm:pt-4 lg:px-10 lg:pb-6 lg:pt-4 2xl:px-14 2xl:pb-8 2xl:pt-5 3xl:px-16 3xl:pb-9 3xl:pt-6"
+                    class="relative z-10 px-5 pb-6 pt-4 sm:px-8 sm:pb-8 sm:pt-6 lg:px-12 lg:pb-10 2xl:px-16 2xl:pb-12 2xl:pt-8"
                 >
-                    <!-- Top Headline Title Area with Editorial Styling -->
+                    <!-- 2-COLUMN GRID (Left Headline & Akses Cepat, Right Floating Frosted Card) -->
                     <div
-                        class="relative mx-auto max-w-3xl text-center 2xl:max-w-4xl 3xl:max-w-5xl"
+                        class="grid items-center gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-14"
                     >
-                        <!-- Decorative Star Vector -->
-                        <div
-                            class="absolute -left-2 -top-3 text-[#FF5722] sm:-left-6 sm:-top-4 2xl:-left-8 2xl:-top-5"
-                        >
-                            <svg
-                                class="h-6 w-6 animate-pulse fill-current sm:h-7 sm:w-7 2xl:h-9 2xl:w-9"
-                                viewBox="0 0 24 24"
+                        <!-- LEFT COLUMN: Main Typography & Akses Cepat -->
+                        <div class="text-left lg:col-span-7 xl:col-span-7">
+                            <!-- Small Accent Badge -->
+                            <div
+                                class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/15 px-3.5 py-1 text-xs font-bold text-orange-400 backdrop-blur-md"
                             >
-                                <path
-                                    d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"
-                                />
-                            </svg>
-                        </div>
+                                <span
+                                    class="h-2 w-2 animate-pulse rounded-full bg-[#FF5722]"
+                                ></span>
+                                <span>Dokumentasi Resmi Trah Sukopuro</span>
+                            </div>
 
-                        <h1
-                            class="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-4xl 2xl:text-5xl 3xl:text-6xl"
-                        >
-                            Jelajahi Silsilah untuk<br />
-                            Keluarga
-                            <span
-                                class="text-[#FF5722] underline decoration-[#FF5722]/50 decoration-wavy"
-                                >KITA!</span
+                            <!-- Main Headline -->
+                            <h1
+                                class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-4xl 2xl:text-5xl"
                             >
-                        </h1>
+                                Membangun Generasi Unggul,<br />
+                                <span class="text-[#FF5722]"
+                                    >Merawat Akar Silsilah</span
+                                >
+                                Sukopuro
+                            </h1>
 
-                        <!-- Hand-drawn Style Vector Arrow -->
-                        <div
-                            class="absolute -right-4 top-10 hidden text-[#FF5722] sm:block 2xl:-right-8 2xl:top-14"
-                        >
-                            <svg
-                                class="h-6 w-12 -rotate-12 fill-none stroke-current 2xl:h-8 2xl:w-16"
-                                viewBox="0 0 70 30"
-                                stroke-width="2.5"
-                                stroke-linecap="round"
-                            >
-                                <path d="M5 25 C 25 10, 45 35, 60 12" />
-                                <path d="M50 10 L 62 12 L 58 24" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <!-- 3-COLUMN HERO GRID (Left text, Center Glassmorphic Card, Right metric) -->
-                    <div
-                        class="mt-3.5 grid items-center gap-5 sm:mt-4 lg:grid-cols-12 lg:gap-6 2xl:mt-5 2xl:gap-8 3xl:mt-6 3xl:gap-10"
-                    >
-                        <!-- Left Column: Description & Search Trigger -->
-                        <div class="text-center lg:col-span-3 lg:text-left">
+                            <!-- Subtitle Description -->
                             <p
-                                class="text-xs font-normal leading-relaxed text-zinc-200 drop-shadow 2xl:text-sm 3xl:text-base"
+                                class="mt-3 max-w-xl text-xs font-normal leading-relaxed text-zinc-200 drop-shadow sm:text-sm 2xl:text-base"
                             >
-                                Dokumentasi digital garis keturunan keluarga
-                                besar Sukopuro. Menghubungkan setiap cabang,
-                                merawat kisah leluhur, dan mempererat
-                                silaturahmi antar generasi.
+                                Temukan catatan riwayat garis keturunan keluarga
+                                besar Sukopuro, jelajahi hubungan antar
+                                generasi, dan jaga kelestarian ikatan
+                                silaturahmi trah dalam arsip digital terpadu.
                             </p>
 
-                            <!-- Interactive Search Trigger Pill -->
-                            <div class="relative mt-3 2xl:mt-4">
+                            <!-- Interactive Family Search Bar -->
+                            <div class="relative mt-4 max-w-md">
                                 <div class="relative">
                                     <Search
-                                        class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400 2xl:left-3.5 2xl:h-4 2xl:w-4"
+                                        class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
                                     />
                                     <input
                                         v-model="searchQuery"
                                         type="text"
                                         placeholder="Cari nama keluarga..."
-                                        class="w-full rounded-full border border-white/20 bg-zinc-900/80 py-1.5 pl-8 pr-7 text-xs text-white placeholder-zinc-400 shadow-md backdrop-blur-md transition focus:border-[#FF5722] focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 2xl:py-2 2xl:pl-9 2xl:pr-8 2xl:text-xs"
+                                        class="w-full rounded-full border border-white/20 bg-zinc-900/80 py-2 pl-10 pr-9 text-xs text-white placeholder-zinc-400 shadow-md backdrop-blur-md transition focus:border-[#FF5722] focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 sm:text-sm"
                                         @focus="isSearchOpen = true"
                                     />
                                     <button
                                         v-if="searchQuery"
                                         type="button"
-                                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
                                         @click="searchQuery = ''"
                                     >
-                                        <X
-                                            class="h-3 w-3 2xl:h-3.5 2xl:w-3.5"
-                                        />
+                                        <X class="h-3.5 w-3.5" />
                                     </button>
                                 </div>
 
@@ -599,248 +493,265 @@ onUnmounted(() => {
                                 </div>
                             </div>
 
-                            <button
-                                type="button"
-                                class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/20 2xl:mt-3.5 2xl:px-4 2xl:py-2 2xl:text-xs"
-                                @click="scrollToTree"
-                            >
-                                <span>Buka Silsilah Lengkap</span>
-                                <ArrowRight
-                                    class="h-3 w-3 text-[#FF5722] 2xl:h-3.5 2xl:w-3.5"
-                                />
-                            </button>
-                        </div>
-
-                        <!-- Center Column: GENERATION HIGHLIGHT (PURE TYPOGRAPHY / CUMA TEKS) & ACTION CONTROLS -->
-                        <div
-                            class="flex flex-col items-center justify-center text-center lg:col-span-6"
-                            @mouseenter="isSliderHovered = true"
-                            @mouseleave="isSliderHovered = false"
-                        >
-                            <!-- Slide Items: Pure Typography with Smooth Fade Transitions -->
-                            <div class="w-full max-w-lg px-2">
+                            <!-- Akses Cepat (Quick Access Buttons with ↗, matching reference) -->
+                            <div class="mt-5">
                                 <div
-                                    v-for="(slide, index) in slides"
-                                    :key="slide.id"
-                                    v-show="currentSlide === index"
-                                    class="flex flex-col items-center transition-all duration-300"
+                                    class="text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
                                 >
-                                    <!-- Generation Badge Tag -->
-                                    <span
-                                        class="inline-flex items-center gap-1.5 rounded-full border border-[#FF5722]/30 bg-[#FF5722]/15 px-3 py-0.5 text-[9px] font-bold uppercase tracking-wider text-orange-400 backdrop-blur-sm sm:text-[10px]"
-                                    >
-                                        <span
-                                            class="h-1.5 w-1.5 rounded-full bg-[#FF5722]"
-                                        ></span>
-                                        {{ slide.generationBadge }}
-                                    </span>
-
-                                    <!-- Person / Branch Name -->
-                                    <h2
-                                        class="mt-1.5 text-base font-extrabold tracking-tight text-white drop-shadow-md sm:text-lg 2xl:text-2xl"
-                                    >
-                                        {{ slide.title }}
-                                    </h2>
-
-                                    <!-- Subtitle Role -->
-                                    <div
-                                        class="text-[11px] font-semibold text-orange-300 drop-shadow sm:text-xs 2xl:text-sm"
-                                    >
-                                        {{ slide.subtitle }}
-                                    </div>
-
-                                    <!-- Story / Caption Description -->
-                                    <p
-                                        class="mt-1 max-w-md text-xs leading-relaxed text-zinc-200 drop-shadow sm:text-xs 2xl:text-sm"
-                                    >
-                                        {{ slide.caption }}
-                                    </p>
+                                    Akses Cepat
                                 </div>
-
-                                <!-- Subtle Minimal Slider Dots -->
                                 <div
-                                    class="mt-2.5 flex items-center justify-center gap-1.5"
+                                    class="mt-2.5 flex flex-wrap items-center gap-2 sm:gap-2.5"
                                 >
                                     <button
-                                        v-for="(slide, index) in slides"
-                                        :key="slide.id"
                                         type="button"
-                                        :aria-label="`Slide ${index + 1}`"
-                                        class="h-1 rounded-full transition-all 2xl:h-1.5"
-                                        :class="
-                                            currentSlide === index
-                                                ? 'w-4 bg-[#FF5722] 2xl:w-6'
-                                                : 'w-1 bg-white/30 hover:bg-white/50 2xl:w-1.5'
-                                        "
-                                        @click="goToSlide(index)"
-                                    ></button>
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                        @click="scrollToTree"
+                                    >
+                                        <span>Pohon Silsilah</span>
+                                        <ArrowUpRight
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                        />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                        @click="isSearchOpen = true"
+                                    >
+                                        <span>Cari Anggota</span>
+                                        <Search
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                        />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                        @click="scrollToFaq"
+                                    >
+                                        <span>Tanya Admin</span>
+                                        <MessageCircle
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                        />
+                                    </button>
+                                    <a
+                                        href="#about-kws"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                    >
+                                        <span>Tentang KWS</span>
+                                        <ArrowUpRight
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                        />
+                                    </a>
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Floating Action Pill Buttons & Video Toggle -->
+                        <!-- RIGHT COLUMN: Floating Frosted Glassmorphic Stats Card (exact replica of reference) -->
+                        <div
+                            class="flex justify-center lg:col-span-5 lg:justify-end xl:col-span-5"
+                        >
                             <div
-                                class="relative z-20 mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-3.5 2xl:gap-2.5"
+                                class="relative w-full max-w-sm overflow-hidden rounded-3xl border border-white/20 bg-zinc-950/70 p-5 shadow-2xl backdrop-blur-xl transition hover:border-[#FF5722]/50 sm:max-w-md sm:p-6 2xl:max-w-lg 2xl:p-7"
                             >
-                                <button
-                                    type="button"
-                                    class="rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white shadow-lg shadow-orange-600/30 transition hover:bg-[#EA580C] active:scale-95 sm:px-5 sm:py-2 2xl:px-6 2xl:py-2.5 2xl:text-sm"
-                                    @click="scrollToTree"
-                                >
-                                    Lihat Pohon Silsilah
-                                </button>
-                                <button
-                                    type="button"
-                                    class="rounded-full border border-white/20 bg-zinc-950/80 px-4 py-1.5 text-xs font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-zinc-900 active:scale-95 sm:px-5 sm:py-2 2xl:px-6 2xl:py-2.5 2xl:text-sm"
-                                    @click="scrollToFaq"
-                                >
-                                    Tanya Admin
-                                </button>
+                                <!-- Ambient Card Glow -->
+                                <div
+                                    class="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#FF5722]/20 blur-2xl"
+                                ></div>
 
-                                <!-- Video Playback Toggle Button -->
-                                <button
-                                    type="button"
-                                    class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-semibold text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white sm:py-2 2xl:py-2.5"
-                                    :title="
-                                        isVideoPlaying
-                                            ? 'Jeda Video Latar'
-                                            : 'Putar Video Latar'
-                                    "
-                                    @click="toggleVideoPlayback"
+                                <!-- Card Header (Icon + Org Identity + Video Toggle) -->
+                                <div
+                                    class="flex items-center justify-between gap-3"
                                 >
-                                    <Pause
-                                        v-if="isVideoPlaying"
-                                        class="h-3 w-3 text-[#FF5722] 2xl:h-3.5 2xl:w-3.5"
-                                    />
-                                    <Play
-                                        v-else
-                                        class="h-3 w-3 text-[#FF5722] 2xl:h-3.5 2xl:w-3.5"
-                                    />
-                                    <span
-                                        class="hidden text-[11px] sm:inline 2xl:text-xs"
-                                        >{{
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FF5722] text-white shadow-lg shadow-orange-600/30"
+                                        >
+                                            <TreeDeciduous class="h-6 w-6" />
+                                        </div>
+                                        <div>
+                                            <h2
+                                                class="text-sm font-extrabold text-white drop-shadow sm:text-base 2xl:text-lg"
+                                            >
+                                                Kumpulan Warga Sukopuro
+                                            </h2>
+                                            <p
+                                                class="text-[11px] font-medium text-zinc-300 drop-shadow sm:text-xs"
+                                            >
+                                                Silsilah Trah & Arsip Digital
+                                                Resmi
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Video Toggle Button -->
+                                    <button
+                                        type="button"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white"
+                                        :title="
                                             isVideoPlaying
-                                                ? 'Jeda Latar'
-                                                : 'Putar Latar'
-                                        }}</span
+                                                ? 'Jeda Video Latar'
+                                                : 'Putar Video Latar'
+                                        "
+                                        @click="toggleVideoPlayback"
                                     >
-                                </button>
+                                        <Pause
+                                            v-if="isVideoPlaying"
+                                            class="h-3.5 w-3.5 text-[#FF5722]"
+                                        />
+                                        <Play
+                                            v-else
+                                            class="h-3.5 w-3.5 text-[#FF5722]"
+                                        />
+                                    </button>
+                                </div>
+
+                                <!-- 2x2 Stats Grid (Exact 4 stats from reference) -->
+                                <div
+                                    class="my-4 grid grid-cols-2 gap-3.5 border-y border-white/10 py-3.5 sm:gap-4 sm:py-4"
+                                >
+                                    <!-- Stat 1: Anggota Keluarga -->
+                                    <div class="space-y-0.5">
+                                        <div
+                                            class="flex items-center gap-1.5 text-orange-400"
+                                        >
+                                            <Users class="h-3.5 w-3.5" />
+                                            <span
+                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                            >
+                                                Anggota
+                                            </span>
+                                        </div>
+                                        <div
+                                            class="text-xl font-black text-white drop-shadow sm:text-2xl 2xl:text-3xl"
+                                        >
+                                            200+
+                                        </div>
+                                        <div
+                                            class="text-[10px] font-medium text-zinc-300 sm:text-[11px]"
+                                        >
+                                            Anggota Terdata
+                                        </div>
+                                    </div>
+
+                                    <!-- Stat 2: Tingkat Generasi -->
+                                    <div class="space-y-0.5">
+                                        <div
+                                            class="flex items-center gap-1.5 text-orange-400"
+                                        >
+                                            <Layers class="h-3.5 w-3.5" />
+                                            <span
+                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                            >
+                                                Generasi
+                                            </span>
+                                        </div>
+                                        <div
+                                            class="text-xl font-black text-white drop-shadow sm:text-2xl 2xl:text-3xl"
+                                        >
+                                            4
+                                        </div>
+                                        <div
+                                            class="text-[10px] font-medium text-zinc-300 sm:text-[11px]"
+                                        >
+                                            Tingkat Generasi
+                                        </div>
+                                    </div>
+
+                                    <!-- Stat 3: Data Terverifikasi -->
+                                    <div class="space-y-0.5">
+                                        <div
+                                            class="flex items-center gap-1.5 text-orange-400"
+                                        >
+                                            <CheckCircle2 class="h-3.5 w-3.5" />
+                                            <span
+                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                            >
+                                                Validasi
+                                            </span>
+                                        </div>
+                                        <div
+                                            class="text-xl font-black text-white drop-shadow sm:text-2xl 2xl:text-3xl"
+                                        >
+                                            98%
+                                        </div>
+                                        <div
+                                            class="text-[10px] font-medium text-zinc-300 sm:text-[11px]"
+                                        >
+                                            Data Terverifikasi
+                                        </div>
+                                    </div>
+
+                                    <!-- Stat 4: Tahun Warisan Sejarah -->
+                                    <div class="space-y-0.5">
+                                        <div
+                                            class="flex items-center gap-1.5 text-orange-400"
+                                        >
+                                            <Clock class="h-3.5 w-3.5" />
+                                            <span
+                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                            >
+                                                Warisan
+                                            </span>
+                                        </div>
+                                        <div
+                                            class="text-xl font-black text-white drop-shadow sm:text-2xl 2xl:text-3xl"
+                                        >
+                                            50+
+                                        </div>
+                                        <div
+                                            class="text-[10px] font-medium text-zinc-300 sm:text-[11px]"
+                                        >
+                                            Tahun Sejarah Trah
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card Footer: Two Status Tags (Akreditasi & Kurikulum style) -->
+                                <div
+                                    class="flex items-center justify-between text-xs"
+                                >
+                                    <div class="flex flex-col">
+                                        <span
+                                            class="text-[9px] font-medium text-zinc-400 sm:text-[10px]"
+                                            >Status Trah</span
+                                        >
+                                        <span
+                                            class="text-xs font-bold text-white sm:text-sm"
+                                            >A (Terverifikasi)</span
+                                        >
+                                    </div>
+                                    <div class="flex flex-col text-right">
+                                        <span
+                                            class="text-[9px] font-medium text-zinc-400 sm:text-[10px]"
+                                            >Akses Data</span
+                                        >
+                                        <span
+                                            class="text-xs font-bold text-orange-400 sm:text-sm"
+                                            >Warga Sukopuro</span
+                                        >
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Right Column: Rating & Heritage Experience Metric -->
-                        <div class="text-center lg:col-span-3 lg:text-right">
+                    <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (exact like reference) -->
+                    <div
+                        class="relative z-20 -mb-2 mt-6 flex flex-col items-center justify-center text-center sm:mt-8"
+                    >
+                        <a
+                            href="#about-kws"
+                            class="group inline-flex flex-col items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-zinc-300 transition hover:text-white"
+                        >
+                            <span class="tracking-[0.25em]">SCROLL</span>
                             <div
-                                class="flex items-center justify-center gap-1 text-[#FF5722] lg:justify-end"
+                                class="flex h-5 w-3.5 items-start justify-center rounded-full border border-white/40 p-0.5"
                             >
-                                <Star
-                                    class="h-3.5 w-3.5 fill-current drop-shadow 2xl:h-4 2xl:w-4"
-                                />
-                                <Star
-                                    class="h-3.5 w-3.5 fill-current drop-shadow 2xl:h-4 2xl:w-4"
-                                />
-                                <Star
-                                    class="h-3.5 w-3.5 fill-current drop-shadow 2xl:h-4 2xl:w-4"
-                                />
-                                <Star
-                                    class="h-3.5 w-3.5 fill-current drop-shadow 2xl:h-4 2xl:w-4"
-                                />
-                                <Star
-                                    class="h-3.5 w-3.5 fill-current drop-shadow 2xl:h-4 2xl:w-4"
-                                />
+                                <div
+                                    class="h-1 w-1 animate-bounce rounded-full bg-[#FF5722]"
+                                ></div>
                             </div>
-                            <div
-                                class="mt-1 text-2xl font-extrabold tracking-tight text-white drop-shadow sm:text-3xl 2xl:text-4xl 3xl:text-5xl"
-                            >
-                                4+ Generasi
-                            </div>
-                            <div
-                                class="text-[10px] font-bold uppercase tracking-wider text-orange-400 drop-shadow sm:text-xs 2xl:text-sm"
-                            >
-                                Terdata & Terverifikasi
-                            </div>
-                            <p
-                                class="mt-1.5 text-xs font-normal leading-relaxed text-zinc-200 drop-shadow 2xl:text-sm"
-                            >
-                                Dari perintis awal Sukopuro hingga generasi muda
-                                masa kini, terhubung dalam satu rantai silsilah
-                                yang utuh.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ============================================================== -->
-            <!-- STATS BAR (Sleek Frosted 4-Section Bar directly below Hero)     -->
-            <!-- ============================================================== -->
-            <div
-                class="mt-3 overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/85 shadow-xl backdrop-blur-md transition-all hover:border-zinc-700/80 sm:mt-4 2xl:mt-5"
-            >
-                <div
-                    class="grid grid-cols-2 divide-y divide-zinc-800 md:grid-cols-4 md:divide-x md:divide-y-0 md:divide-zinc-800/80"
-                >
-                    <!-- Bagan 1: Anggota Keluarga -->
-                    <div
-                        class="p-3 text-center transition hover:bg-zinc-800/40 sm:p-4 2xl:p-5"
-                    >
-                        <div
-                            class="text-xl font-extrabold text-[#FF5722] sm:text-2xl 2xl:text-4xl"
-                        >
-                            200+
-                        </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-300 sm:text-xs 2xl:mt-1 2xl:text-sm"
-                        >
-                            Anggota Keluarga
-                        </div>
-                    </div>
-
-                    <!-- Bagan 2: Data Terverifikasi -->
-                    <div
-                        class="p-3 text-center transition hover:bg-zinc-800/40 sm:p-4 2xl:p-5"
-                    >
-                        <div
-                            class="text-xl font-extrabold text-[#FF5722] sm:text-2xl 2xl:text-4xl"
-                        >
-                            98%
-                        </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-300 sm:text-xs 2xl:mt-1 2xl:text-sm"
-                        >
-                            Data Terverifikasi
-                        </div>
-                    </div>
-
-                    <!-- Bagan 3: Tingkat Generasi -->
-                    <div
-                        class="p-3 text-center transition hover:bg-zinc-800/40 sm:p-4 2xl:p-5"
-                    >
-                        <div
-                            class="text-xl font-extrabold text-[#FF5722] sm:text-2xl 2xl:text-4xl"
-                        >
-                            4
-                        </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-300 sm:text-xs 2xl:mt-1 2xl:text-sm"
-                        >
-                            Tingkat Generasi
-                        </div>
-                    </div>
-
-                    <!-- Bagan 4: Tahun Warisan Sejarah -->
-                    <div
-                        class="p-3 text-center transition hover:bg-zinc-800/40 sm:p-4 2xl:p-5"
-                    >
-                        <div
-                            class="text-xl font-extrabold text-[#FF5722] sm:text-2xl 2xl:text-4xl"
-                        >
-                            50+
-                        </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-300 sm:text-xs 2xl:mt-1 2xl:text-sm"
-                        >
-                            Tahun Warisan Sejarah
-                        </div>
+                        </a>
                     </div>
                 </div>
             </div>
