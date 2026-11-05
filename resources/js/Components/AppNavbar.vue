@@ -39,20 +39,69 @@ const searchQuery = ref('');
 const isSearchOpen = ref(false);
 const isMobileMenuOpen = ref(false);
 const searchInputRef = ref<HTMLInputElement | null>(null);
-const isScrolled = ref(false);
 
-function handleScroll() {
-    isScrolled.value = window.scrollY > 30;
+const isScrolled = ref(false);
+const isPastHero = ref(false);
+const isDarkMode = ref(false);
+
+function updateState() {
+    if (typeof document !== 'undefined') {
+        isDarkMode.value = document.documentElement.classList.contains('dark');
+    }
+    if (typeof window !== 'undefined') {
+        isScrolled.value = window.scrollY > 30;
+        // Transisi adaptif saat melewati area hero section (kira-kira 72% dari tinggi layar)
+        isPastHero.value = window.scrollY > window.innerHeight * 0.72;
+    }
 }
 
+let mutationObserver: MutationObserver | null = null;
+
 onMounted(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    updateState();
+    window.addEventListener('scroll', updateState, { passive: true });
+    window.addEventListener('resize', updateState, { passive: true });
+
+    if (
+        typeof MutationObserver !== 'undefined' &&
+        typeof document !== 'undefined'
+    ) {
+        mutationObserver = new MutationObserver(() => {
+            isDarkMode.value =
+                document.documentElement.classList.contains('dark');
+        });
+        mutationObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['class'],
+        });
+    }
 });
 
 onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('scroll', updateState);
+    window.removeEventListener('resize', updateState);
+    mutationObserver?.disconnect();
 });
+
+/**
+ * Logika adaptif warna background:
+ * 1. Di area Hero Section (di atas): background selalu GELAP (video background).
+ *    -> Maka warna navbar TERANG (Light Glassmorphism).
+ * 2. Di bawah Hero Section:
+ *    - Jika tema Gelap (Dark Mode): background GELAP.
+ *      -> Maka warna navbar TERANG (Light Glassmorphism).
+ *    - Jika tema Terang (Light Mode): background TERANG (slate-100).
+ *      -> Maka warna navbar GELAP (Dark Glassmorphism).
+ */
+const isBackgroundDark = computed(() => {
+    if (!isPastHero.value) {
+        return true; // Hero section selalu berlatar gelap
+    }
+    return isDarkMode.value; // Mengikuti mode tema halaman
+});
+
+// Aturan kontras tinggi: background gelap -> navbar terang, background terang -> navbar gelap
+const isNavbarLight = computed(() => isBackgroundDark.value);
 
 const searchResults = computed(() => {
     if (!searchQuery.value.trim() || !props.members.length) {
@@ -103,25 +152,26 @@ defineExpose({
 
 <template>
     <header
-        class="pointer-events-none fixed inset-x-0 top-0 z-50 transition-all duration-300"
+        class="pointer-events-none fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-in-out"
         :class="isScrolled ? 'pt-2.5 sm:pt-3' : 'pt-3.5 sm:pt-5 lg:pt-6'"
     >
         <div
             class="pointer-events-auto mx-auto w-full max-w-[1720px] px-3 sm:px-6 lg:px-8 2xl:px-10"
         >
+            <!-- Capsule Glassmorphism Navbar (Smooth Adaptive Light / Dark Glass) -->
             <nav
-                class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-white/20 px-4 py-2 text-white shadow-2xl backdrop-blur-xl transition-all duration-300 sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
-                :class="
-                    isScrolled
-                        ? 'border-white/25 bg-zinc-950/95 shadow-black/50'
-                        : 'bg-zinc-950/85'
-                "
+                class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 shadow-2xl backdrop-blur-2xl transition-all duration-500 ease-in-out sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
+                :class="[
+                    isNavbarLight
+                        ? 'border border-white/60 bg-white/80 text-zinc-900 shadow-[0_8px_32px_0_rgba(0,0,0,0.18),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
+                        : 'border border-white/15 bg-zinc-950/80 text-white shadow-[0_8px_32px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.15)]',
+                ]"
                 aria-label="Navigasi Utama KWS"
             >
                 <!-- Brand Logo on Far Left -->
                 <a
                     href="#"
-                    class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition hover:opacity-95"
+                    class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition-opacity duration-300 hover:opacity-95"
                 >
                     <span
                         class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5722] text-sm font-black text-white shadow-md sm:h-9 sm:w-9 sm:text-base"
@@ -129,7 +179,8 @@ defineExpose({
                         K
                     </span>
                     <span
-                        class="text-base font-black tracking-tight text-white sm:text-lg"
+                        class="text-base font-black tracking-tight transition-colors duration-500 sm:text-lg"
+                        :class="isNavbarLight ? 'text-zinc-950' : 'text-white'"
                     >
                         KWS
                     </span>
@@ -141,14 +192,24 @@ defineExpose({
                 >
                     <div class="relative">
                         <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors duration-500"
+                            :class="
+                                isNavbarLight
+                                    ? 'text-zinc-500'
+                                    : 'text-zinc-400'
+                            "
                         />
                         <input
                             ref="searchInputRef"
                             v-model="searchQuery"
                             type="text"
                             placeholder="Cari anggota keluarga..."
-                            class="w-full rounded-full border border-white/20 bg-white/10 py-1.5 pl-10 pr-8 text-xs text-white placeholder-zinc-400 backdrop-blur-md transition focus:border-[#FF5722] focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-2 sm:text-sm"
+                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs backdrop-blur-md transition-all duration-500 focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-2 sm:text-sm"
+                            :class="[
+                                isNavbarLight
+                                    ? 'border border-black/10 bg-black/[0.05] text-zinc-900 placeholder-zinc-500 focus:bg-white'
+                                    : 'border border-white/20 bg-white/10 text-white placeholder-zinc-400 focus:bg-zinc-900',
+                            ]"
                             @focus="isSearchOpen = true"
                             @blur="onSearchBlur"
                             @keydown.esc="isSearchOpen = false"
@@ -156,7 +217,12 @@ defineExpose({
                         <button
                             v-if="searchQuery"
                             type="button"
-                            class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
+                            :class="
+                                isNavbarLight
+                                    ? 'text-zinc-400 hover:text-zinc-800'
+                                    : 'text-zinc-400 hover:text-white'
+                            "
                             @click="
                                 searchQuery = '';
                                 isSearchOpen = false;
@@ -169,15 +235,30 @@ defineExpose({
                     <!-- Search Dropdown Floating Panel -->
                     <div
                         v-if="isSearchOpen && searchQuery.trim()"
-                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-950/95 p-2 text-left shadow-2xl backdrop-blur-xl"
+                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl p-2 text-left shadow-2xl backdrop-blur-2xl transition-all duration-300"
+                        :class="[
+                            isNavbarLight
+                                ? 'border border-zinc-200/90 bg-white/95 text-zinc-900'
+                                : 'border border-zinc-700 bg-zinc-950/95 text-white',
+                        ]"
                     >
                         <div
-                            class="flex items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                            class="flex items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors"
+                            :class="
+                                isNavbarLight
+                                    ? 'text-zinc-500'
+                                    : 'text-zinc-400'
+                            "
                         >
                             <span>Hasil Pencarian</span>
                             <button
                                 type="button"
-                                class="text-zinc-500 hover:text-zinc-300"
+                                class="transition-colors hover:underline"
+                                :class="
+                                    isNavbarLight
+                                        ? 'text-zinc-600 hover:text-black'
+                                        : 'text-zinc-400 hover:text-zinc-200'
+                                "
                                 @mousedown.prevent="isSearchOpen = false"
                             >
                                 Tutup
@@ -185,7 +266,12 @@ defineExpose({
                         </div>
                         <div
                             v-if="searchResults.length === 0"
-                            class="px-2.5 py-3 text-center text-xs text-zinc-400"
+                            class="px-2.5 py-3 text-center text-xs"
+                            :class="
+                                isNavbarLight
+                                    ? 'text-zinc-500'
+                                    : 'text-zinc-400'
+                            "
                         >
                             Nama "{{ searchQuery }}" tidak ditemukan
                         </div>
@@ -193,15 +279,32 @@ defineExpose({
                             <li
                                 v-for="res in searchResults"
                                 :key="res.id"
-                                class="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition hover:bg-zinc-800"
+                                class="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition"
+                                :class="
+                                    isNavbarLight
+                                        ? 'hover:bg-zinc-100'
+                                        : 'hover:bg-zinc-800'
+                                "
                                 @mousedown.prevent="selectMember(res)"
                             >
                                 <div class="min-w-0 pr-2">
-                                    <div class="truncate font-bold text-white">
+                                    <div
+                                        class="truncate font-bold"
+                                        :class="
+                                            isNavbarLight
+                                                ? 'text-zinc-950'
+                                                : 'text-white'
+                                        "
+                                    >
                                         {{ res.name }}
                                     </div>
                                     <div
-                                        class="truncate text-[10px] text-zinc-400"
+                                        class="truncate text-[10px]"
+                                        :class="
+                                            isNavbarLight
+                                                ? 'text-zinc-500'
+                                                : 'text-zinc-400'
+                                        "
                                     >
                                         {{ res.alias || res.birthPlace || '-' }}
                                     </div>
@@ -216,52 +319,77 @@ defineExpose({
                     </div>
                 </div>
 
-                <!-- Right Navigation Links & Controls (Desktop) -->
+                <!-- Right Navigation Links & Controls -->
                 <div
                     class="flex flex-shrink-0 items-center gap-2.5 text-xs font-semibold sm:gap-4 sm:text-sm md:gap-5"
                 >
                     <a
                         href="#about-kws"
-                        class="hidden text-zinc-300 transition hover:text-white md:inline"
+                        class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:text-black'
+                                : 'text-zinc-300 hover:text-white'
+                        "
                     >
                         Tentang Kami
                     </a>
                     <a
                         href="#hubungi-kami"
-                        class="hidden text-zinc-300 transition hover:text-white md:inline"
+                        class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:text-black'
+                                : 'text-zinc-300 hover:text-white'
+                        "
                     >
                         Kontak
                     </a>
                     <button
                         type="button"
-                        class="hidden text-zinc-300 transition hover:text-white sm:inline"
+                        class="hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:text-black'
+                                : 'text-zinc-300 hover:text-white'
+                        "
                         @click="handleScrollToTree"
                     >
                         Pohon Silsilah
                     </button>
                     <button
                         type="button"
-                        class="hidden text-zinc-300 transition hover:text-white sm:inline"
+                        class="hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:text-black'
+                                : 'text-zinc-300 hover:text-white'
+                        "
                         @click="handleScrollToFaq"
                     >
                         FAQ
                     </button>
 
-                    <!-- Theme Toggle Switch Capsule (Reference Image 2) -->
+                    <!-- Theme Toggle Switch Capsule -->
                     <ThemeToggle />
 
                     <!-- Auth Links -->
                     <Link
                         v-if="canLogin && $page.props.auth?.user"
                         :href="route('dashboard')"
-                        class="hidden rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
+                        class="hidden rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white shadow-md transition-all duration-300 hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                     >
                         Dashboard
                     </Link>
                     <Link
                         v-else-if="canLogin"
                         :href="route('login')"
-                        class="hidden rounded-full border border-zinc-700 bg-zinc-800 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-zinc-700 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
+                        class="hidden rounded-full px-4 py-1.5 text-xs font-bold text-white shadow-md transition-all duration-300 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
+                        :class="[
+                            isNavbarLight
+                                ? 'bg-zinc-900 hover:bg-zinc-800'
+                                : 'border border-zinc-700 bg-zinc-800 hover:bg-zinc-700',
+                        ]"
                     >
                         Masuk
                     </Link>
@@ -269,7 +397,12 @@ defineExpose({
                     <!-- Mobile Menu Toggle Button -->
                     <button
                         type="button"
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-zinc-900/80 text-zinc-300 transition hover:text-white sm:hidden"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-300 sm:hidden"
+                        :class="[
+                            isNavbarLight
+                                ? 'border border-black/10 bg-black/5 text-zinc-800 hover:bg-black/10'
+                                : 'border border-white/20 bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800',
+                        ]"
                         :aria-label="
                             isMobileMenuOpen ? 'Tutup Menu' : 'Buka Menu'
                         "
@@ -284,39 +417,71 @@ defineExpose({
             <!-- Mobile Dropdown Navigation Menu -->
             <div
                 v-if="isMobileMenuOpen"
-                class="mx-auto mt-2 max-w-sm rounded-2xl border border-white/15 bg-zinc-950/95 p-4 text-white shadow-2xl backdrop-blur-xl sm:hidden"
+                class="mx-auto mt-2 max-w-sm rounded-2xl p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 sm:hidden"
+                :class="[
+                    isNavbarLight
+                        ? 'border border-zinc-200/90 bg-white/95 text-zinc-900'
+                        : 'border border-white/15 bg-zinc-950/95 text-white',
+                ]"
             >
                 <div class="flex flex-col gap-3 text-sm font-semibold">
                     <a
                         href="#about-kws"
-                        class="rounded-xl px-3 py-2 text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+                        class="rounded-xl px-3 py-2 transition"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                        "
                         @click="isMobileMenuOpen = false"
                     >
                         Tentang Kami
                     </a>
                     <a
                         href="#hubungi-kami"
-                        class="rounded-xl px-3 py-2 text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+                        class="rounded-xl px-3 py-2 transition"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                        "
                         @click="isMobileMenuOpen = false"
                     >
                         Kontak
                     </a>
                     <button
                         type="button"
-                        class="rounded-xl px-3 py-2 text-left text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+                        class="rounded-xl px-3 py-2 text-left transition"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                        "
                         @click="handleScrollToTree"
                     >
                         Pohon Silsilah
                     </button>
                     <button
                         type="button"
-                        class="rounded-xl px-3 py-2 text-left text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+                        class="rounded-xl px-3 py-2 text-left transition"
+                        :class="
+                            isNavbarLight
+                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                        "
                         @click="handleScrollToFaq"
                     >
                         FAQ
                     </button>
 
-                    <div class="border-t border-white/10 pt-2">
+                    <div
+                        class="border-t pt-2"
+                        :class="
+                            isNavbarLight
+                                ? 'border-zinc-200'
+                                : 'border-white/10'
+                        "
+                    >
                         <Link
                             v-if="canLogin && $page.props.auth?.user"
                             :href="route('dashboard')"
@@ -327,7 +492,12 @@ defineExpose({
                         <Link
                             v-else-if="canLogin"
                             :href="route('login')"
-                            class="block w-full rounded-full border border-zinc-700 bg-zinc-800 py-2 text-center text-xs font-bold text-white"
+                            class="block w-full rounded-full py-2 text-center text-xs font-bold text-white"
+                            :class="
+                                isNavbarLight
+                                    ? 'bg-zinc-900'
+                                    : 'border border-zinc-700 bg-zinc-800'
+                            "
                         >
                             Masuk
                         </Link>
