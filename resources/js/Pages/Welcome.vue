@@ -309,14 +309,15 @@ function resetZoom() {
             class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#FF5722]/10 via-transparent to-transparent blur-3xl"
         ></div>
 
+        <!-- ============================================================== -->
+        <!-- VIEWPORT 1 (1 SCREEN PAS): Hero Section Card + 4 Stats Cards   -->
+        <!-- ============================================================== -->
         <div
-            class="relative mx-auto w-full max-w-7xl px-4 pt-3 sm:px-6 sm:pt-4 lg:px-8"
+            class="relative mx-auto flex min-h-[100dvh] min-h-screen w-full max-w-7xl flex-col justify-between px-4 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5"
         >
-            <!-- ============================================================== -->
-            <!-- HERO CONTAINER CARD (Fixed Video Background with Shadow Scrim) -->
-            <!-- ============================================================== -->
+            <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport) -->
             <div
-                class="relative overflow-hidden rounded-[2rem] bg-zinc-950 text-white shadow-2xl transition-all sm:rounded-[2.5rem]"
+                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 text-white shadow-2xl transition-all sm:rounded-[2.5rem]"
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
@@ -488,9 +489,9 @@ function resetZoom() {
                     </nav>
                 </div>
 
-                <!-- HERO MAIN CONTENT (2-Column Layout - 1080p Standard) -->
+                <!-- HERO MAIN CONTENT (Centered Vertically with my-auto) -->
                 <div
-                    class="relative z-10 px-5 pb-5 pt-3 sm:px-8 sm:pb-6 sm:pt-4 lg:px-10 lg:pb-7"
+                    class="relative z-10 my-auto flex flex-col justify-center px-5 py-3 sm:px-8 sm:py-5 lg:px-10 lg:py-6"
                 >
                     <!-- TOP HEADLINE: Center with Reference Editorial Accent (Star & Arrow) -->
                     <div
@@ -678,25 +679,25 @@ function resetZoom() {
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR -->
-                    <div
-                        class="relative z-20 mt-4 flex flex-col items-center justify-center text-center sm:mt-5"
+                <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Directly inside Hero Card at the bottom) -->
+                <div
+                    class="relative z-20 flex flex-col items-center justify-center pb-2.5 text-center sm:pb-3"
+                >
+                    <a
+                        href="#about-kws"
+                        class="group inline-flex flex-col items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-zinc-300 transition hover:text-white"
                     >
-                        <a
-                            href="#about-kws"
-                            class="group inline-flex flex-col items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-zinc-300 transition hover:text-white"
+                        <span class="tracking-[0.25em]">SCROLL</span>
+                        <div
+                            class="flex h-4 w-3 items-start justify-center rounded-full border border-white/40 p-0.5"
                         >
-                            <span class="tracking-[0.25em]">SCROLL</span>
                             <div
-                                class="flex h-4 w-3 items-start justify-center rounded-full border border-white/40 p-0.5"
-                            >
-                                <div
-                                    class="h-1 w-1 animate-bounce rounded-full bg-[#FF5722]"
-                                ></div>
-                            </div>
-                        </a>
-                    </div>
+                                class="h-1 w-1 animate-bounce rounded-full bg-[#FF5722]"
+                            ></div>
+                        </div>
+                    </a>
                 </div>
             </div>
 
@@ -704,7 +705,7 @@ function resetZoom() {
             <!-- 4 BAGAN / KARTU STATISTIK RINGKASAN DI BAWAH HERO (DIKEMBALIKAN) -->
             <!-- ============================================================== -->
             <div
-                class="mt-3.5 overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl sm:mt-4"
+                class="mt-3 flex-shrink-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl sm:mt-3.5"
             >
                 <div
                     class="grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0"
@@ -774,11 +775,16 @@ function resetZoom() {
                     </div>
                 </div>
             </div>
+        </div>
 
+        <!-- ============================================================== -->
+        <!-- LOWER SECTIONS (HANYA MUNCUL KETIKA DI-SCROLL KE BAWAH)        -->
+        <!-- ============================================================== -->
+        <div class="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <!-- ============================================================== -->
             <!-- SECTION 2: EDITORIAL INTRO ("Turn your Ideas into Reality")   -->
             <!-- ============================================================== -->
-            <section id="about-kws" class="py-12 sm:py-16 lg:py-20">
+            <section id="about-kws" class="py-16 sm:py-20 lg:py-24">
                 <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
                     <div class="lg:col-span-5">
                         <h2
