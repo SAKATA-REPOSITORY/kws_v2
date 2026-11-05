@@ -65,6 +65,19 @@ function toggleVideoPlayback() {
 // ==========================================
 const searchQuery = ref('');
 const isSearchOpen = ref(false);
+const navbarSearchInput = ref<HTMLInputElement | null>(null);
+
+function focusNavbarSearch() {
+    isSearchOpen.value = true;
+    navbarSearchInput.value?.focus();
+}
+
+function onSearchBlur() {
+    setTimeout(() => {
+        isSearchOpen.value = false;
+    }, 200);
+}
+
 const activeTab = ref<'preview' | 'empty'>('preview');
 const openFaqIndex = ref<number | null>(0);
 const selectedMember = ref<FamilyMember | null>(null);
@@ -313,12 +326,15 @@ function resetZoom() {
                 />
 
                 <!-- TOP EMBEDDED NAVIGATION BAR (Capsule Pill Style - 1080p Standard) -->
-                <div class="relative z-20 px-4 pt-3 sm:px-6 sm:pt-4">
+                <div class="relative z-30 px-3 pt-3 sm:px-6 sm:pt-4">
                     <nav
-                        class="mx-auto flex max-w-4xl items-center justify-between rounded-full border border-white/15 bg-zinc-950/80 px-4 py-1.5 text-white shadow-xl backdrop-blur-md sm:px-6 sm:py-2"
+                        class="mx-auto flex max-w-5xl items-center justify-between gap-2.5 rounded-full border border-white/15 bg-zinc-950/80 px-3.5 py-1.5 text-white shadow-xl backdrop-blur-md sm:gap-4 sm:px-5 sm:py-2"
                     >
                         <!-- Brand Logo on the Far Left -->
-                        <a href="#" class="flex items-center gap-2 pr-2">
+                        <a
+                            href="#"
+                            class="flex flex-shrink-0 items-center gap-2 pr-1"
+                        >
                             <span
                                 class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722] text-xs font-black text-white shadow-sm sm:h-7 sm:w-7 sm:text-sm"
                             >
@@ -331,30 +347,122 @@ function resetZoom() {
                             </span>
                         </a>
 
+                        <!-- CENTER: Live Family Search Bar (Mengisi Bagian Tengah Agar Tidak Kosong) -->
+                        <div
+                            class="relative mx-1 max-w-[200px] flex-1 sm:max-w-xs md:max-w-sm"
+                        >
+                            <div class="relative">
+                                <Search
+                                    class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
+                                />
+                                <input
+                                    ref="navbarSearchInput"
+                                    v-model="searchQuery"
+                                    type="text"
+                                    placeholder="Cari anggota keluarga..."
+                                    class="w-full rounded-full border border-white/15 bg-white/10 py-1 pl-8 pr-7 text-xs text-white placeholder-zinc-400 backdrop-blur-md transition focus:border-[#FF5722] focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-1.5 sm:text-xs"
+                                    @focus="isSearchOpen = true"
+                                    @blur="onSearchBlur"
+                                    @keydown.esc="isSearchOpen = false"
+                                />
+                                <button
+                                    v-if="searchQuery"
+                                    type="button"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                                    @click="
+                                        searchQuery = '';
+                                        isSearchOpen = false;
+                                    "
+                                >
+                                    <X class="h-3 w-3" />
+                                </button>
+                            </div>
+
+                            <!-- Search Dropdown Floating Panel -->
+                            <div
+                                v-if="isSearchOpen && searchQuery.trim()"
+                                class="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-950/95 p-2 text-left shadow-2xl backdrop-blur-xl"
+                            >
+                                <div
+                                    class="flex items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                >
+                                    <span>Hasil Pencarian</span>
+                                    <button
+                                        type="button"
+                                        class="text-zinc-500 hover:text-zinc-300"
+                                        @mousedown.prevent="
+                                            isSearchOpen = false
+                                        "
+                                    >
+                                        Tutup
+                                    </button>
+                                </div>
+                                <div
+                                    v-if="searchResults.length === 0"
+                                    class="px-2.5 py-3 text-center text-xs text-zinc-400"
+                                >
+                                    Nama "{{ searchQuery }}" tidak ditemukan
+                                </div>
+                                <ul v-else class="space-y-1">
+                                    <li
+                                        v-for="res in searchResults"
+                                        :key="res.id"
+                                        class="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition hover:bg-zinc-800"
+                                        @mousedown.prevent="
+                                            openMemberDetail(res);
+                                            isSearchOpen = false;
+                                        "
+                                    >
+                                        <div class="min-w-0 pr-2">
+                                            <div
+                                                class="truncate font-bold text-white"
+                                            >
+                                                {{ res.name }}
+                                            </div>
+                                            <div
+                                                class="truncate text-[10px] text-zinc-400"
+                                            >
+                                                {{
+                                                    res.alias ||
+                                                    res.birthPlace ||
+                                                    '-'
+                                                }}
+                                            </div>
+                                        </div>
+                                        <span
+                                            class="flex-shrink-0 rounded-full bg-orange-500/20 px-2 py-0.5 text-[9px] font-bold text-orange-400"
+                                        >
+                                            Gen {{ res.generation }}
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
                         <!-- Right Navigation Links & Controls -->
                         <div
-                            class="flex items-center gap-2.5 text-xs font-medium sm:gap-4 sm:text-xs"
+                            class="flex flex-shrink-0 items-center gap-2 text-xs font-medium sm:gap-3.5 lg:gap-4"
                         >
                             <a
                                 href="#about-kws"
-                                class="text-zinc-300 transition hover:text-white"
+                                class="hidden text-zinc-300 transition hover:text-white md:inline"
                                 >Tentang Kami</a
                             >
                             <a
                                 href="#hubungi-kami"
-                                class="text-zinc-300 transition hover:text-white"
+                                class="hidden text-zinc-300 transition hover:text-white md:inline"
                                 >Kontak</a
                             >
                             <button
                                 type="button"
-                                class="text-zinc-300 transition hover:text-white"
+                                class="hidden text-zinc-300 transition hover:text-white sm:inline"
                                 @click="scrollToTree"
                             >
                                 Pohon Silsilah
                             </button>
                             <button
                                 type="button"
-                                class="text-zinc-300 transition hover:text-white"
+                                class="hidden text-zinc-300 transition hover:text-white sm:inline"
                                 @click="scrollToFaq"
                             >
                                 FAQ
@@ -366,14 +474,14 @@ function resetZoom() {
                             <Link
                                 v-if="canLogin && $page.props.auth?.user"
                                 :href="route('dashboard')"
-                                class="hidden rounded-full bg-[#FF5722] px-3.5 py-1 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] sm:inline-block sm:px-4 sm:py-1 sm:text-xs"
+                                class="hidden rounded-full bg-[#FF5722] px-3.5 py-1 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] sm:inline-block"
                             >
                                 Dashboard
                             </Link>
                             <Link
                                 v-else-if="canLogin"
                                 :href="route('login')"
-                                class="hidden rounded-full border border-zinc-700 bg-zinc-800 px-3.5 py-1 text-xs font-bold text-white transition hover:bg-zinc-700 sm:inline-block sm:px-4 sm:py-1 sm:text-xs"
+                                class="hidden rounded-full border border-zinc-700 bg-zinc-800 px-3.5 py-1 text-xs font-bold text-white transition hover:bg-zinc-700 sm:inline-block"
                             >
                                 Masuk
                             </Link>
@@ -422,79 +530,8 @@ function resetZoom() {
                                 silaturahmi trah dalam arsip digital terpadu.
                             </p>
 
-                            <!-- Interactive Family Search Bar -->
-                            <div class="relative mt-4 max-w-md">
-                                <div class="relative">
-                                    <Search
-                                        class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                                    />
-                                    <input
-                                        v-model="searchQuery"
-                                        type="text"
-                                        placeholder="Cari nama keluarga..."
-                                        class="w-full rounded-full border border-white/20 bg-zinc-900/80 py-2 pl-10 pr-9 text-xs text-white placeholder-zinc-400 shadow-md backdrop-blur-md transition focus:border-[#FF5722] focus:outline-none focus:ring-2 focus:ring-[#FF5722]/40 sm:text-sm"
-                                        @focus="isSearchOpen = true"
-                                    />
-                                    <button
-                                        v-if="searchQuery"
-                                        type="button"
-                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-                                        @click="searchQuery = ''"
-                                    >
-                                        <X class="h-3.5 w-3.5" />
-                                    </button>
-                                </div>
-
-                                <!-- Search Dropdown Results -->
-                                <div
-                                    v-if="isSearchOpen && searchQuery.trim()"
-                                    class="absolute left-0 right-0 top-full z-30 mt-2 max-h-56 overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-900/95 p-2 text-left shadow-2xl backdrop-blur-xl"
-                                >
-                                    <div
-                                        class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400"
-                                    >
-                                        Hasil Temuan
-                                    </div>
-                                    <div
-                                        v-if="searchResults.length === 0"
-                                        class="px-2.5 py-2 text-center text-xs text-zinc-400"
-                                    >
-                                        Nama "{{ searchQuery }}" tidak ditemukan
-                                    </div>
-                                    <ul v-else class="space-y-1">
-                                        <li
-                                            v-for="res in searchResults"
-                                            :key="res.id"
-                                            class="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition hover:bg-zinc-800"
-                                            @click="
-                                                openMemberDetail(res);
-                                                isSearchOpen = false;
-                                            "
-                                        >
-                                            <div>
-                                                <div
-                                                    class="font-bold text-white"
-                                                >
-                                                    {{ res.name }}
-                                                </div>
-                                                <div
-                                                    class="text-[10px] text-zinc-400"
-                                                >
-                                                    {{ res.alias }}
-                                                </div>
-                                            </div>
-                                            <span
-                                                class="rounded-full bg-orange-500/20 px-2 py-0.5 text-[9px] font-bold text-orange-400"
-                                            >
-                                                Gen {{ res.generation }}
-                                            </span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-
                             <!-- Akses Cepat (Quick Access Buttons with ↗, matching reference) -->
-                            <div class="mt-5">
+                            <div class="mt-5 sm:mt-6">
                                 <div
                                     class="text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
                                 >
@@ -516,7 +553,7 @@ function resetZoom() {
                                     <button
                                         type="button"
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
-                                        @click="isSearchOpen = true"
+                                        @click="focusNavbarSearch"
                                     >
                                         <span>Cari Anggota</span>
                                         <Search
