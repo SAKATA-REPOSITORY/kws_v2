@@ -88,7 +88,7 @@ defineExpose({
             :style="{ backgroundImage: `url(${poster})` }"
         ></div>
 
-        <!-- Background Looping Video with Smooth Fade-in -->
+        <!-- Background Looping Video with Smooth Fade-in & Optimized Brightness -->
         <video
             ref="videoRef"
             autoplay
@@ -97,7 +97,7 @@ defineExpose({
             playsinline
             preload="auto"
             :poster="poster"
-            class="h-full w-full object-cover object-center transition-opacity duration-1000"
+            class="h-full w-full object-cover object-center brightness-[1.12] contrast-[1.05] transition-opacity duration-1000"
             :class="isLoaded && !hasError ? 'opacity-100' : 'opacity-0'"
             @canplay="onVideoLoaded"
             @loadeddata="onVideoLoaded"
@@ -107,14 +107,14 @@ defineExpose({
             <source v-if="fallbackSrc" :src="fallbackSrc" type="video/mp4" />
         </video>
 
-        <!-- Deep Multi-Layer Shadow Scrim for 100% Text Legibility -->
+        <!-- Balanced Shadow Scrim for Video Clarity & Text Legibility -->
         <div
-            class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/80"
+            class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/50"
         ></div>
 
-        <!-- Radial Vignette Shadow for Cinematic Focus -->
+        <!-- Soft Radial Vignette for Cinematic Glow -->
         <div
-            class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.2)_0%,_rgba(0,0,0,0.85)_100%)]"
+            class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.0)_0%,_rgba(0,0,0,0.5)_100%)]"
         ></div>
 
         <!-- Genealogy Architectural Grid Texture -->
