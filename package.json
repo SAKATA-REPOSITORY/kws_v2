@@ -40,5 +40,8 @@
         "@vue/language-core": {
             "minimatch": "^11.0.4"
         }
+    },
+    "dependencies": {
+        "lucide-vue-next": "^1.0.0"
     }
 }
