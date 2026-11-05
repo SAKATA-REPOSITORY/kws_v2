@@ -359,7 +359,7 @@ function resetZoom() {
         >
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
-                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
+                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-16 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-20 lg:pt-24"
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
@@ -367,11 +367,10 @@ function resetZoom() {
                     v-model:is-playing="isVideoPlaying"
                 />
 
-                <!-- HERO MAIN CONTENT (Centered Vertically with my-auto) -->
+                <!-- 1. TOP SECTION: HEADLINE (Dinaikkan ke atas, tepat di bawah navbar) -->
                 <div
-                    class="relative z-10 my-auto flex flex-col justify-center px-5 py-3 sm:px-8 sm:py-5 lg:px-12 lg:py-6"
+                    class="relative z-10 px-5 pt-2 sm:px-8 sm:pt-3 lg:px-12 lg:pt-4"
                 >
-                    <!-- TOP HEADLINE: Center with Reference Editorial Accent (Enlarged Bolder Star & Arrow) -->
                     <div
                         class="relative mx-auto max-w-3xl text-center sm:max-w-4xl lg:max-w-5xl"
                     >
@@ -416,11 +415,19 @@ function resetZoom() {
                             </svg>
                         </div>
                     </div>
+                </div>
 
+                <!-- 2. MIDDLE SECTION: WIDE OPEN CENTER FOR BACKGROUND VIDEO (Tengah kosong leluasa untuk video) -->
+                <div
+                    class="pointer-events-none relative z-0 min-h-[48px] flex-1 sm:min-h-[80px] lg:min-h-[120px] xl:min-h-[160px]"
+                ></div>
+
+                <!-- 3. BOTTOM SECTION: LOWER COLUMNS (Kiri & Kanan dikebawahkan) + SCROLL INDICATOR -->
+                <div
+                    class="relative z-10 px-5 pb-3 sm:px-8 sm:pb-4 lg:px-12 lg:pb-5"
+                >
                     <!-- 2-COLUMN LOWER ROW (Baseline-aligned for visual elegance & balance) -->
-                    <div
-                        class="mt-6 grid items-end gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8"
-                    >
+                    <div class="grid items-end gap-6 sm:gap-8 lg:grid-cols-12">
                         <!-- LEFT COLUMN: Description & Quick Access Buttons -->
                         <div class="text-left lg:col-span-7">
                             <p
@@ -434,7 +441,7 @@ function resetZoom() {
                             </p>
 
                             <!-- Akses Cepat (Quick Access Buttons matching reference) -->
-                            <div class="mt-4 sm:mt-5">
+                            <div class="mt-3.5 sm:mt-4">
                                 <div
                                     class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
                                 >
@@ -444,7 +451,7 @@ function resetZoom() {
                                     <span>Akses Cepat</span>
                                 </div>
                                 <div
-                                    class="mt-2.5 flex flex-wrap items-center gap-2 sm:gap-2.5"
+                                    class="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5"
                                 >
                                     <button
                                         type="button"
@@ -566,39 +573,39 @@ function resetZoom() {
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Enlarged + Realistic Wheel Scroll Animation) -->
-                <div
-                    class="relative z-20 flex flex-col items-center justify-center pb-3 pt-1 text-center sm:pb-4"
-                >
-                    <a
-                        href="#pohon-keluarga"
-                        class="group inline-flex flex-col items-center gap-1.5 transition hover:opacity-95"
-                        aria-label="Scroll ke Pohon Silsilah Keluarga"
-                        @click.prevent="scrollToTree(1500)"
+                    <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Enlarged + Realistic Wheel Scroll Animation) -->
+                    <div
+                        class="mt-3 flex flex-col items-center justify-center text-center sm:mt-4"
                     >
-                        <span
-                            class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
+                        <a
+                            href="#pohon-keluarga"
+                            class="group inline-flex flex-col items-center gap-1 transition hover:opacity-95"
+                            aria-label="Scroll ke Pohon Silsilah Keluarga"
+                            @click.prevent="scrollToTree(1500)"
                         >
-                            SCROLL
-                        </span>
+                            <span
+                                class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
+                            >
+                                SCROLL
+                            </span>
 
-                        <!-- Realistic Mouse Body (Enlarged) -->
-                        <div
-                            class="relative flex h-9 w-5 items-start justify-center rounded-full border-2 border-white/70 bg-black/30 p-1 shadow-[0_0_15px_rgba(255,87,34,0.35)] backdrop-blur-md transition group-hover:border-[#FF5722] sm:h-10 sm:w-6"
-                        >
-                            <!-- Animated Scrolling Wheel Dot -->
+                            <!-- Realistic Mouse Body (Enlarged) -->
                             <div
-                                class="mouse-wheel-dot h-2 w-1 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722] sm:h-2.5 sm:w-1.5"
-                            ></div>
-                        </div>
+                                class="relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-white/70 bg-black/30 p-1 shadow-[0_0_15px_rgba(255,87,34,0.35)] backdrop-blur-md transition group-hover:border-[#FF5722] sm:h-9 sm:w-5"
+                            >
+                                <!-- Animated Scrolling Wheel Dot -->
+                                <div
+                                    class="mouse-wheel-dot h-2 w-1 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722] sm:h-2.5 sm:w-1.5"
+                                ></div>
+                            </div>
 
-                        <!-- Downward Chevron indicator -->
-                        <ChevronDown
-                            class="-mt-0.5 h-3.5 w-3.5 text-[#FF5722] transition-transform duration-300 group-hover:translate-y-1 sm:h-4 sm:w-4"
-                        />
-                    </a>
+                            <!-- Downward Chevron indicator -->
+                            <ChevronDown
+                                class="-mt-0.5 h-3.5 w-3.5 text-[#FF5722] transition-transform duration-300 group-hover:translate-y-1 sm:h-4 sm:w-4"
+                            />
+                        </a>
+                    </div>
                 </div>
             </div>
 
