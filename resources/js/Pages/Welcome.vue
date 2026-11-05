@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
@@ -127,19 +128,14 @@ function stopSlider() {
 // ==========================================
 // BACKGROUND VIDEO CONTROLS
 // ==========================================
-const heroVideoRef = ref<HTMLVideoElement | null>(null);
+const heroVideoBgRef = ref<InstanceType<typeof HeroVideoBackground> | null>(
+    null,
+);
 const isVideoPlaying = ref(true);
 
 function toggleVideoPlayback() {
-    if (!heroVideoRef.value) {
-        return;
-    }
-    if (heroVideoRef.value.paused) {
-        heroVideoRef.value.play();
-        isVideoPlaying.value = true;
-    } else {
-        heroVideoRef.value.pause();
-        isVideoPlaying.value = false;
+    if (heroVideoBgRef.value) {
+        heroVideoBgRef.value.togglePlayback();
     }
 }
 
@@ -397,50 +393,11 @@ onUnmounted(() => {
             <div
                 class="relative overflow-hidden rounded-[2rem] bg-zinc-950 text-white shadow-2xl transition-all sm:rounded-[2.5rem] 2xl:rounded-[3rem]"
             >
-                <!-- Background Looping Video (Fixed Cover with Shadow & Scrim) -->
-                <video
-                    ref="heroVideoRef"
-                    autoplay
-                    loop
-                    muted
-                    playsinline
-                    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-                >
-                    <source src="/videos/hero-bg.mp4" type="video/mp4" />
-                    <source
-                        src="https://www.w3schools.com/howto/rain.mp4"
-                        type="video/mp4"
-                    />
-                </video>
-
-                <!-- Deep Gradient Shadow Scrim (Ensures text is 100% crystal-clear and readable) -->
-                <div
-                    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/80"
-                ></div>
-
-                <!-- Radial Vignette Shadow for Cinematic Focus -->
-                <div
-                    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.2)_0%,_rgba(0,0,0,0.85)_100%)]"
-                ></div>
-
-                <!-- Subtle Grid Texture for Genealogy Architectural Texture -->
-                <div
-                    class="pointer-events-none absolute inset-0 opacity-10"
-                    style="
-                        background-image:
-                            linear-gradient(
-                                to right,
-                                rgba(255, 255, 255, 0.2) 1px,
-                                transparent 1px
-                            ),
-                            linear-gradient(
-                                to bottom,
-                                rgba(255, 255, 255, 0.2) 1px,
-                                transparent 1px
-                            );
-                        background-size: 36px 36px;
-                    "
-                ></div>
+                <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
+                <HeroVideoBackground
+                    ref="heroVideoBgRef"
+                    v-model:is-playing="isVideoPlaying"
+                />
 
                 <!-- TOP EMBEDDED NAVIGATION BAR (Capsule Pill Style) -->
                 <div
@@ -595,7 +552,9 @@ onUnmounted(() => {
                                         class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
                                         @click="searchQuery = ''"
                                     >
-                                        <X class="h-3 w-3 2xl:h-3.5 2xl:w-3.5" />
+                                        <X
+                                            class="h-3 w-3 2xl:h-3.5 2xl:w-3.5"
+                                        />
                                     </button>
                                 </div>
 
@@ -730,9 +689,7 @@ onUnmounted(() => {
                                             <ChevronLeft class="h-3.5 w-3.5" />
                                         </button>
 
-                                        <div
-                                            class="flex items-center gap-1.5"
-                                        >
+                                        <div class="flex items-center gap-1.5">
                                             <button
                                                 v-for="(slide, index) in slides"
                                                 :key="slide.id"
@@ -798,11 +755,14 @@ onUnmounted(() => {
                                         v-else
                                         class="h-3 w-3 text-[#FF5722] 2xl:h-3.5 2xl:w-3.5"
                                     />
-                                    <span class="hidden sm:inline text-[11px] 2xl:text-xs">{{
-                                        isVideoPlaying
-                                            ? 'Jeda Latar'
-                                            : 'Putar Latar'
-                                    }}</span>
+                                    <span
+                                        class="hidden text-[11px] sm:inline 2xl:text-xs"
+                                        >{{
+                                            isVideoPlaying
+                                                ? 'Jeda Latar'
+                                                : 'Putar Latar'
+                                        }}</span
+                                    >
                                 </button>
                             </div>
                         </div>
@@ -854,10 +814,10 @@ onUnmounted(() => {
             <!-- STATS BAR (Sleek Frosted 4-Section Bar directly below Hero)     -->
             <!-- ============================================================== -->
             <div
-                class="mt-3 sm:mt-4 2xl:mt-5 overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/85 backdrop-blur-md shadow-xl transition-all hover:border-zinc-700/80"
+                class="mt-3 overflow-hidden rounded-2xl border border-zinc-800/80 bg-zinc-900/85 shadow-xl backdrop-blur-md transition-all hover:border-zinc-700/80 sm:mt-4 2xl:mt-5"
             >
                 <div
-                    class="grid grid-cols-2 divide-y divide-zinc-800 md:grid-cols-4 md:divide-y-0 md:divide-x md:divide-zinc-800/80"
+                    class="grid grid-cols-2 divide-y divide-zinc-800 md:grid-cols-4 md:divide-x md:divide-y-0 md:divide-zinc-800/80"
                 >
                     <!-- Bagan 1: Anggota Keluarga -->
                     <div
