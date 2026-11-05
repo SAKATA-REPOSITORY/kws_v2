@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AccessibilityWidget from '@/Components/AccessibilityWidget.vue';
 import AppNavbar from '@/Components/AppNavbar.vue';
 import AppPreloader from '@/Components/AppPreloader.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
@@ -1516,6 +1517,9 @@ function resetZoom() {
                 </div>
             </div>
         </div>
+
+        <!-- Floating Accessibility Mode Button (Bottom-Left) -->
+        <AccessibilityWidget />
     </div>
 </template>
 
