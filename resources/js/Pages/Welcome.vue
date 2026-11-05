@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppPreloader from '@/Components/AppPreloader.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link } from '@inertiajs/vue3';
@@ -287,6 +288,9 @@ function resetZoom() {
 
 <template>
     <Head title="KWS Silsilah Keluarga - Jelajahi Silsilah, Kenali Akar" />
+
+    <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
+    <AppPreloader brand-text="kws" />
 
     <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->
     <div
