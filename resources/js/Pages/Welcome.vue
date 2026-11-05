@@ -395,9 +395,23 @@ onUnmounted(() => {
                     <nav
                         class="mx-auto flex max-w-4xl items-center justify-between rounded-full bg-zinc-900/90 px-4 py-2 text-white shadow-lg backdrop-blur-md sm:px-6 sm:py-2.5"
                     >
-                        <!-- Left Navigation Links -->
+                        <!-- Brand Logo on the Far Left -->
+                        <a href="#" class="flex items-center gap-2 pr-2">
+                            <span
+                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722] text-sm font-black text-white shadow-sm"
+                            >
+                                K
+                            </span>
+                            <span
+                                class="text-base font-extrabold tracking-tight text-white sm:text-lg"
+                            >
+                                KWS
+                            </span>
+                        </a>
+
+                        <!-- Right Navigation Links -->
                         <div
-                            class="flex items-center gap-4 text-xs font-medium sm:gap-6 sm:text-sm"
+                            class="flex items-center gap-3 text-xs font-medium sm:gap-5 sm:text-sm"
                         >
                             <a
                                 href="#about-kws"
@@ -409,26 +423,6 @@ onUnmounted(() => {
                                 class="text-zinc-300 transition hover:text-white"
                                 >Kontak</a
                             >
-                        </div>
-
-                        <!-- Center Brand Logo -->
-                        <a href="#" class="flex items-center gap-1.5 px-2">
-                            <span
-                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722] text-sm font-black text-white shadow-sm"
-                            >
-                                K
-                            </span>
-                            <span
-                                class="text-base font-extrabold tracking-tight text-white sm:text-lg"
-                            >
-                                Silsilah<span class="text-[#FF5722]">-KWS</span>
-                            </span>
-                        </a>
-
-                        <!-- Right Navigation Links -->
-                        <div
-                            class="flex items-center gap-3 text-xs font-medium sm:gap-5 sm:text-sm"
-                        >
                             <button
                                 type="button"
                                 class="text-zinc-300 transition hover:text-white"
@@ -1321,9 +1315,7 @@ onUnmounted(() => {
                                 <span
                                     class="text-xl font-extrabold tracking-tight text-zinc-900"
                                 >
-                                    Silsilah<span class="text-[#FF5722]"
-                                        >-KWS</span
-                                    >
+                                    KWS
                                 </span>
                             </div>
                             <p
