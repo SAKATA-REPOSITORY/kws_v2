@@ -355,7 +355,7 @@ function resetZoom() {
         <!-- VIEWPORT 1 (1 SCREEN PAS): Hero Section Card + 4 Stats Cards   -->
         <!-- ============================================================== -->
         <div
-            class="relative mx-auto flex min-h-[100dvh] min-h-screen w-full max-w-[1720px] flex-col justify-between px-3 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5 2xl:px-10"
+            class="relative mx-auto flex min-h-[100dvh] w-full max-w-[1720px] flex-col justify-between px-3 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5 2xl:px-10"
         >
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
