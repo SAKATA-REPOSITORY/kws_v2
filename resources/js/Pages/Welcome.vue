@@ -7,9 +7,7 @@ import {
     BookOpen,
     CheckCircle2,
     ChevronDown,
-    Clock,
     Info,
-    Layers,
     Mail,
     MapPin,
     MessageCircle,
@@ -18,6 +16,7 @@ import {
     Play,
     RotateCcw,
     Search,
+    Star,
     TreeDeciduous,
     Users,
     X,
@@ -493,52 +492,76 @@ function resetZoom() {
                 <div
                     class="relative z-10 px-5 pb-5 pt-3 sm:px-8 sm:pb-6 sm:pt-4 lg:px-10 lg:pb-7"
                 >
-                    <!-- 2-COLUMN GRID (Left Headline & Akses Cepat, Right Floating Frosted Card) -->
+                    <!-- TOP HEADLINE: Center with Reference Editorial Accent (Star & Arrow) -->
                     <div
-                        class="grid items-center gap-6 lg:grid-cols-12 lg:gap-8"
+                        class="relative mx-auto max-w-2xl text-center sm:max-w-3xl"
                     >
-                        <!-- LEFT COLUMN: Main Typography & Akses Cepat -->
+                        <!-- Decorative Orange Star Vector (Left Accent) -->
+                        <div
+                            class="absolute -left-2 -top-2 text-[#FF5722] sm:-left-6 sm:-top-3"
+                        >
+                            <svg
+                                class="h-6 w-6 animate-pulse fill-current sm:h-8 sm:w-8"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"
+                                />
+                            </svg>
+                        </div>
+
+                        <h1
+                            class="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-3xl lg:text-4xl"
+                        >
+                            Jelajahi Silsilah untuk<br />
+                            Keluarga
+                            <span
+                                class="text-[#FF5722] underline decoration-[#FF5722]/60 decoration-wavy"
+                                >KITA!</span
+                            >
+                        </h1>
+
+                        <!-- Hand-drawn Style Vector Arrow (Right Accent) -->
+                        <div
+                            class="absolute -right-3 top-8 hidden text-[#FF5722] sm:-right-6 sm:top-10 sm:block"
+                        >
+                            <svg
+                                class="h-6 w-12 -rotate-12 fill-none stroke-current sm:h-7 sm:w-14"
+                                viewBox="0 0 70 30"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                            >
+                                <path d="M5 25 C 25 10, 45 35, 60 12" />
+                                <path d="M50 10 L 62 12 L 58 24" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 2-COLUMN LOWER ROW (Left: Description & Akses Cepat, Right: 5 Stars & 4+ Generasi Rating) -->
+                    <div
+                        class="mt-4 grid items-center gap-6 sm:mt-6 lg:grid-cols-12 lg:gap-8"
+                    >
+                        <!-- LEFT COLUMN: Description & Quick Access Buttons -->
                         <div class="text-left lg:col-span-7">
-                            <!-- Small Accent Badge -->
-                            <div
-                                class="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/15 px-3 py-0.5 text-xs font-bold text-orange-400 backdrop-blur-md"
-                            >
-                                <span
-                                    class="h-2 w-2 animate-pulse rounded-full bg-[#FF5722]"
-                                ></span>
-                                <span>Dokumentasi Resmi Trah Sukopuro</span>
-                            </div>
-
-                            <!-- Main Headline -->
-                            <h1
-                                class="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-md sm:text-3xl lg:text-4xl"
-                            >
-                                Membangun Generasi Unggul,<br />
-                                <span class="text-[#FF5722]"
-                                    >Merawat Akar Silsilah</span
-                                >
-                                Sukopuro
-                            </h1>
-
-                            <!-- Subtitle Description -->
                             <p
-                                class="mt-2.5 max-w-xl text-xs font-normal leading-relaxed text-zinc-200 drop-shadow sm:text-sm"
+                                class="max-w-xl text-xs font-normal leading-relaxed text-zinc-200 drop-shadow sm:text-sm"
                             >
-                                Temukan catatan riwayat garis keturunan keluarga
-                                besar Sukopuro, jelajahi hubungan antar
-                                generasi, dan jaga kelestarian ikatan
-                                silaturahmi trah dalam arsip digital terpadu.
+                                Dokumentasi digital garis keturunan keluarga
+                                besar Sukopuro. Menghubungkan setiap cabang,
+                                merawat kisah leluhur, dan mempererat
+                                silaturahmi antar generasi dalam arsip silsilah
+                                terpadu.
                             </p>
 
-                            <!-- Akses Cepat (Quick Access Buttons with ↗, matching reference) -->
-                            <div class="mt-5 sm:mt-6">
+                            <!-- Akses Cepat (Quick Access Buttons matching reference) -->
+                            <div class="mt-4 sm:mt-5">
                                 <div
                                     class="text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
                                 >
                                     Akses Cepat
                                 </div>
                                 <div
-                                    class="mt-2.5 flex flex-wrap items-center gap-2 sm:gap-2.5"
+                                    class="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5"
                                 >
                                     <button
                                         type="button"
@@ -583,47 +606,28 @@ function resetZoom() {
                             </div>
                         </div>
 
-                        <!-- RIGHT COLUMN: Floating Frosted Glassmorphic Stats Card (1080p Standard) -->
+                        <!-- RIGHT COLUMN: Rating & 4+ Generasi (Exact Reference Style: ★★★★★ 5+ Years Experience) -->
                         <div
-                            class="flex justify-center lg:col-span-5 lg:justify-end"
+                            class="flex justify-start lg:col-span-5 lg:justify-end"
                         >
                             <div
-                                class="relative w-full max-w-sm overflow-hidden rounded-3xl border border-white/20 bg-zinc-950/70 p-5 shadow-2xl backdrop-blur-xl transition hover:border-[#FF5722]/50 sm:max-w-md sm:p-5"
+                                class="relative w-full max-w-sm rounded-2xl border border-white/15 bg-zinc-950/70 p-4 shadow-xl backdrop-blur-md transition hover:border-[#FF5722]/50 sm:p-5"
                             >
-                                <!-- Ambient Card Glow -->
-                                <div
-                                    class="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#FF5722]/20 blur-2xl"
-                                ></div>
-
-                                <!-- Card Header (Icon + Org Identity + Video Toggle) -->
-                                <div
-                                    class="flex items-center justify-between gap-3"
-                                >
-                                    <div class="flex items-center gap-3">
-                                        <div
-                                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FF5722] text-white shadow-lg shadow-orange-600/30"
-                                        >
-                                            <TreeDeciduous class="h-6 w-6" />
-                                        </div>
-                                        <div>
-                                            <h2
-                                                class="text-sm font-extrabold text-white drop-shadow sm:text-base"
-                                            >
-                                                Kumpulan Warga Sukopuro
-                                            </h2>
-                                            <p
-                                                class="text-[11px] font-medium text-zinc-300 drop-shadow sm:text-xs"
-                                            >
-                                                Silsilah Trah & Arsip Digital
-                                                Resmi
-                                            </p>
-                                        </div>
+                                <div class="flex items-center justify-between">
+                                    <div
+                                        class="flex items-center gap-1 text-[#FF5722]"
+                                    >
+                                        <Star
+                                            v-for="i in 5"
+                                            :key="i"
+                                            class="h-4 w-4 fill-current text-[#FF5722]"
+                                        />
                                     </div>
 
                                     <!-- Video Toggle Button -->
                                     <button
                                         type="button"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white"
+                                        class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white"
                                         :title="
                                             isVideoPlaying
                                                 ? 'Jeda Video Latar'
@@ -633,140 +637,43 @@ function resetZoom() {
                                     >
                                         <Pause
                                             v-if="isVideoPlaying"
-                                            class="h-3.5 w-3.5 text-[#FF5722]"
+                                            class="h-3 w-3 text-[#FF5722]"
                                         />
                                         <Play
                                             v-else
-                                            class="h-3.5 w-3.5 text-[#FF5722]"
+                                            class="h-3 w-3 text-[#FF5722]"
                                         />
                                     </button>
                                 </div>
 
-                                <!-- 2x2 Stats Grid (Matching Reference Layout) -->
                                 <div
-                                    class="my-3.5 grid grid-cols-2 gap-3 border-y border-white/10 py-3 sm:gap-3.5 sm:py-3.5"
+                                    class="mt-2 text-2xl font-black tracking-tight text-white drop-shadow sm:text-3xl"
                                 >
-                                    <!-- Stat 1: Anggota Keluarga -->
-                                    <div class="space-y-0.5">
-                                        <div
-                                            class="flex items-center gap-1.5 text-orange-400"
-                                        >
-                                            <Users class="h-3.5 w-3.5" />
-                                            <span
-                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
-                                            >
-                                                Anggota
-                                            </span>
-                                        </div>
-                                        <div
-                                            class="text-xl font-black text-white drop-shadow sm:text-2xl"
-                                        >
-                                            200+
-                                        </div>
-                                        <div
-                                            class="text-[10px] font-medium text-zinc-300"
-                                        >
-                                            Anggota Terdata
-                                        </div>
-                                    </div>
-
-                                    <!-- Stat 2: Tingkat Generasi -->
-                                    <div class="space-y-0.5">
-                                        <div
-                                            class="flex items-center gap-1.5 text-orange-400"
-                                        >
-                                            <Layers class="h-3.5 w-3.5" />
-                                            <span
-                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
-                                            >
-                                                Generasi
-                                            </span>
-                                        </div>
-                                        <div
-                                            class="text-xl font-black text-white drop-shadow sm:text-2xl"
-                                        >
-                                            4
-                                        </div>
-                                        <div
-                                            class="text-[10px] font-medium text-zinc-300"
-                                        >
-                                            Tingkat Generasi
-                                        </div>
-                                    </div>
-
-                                    <!-- Stat 3: Data Terverifikasi -->
-                                    <div class="space-y-0.5">
-                                        <div
-                                            class="flex items-center gap-1.5 text-orange-400"
-                                        >
-                                            <CheckCircle2 class="h-3.5 w-3.5" />
-                                            <span
-                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
-                                            >
-                                                Validasi
-                                            </span>
-                                        </div>
-                                        <div
-                                            class="text-xl font-black text-white drop-shadow sm:text-2xl"
-                                        >
-                                            98%
-                                        </div>
-                                        <div
-                                            class="text-[10px] font-medium text-zinc-300"
-                                        >
-                                            Data Terverifikasi
-                                        </div>
-                                    </div>
-
-                                    <!-- Stat 4: Tahun Warisan Sejarah -->
-                                    <div class="space-y-0.5">
-                                        <div
-                                            class="flex items-center gap-1.5 text-orange-400"
-                                        >
-                                            <Clock class="h-3.5 w-3.5" />
-                                            <span
-                                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
-                                            >
-                                                Warisan
-                                            </span>
-                                        </div>
-                                        <div
-                                            class="text-xl font-black text-white drop-shadow sm:text-2xl"
-                                        >
-                                            50+
-                                        </div>
-                                        <div
-                                            class="text-[10px] font-medium text-zinc-300"
-                                        >
-                                            Tahun Sejarah Trah
-                                        </div>
-                                    </div>
+                                    4+ Generasi
+                                </div>
+                                <div
+                                    class="text-[10px] font-bold uppercase tracking-wider text-orange-400"
+                                >
+                                    Terdata & Terverifikasi
                                 </div>
 
-                                <!-- Card Footer: Two Status Tags -->
-                                <div
-                                    class="flex items-center justify-between text-xs"
+                                <p
+                                    class="mt-2 text-xs leading-relaxed text-zinc-300 drop-shadow"
                                 >
-                                    <div class="flex flex-col">
-                                        <span
-                                            class="text-[9px] font-medium text-zinc-400"
-                                            >Status Trah</span
-                                        >
-                                        <span
-                                            class="text-xs font-bold text-white sm:text-sm"
-                                            >A (Terverifikasi)</span
-                                        >
-                                    </div>
-                                    <div class="flex flex-col text-right">
-                                        <span
-                                            class="text-[9px] font-medium text-zinc-400"
-                                            >Akses Data</span
-                                        >
-                                        <span
-                                            class="text-xs font-bold text-orange-400 sm:text-sm"
-                                            >Warga Sukopuro</span
-                                        >
-                                    </div>
+                                    Dari perintis awal Sukopuro hingga generasi
+                                    muda masa kini, terhubung dalam satu rantai
+                                    silsilah yang utuh.
+                                </p>
+
+                                <div
+                                    class="mt-3 flex items-center justify-between border-t border-white/10 pt-2 text-[11px]"
+                                >
+                                    <span class="text-zinc-400"
+                                        >Status Trah:</span
+                                    >
+                                    <span class="font-bold text-white"
+                                        >A (Terverifikasi)</span
+                                    >
                                 </div>
                             </div>
                         </div>
