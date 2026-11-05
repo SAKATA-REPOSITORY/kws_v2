@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import AppNavbar from '@/Components/AppNavbar.vue';
 import AppPreloader from '@/Components/AppPreloader.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
-import ThemeToggle from '@/Components/ThemeToggle.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import {
     ArrowUpRight,
     BookOpen,
@@ -61,21 +61,12 @@ function toggleVideoPlayback() {
 }
 
 // ==========================================
-// SEARCH & INTERACTIVE TREE STATE
+// GLOBAL NAVBAR & SEARCH REF
 // ==========================================
-const searchQuery = ref('');
-const isSearchOpen = ref(false);
-const navbarSearchInput = ref<HTMLInputElement | null>(null);
+const navbarRef = ref<InstanceType<typeof AppNavbar> | null>(null);
 
 function focusNavbarSearch() {
-    isSearchOpen.value = true;
-    navbarSearchInput.value?.focus();
-}
-
-function onSearchBlur() {
-    setTimeout(() => {
-        isSearchOpen.value = false;
-    }, 200);
+    navbarRef.value?.focusSearch();
 }
 
 const activeTab = ref<'preview' | 'empty'>('preview');
@@ -200,19 +191,6 @@ function flattenMembers(member: FamilyMember): FamilyMember[] {
 
 const allMembers = computed(() => flattenMembers(demoTree));
 
-const searchResults = computed(() => {
-    if (!searchQuery.value.trim()) {
-        return [];
-    }
-    const q = searchQuery.value.toLowerCase();
-    return allMembers.value.filter(
-        (m) =>
-            m.name.toLowerCase().includes(q) ||
-            (m.alias && m.alias.toLowerCase().includes(q)) ||
-            (m.birthPlace && m.birthPlace.toLowerCase().includes(q)),
-    );
-});
-
 // FAQ Items
 const faqs = [
     {
@@ -292,6 +270,16 @@ function resetZoom() {
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
     <AppPreloader brand-text="KWS" color-scheme="brand" />
 
+    <!-- Global Floating & Sticky Capsule Navbar (Follows on Scroll & Reusable) -->
+    <AppNavbar
+        ref="navbarRef"
+        :can-login="canLogin"
+        :members="allMembers"
+        @select-member="openMemberDetail"
+        @scroll-to-tree="scrollToTree"
+        @scroll-to-faq="scrollToFaq"
+    />
+
     <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->
     <div
         class="min-h-screen bg-slate-100 text-zinc-900 antialiased transition-colors duration-300 selection:bg-[#FF5722] selection:text-white dark:bg-[#111114] dark:text-zinc-100"
@@ -319,9 +307,9 @@ function resetZoom() {
         <div
             class="relative mx-auto flex min-h-[100dvh] min-h-screen w-full max-w-[1720px] flex-col justify-between px-3 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5 2xl:px-10"
         >
-            <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport) -->
+            <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
-                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 text-white shadow-2xl transition-all sm:rounded-[2.5rem]"
+                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
@@ -329,186 +317,20 @@ function resetZoom() {
                     v-model:is-playing="isVideoPlaying"
                 />
 
-                <!-- TOP EMBEDDED NAVIGATION BAR (Capsule Pill Style - Slightly Enlarged & Proportionate) -->
-                <div
-                    class="relative z-30 px-3 pt-3 sm:px-6 sm:pt-4 lg:px-8 lg:pt-5"
-                >
-                    <nav
-                        class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-white/20 bg-zinc-950/85 px-4 py-2 text-white shadow-2xl backdrop-blur-xl sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
-                    >
-                        <!-- Brand Logo on the Far Left -->
-                        <a
-                            href="#"
-                            class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition hover:opacity-95"
-                        >
-                            <span
-                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5722] text-sm font-black text-white shadow-md sm:h-9 sm:w-9 sm:text-base"
-                            >
-                                K
-                            </span>
-                            <span
-                                class="text-base font-black tracking-tight text-white sm:text-lg"
-                            >
-                                KWS
-                            </span>
-                        </a>
-
-                        <!-- CENTER: Live Family Search Bar (Mengisi Bagian Tengah Agar Tidak Kosong) -->
-                        <div
-                            class="relative mx-1 max-w-[220px] flex-1 sm:max-w-xs md:max-w-sm lg:max-w-md"
-                        >
-                            <div class="relative">
-                                <Search
-                                    class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                                />
-                                <input
-                                    ref="navbarSearchInput"
-                                    v-model="searchQuery"
-                                    type="text"
-                                    placeholder="Cari anggota keluarga..."
-                                    class="w-full rounded-full border border-white/20 bg-white/10 py-1.5 pl-10 pr-8 text-xs text-white placeholder-zinc-400 backdrop-blur-md transition focus:border-[#FF5722] focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-2 sm:text-sm"
-                                    @focus="isSearchOpen = true"
-                                    @blur="onSearchBlur"
-                                    @keydown.esc="isSearchOpen = false"
-                                />
-                                <button
-                                    v-if="searchQuery"
-                                    type="button"
-                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-                                    @click="
-                                        searchQuery = '';
-                                        isSearchOpen = false;
-                                    "
-                                >
-                                    <X class="h-3.5 w-3.5" />
-                                </button>
-                            </div>
-
-                            <!-- Search Dropdown Floating Panel -->
-                            <div
-                                v-if="isSearchOpen && searchQuery.trim()"
-                                class="absolute left-0 right-0 top-full z-50 mt-2 max-h-60 overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-950/95 p-2 text-left shadow-2xl backdrop-blur-xl"
-                            >
-                                <div
-                                    class="flex items-center justify-between px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400"
-                                >
-                                    <span>Hasil Pencarian</span>
-                                    <button
-                                        type="button"
-                                        class="text-zinc-500 hover:text-zinc-300"
-                                        @mousedown.prevent="
-                                            isSearchOpen = false
-                                        "
-                                    >
-                                        Tutup
-                                    </button>
-                                </div>
-                                <div
-                                    v-if="searchResults.length === 0"
-                                    class="px-2.5 py-3 text-center text-xs text-zinc-400"
-                                >
-                                    Nama "{{ searchQuery }}" tidak ditemukan
-                                </div>
-                                <ul v-else class="space-y-1">
-                                    <li
-                                        v-for="res in searchResults"
-                                        :key="res.id"
-                                        class="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition hover:bg-zinc-800"
-                                        @mousedown.prevent="
-                                            openMemberDetail(res);
-                                            isSearchOpen = false;
-                                        "
-                                    >
-                                        <div class="min-w-0 pr-2">
-                                            <div
-                                                class="truncate font-bold text-white"
-                                            >
-                                                {{ res.name }}
-                                            </div>
-                                            <div
-                                                class="truncate text-[10px] text-zinc-400"
-                                            >
-                                                {{
-                                                    res.alias ||
-                                                    res.birthPlace ||
-                                                    '-'
-                                                }}
-                                            </div>
-                                        </div>
-                                        <span
-                                            class="flex-shrink-0 rounded-full bg-orange-500/20 px-2 py-0.5 text-[9px] font-bold text-orange-400"
-                                        >
-                                            Gen {{ res.generation }}
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- Right Navigation Links & Controls -->
-                        <div
-                            class="flex flex-shrink-0 items-center gap-2.5 text-xs font-semibold sm:gap-4 sm:text-sm md:gap-5"
-                        >
-                            <a
-                                href="#about-kws"
-                                class="hidden text-zinc-300 transition hover:text-white md:inline"
-                                >Tentang Kami</a
-                            >
-                            <a
-                                href="#hubungi-kami"
-                                class="hidden text-zinc-300 transition hover:text-white md:inline"
-                                >Kontak</a
-                            >
-                            <button
-                                type="button"
-                                class="hidden text-zinc-300 transition hover:text-white sm:inline"
-                                @click="scrollToTree"
-                            >
-                                Pohon Silsilah
-                            </button>
-                            <button
-                                type="button"
-                                class="hidden text-zinc-300 transition hover:text-white sm:inline"
-                                @click="scrollToFaq"
-                            >
-                                FAQ
-                            </button>
-
-                            <!-- Theme Toggle (Light / Dark / Auto Device) -->
-                            <ThemeToggle />
-
-                            <Link
-                                v-if="canLogin && $page.props.auth?.user"
-                                :href="route('dashboard')"
-                                class="hidden rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
-                            >
-                                Dashboard
-                            </Link>
-                            <Link
-                                v-else-if="canLogin"
-                                :href="route('login')"
-                                class="hidden rounded-full border border-zinc-700 bg-zinc-800 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-zinc-700 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
-                            >
-                                Masuk
-                            </Link>
-                        </div>
-                    </nav>
-                </div>
-
                 <!-- HERO MAIN CONTENT (Centered Vertically with my-auto) -->
                 <div
                     class="relative z-10 my-auto flex flex-col justify-center px-5 py-3 sm:px-8 sm:py-5 lg:px-12 lg:py-6"
                 >
-                    <!-- TOP HEADLINE: Center with Reference Editorial Accent (Star & Arrow) -->
+                    <!-- TOP HEADLINE: Center with Reference Editorial Accent (Enlarged Bolder Star & Arrow) -->
                     <div
-                        class="relative mx-auto max-w-2xl text-center sm:max-w-3xl lg:max-w-4xl"
+                        class="relative mx-auto max-w-3xl text-center sm:max-w-4xl lg:max-w-5xl"
                     >
-                        <!-- Decorative Orange Star Vector (Left Accent) -->
+                        <!-- Decorative Orange Star Vector (Left Accent - Enlarged) -->
                         <div
-                            class="absolute -left-2 -top-2 text-[#FF5722] sm:-left-6 sm:-top-3 lg:-left-8 lg:-top-4"
+                            class="absolute -left-3 -top-3 text-[#FF5722] sm:-left-8 sm:-top-5 lg:-left-12 lg:-top-7"
                         >
                             <svg
-                                class="h-6 w-6 animate-pulse fill-current sm:h-8 sm:w-8 lg:h-9 lg:w-9"
+                                class="h-8 w-8 animate-pulse fill-current sm:h-10 sm:w-10 lg:h-14 lg:w-14"
                                 viewBox="0 0 24 24"
                             >
                                 <path
@@ -517,8 +339,9 @@ function resetZoom() {
                             </svg>
                         </div>
 
+                        <!-- Grand Hero Headline (Enlarged Display Typography) -->
                         <h1
-                            class="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-3xl lg:text-4xl xl:text-[2.75rem]"
+                            class="text-3xl font-black leading-[1.12] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
                         >
                             Jelajahi Silsilah untuk<br />
                             Keluarga
@@ -528,12 +351,12 @@ function resetZoom() {
                             >
                         </h1>
 
-                        <!-- Hand-drawn Style Vector Arrow (Right Accent) -->
+                        <!-- Hand-drawn Style Vector Arrow (Right Accent - Enlarged) -->
                         <div
-                            class="absolute -right-3 top-8 hidden text-[#FF5722] sm:-right-6 sm:top-10 sm:block lg:-right-8 lg:top-12"
+                            class="absolute -right-3 top-8 hidden text-[#FF5722] sm:-right-8 sm:top-12 sm:block lg:-right-14 lg:top-16"
                         >
                             <svg
-                                class="h-6 w-12 -rotate-12 fill-none stroke-current sm:h-7 sm:w-14 lg:h-8 lg:w-16"
+                                class="h-8 w-16 -rotate-12 fill-none stroke-current sm:h-10 sm:w-20 lg:h-14 lg:w-28"
                                 viewBox="0 0 70 30"
                                 stroke-width="2.5"
                                 stroke-linecap="round"
@@ -687,22 +510,35 @@ function resetZoom() {
                     </div>
                 </div>
 
-                <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Directly inside Hero Card at the bottom) -->
+                <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Enlarged + Realistic Wheel Scroll Animation) -->
                 <div
-                    class="relative z-20 flex flex-col items-center justify-center pb-2.5 text-center sm:pb-3"
+                    class="relative z-20 flex flex-col items-center justify-center pb-3 pt-1 text-center sm:pb-4"
                 >
                     <a
                         href="#about-kws"
-                        class="group inline-flex flex-col items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-zinc-300 transition hover:text-white"
+                        class="group inline-flex flex-col items-center gap-1.5 transition hover:opacity-95"
+                        aria-label="Scroll ke Konten Berikutnya"
                     >
-                        <span class="tracking-[0.25em]">SCROLL</span>
-                        <div
-                            class="flex h-4 w-3 items-start justify-center rounded-full border border-white/40 p-0.5"
+                        <span
+                            class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
                         >
+                            SCROLL
+                        </span>
+
+                        <!-- Realistic Mouse Body (Enlarged) -->
+                        <div
+                            class="relative flex h-9 w-5 items-start justify-center rounded-full border-2 border-white/70 bg-black/30 p-1 shadow-[0_0_15px_rgba(255,87,34,0.35)] backdrop-blur-md transition group-hover:border-[#FF5722] sm:h-10 sm:w-6"
+                        >
+                            <!-- Animated Scrolling Wheel Dot -->
                             <div
-                                class="h-1 w-1 animate-bounce rounded-full bg-[#FF5722]"
+                                class="mouse-wheel-dot h-2 w-1 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722] sm:h-2.5 sm:w-1.5"
                             ></div>
                         </div>
+
+                        <!-- Downward Chevron indicator -->
+                        <ChevronDown
+                            class="-mt-0.5 h-3.5 w-3.5 text-[#FF5722] transition-transform duration-300 group-hover:translate-y-1 sm:h-4 sm:w-4"
+                        />
                     </a>
                 </div>
             </div>
@@ -1614,3 +1450,28 @@ function resetZoom() {
         </div>
     </div>
 </template>
+
+<style scoped>
+/* Realistic Mouse Scroll Wheel Animation */
+.mouse-wheel-dot {
+    animation: mouseWheelScroll 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes mouseWheelScroll {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    60% {
+        transform: translateY(12px);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(18px);
+        opacity: 0;
+    }
+}
+</style>
