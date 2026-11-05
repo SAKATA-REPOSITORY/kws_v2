@@ -339,24 +339,24 @@ function resetZoom() {
                             </svg>
                         </div>
 
-                        <!-- Grand Hero Headline (Enlarged Display Typography) -->
+                        <!-- Grand Hero Headline (Enlarged Display Typography & Balanced Symmetry) -->
                         <h1
-                            class="text-3xl font-black leading-[1.12] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
+                            class="text-3xl font-black leading-[1.14] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
                         >
-                            Jelajahi Silsilah untuk<br />
-                            Keluarga
+                            Jelajahi Silsilah<br class="sm:block" />
+                            <span class="inline-block">untuk Keluarga</span>
                             <span
-                                class="text-[#FF5722] underline decoration-[#FF5722]/60 decoration-wavy"
+                                class="ml-2 inline-block bg-gradient-to-r from-[#FF5722] via-orange-500 to-amber-400 bg-clip-text text-transparent underline decoration-[#FF5722]/80 decoration-wavy"
                                 >KITA!</span
                             >
                         </h1>
 
-                        <!-- Hand-drawn Style Vector Arrow (Right Accent - Enlarged) -->
+                        <!-- Hand-drawn Style Vector Arrow (Right Accent - Pointing to KITA!) -->
                         <div
-                            class="absolute -right-3 top-8 hidden text-[#FF5722] sm:-right-8 sm:top-12 sm:block lg:-right-14 lg:top-16"
+                            class="absolute -right-2 bottom-1 hidden text-[#FF5722] sm:-right-8 sm:bottom-2 sm:block lg:-right-14 lg:bottom-3"
                         >
                             <svg
-                                class="h-8 w-16 -rotate-12 fill-none stroke-current sm:h-10 sm:w-20 lg:h-14 lg:w-28"
+                                class="h-8 w-16 -rotate-6 fill-none stroke-current drop-shadow-[0_0_12px_rgba(255,87,34,0.6)] sm:h-10 sm:w-20 lg:h-12 lg:w-24"
                                 viewBox="0 0 70 30"
                                 stroke-width="2.5"
                                 stroke-linecap="round"
@@ -367,14 +367,14 @@ function resetZoom() {
                         </div>
                     </div>
 
-                    <!-- 2-COLUMN LOWER ROW (Left: Description & Akses Cepat, Right: 5 Stars & 4+ Generasi Rating) -->
+                    <!-- 2-COLUMN LOWER ROW (Baseline-aligned for visual elegance & balance) -->
                     <div
-                        class="mt-4 grid items-center gap-6 sm:mt-6 lg:grid-cols-12 lg:gap-8"
+                        class="mt-6 grid items-end gap-6 sm:mt-8 lg:grid-cols-12 lg:gap-8"
                     >
                         <!-- LEFT COLUMN: Description & Quick Access Buttons -->
                         <div class="text-left lg:col-span-7">
                             <p
-                                class="max-w-xl text-xs font-normal leading-relaxed text-zinc-200 drop-shadow sm:text-sm"
+                                class="max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base"
                             >
                                 Dokumentasi digital garis keturunan keluarga
                                 besar Sukopuro. Menghubungkan setiap cabang,
@@ -386,50 +386,53 @@ function resetZoom() {
                             <!-- Akses Cepat (Quick Access Buttons matching reference) -->
                             <div class="mt-4 sm:mt-5">
                                 <div
-                                    class="text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
+                                    class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
                                 >
-                                    Akses Cepat
+                                    <span
+                                        class="h-1.5 w-1.5 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722]"
+                                    ></span>
+                                    <span>Akses Cepat</span>
                                 </div>
                                 <div
-                                    class="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5"
+                                    class="mt-2.5 flex flex-wrap items-center gap-2 sm:gap-2.5"
                                 >
                                     <button
                                         type="button"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToTree"
                                     >
                                         <span>Pohon Silsilah</span>
                                         <ArrowUpRight
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
                                     </button>
                                     <button
                                         type="button"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="focusNavbarSearch"
                                     >
                                         <span>Cari Anggota</span>
                                         <Search
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
                                     </button>
                                     <button
                                         type="button"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToFaq"
                                     >
                                         <span>Tanya Admin</span>
                                         <MessageCircle
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
                                     </button>
                                     <a
                                         href="#about-kws"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:border-[#FF5722] hover:bg-[#FF5722] active:scale-95 sm:px-4 sm:py-2"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                     >
                                         <span>Tentang KWS</span>
                                         <ArrowUpRight
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
                                     </a>
                                 </div>
@@ -441,7 +444,7 @@ function resetZoom() {
                             class="flex justify-start lg:col-span-5 lg:justify-end"
                         >
                             <div
-                                class="relative w-full max-w-sm rounded-2xl border border-white/15 bg-zinc-950/70 p-4 shadow-xl backdrop-blur-md transition hover:border-[#FF5722]/50 sm:p-5"
+                                class="relative w-full max-w-sm rounded-2xl border border-white/20 bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#FF5722]/60 hover:shadow-[0_10px_35px_rgba(255,87,34,0.15)] sm:p-5"
                             >
                                 <div class="flex items-center justify-between">
                                     <div
@@ -450,7 +453,7 @@ function resetZoom() {
                                         <Star
                                             v-for="i in 5"
                                             :key="i"
-                                            class="h-4 w-4 fill-current text-[#FF5722]"
+                                            class="h-4 w-4 fill-current text-[#FF5722] drop-shadow-[0_0_6px_rgba(255,87,34,0.6)]"
                                         />
                                     </div>
 
@@ -482,7 +485,7 @@ function resetZoom() {
                                     4+ Generasi
                                 </div>
                                 <div
-                                    class="text-[10px] font-bold uppercase tracking-wider text-orange-400"
+                                    class="text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
                                 >
                                     Terdata & Terverifikasi
                                 </div>
@@ -501,9 +504,14 @@ function resetZoom() {
                                     <span class="text-zinc-400"
                                         >Status Trah:</span
                                     >
-                                    <span class="font-bold text-white"
-                                        >A (Terverifikasi)</span
+                                    <span
+                                        class="inline-flex items-center font-bold text-white"
                                     >
+                                        <span
+                                            class="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34D399]"
+                                        ></span>
+                                        A (Terverifikasi)
+                                    </span>
                                 </div>
                             </div>
                         </div>
