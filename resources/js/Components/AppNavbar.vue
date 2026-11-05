@@ -85,17 +85,21 @@ onUnmounted(() => {
 
 /**
  * Logika adaptif warna navbar:
- * 1. Di area Hero awal (scrollY <= 120px):
- *    - Selalu GELAP (Dark Glassmorphism) agar menyatu sinematik dengan latar belakang video gelap.
- * 2. Setelah di-scroll ke bawah (scrollY > 120px):
- *    - Jika tema Terang (Light Mode): Navbar BERUBAH PUTIH (White Glassmorphism) agar kontras dan elegan di atas latar putih/terang.
- *    - Jika tema Gelap (Dark Mode): Navbar tetap GELAP (Dark Glassmorphism) sesuai tema gelap halaman.
+ * - Mode Terang (Light Mode):
+ *   1. Di area Hero awal (scrollY <= 120px): GELAP (Dark Glassmorphism) agar menyatu dengan video.
+ *   2. Setelah di-scroll ke bawah (scrollY > 120px): BERUBAH PUTIH (White Glassmorphism).
+ *
+ * - Mode Gelap (Dark Mode) - Kebalikan alur transisi dari Mode Terang:
+ *   1. Di area Hero awal (scrollY <= 120px): PUTIH (White Glassmorphism) mengambang mewah di atas Hero.
+ *   2. Setelah di-scroll ke bawah (scrollY > 120px): BERUBAH GELAP (Dark Glassmorphism).
  */
 const isNavbarLight = computed(() => {
-    if (!isPastHero.value) {
-        return false;
+    if (isDarkMode.value) {
+        // Mode Gelap: kebalikan dari mode terang (Hero = Putih, Scroll ke bawah = Gelap)
+        return !isPastHero.value;
     }
-    return !isDarkMode.value;
+    // Mode Terang: (Hero = Gelap, Scroll ke bawah = Putih)
+    return isPastHero.value;
 });
 
 const searchResults = computed(() => {
