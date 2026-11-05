@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import LanguageSelector from '@/Components/LanguageSelector.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
+import { useLocale } from '@/composables/useLocale';
 import { Link } from '@inertiajs/vue3';
 import { Menu, Search, X } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
@@ -34,6 +36,8 @@ const emit = defineEmits<{
     (e: 'scroll-to-tree'): void;
     (e: 'scroll-to-faq'): void;
 }>();
+
+const { t } = useLocale();
 
 const searchQuery = ref('');
 const isSearchOpen = ref(false);
@@ -200,7 +204,7 @@ defineExpose({
                             ref="searchInputRef"
                             v-model="searchQuery"
                             type="text"
-                            placeholder="Cari anggota keluarga..."
+                            :placeholder="t('nav_search_placeholder')"
                             class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs backdrop-blur-md transition-all duration-500 focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-2 sm:text-sm"
                             :class="[
                                 isNavbarLight
@@ -247,7 +251,7 @@ defineExpose({
                                     : 'text-zinc-400'
                             "
                         >
-                            <span>Hasil Pencarian</span>
+                            <span>{{ t('nav_search_results') }}</span>
                             <button
                                 type="button"
                                 class="transition-colors hover:underline"
@@ -258,7 +262,7 @@ defineExpose({
                                 "
                                 @mousedown.prevent="isSearchOpen = false"
                             >
-                                Tutup
+                                {{ t('nav_close') }}
                             </button>
                         </div>
                         <div
@@ -270,7 +274,11 @@ defineExpose({
                                     : 'text-zinc-400'
                             "
                         >
-                            Nama "{{ searchQuery }}" tidak ditemukan
+                            {{
+                                t('nav_search_not_found', {
+                                    query: searchQuery,
+                                })
+                            }}
                         </div>
                         <ul v-else class="space-y-1">
                             <li
@@ -329,7 +337,7 @@ defineExpose({
                                 : 'text-zinc-300 hover:text-white'
                         "
                     >
-                        Tentang Kami
+                        {{ t('nav_about') }}
                     </a>
                     <a
                         href="#hubungi-kami"
@@ -340,7 +348,7 @@ defineExpose({
                                 : 'text-zinc-300 hover:text-white'
                         "
                     >
-                        Kontak
+                        {{ t('nav_contact') }}
                     </a>
                     <button
                         type="button"
@@ -352,7 +360,7 @@ defineExpose({
                         "
                         @click="handleScrollToTree"
                     >
-                        Pohon Silsilah
+                        {{ t('nav_tree') }}
                     </button>
                     <button
                         type="button"
@@ -364,31 +372,29 @@ defineExpose({
                         "
                         @click="handleScrollToFaq"
                     >
-                        FAQ
+                        {{ t('nav_faq') }}
                     </button>
 
                     <!-- Theme Toggle Switch Capsule -->
                     <ThemeToggle :is-navbar-light="isNavbarLight" />
 
-                    <!-- Auth Links -->
+                    <!-- Vertical Divider Line | -->
+                    <div
+                        class="h-5 w-px self-center rounded-full transition-colors duration-300"
+                        :class="isNavbarLight ? 'bg-black/15' : 'bg-white/20'"
+                        aria-hidden="true"
+                    />
+
+                    <!-- Language Selector Setting -->
+                    <LanguageSelector :is-navbar-light="isNavbarLight" />
+
+                    <!-- Authenticated Dashboard Link (Masuk button is hidden) -->
                     <Link
                         v-if="canLogin && $page.props.auth?.user"
                         :href="route('dashboard')"
                         class="hidden rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white shadow-md transition-all duration-300 hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                     >
                         Dashboard
-                    </Link>
-                    <Link
-                        v-else-if="canLogin"
-                        :href="route('login')"
-                        class="hidden rounded-full px-4 py-1.5 text-xs font-bold shadow-md transition-all duration-300 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
-                        :class="[
-                            isNavbarLight
-                                ? 'bg-zinc-900 text-white hover:bg-black'
-                                : 'bg-white text-zinc-900 hover:bg-zinc-100',
-                        ]"
-                    >
-                        Masuk
                     </Link>
 
                     <!-- Mobile Menu Toggle Button -->
@@ -432,7 +438,7 @@ defineExpose({
                         "
                         @click="isMobileMenuOpen = false"
                     >
-                        Tentang Kami
+                        {{ t('nav_about') }}
                     </a>
                     <a
                         href="#hubungi-kami"
@@ -444,7 +450,7 @@ defineExpose({
                         "
                         @click="isMobileMenuOpen = false"
                     >
-                        Kontak
+                        {{ t('nav_contact') }}
                     </a>
                     <button
                         type="button"
@@ -456,7 +462,7 @@ defineExpose({
                         "
                         @click="handleScrollToTree"
                     >
-                        Pohon Silsilah
+                        {{ t('nav_tree') }}
                     </button>
                     <button
                         type="button"
@@ -468,10 +474,34 @@ defineExpose({
                         "
                         @click="handleScrollToFaq"
                     >
-                        FAQ
+                        {{ t('nav_faq') }}
                     </button>
 
+                    <!-- Mobile Language Selector Row -->
                     <div
+                        class="flex items-center justify-between border-t pt-3"
+                        :class="
+                            isNavbarLight
+                                ? 'border-zinc-200'
+                                : 'border-white/10'
+                        "
+                    >
+                        <span
+                            class="text-xs font-semibold"
+                            :class="
+                                isNavbarLight
+                                    ? 'text-zinc-600'
+                                    : 'text-zinc-400'
+                            "
+                        >
+                            {{ t('lang_title') }}
+                        </span>
+                        <LanguageSelector :is-navbar-light="isNavbarLight" />
+                    </div>
+
+                    <!-- Authenticated User Dashboard (Masuk button is hidden) -->
+                    <div
+                        v-if="canLogin && $page.props.auth?.user"
                         class="border-t pt-2"
                         :class="
                             isNavbarLight
@@ -480,23 +510,10 @@ defineExpose({
                         "
                     >
                         <Link
-                            v-if="canLogin && $page.props.auth?.user"
                             :href="route('dashboard')"
                             class="block w-full rounded-full bg-[#FF5722] py-2 text-center text-xs font-bold text-white shadow-md"
                         >
                             Dashboard
-                        </Link>
-                        <Link
-                            v-else-if="canLogin"
-                            :href="route('login')"
-                            class="block w-full rounded-full py-2 text-center text-xs font-bold shadow-md transition-all duration-300"
-                            :class="
-                                isNavbarLight
-                                    ? 'bg-zinc-900 text-white hover:bg-black'
-                                    : 'bg-white text-zinc-900 hover:bg-zinc-100'
-                            "
-                        >
-                            Masuk
                         </Link>
                     </div>
                 </div>

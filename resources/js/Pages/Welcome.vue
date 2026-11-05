@@ -2,6 +2,7 @@
 import AppNavbar from '@/Components/AppNavbar.vue';
 import AppPreloader from '@/Components/AppPreloader.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
+import { useLocale } from '@/composables/useLocale';
 import { Head } from '@inertiajs/vue3';
 import {
     ArrowUpRight,
@@ -45,6 +46,8 @@ defineProps<{
     canLogin?: boolean;
     canRegister?: boolean;
 }>();
+
+const { t } = useLocale();
 
 // ==========================================
 // BACKGROUND VIDEO CONTROLS
@@ -392,11 +395,13 @@ function resetZoom() {
                         <h1
                             class="text-3xl font-black leading-[1.14] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
                         >
-                            Jelajahi Silsilah<br class="sm:block" />
-                            <span class="inline-block">untuk Keluarga</span>
+                            {{ t('hero_title_1') }}<br class="sm:block" />
+                            <span class="inline-block">{{
+                                t('hero_title_2')
+                            }}</span>
                             <span
                                 class="ml-2 inline-block bg-gradient-to-r from-[#FF5722] via-orange-500 to-amber-400 bg-clip-text text-transparent underline decoration-[#FF5722]/80 decoration-wavy"
-                                >KITA!</span
+                                >{{ t('hero_title_accent') }}</span
                             >
                         </h1>
 
@@ -433,11 +438,7 @@ function resetZoom() {
                             <p
                                 class="max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base"
                             >
-                                Dokumentasi digital garis keturunan Kumpulan
-                                Wargi Sukapura. Menghubungkan setiap cabang,
-                                merawat kisah leluhur, dan mempererat
-                                silaturahmi antar generasi dalam arsip silsilah
-                                terpadu.
+                                {{ t('hero_desc') }}
                             </p>
 
                             <!-- Akses Cepat (Quick Access Buttons matching reference) -->
@@ -448,7 +449,7 @@ function resetZoom() {
                                     <span
                                         class="h-1.5 w-1.5 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722]"
                                     ></span>
-                                    <span>Akses Cepat</span>
+                                    <span>{{ t('quick_access') }}</span>
                                 </div>
                                 <div
                                     class="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5"
@@ -458,7 +459,7 @@ function resetZoom() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToTree"
                                     >
-                                        <span>Pohon Silsilah</span>
+                                        <span>{{ t('btn_tree') }}</span>
                                         <ArrowUpRight
                                             class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
@@ -468,7 +469,7 @@ function resetZoom() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="focusNavbarSearch"
                                     >
-                                        <span>Cari Anggota</span>
+                                        <span>{{ t('btn_search') }}</span>
                                         <Search
                                             class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
@@ -478,7 +479,7 @@ function resetZoom() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToFaq"
                                     >
-                                        <span>Tanya Admin</span>
+                                        <span>{{ t('btn_ask_admin') }}</span>
                                         <MessageCircle
                                             class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
@@ -487,7 +488,7 @@ function resetZoom() {
                                         href="#about-kws"
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                     >
-                                        <span>Tentang KWS</span>
+                                        <span>{{ t('btn_about') }}</span>
                                         <ArrowUpRight
                                             class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
                                         />
@@ -539,35 +540,33 @@ function resetZoom() {
                                 <div
                                     class="mt-2 text-2xl font-black tracking-tight text-white drop-shadow sm:text-3xl"
                                 >
-                                    4+ Generasi
+                                    {{ t('stat_gen_title') }}
                                 </div>
                                 <div
                                     class="text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
                                 >
-                                    Terdata & Terverifikasi
+                                    {{ t('stat_gen_sub') }}
                                 </div>
 
                                 <p
                                     class="mt-2 text-xs leading-relaxed text-zinc-300 drop-shadow"
                                 >
-                                    Dari perintis awal Sukapura hingga generasi
-                                    muda masa kini, terhubung dalam satu rantai
-                                    silsilah yang utuh.
+                                    {{ t('stat_gen_desc') }}
                                 </p>
 
                                 <div
                                     class="mt-3 flex items-center justify-between border-t border-white/10 pt-2 text-[11px]"
                                 >
-                                    <span class="text-zinc-400"
-                                        >Status Trah:</span
-                                    >
+                                    <span class="text-zinc-400">{{
+                                        t('stat_status_trah')
+                                    }}</span>
                                     <span
                                         class="inline-flex items-center font-bold text-white"
                                     >
                                         <span
                                             class="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34D399]"
                                         ></span>
-                                        A (Terverifikasi)
+                                        {{ t('stat_verified') }}
                                     </span>
                                 </div>
                             </div>
@@ -630,7 +629,7 @@ function resetZoom() {
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            Anggota Keluarga
+                            {{ t('stats_members') }}
                         </div>
                     </div>
 
@@ -646,7 +645,7 @@ function resetZoom() {
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            Data Terverifikasi
+                            {{ t('stats_verified_records') }}
                         </div>
                     </div>
 
@@ -662,7 +661,7 @@ function resetZoom() {
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            Tingkat Generasi
+                            {{ t('stats_generations') }}
                         </div>
                     </div>
 
@@ -678,7 +677,7 @@ function resetZoom() {
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            Tahun Warisan Sejarah
+                            {{ t('stats_heritage_years') }}
                         </div>
                     </div>
                 </div>
