@@ -6,6 +6,21 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
+        <!-- Theme Initialization (Device Default & Persisted Preference) -->
+        <script>
+            (function () {
+                try {
+                    const storedTheme = localStorage.getItem('kws-color-scheme');
+                    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    if (storedTheme === 'dark' || (!storedTheme && systemDark) || (storedTheme === 'auto' && systemDark)) {
+                        document.documentElement.classList.add('dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                    }
+                } catch (e) {}
+            })();
+        </script>
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowUpRight,
@@ -275,9 +276,9 @@ function resetZoom() {
 <template>
     <Head title="KWS Silsilah Keluarga - Jelajahi Silsilah, Kenali Akar" />
 
-    <!-- Main Outer Wrapper: Deep Charcoal Canvas with Warm Amber Accents (Reference Design Aesthetic) -->
+    <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->
     <div
-        class="min-h-screen bg-[#111114] text-zinc-100 antialiased selection:bg-[#FF5722] selection:text-white"
+        class="min-h-screen bg-slate-100 text-zinc-900 antialiased transition-colors duration-300 selection:bg-[#FF5722] selection:text-white dark:bg-[#111114] dark:text-zinc-100"
         style="
             font-family:
                 ui-sans-serif,
@@ -335,9 +336,9 @@ function resetZoom() {
                             </span>
                         </a>
 
-                        <!-- Right Navigation Links -->
+                        <!-- Right Navigation Links & Controls -->
                         <div
-                            class="flex items-center gap-3 text-xs font-medium sm:gap-5 sm:text-xs 2xl:gap-6 2xl:text-sm"
+                            class="flex items-center gap-2.5 text-xs font-medium sm:gap-4 sm:text-xs 2xl:gap-5 2xl:text-sm"
                         >
                             <a
                                 href="#about-kws"
@@ -363,6 +364,10 @@ function resetZoom() {
                             >
                                 FAQ
                             </button>
+
+                            <!-- Theme Toggle (Light / Dark / Auto Device) -->
+                            <ThemeToggle />
+
                             <Link
                                 v-if="canLogin && $page.props.auth?.user"
                                 :href="route('dashboard')"
@@ -768,7 +773,7 @@ function resetZoom() {
                 >
                     <div class="lg:col-span-5">
                         <h2
-                            class="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl 2xl:text-6xl 3xl:text-7xl 4xl:text-8xl"
+                            class="text-3xl font-extrabold leading-tight tracking-tight text-zinc-900 dark:text-white sm:text-4xl lg:text-5xl 2xl:text-6xl 3xl:text-7xl 4xl:text-8xl"
                         >
                             Merawat Ikatan<br />
                             Menjadi <span class="text-[#FF5722]">Abadi!</span>
@@ -776,10 +781,10 @@ function resetZoom() {
                     </div>
                     <div class="lg:col-span-7">
                         <p
-                            class="text-sm leading-relaxed text-zinc-400 sm:text-base 2xl:text-xl 3xl:text-2xl 4xl:text-3xl"
+                            class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base 2xl:text-xl 3xl:text-2xl 4xl:text-3xl"
                         >
                             Di
-                            <strong class="text-white"
+                            <strong class="text-zinc-900 dark:text-white"
                                 >Kumpulan Warga Sukopuro (KWS)</strong
                             >, kami tidak sekadar mencatat nama: kami
                             mendengarkan cerita para sesepuh, merangkum sejarah
@@ -790,12 +795,12 @@ function resetZoom() {
                     </div>
                 </div>
 
-                <!-- 3 Feature Highlight Cards (Dark Rounded Cards with Accents) -->
+                <!-- 3 Feature Highlight Cards (Dual Theme Responsive Cards) -->
                 <div
                     class="mt-10 grid gap-6 sm:grid-cols-3 2xl:mt-16 2xl:gap-8 3xl:mt-20 3xl:gap-10"
                 >
                     <div
-                        class="group rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:bg-zinc-900 2xl:rounded-[2rem] 2xl:p-10 3xl:rounded-[2.5rem] 3xl:p-12 4xl:p-14"
+                        class="group rounded-3xl border border-zinc-200/90 bg-white/90 p-6 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 2xl:rounded-[2rem] 2xl:p-10 3xl:rounded-[2.5rem] 3xl:p-12 4xl:p-14"
                     >
                         <div
                             class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF5722]/10 text-[#FF5722] 2xl:h-16 2xl:w-16 2xl:rounded-2xl 3xl:h-20 3xl:w-20 3xl:rounded-3xl"
@@ -805,12 +810,12 @@ function resetZoom() {
                             />
                         </div>
                         <h3
-                            class="mt-4 text-base font-bold text-white 2xl:mt-6 2xl:text-2xl 3xl:mt-8 3xl:text-3xl"
+                            class="mt-4 text-base font-bold text-zinc-900 dark:text-white 2xl:mt-6 2xl:text-2xl 3xl:mt-8 3xl:text-3xl"
                         >
                             Struktur Trah Terorganisir
                         </h3>
                         <p
-                            class="mt-2 text-xs leading-relaxed text-zinc-400 2xl:mt-3 2xl:text-base 3xl:mt-4 3xl:text-lg"
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 2xl:mt-3 2xl:text-base 3xl:mt-4 3xl:text-lg"
                         >
                             Navigasi vertikal memudahkan melihat jalur keturunan
                             dari kakek-nenek buyut hingga cicit.
@@ -818,7 +823,7 @@ function resetZoom() {
                     </div>
 
                     <div
-                        class="group rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:bg-zinc-900 2xl:rounded-[2rem] 2xl:p-10 3xl:rounded-[2.5rem] 3xl:p-12 4xl:p-14"
+                        class="group rounded-3xl border border-zinc-200/90 bg-white/90 p-6 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 2xl:rounded-[2rem] 2xl:p-10 3xl:rounded-[2.5rem] 3xl:p-12 4xl:p-14"
                     >
                         <div
                             class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-400 2xl:h-16 2xl:w-16 2xl:rounded-2xl 3xl:h-20 3xl:w-20 3xl:rounded-3xl"
@@ -828,12 +833,12 @@ function resetZoom() {
                             />
                         </div>
                         <h3
-                            class="mt-4 text-base font-bold text-white 2xl:mt-6 2xl:text-2xl 3xl:mt-8 3xl:text-3xl"
+                            class="mt-4 text-base font-bold text-zinc-900 dark:text-white 2xl:mt-6 2xl:text-2xl 3xl:mt-8 3xl:text-3xl"
                         >
                             Arsip Kisah & Riwayat
                         </h3>
                         <p
-                            class="mt-2 text-xs leading-relaxed text-zinc-400 2xl:mt-3 2xl:text-base 3xl:mt-4 3xl:text-lg"
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 2xl:mt-3 2xl:text-base 3xl:mt-4 3xl:text-lg"
                         >
                             Simpan memori, tempat/tanggal lahir, serta catatan
                             perjuangan keluarga besar Sukopuro.
@@ -841,7 +846,7 @@ function resetZoom() {
                     </div>
 
                     <div
-                        class="group rounded-3xl border border-zinc-800 bg-zinc-900/60 p-6 transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:bg-zinc-900 2xl:rounded-[2rem] 2xl:p-10 3xl:rounded-[2.5rem] 3xl:p-12 4xl:p-14"
+                        class="group rounded-3xl border border-zinc-200/90 bg-white/90 p-6 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 2xl:rounded-[2rem] 2xl:p-10 3xl:rounded-[2.5rem] 3xl:p-12 4xl:p-14"
                     >
                         <div
                             class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 2xl:h-16 2xl:w-16 2xl:rounded-2xl 3xl:h-20 3xl:w-20 3xl:rounded-3xl"
@@ -851,12 +856,12 @@ function resetZoom() {
                             />
                         </div>
                         <h3
-                            class="mt-4 text-base font-bold text-white 2xl:mt-6 2xl:text-2xl 3xl:mt-8 3xl:text-3xl"
+                            class="mt-4 text-base font-bold text-zinc-900 dark:text-white 2xl:mt-6 2xl:text-2xl 3xl:mt-8 3xl:text-3xl"
                         >
                             Ruang Silaturahmi Digital
                         </h3>
                         <p
-                            class="mt-2 text-xs leading-relaxed text-zinc-400 2xl:mt-3 2xl:text-base 3xl:mt-4 3xl:text-lg"
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 2xl:mt-3 2xl:text-base 3xl:mt-4 3xl:text-lg"
                         >
                             Memudahkan anggota keluarga yang merantau untuk
                             tetap saling mengenal saudara satu garis keturunan.
@@ -872,19 +877,19 @@ function resetZoom() {
                 id="pohon-keluarga"
                 class="relative pb-16 2xl:pb-28 3xl:pb-36 4xl:pb-44"
             >
-                <!-- White Clean Container Card -->
+                <!-- Dual Theme Container Card -->
                 <div
-                    class="rounded-[2.5rem] bg-white p-6 text-zinc-900 shadow-2xl sm:p-10 2xl:rounded-[3.5rem] 2xl:p-16 3xl:rounded-[4.5rem] 3xl:p-20 4xl:p-24"
+                    class="rounded-[2.5rem] border border-zinc-200 bg-white p-6 text-zinc-900 shadow-xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-950/95 dark:text-white dark:shadow-2xl sm:p-10 2xl:rounded-[3.5rem] 2xl:p-16 3xl:rounded-[4.5rem] 3xl:p-20 4xl:p-24"
                     style="
                         background-image:
                             linear-gradient(
                                 to right,
-                                rgba(0, 0, 0, 0.03) 1px,
+                                rgba(150, 150, 150, 0.07) 1px,
                                 transparent 1px
                             ),
                             linear-gradient(
                                 to bottom,
-                                rgba(0, 0, 0, 0.03) 1px,
+                                rgba(150, 150, 150, 0.07) 1px,
                                 transparent 1px
                             );
                         background-size: 32px 32px;
@@ -892,7 +897,7 @@ function resetZoom() {
                 >
                     <!-- Header -->
                     <div
-                        class="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end 2xl:pb-8 3xl:pb-10"
+                        class="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 dark:border-zinc-800 sm:flex-row sm:items-end 2xl:pb-8 3xl:pb-10"
                     >
                         <div>
                             <span
@@ -900,12 +905,12 @@ function resetZoom() {
                                 >Diagram Silsilah</span
                             >
                             <h2
-                                class="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-3xl 2xl:text-4xl 3xl:text-5xl 4xl:text-6xl"
+                                class="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-3xl 2xl:text-4xl 3xl:text-5xl 4xl:text-6xl"
                             >
                                 Pohon Silsilah Keluarga
                             </h2>
                             <p
-                                class="mt-1 text-xs text-zinc-500 sm:text-sm 2xl:mt-2 2xl:text-base 3xl:text-xl"
+                                class="mt-1 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm 2xl:mt-2 2xl:text-base 3xl:text-xl"
                             >
                                 Klik pada salah satu kotak anggota keluarga
                                 untuk melihat rincian biodata lengkap
@@ -917,15 +922,15 @@ function resetZoom() {
                             class="flex items-center gap-2 2xl:gap-3 3xl:gap-4"
                         >
                             <div
-                                class="inline-flex rounded-full bg-zinc-100 p-1 2xl:p-1.5"
+                                class="inline-flex rounded-full bg-zinc-100 p-1 dark:bg-zinc-900 2xl:p-1.5"
                             >
                                 <button
                                     type="button"
                                     class="rounded-full px-3 py-1 text-xs font-bold transition 2xl:px-5 2xl:py-2 2xl:text-sm 3xl:px-6 3xl:py-2.5 3xl:text-base"
                                     :class="
                                         activeTab === 'preview'
-                                            ? 'bg-zinc-900 text-white shadow-sm'
-                                            : 'text-zinc-600 hover:text-zinc-900'
+                                            ? 'bg-zinc-900 text-white shadow-sm dark:bg-[#FF5722]'
+                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                                     "
                                     @click="activeTab = 'preview'"
                                 >
@@ -936,8 +941,8 @@ function resetZoom() {
                                     class="rounded-full px-3 py-1 text-xs font-bold transition 2xl:px-5 2xl:py-2 2xl:text-sm 3xl:px-6 3xl:py-2.5 3xl:text-base"
                                     :class="
                                         activeTab === 'empty'
-                                            ? 'bg-zinc-900 text-white shadow-sm'
-                                            : 'text-zinc-600 hover:text-zinc-900'
+                                            ? 'bg-zinc-900 text-white shadow-sm dark:bg-[#FF5722]'
+                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                                     "
                                     @click="activeTab = 'empty'"
                                 >
@@ -947,12 +952,12 @@ function resetZoom() {
 
                             <div
                                 v-if="activeTab === 'preview'"
-                                class="flex items-center gap-1.5 border-l border-zinc-200 pl-2 2xl:pl-3"
+                                class="flex items-center gap-1.5 border-l border-zinc-200 pl-2 dark:border-zinc-800 2xl:pl-3"
                             >
                                 <button
                                     type="button"
                                     title="Perkecil"
-                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 2xl:p-2.5"
+                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 2xl:p-2.5"
                                     @click="zoomOut"
                                 >
                                     <ZoomOut
@@ -960,13 +965,13 @@ function resetZoom() {
                                     />
                                 </button>
                                 <span
-                                    class="px-1 text-xs font-bold text-zinc-600 2xl:text-sm 3xl:text-base"
+                                    class="px-1 text-xs font-bold text-zinc-600 dark:text-zinc-300 2xl:text-sm 3xl:text-base"
                                     >{{ Math.round(zoomLevel * 100) }}%</span
                                 >
                                 <button
                                     type="button"
                                     title="Perbesar"
-                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 2xl:p-2.5"
+                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 2xl:p-2.5"
                                     @click="zoomIn"
                                 >
                                     <ZoomIn
@@ -976,7 +981,7 @@ function resetZoom() {
                                 <button
                                     type="button"
                                     title="Reset Zoom"
-                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 2xl:p-2.5"
+                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 2xl:p-2.5"
                                     @click="resetZoom"
                                 >
                                     <RotateCcw
@@ -989,10 +994,10 @@ function resetZoom() {
 
                     <!-- Guide Instructions Card -->
                     <div
-                        class="mt-6 rounded-2xl border border-orange-100 bg-orange-50/70 p-4 sm:p-5 2xl:mt-8 2xl:rounded-3xl 2xl:p-8 3xl:mt-10 3xl:p-10"
+                        class="mt-6 rounded-2xl border border-orange-200/80 bg-orange-50/80 p-4 dark:border-orange-950/50 dark:bg-orange-950/20 sm:p-5 2xl:mt-8 2xl:rounded-3xl 2xl:p-8 3xl:mt-10 3xl:p-10"
                     >
                         <div
-                            class="flex items-center gap-2 text-xs font-bold text-zinc-900 2xl:text-base 3xl:text-lg"
+                            class="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-white 2xl:text-base 3xl:text-lg"
                         >
                             <Info
                                 class="h-4 w-4 text-[#FF5722] 2xl:h-5 2xl:w-5 3xl:h-6 3xl:w-6"
@@ -1003,52 +1008,52 @@ function resetZoom() {
                             class="mt-3 grid gap-3 text-xs sm:grid-cols-4 2xl:mt-4 2xl:gap-4 2xl:text-base 3xl:mt-6 3xl:gap-6"
                         >
                             <div
-                                class="shadow-xs rounded-xl bg-white p-3 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
+                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
                             >
-                                <strong class="text-zinc-800"
+                                <strong class="text-zinc-800 dark:text-zinc-200"
                                     >1. Arah Vertikal:</strong
                                 >
                                 <p
-                                    class="mt-0.5 text-[11px] text-zinc-600 2xl:mt-1 2xl:text-sm"
+                                    class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400 2xl:mt-1 2xl:text-sm"
                                 >
                                     Generasi pendiri di paling atas, garis anak
                                     menurun ke bawah.
                                 </p>
                             </div>
                             <div
-                                class="shadow-xs rounded-xl bg-white p-3 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
+                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
                             >
-                                <strong class="text-zinc-800"
+                                <strong class="text-zinc-800 dark:text-zinc-200"
                                     >2. Garis Cabang:</strong
                                 >
                                 <p
-                                    class="mt-0.5 text-[11px] text-zinc-600 2xl:mt-1 2xl:text-sm"
+                                    class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400 2xl:mt-1 2xl:text-sm"
                                 >
                                     Menghubungkan orang tua dengan anak
                                     kandungnya.
                                 </p>
                             </div>
                             <div
-                                class="shadow-xs rounded-xl bg-white p-3 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
+                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
                             >
-                                <strong class="text-zinc-800"
+                                <strong class="text-zinc-800 dark:text-zinc-200"
                                     >3. Tingkat Generasi:</strong
                                 >
                                 <p
-                                    class="mt-0.5 text-[11px] text-zinc-600 2xl:mt-1 2xl:text-sm"
+                                    class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400 2xl:mt-1 2xl:text-sm"
                                 >
                                     Setiap baris mengelompokkan generasi
                                     keturunan yang setara.
                                 </p>
                             </div>
                             <div
-                                class="shadow-xs rounded-xl bg-white p-3 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
+                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90 2xl:rounded-2xl 2xl:p-5 3xl:p-6"
                             >
-                                <strong class="text-zinc-800"
+                                <strong class="text-zinc-800 dark:text-zinc-200"
                                     >4. Klik Kartu:</strong
                                 >
                                 <p
-                                    class="mt-0.5 text-[11px] text-zinc-600 2xl:mt-1 2xl:text-sm"
+                                    class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400 2xl:mt-1 2xl:text-sm"
                                 >
                                     Klik kotak nama untuk membuka rincian
                                     riwayat lengkap.
@@ -1060,7 +1065,7 @@ function resetZoom() {
                     <!-- TREE CANVAS -->
                     <div
                         v-if="activeTab === 'preview'"
-                        class="relative my-8 overflow-x-auto rounded-3xl border border-zinc-200 bg-zinc-50/70 p-6 sm:p-10 2xl:my-12 2xl:rounded-[2.5rem] 2xl:p-16 3xl:my-16 3xl:p-20 4xl:p-24"
+                        class="relative my-8 overflow-x-auto rounded-3xl border border-zinc-200 bg-zinc-50/70 p-6 dark:border-zinc-800 dark:bg-zinc-900/40 sm:p-10 2xl:my-12 2xl:rounded-[2.5rem] 2xl:p-16 3xl:my-16 3xl:p-20 4xl:p-24"
                     >
                         <div
                             class="flex min-w-[760px] flex-col items-center transition-transform duration-200 2xl:min-w-[1050px] 3xl:min-w-[1300px] 4xl:min-w-[1500px]"
@@ -1072,7 +1077,7 @@ function resetZoom() {
                             <!-- Gen 1 Root Node -->
                             <div class="flex flex-col items-center">
                                 <div
-                                    class="group w-60 cursor-pointer rounded-2xl border-2 border-[#FF5722] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:shadow-xl 2xl:w-80 2xl:rounded-3xl 2xl:p-6 3xl:w-96 3xl:p-8 4xl:w-[420px]"
+                                    class="group w-60 cursor-pointer rounded-2xl border-2 border-[#FF5722] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:bg-zinc-900 2xl:w-80 2xl:rounded-3xl 2xl:p-6 3xl:w-96 3xl:p-8 4xl:w-[420px]"
                                     @click="openMemberDetail(demoTree)"
                                 >
                                     <span
@@ -1081,12 +1086,12 @@ function resetZoom() {
                                         Generasi 1 • Akar
                                     </span>
                                     <div
-                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover:text-[#FF5722] 2xl:text-2xl 3xl:text-3xl"
+                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover:text-[#FF5722] dark:text-white 2xl:text-2xl 3xl:text-3xl"
                                     >
                                         {{ demoTree.name }}
                                     </div>
                                     <div
-                                        class="text-[11px] font-medium text-zinc-500 2xl:text-base 3xl:text-lg"
+                                        class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 2xl:text-base 3xl:text-lg"
                                     >
                                         Pasangan: {{ demoTree.spouse }}
                                     </div>
@@ -1113,21 +1118,21 @@ function resetZoom() {
                                         class="h-6 w-0.5 bg-orange-400 2xl:h-10 2xl:w-1 3xl:h-12"
                                     ></div>
                                     <div
-                                        class="3xl:w-76 4xl:w-84 group w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#FF5722] hover:shadow-md 2xl:w-64 2xl:rounded-3xl 2xl:p-5 3xl:p-6"
+                                        class="3xl:w-76 4xl:w-84 group w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#FF5722] hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900 2xl:w-64 2xl:rounded-3xl 2xl:p-5 3xl:p-6"
                                         @click="openMemberDetail(child)"
                                     >
                                         <span
-                                            class="rounded-full bg-zinc-100 px-2 py-0.5 text-[9px] font-bold text-zinc-600 2xl:px-3 2xl:py-1 2xl:text-xs 3xl:text-sm"
+                                            class="rounded-full bg-zinc-100 px-2 py-0.5 text-[9px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 2xl:px-3 2xl:py-1 2xl:text-xs 3xl:text-sm"
                                         >
                                             Generasi 2
                                         </span>
                                         <div
-                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover:text-[#FF5722] 2xl:text-lg 3xl:text-xl"
+                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover:text-[#FF5722] dark:text-white 2xl:text-lg 3xl:text-xl"
                                         >
                                             {{ child.name }}
                                         </div>
                                         <div
-                                            class="text-[10px] text-zinc-400 2xl:text-xs 3xl:text-sm"
+                                            class="text-[10px] text-zinc-400 dark:text-zinc-400 2xl:text-xs 3xl:text-sm"
                                         >
                                             {{ child.alias }}
                                         </div>
@@ -1142,7 +1147,7 @@ function resetZoom() {
                                         class="flex flex-col items-center"
                                     >
                                         <div
-                                            class="h-6 w-0.5 bg-zinc-300 2xl:h-8 2xl:w-1 3xl:h-10"
+                                            class="h-6 w-0.5 bg-zinc-300 dark:bg-zinc-700 2xl:h-8 2xl:w-1 3xl:h-10"
                                         ></div>
                                         <div
                                             class="flex gap-2 2xl:gap-3 3xl:gap-4"
@@ -1150,21 +1155,21 @@ function resetZoom() {
                                             <div
                                                 v-for="gc in child.children"
                                                 :key="gc.id"
-                                                class="shadow-xs group w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#FF5722] 2xl:w-44 2xl:rounded-2xl 2xl:p-4 3xl:w-52 3xl:p-5 4xl:w-60"
+                                                class="shadow-xs group w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#FF5722] dark:border-zinc-700/80 dark:bg-zinc-900 2xl:w-44 2xl:rounded-2xl 2xl:p-4 3xl:w-52 3xl:p-5 4xl:w-60"
                                                 @click="openMemberDetail(gc)"
                                             >
                                                 <span
-                                                    class="rounded-full bg-orange-50 px-1.5 py-0.5 text-[8px] font-bold text-[#EA580C] 2xl:px-2.5 2xl:py-1 2xl:text-xs"
+                                                    class="rounded-full bg-orange-50 px-1.5 py-0.5 text-[8px] font-bold text-[#EA580C] dark:bg-orange-950/60 dark:text-orange-400 2xl:px-2.5 2xl:py-1 2xl:text-xs"
                                                 >
                                                     Gen 3
                                                 </span>
                                                 <div
-                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover:text-[#FF5722] 2xl:text-sm 3xl:text-base"
+                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover:text-[#FF5722] dark:text-white 2xl:text-sm 3xl:text-base"
                                                 >
                                                     {{ gc.name }}
                                                 </div>
                                                 <div
-                                                    class="text-[9px] text-zinc-400 2xl:text-xs 3xl:text-sm"
+                                                    class="text-[9px] text-zinc-400 dark:text-zinc-400 2xl:text-xs 3xl:text-sm"
                                                 >
                                                     {{ gc.alias }}
                                                 </div>
@@ -1179,19 +1184,21 @@ function resetZoom() {
                     <!-- EMPTY STATE ALTERNATIVE -->
                     <div
                         v-else
-                        class="my-8 flex min-h-[300px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-zinc-200 p-8 text-center 2xl:my-12 2xl:min-h-[400px] 2xl:p-14"
+                        class="my-8 flex min-h-[300px] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center dark:border-zinc-800 dark:bg-zinc-900/30 2xl:my-12 2xl:min-h-[400px] 2xl:p-14"
                     >
                         <div
-                            class="flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 2xl:h-20 2xl:w-20"
+                            class="flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-400 2xl:h-20 2xl:w-20"
                         >
                             <Users class="h-7 w-7 2xl:h-10 2xl:w-10" />
                         </div>
                         <h3
-                            class="mt-4 text-base font-bold text-zinc-800 2xl:text-xl"
+                            class="mt-4 text-base font-bold text-zinc-800 dark:text-zinc-200 2xl:text-xl"
                         >
                             Belum ada data anggota keluarga yang aktif.
                         </h3>
-                        <p class="mt-1 text-xs text-zinc-500 2xl:text-sm">
+                        <p
+                            class="mt-1 text-xs text-zinc-500 dark:text-zinc-400 2xl:text-sm"
+                        >
                             Silakan beralih ke tab "Diagram Interaktif" untuk
                             melihat contoh silsilah.
                         </p>
@@ -1216,12 +1223,12 @@ function resetZoom() {
                             >Tanya Jawab</span
                         >
                         <h2
-                            class="mt-1 text-3xl font-extrabold tracking-tight text-white 2xl:text-4xl 3xl:text-5xl 4xl:text-6xl"
+                            class="mt-1 text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white 2xl:text-4xl 3xl:text-5xl 4xl:text-6xl"
                         >
                             Pertanyaan yang Sering Diajukan
                         </h2>
                         <p
-                            class="mt-2 text-xs text-zinc-400 sm:text-sm 2xl:text-lg 3xl:text-xl"
+                            class="mt-2 text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm 2xl:text-lg 3xl:text-xl"
                         >
                             Temukan jawaban seputar pendaftaran anggota
                             keluarga, pembacaan trah, dan privasi data silsilah
@@ -1234,11 +1241,11 @@ function resetZoom() {
                             <div
                                 v-for="(faq, index) in faqs"
                                 :key="index"
-                                class="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70 transition hover:border-zinc-700 2xl:rounded-3xl"
+                                class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700 2xl:rounded-3xl"
                             >
                                 <button
                                     type="button"
-                                    class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-bold text-white transition hover:bg-zinc-800/50 2xl:px-8 2xl:py-6 3xl:px-10 3xl:py-7"
+                                    class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-bold text-zinc-900 transition hover:bg-zinc-50 dark:text-white dark:hover:bg-zinc-800/50 2xl:px-8 2xl:py-6 3xl:px-10 3xl:py-7"
                                     @click="toggleFaq(index)"
                                 >
                                     <span
@@ -1255,7 +1262,7 @@ function resetZoom() {
                                 </button>
                                 <div
                                     v-if="openFaqIndex === index"
-                                    class="border-t border-zinc-800/80 bg-zinc-950/40 px-5 py-3.5 text-xs leading-relaxed text-zinc-300 sm:text-sm 2xl:px-8 2xl:py-6 2xl:text-base 3xl:px-10 3xl:py-7 3xl:text-lg"
+                                    class="border-t border-zinc-100 bg-zinc-50/80 px-5 py-3.5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-300 sm:text-sm 2xl:px-8 2xl:py-6 2xl:text-base 3xl:px-10 3xl:py-7 3xl:text-lg"
                                 >
                                     {{ faq.a }}
                                 </div>
@@ -1266,7 +1273,7 @@ function resetZoom() {
                     <!-- Right: Call to Action Card (Reference Card: Bring Your Vision to Life!) -->
                     <div id="hubungi-kami" class="lg:col-span-5">
                         <div
-                            class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/90 p-6 shadow-2xl sm:p-8 2xl:rounded-[2.5rem] 2xl:p-12 3xl:rounded-[3rem] 3xl:p-16 4xl:p-20"
+                            class="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-2xl sm:p-8 2xl:rounded-[2.5rem] 2xl:p-12 3xl:rounded-[3rem] 3xl:p-16 4xl:p-20"
                         >
                             <!-- Background Accent Glow -->
                             <div
@@ -1279,12 +1286,12 @@ function resetZoom() {
                                 Layanan Anggota
                             </span>
                             <h3
-                                class="mt-3 text-2xl font-extrabold text-white 2xl:text-3xl 3xl:text-4xl 4xl:text-5xl"
+                                class="mt-3 text-2xl font-extrabold text-zinc-900 dark:text-white 2xl:text-3xl 3xl:text-4xl 4xl:text-5xl"
                             >
                                 Tambahkan Anggota <br />Keluarga Anda!
                             </h3>
                             <p
-                                class="mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm 2xl:text-base 3xl:text-xl"
+                                class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm 2xl:text-base 3xl:text-xl"
                             >
                                 Nama Anda atau keluarga belum tercatat dalam
                                 diagram pohon silsilah? Hubungi admin utama kami
@@ -1310,7 +1317,7 @@ function resetZoom() {
 
                                 <a
                                     href="mailto:info@kwsilsilah.com"
-                                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-700 bg-zinc-800 py-3 text-xs font-bold text-zinc-200 transition hover:bg-zinc-700 active:scale-95 sm:text-sm 2xl:gap-3 2xl:py-4 2xl:text-base 3xl:py-5 3xl:text-xl"
+                                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 py-3 text-xs font-bold text-zinc-800 transition hover:bg-zinc-200 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm 2xl:gap-3 2xl:py-4 2xl:text-base 3xl:py-5 3xl:text-xl"
                                 >
                                     <Mail
                                         class="h-4 w-4 text-[#FF5722] 2xl:h-6 2xl:w-6 3xl:h-7 3xl:w-7"
@@ -1320,7 +1327,7 @@ function resetZoom() {
                             </div>
 
                             <div
-                                class="mt-6 flex items-center gap-2 text-[11px] text-zinc-500 2xl:mt-8 2xl:text-xs 3xl:mt-10 3xl:text-sm"
+                                class="mt-6 flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 2xl:mt-8 2xl:text-xs 3xl:mt-10 3xl:text-sm"
                             >
                                 <CheckCircle2
                                     class="h-4 w-4 flex-shrink-0 text-emerald-500 2xl:h-5 2xl:w-5"
@@ -1339,7 +1346,7 @@ function resetZoom() {
             <!-- FOOTER (Matching Reference Lower Style with Orange Accent Bar) -->
             <!-- ============================================================== -->
             <footer
-                class="mt-8 overflow-hidden rounded-t-[2.5rem] bg-white text-zinc-800 shadow-2xl 2xl:mt-14 2xl:rounded-t-[3.5rem] 3xl:mt-20 3xl:rounded-t-[4rem]"
+                class="mt-8 overflow-hidden rounded-t-[2.5rem] border-t border-zinc-200 bg-white text-zinc-800 shadow-2xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 2xl:mt-14 2xl:rounded-t-[3.5rem] 3xl:mt-20 3xl:rounded-t-[4rem]"
             >
                 <div
                     class="px-6 py-12 sm:px-10 sm:py-16 2xl:px-16 2xl:py-20 3xl:px-24 3xl:py-28 4xl:px-32 4xl:py-36"
@@ -1358,13 +1365,13 @@ function resetZoom() {
                                     K
                                 </span>
                                 <span
-                                    class="text-xl font-extrabold tracking-tight text-zinc-900 2xl:text-3xl 3xl:text-4xl 4xl:text-5xl"
+                                    class="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white 2xl:text-3xl 3xl:text-4xl 4xl:text-5xl"
                                 >
                                     KWS
                                 </span>
                             </div>
                             <p
-                                class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-600 sm:text-sm 2xl:max-w-lg 2xl:text-base 3xl:max-w-xl 3xl:text-xl"
+                                class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm 2xl:max-w-lg 2xl:text-base 3xl:max-w-xl 3xl:text-xl"
                             >
                                 Dokumentasi resmi garis keturunan Kumpulan Warga
                                 Sukopuro. Merawat ikatan leluhur, mempererat
@@ -1376,12 +1383,12 @@ function resetZoom() {
                         <!-- Site Map Links -->
                         <div class="lg:col-span-3">
                             <div
-                                class="text-xs font-bold uppercase tracking-wider text-zinc-900 2xl:text-base 3xl:text-lg"
+                                class="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white 2xl:text-base 3xl:text-lg"
                             >
                                 Navigasi Cepat
                             </div>
                             <ul
-                                class="mt-4 space-y-2 text-xs text-zinc-600 sm:text-sm 2xl:mt-6 2xl:space-y-3 2xl:text-base 3xl:text-lg"
+                                class="mt-4 space-y-2 text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm 2xl:mt-6 2xl:space-y-3 2xl:text-base 3xl:text-lg"
                             >
                                 <li>
                                     <a
@@ -1421,12 +1428,12 @@ function resetZoom() {
                         <!-- Contact Column -->
                         <div class="lg:col-span-4">
                             <div
-                                class="text-xs font-bold uppercase tracking-wider text-zinc-900 2xl:text-base 3xl:text-lg"
+                                class="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white 2xl:text-base 3xl:text-lg"
                             >
                                 Hubungi Kami
                             </div>
                             <ul
-                                class="mt-4 space-y-2.5 text-xs text-zinc-600 sm:text-sm 2xl:mt-6 2xl:space-y-3.5 2xl:text-base 3xl:text-lg"
+                                class="mt-4 space-y-2.5 text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm 2xl:mt-6 2xl:space-y-3.5 2xl:text-base 3xl:text-lg"
                             >
                                 <li class="flex items-center gap-2 2xl:gap-3">
                                     <Phone
@@ -1452,18 +1459,22 @@ function resetZoom() {
 
                     <!-- Bottom Copyright Bar -->
                     <div
-                        class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 sm:flex-row 2xl:mt-14 2xl:pt-8 2xl:text-sm 3xl:mt-16 3xl:text-base"
+                        class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row 2xl:mt-14 2xl:pt-8 2xl:text-sm 3xl:mt-16 3xl:text-base"
                     >
                         <p>
                             © 2025 Kumpulan Warga Sukopuro (KWS). Seluruh hak
                             cipta dilindungi.
                         </p>
                         <div class="flex items-center gap-4 2xl:gap-6">
-                            <a href="#" class="hover:text-zinc-800"
+                            <a
+                                href="#"
+                                class="hover:text-zinc-900 dark:hover:text-white"
                                 >Kebijakan Privasi</a
                             >
                             <span>•</span>
-                            <a href="#" class="hover:text-zinc-800"
+                            <a
+                                href="#"
+                                class="hover:text-zinc-900 dark:hover:text-white"
                                 >Ketentuan Layanan</a
                             >
                         </div>
@@ -1484,25 +1495,26 @@ function resetZoom() {
             @click.self="closeMemberDetail"
         >
             <div
-                class="w-full max-w-md overflow-hidden rounded-[2rem] border border-zinc-200 bg-white text-zinc-900 shadow-2xl transition-all 2xl:max-w-xl 2xl:rounded-[2.5rem] 3xl:max-w-2xl"
+                class="w-full max-w-md overflow-hidden rounded-[2rem] border border-zinc-200 bg-white text-zinc-900 shadow-2xl transition-all dark:border-zinc-700 dark:bg-zinc-900 dark:text-white 2xl:max-w-xl 2xl:rounded-[2.5rem] 3xl:max-w-2xl"
             >
                 <!-- Modal Header -->
                 <div
-                    class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50 px-6 py-4 2xl:px-8 2xl:py-5"
+                    class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950/80 2xl:px-8 2xl:py-5"
                 >
                     <div class="flex items-center gap-2.5 2xl:gap-3">
                         <div
-                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-xs font-bold text-[#FF5722] 2xl:h-12 2xl:w-12 2xl:text-base"
+                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-xs font-bold text-[#FF5722] dark:bg-orange-950/60 dark:text-orange-400 2xl:h-12 2xl:w-12 2xl:text-base"
                         >
                             G{{ selectedMember.generation }}
                         </div>
                         <div>
                             <h3
-                                class="text-sm font-bold text-zinc-900 2xl:text-lg"
+                                class="text-sm font-bold text-zinc-900 dark:text-white 2xl:text-lg"
                             >
                                 Biodata Anggota Keluarga
                             </h3>
-                            <span class="text-[10px] text-zinc-500 2xl:text-xs"
+                            <span
+                                class="text-[10px] text-zinc-500 dark:text-zinc-400 2xl:text-xs"
                                 >Tingkat Generasi ke-{{
                                     selectedMember.generation
                                 }}</span
@@ -1511,7 +1523,7 @@ function resetZoom() {
                     </div>
                     <button
                         type="button"
-                        class="rounded-full p-1 text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-700"
+                        class="rounded-full p-1 text-zinc-400 hover:bg-zinc-200/60 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                         @click="closeMemberDetail"
                     >
                         <X class="h-5 w-5 2xl:h-6 2xl:w-6" />
@@ -1529,7 +1541,7 @@ function resetZoom() {
                             Nama Lengkap
                         </div>
                         <div
-                            class="text-lg font-extrabold text-zinc-900 2xl:text-2xl"
+                            class="text-lg font-extrabold text-zinc-900 dark:text-white 2xl:text-2xl"
                         >
                             {{ selectedMember.name }}
                         </div>
@@ -1542,7 +1554,7 @@ function resetZoom() {
                     </div>
 
                     <div
-                        class="grid grid-cols-2 gap-3 rounded-2xl border border-zinc-100 bg-zinc-50 p-4 2xl:gap-4 2xl:p-6"
+                        class="grid grid-cols-2 gap-3 rounded-2xl border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-800/80 dark:bg-zinc-950/60 2xl:gap-4 2xl:p-6"
                     >
                         <div>
                             <div
@@ -1551,7 +1563,7 @@ function resetZoom() {
                                 Tahun Lahir
                             </div>
                             <div
-                                class="font-semibold text-zinc-800 2xl:text-base"
+                                class="font-semibold text-zinc-800 dark:text-zinc-200 2xl:text-base"
                             >
                                 {{ selectedMember.birthDate || '-' }}
                             </div>
@@ -1563,7 +1575,7 @@ function resetZoom() {
                                 Tempat Lahir
                             </div>
                             <div
-                                class="font-semibold text-zinc-800 2xl:text-base"
+                                class="font-semibold text-zinc-800 dark:text-zinc-200 2xl:text-base"
                             >
                                 {{ selectedMember.birthPlace || '-' }}
                             </div>
@@ -1575,7 +1587,7 @@ function resetZoom() {
                                 Pasangan
                             </div>
                             <div
-                                class="font-semibold text-zinc-800 2xl:text-base"
+                                class="font-semibold text-zinc-800 dark:text-zinc-200 2xl:text-base"
                             >
                                 {{ selectedMember.spouse }}
                             </div>
@@ -1587,7 +1599,7 @@ function resetZoom() {
                                 Orang Tua
                             </div>
                             <div
-                                class="font-semibold text-zinc-800 2xl:text-base"
+                                class="font-semibold text-zinc-800 dark:text-zinc-200 2xl:text-base"
                             >
                                 {{ selectedMember.parents }}
                             </div>
@@ -1601,7 +1613,7 @@ function resetZoom() {
                             Catatan Riwayat Hidup
                         </div>
                         <p
-                            class="mt-1 leading-relaxed text-zinc-600 2xl:text-base"
+                            class="mt-1 leading-relaxed text-zinc-600 dark:text-zinc-300 2xl:text-base"
                         >
                             {{ selectedMember.notes }}
                         </p>
@@ -1619,11 +1631,11 @@ function resetZoom() {
 
                 <!-- Modal Footer -->
                 <div
-                    class="border-t border-zinc-100 bg-zinc-50 px-6 py-3 text-right 2xl:px-8 2xl:py-4"
+                    class="border-t border-zinc-100 bg-zinc-50 px-6 py-3 text-right dark:border-zinc-800 dark:bg-zinc-950/80 2xl:px-8 2xl:py-4"
                 >
                     <button
                         type="button"
-                        class="rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-zinc-800 2xl:px-7 2xl:py-3 2xl:text-sm"
+                        class="rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 2xl:px-7 2xl:py-3 2xl:text-sm"
                         @click="closeMemberDetail"
                     >
                         Tutup
