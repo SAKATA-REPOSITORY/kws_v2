@@ -50,8 +50,8 @@ function updateState() {
     }
     if (typeof window !== 'undefined') {
         isScrolled.value = window.scrollY > 30;
-        // Transisi adaptif saat melewati area hero section (kira-kira 72% dari tinggi layar)
-        isPastHero.value = window.scrollY > window.innerHeight * 0.72;
+        // Transisi saat mulai scroll ke bawah melewati hero (120px)
+        isPastHero.value = window.scrollY > 120;
     }
 }
 
@@ -84,24 +84,19 @@ onUnmounted(() => {
 });
 
 /**
- * Logika adaptif warna background:
- * 1. Di area Hero Section (di atas): background selalu GELAP (video background).
- *    -> Maka warna navbar TERANG (Light Glassmorphism).
- * 2. Di bawah Hero Section:
- *    - Jika tema Gelap (Dark Mode): background GELAP.
- *      -> Maka warna navbar TERANG (Light Glassmorphism).
- *    - Jika tema Terang (Light Mode): background TERANG (slate-100).
- *      -> Maka warna navbar GELAP (Dark Glassmorphism).
+ * Logika adaptif warna navbar:
+ * 1. Di area Hero awal (scrollY <= 120px):
+ *    - Selalu GELAP (Dark Glassmorphism) agar menyatu sinematik dengan latar belakang video gelap.
+ * 2. Setelah di-scroll ke bawah (scrollY > 120px):
+ *    - Jika tema Terang (Light Mode): Navbar BERUBAH PUTIH (White Glassmorphism) agar kontras dan elegan di atas latar putih/terang.
+ *    - Jika tema Gelap (Dark Mode): Navbar tetap GELAP (Dark Glassmorphism) sesuai tema gelap halaman.
  */
-const isBackgroundDark = computed(() => {
+const isNavbarLight = computed(() => {
     if (!isPastHero.value) {
-        return true; // Hero section selalu berlatar gelap
+        return false;
     }
-    return isDarkMode.value; // Mengikuti mode tema halaman
+    return !isDarkMode.value;
 });
-
-// Aturan kontras tinggi: background gelap -> navbar terang, background terang -> navbar gelap
-const isNavbarLight = computed(() => isBackgroundDark.value);
 
 const searchResults = computed(() => {
     if (!searchQuery.value.trim() || !props.members.length) {
@@ -163,8 +158,8 @@ defineExpose({
                 class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 shadow-2xl backdrop-blur-2xl transition-all duration-500 ease-in-out sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
                 :class="[
                     isNavbarLight
-                        ? 'border border-white/60 bg-white/80 text-zinc-900 shadow-[0_8px_32px_0_rgba(0,0,0,0.18),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
-                        : 'border border-white/15 bg-zinc-950/80 text-white shadow-[0_8px_32px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.15)]',
+                        ? 'border border-zinc-200/90 bg-white/90 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.08),inset_0_1px_1px_0_rgba(255,255,255,1)]'
+                        : 'border border-white/15 bg-zinc-950/75 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.15)]',
                 ]"
                 aria-label="Navigasi Utama KWS"
             >
