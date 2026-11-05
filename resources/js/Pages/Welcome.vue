@@ -6,8 +6,6 @@ import {
     BookOpen,
     CheckCircle2,
     ChevronDown,
-    ChevronLeft,
-    ChevronRight,
     Info,
     Mail,
     MapPin,
@@ -98,11 +96,6 @@ const slides: SlideItem[] = [
 
 function nextSlide() {
     currentSlide.value = (currentSlide.value + 1) % slides.length;
-}
-
-function prevSlide() {
-    currentSlide.value =
-        (currentSlide.value - 1 + slides.length) % slides.length;
 }
 
 function goToSlide(index: number) {
@@ -618,108 +611,75 @@ onUnmounted(() => {
                             </button>
                         </div>
 
-                        <!-- Center Column: GLASSMORPHIC GENERATION SHOWCASE & CONTROLS -->
+                        <!-- Center Column: GENERATION HIGHLIGHT (PURE TYPOGRAPHY / CUMA TEKS) & ACTION CONTROLS -->
                         <div
-                            class="flex flex-col items-center justify-center lg:col-span-6"
+                            class="flex flex-col items-center justify-center text-center lg:col-span-6"
                             @mouseenter="isSliderHovered = true"
                             @mouseleave="isSliderHovered = false"
                         >
-                            <!-- Glassmorphic Generation Card -->
-                            <div
-                                class="relative w-full max-w-sm overflow-hidden rounded-2xl border border-white/20 bg-zinc-950/60 p-3.5 shadow-2xl backdrop-blur-xl transition hover:border-[#FF5722]/60 sm:max-w-md sm:p-4 2xl:max-w-lg 2xl:p-5"
-                            >
-                                <!-- Ambient Card Glow -->
+                            <!-- Slide Items: Pure Typography with Smooth Fade Transitions -->
+                            <div class="w-full max-w-lg px-2">
                                 <div
-                                    class="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#FF5722]/20 blur-xl"
-                                ></div>
-
-                                <div
-                                    class="relative flex flex-col items-center text-center"
+                                    v-for="(slide, index) in slides"
+                                    :key="slide.id"
+                                    v-show="currentSlide === index"
+                                    class="flex flex-col items-center transition-all duration-300"
                                 >
-                                    <!-- Slide Items with Smooth Transitions -->
-                                    <div class="w-full">
-                                        <div
-                                            v-for="(slide, index) in slides"
-                                            :key="slide.id"
-                                            v-show="currentSlide === index"
-                                            class="flex flex-col items-center transition-all duration-300"
-                                        >
-                                            <!-- Patriarch/Branch Avatar with Glowing Ring -->
-                                            <div class="relative">
-                                                <img
-                                                    :src="slide.image"
-                                                    :alt="slide.title"
-                                                    class="h-14 w-14 rounded-full object-cover object-center shadow-lg ring-2 ring-[#FF5722] sm:h-16 sm:w-16 2xl:h-20 2xl:w-20"
-                                                />
-                                                <span
-                                                    class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#FF5722] px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider text-white shadow-md sm:text-[9px]"
-                                                >
-                                                    {{ slide.generationBadge }}
-                                                </span>
-                                            </div>
-
-                                            <h3
-                                                class="mt-2.5 text-sm font-extrabold text-white drop-shadow sm:text-base 2xl:text-xl"
-                                            >
-                                                {{ slide.title }}
-                                            </h3>
-                                            <div
-                                                class="text-[10px] font-semibold text-orange-300 drop-shadow sm:text-xs 2xl:text-sm"
-                                            >
-                                                {{ slide.subtitle }}
-                                            </div>
-                                            <p
-                                                class="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-300 drop-shadow sm:text-xs 2xl:text-sm"
-                                            >
-                                                {{ slide.caption }}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Slider Controls: Prev/Next & Dots -->
-                                    <div
-                                        class="mt-2.5 flex w-full items-center justify-between border-t border-white/10 pt-2"
+                                    <!-- Generation Badge Tag -->
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-[#FF5722]/30 bg-[#FF5722]/15 px-3 py-0.5 text-[9px] font-bold uppercase tracking-wider text-orange-400 backdrop-blur-sm sm:text-[10px]"
                                     >
-                                        <button
-                                            type="button"
-                                            aria-label="Previous Slide"
-                                            class="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/20 active:scale-95 2xl:h-7 2xl:w-7"
-                                            @click="prevSlide"
-                                        >
-                                            <ChevronLeft class="h-3.5 w-3.5" />
-                                        </button>
+                                        <span
+                                            class="h-1.5 w-1.5 rounded-full bg-[#FF5722]"
+                                        ></span>
+                                        {{ slide.generationBadge }}
+                                    </span>
 
-                                        <div class="flex items-center gap-1.5">
-                                            <button
-                                                v-for="(slide, index) in slides"
-                                                :key="slide.id"
-                                                type="button"
-                                                :aria-label="`Slide ${index + 1}`"
-                                                class="h-1 rounded-full transition-all 2xl:h-1.5"
-                                                :class="
-                                                    currentSlide === index
-                                                        ? 'w-4 bg-[#FF5722] 2xl:w-6'
-                                                        : 'w-1 bg-white/30 hover:bg-white/50 2xl:w-1.5'
-                                                "
-                                                @click="goToSlide(index)"
-                                            ></button>
-                                        </div>
+                                    <!-- Person / Branch Name -->
+                                    <h2
+                                        class="mt-1.5 text-base font-extrabold tracking-tight text-white drop-shadow-md sm:text-lg 2xl:text-2xl"
+                                    >
+                                        {{ slide.title }}
+                                    </h2>
 
-                                        <button
-                                            type="button"
-                                            aria-label="Next Slide"
-                                            class="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/20 active:scale-95 2xl:h-7 2xl:w-7"
-                                            @click="nextSlide"
-                                        >
-                                            <ChevronRight class="h-3.5 w-3.5" />
-                                        </button>
+                                    <!-- Subtitle Role -->
+                                    <div
+                                        class="text-[11px] font-semibold text-orange-300 drop-shadow sm:text-xs 2xl:text-sm"
+                                    >
+                                        {{ slide.subtitle }}
                                     </div>
+
+                                    <!-- Story / Caption Description -->
+                                    <p
+                                        class="mt-1 max-w-md text-xs leading-relaxed text-zinc-200 drop-shadow sm:text-xs 2xl:text-sm"
+                                    >
+                                        {{ slide.caption }}
+                                    </p>
+                                </div>
+
+                                <!-- Subtle Minimal Slider Dots -->
+                                <div
+                                    class="mt-2.5 flex items-center justify-center gap-1.5"
+                                >
+                                    <button
+                                        v-for="(slide, index) in slides"
+                                        :key="slide.id"
+                                        type="button"
+                                        :aria-label="`Slide ${index + 1}`"
+                                        class="h-1 rounded-full transition-all 2xl:h-1.5"
+                                        :class="
+                                            currentSlide === index
+                                                ? 'w-4 bg-[#FF5722] 2xl:w-6'
+                                                : 'w-1 bg-white/30 hover:bg-white/50 2xl:w-1.5'
+                                        "
+                                        @click="goToSlide(index)"
+                                    ></button>
                                 </div>
                             </div>
 
                             <!-- Floating Action Pill Buttons & Video Toggle -->
                             <div
-                                class="relative z-20 mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:mt-3 2xl:mt-3.5 2xl:gap-2.5"
+                                class="relative z-20 mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-3.5 2xl:gap-2.5"
                             >
                                 <button
                                     type="button"
