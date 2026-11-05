@@ -3,6 +3,15 @@ import { useColorMode } from '@vueuse/core';
 import { Moon, Sun } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+withDefaults(
+    defineProps<{
+        isNavbarLight?: boolean;
+    }>(),
+    {
+        isNavbarLight: false,
+    },
+);
+
 const mode = useColorMode({
     storageKey: 'kws-color-scheme',
     emitAuto: true,
@@ -39,9 +48,9 @@ function toggleTheme() {
         :aria-checked="isDark"
         class="relative inline-flex h-8 w-16 cursor-pointer select-none items-center justify-between rounded-full p-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5722] active:scale-95"
         :class="[
-            isDark
-                ? 'border border-zinc-700/80 bg-zinc-950/90 shadow-inner'
-                : 'border border-black/10 bg-black/[0.06] shadow-inner',
+            isNavbarLight
+                ? 'border border-black/10 bg-black/[0.06] shadow-inner'
+                : 'border border-zinc-700/80 bg-zinc-950/90 shadow-inner',
         ]"
         :title="
             isDark
@@ -62,11 +71,13 @@ function toggleTheme() {
         <!-- Left Slot: Sun Icon (visible in dark mode) -->
         <span
             class="relative z-10 flex h-6 w-6 items-center justify-center transition-opacity duration-200"
-            :class="
+            :class="[
                 isDark
-                    ? 'text-zinc-400 opacity-70 hover:opacity-100'
-                    : 'opacity-0'
-            "
+                    ? isNavbarLight
+                        ? 'text-zinc-600 opacity-80 hover:opacity-100'
+                        : 'text-zinc-400 opacity-70 hover:opacity-100'
+                    : 'opacity-0',
+            ]"
         >
             <Sun class="h-3.5 w-3.5" />
         </span>
@@ -74,11 +85,13 @@ function toggleTheme() {
         <!-- Right Slot: Moon Icon (visible in light mode) -->
         <span
             class="relative z-10 flex h-6 w-6 items-center justify-center transition-opacity duration-200"
-            :class="
+            :class="[
                 isDark
                     ? 'opacity-0'
-                    : 'text-zinc-500 opacity-70 hover:opacity-100'
-            "
+                    : isNavbarLight
+                      ? 'text-zinc-600 opacity-80 hover:opacity-100'
+                      : 'text-zinc-400 opacity-70 hover:opacity-100',
+            ]"
         >
             <Moon class="h-3.5 w-3.5" />
         </span>

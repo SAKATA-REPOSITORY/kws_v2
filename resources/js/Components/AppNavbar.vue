@@ -84,23 +84,21 @@ onUnmounted(() => {
 });
 
 /**
- * Logika adaptif warna navbar:
- * - Mode Terang (Light Mode):
- *   1. Di area Hero awal (scrollY <= 120px): GELAP (Dark Glassmorphism) agar menyatu dengan video.
- *   2. Setelah di-scroll ke bawah (scrollY > 120px): BERUBAH PUTIH (White Glassmorphism).
- *
- * - Mode Gelap (Dark Mode) - Kebalikan alur transisi dari Mode Terang:
- *   1. Di area Hero awal (scrollY <= 120px): PUTIH (White Glassmorphism) mengambang mewah di atas Hero.
- *   2. Setelah di-scroll ke bawah (scrollY > 120px): BERUBAH GELAP (Dark Glassmorphism).
+ * Logika adaptif warna navbar (Aturan Kontras Tinggi):
+ * - Ketika background di belakang navbar adalah GELAP (Hero video gelap, atau halaman Mode Gelap):
+ *   -> Navbar BERUBAH PUTIH (White Glassmorphism), tombol Masuk jadi hitam kontras, track ThemeToggle terang.
+ * - Ketika background di belakang navbar adalah TERANG (halaman Mode Terang setelah scroll):
+ *   -> Navbar BERUBAH GELAP (Dark Glassmorphism), tombol Masuk jadi putih kontras, track ThemeToggle gelap.
  */
-const isNavbarLight = computed(() => {
-    if (isDarkMode.value) {
-        // Mode Gelap: kebalikan dari mode terang (Hero = Putih, Scroll ke bawah = Gelap)
-        return !isPastHero.value;
+const isBackgroundDark = computed(() => {
+    if (!isPastHero.value) {
+        return true; // Hero section selalu berlatar belakang video gelap
     }
-    // Mode Terang: (Hero = Gelap, Scroll ke bawah = Putih)
-    return isPastHero.value;
+    return isDarkMode.value; // Di bawah hero, mengikuti mode tema halaman (Dark = gelap, Light = terang)
 });
+
+// Aturan kontras tinggi: background gelap -> navbar putih, background terang -> navbar gelap
+const isNavbarLight = computed(() => isBackgroundDark.value);
 
 const searchResults = computed(() => {
     if (!searchQuery.value.trim() || !props.members.length) {
@@ -370,7 +368,7 @@ defineExpose({
                     </button>
 
                     <!-- Theme Toggle Switch Capsule -->
-                    <ThemeToggle />
+                    <ThemeToggle :is-navbar-light="isNavbarLight" />
 
                     <!-- Auth Links -->
                     <Link
@@ -383,11 +381,11 @@ defineExpose({
                     <Link
                         v-else-if="canLogin"
                         :href="route('login')"
-                        class="hidden rounded-full px-4 py-1.5 text-xs font-bold text-white shadow-md transition-all duration-300 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
+                        class="hidden rounded-full px-4 py-1.5 text-xs font-bold shadow-md transition-all duration-300 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                         :class="[
                             isNavbarLight
-                                ? 'bg-zinc-900 hover:bg-zinc-800'
-                                : 'border border-zinc-700 bg-zinc-800 hover:bg-zinc-700',
+                                ? 'bg-zinc-900 text-white hover:bg-black'
+                                : 'bg-white text-zinc-900 hover:bg-zinc-100',
                         ]"
                     >
                         Masuk
@@ -491,11 +489,11 @@ defineExpose({
                         <Link
                             v-else-if="canLogin"
                             :href="route('login')"
-                            class="block w-full rounded-full py-2 text-center text-xs font-bold text-white"
+                            class="block w-full rounded-full py-2 text-center text-xs font-bold shadow-md transition-all duration-300"
                             :class="
                                 isNavbarLight
-                                    ? 'bg-zinc-900'
-                                    : 'border border-zinc-700 bg-zinc-800'
+                                    ? 'bg-zinc-900 text-white hover:bg-black'
+                                    : 'bg-white text-zinc-900 hover:bg-zinc-100'
                             "
                         >
                             Masuk
