@@ -336,7 +336,7 @@ function resetZoom() {
 
     <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->
     <div
-        class="min-h-screen bg-slate-100 text-zinc-900 antialiased transition-colors duration-300 selection:bg-[#FF5722] selection:text-white dark:bg-[#111114] dark:text-zinc-100"
+        class="min-h-screen bg-slate-100 text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#FF5722] selection:text-white dark:bg-[#111114] dark:text-zinc-100"
         style="
             font-family:
                 ui-sans-serif,

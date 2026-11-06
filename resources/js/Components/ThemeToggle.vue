@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useColorMode } from '@vueuse/core';
 import { Moon, Sun } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 
 withDefaults(
     defineProps<{
@@ -35,8 +35,37 @@ const isDark = computed(() => {
     return false;
 });
 
+// Terapkan transisi halus saat mode berubah
+watch(mode, () => {
+    if (typeof document !== 'undefined') {
+        const docEl = document.documentElement;
+        docEl.classList.add('theme-transitioning');
+        setTimeout(() => {
+            docEl.classList.remove('theme-transitioning');
+        }, 550);
+    }
+});
+
 function toggleTheme() {
-    mode.value = isDark.value ? 'light' : 'dark';
+    const nextMode = isDark.value ? 'light' : 'dark';
+
+    if (typeof document !== 'undefined') {
+        const docEl = document.documentElement;
+        docEl.classList.add('theme-transitioning');
+        setTimeout(() => {
+            docEl.classList.remove('theme-transitioning');
+        }, 550);
+
+        // Jika browser mendukung View Transitions API, gunakan transisi halus bawaan browser
+        if ('startViewTransition' in document) {
+            (document as any).startViewTransition(() => {
+                mode.value = nextMode;
+            });
+            return;
+        }
+    }
+
+    mode.value = nextMode;
 }
 </script>
 
