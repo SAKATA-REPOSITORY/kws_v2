@@ -107,14 +107,14 @@ defineExpose({
             <source v-if="fallbackSrc" :src="fallbackSrc" type="video/mp4" />
         </video>
 
-        <!-- Balanced Shadow Scrim for Video Clarity & Text Legibility -->
+        <!-- Hijau Tua #1B4D20 Atmospheric Cultural Scrim (30% Structure) -->
         <div
-            class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/50"
+            class="absolute inset-0 bg-gradient-to-b from-[#1B4D20]/85 via-[#123616]/75 to-[#0c260f]/90"
         ></div>
 
         <!-- Soft Radial Vignette for Cinematic Glow -->
         <div
-            class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.0)_0%,_rgba(0,0,0,0.5)_100%)]"
+            class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(27,77,32,0.1)_0%,_rgba(12,38,15,0.7)_100%)]"
         ></div>
 
         <!-- Genealogy Architectural Grid Texture -->

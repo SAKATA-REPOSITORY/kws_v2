@@ -20,9 +20,9 @@ withDefaults(defineProps<Props>(), {
 <template>
     <Head v-if="title" :title="title" />
 
-    <!-- Dual Theme Outer Container -->
+    <!-- Dual Theme Outer Container (60% Neutral #F8FAF7 / Deep Green Dark #0c170e) -->
     <div
-        class="flex min-h-screen flex-col bg-slate-100 text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#FF5722] selection:text-white dark:bg-[#111114] dark:text-zinc-100"
+        class="flex min-h-screen flex-col bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#F5B800] selection:text-[#1B4D20] dark:bg-[#0c170e] dark:text-zinc-100"
         style="
             font-family:
                 'Plus Jakarta Sans',
@@ -33,9 +33,9 @@ withDefaults(defineProps<Props>(), {
                 sans-serif;
         "
     >
-        <!-- Top Glow Ambient Background Effect -->
+        <!-- Top Glow Ambient Background Effect (KWS Hijau Tua) -->
         <div
-            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#FF5722]/10 via-transparent to-transparent blur-3xl"
+            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#1B4D20]/20 via-transparent to-transparent blur-3xl"
             aria-hidden="true"
         />
 

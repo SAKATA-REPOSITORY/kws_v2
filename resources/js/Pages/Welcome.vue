@@ -218,7 +218,7 @@ function resetZoom() {
 
     <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->
     <div
-        class="min-h-screen bg-slate-100 text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#FF5722] selection:text-white dark:bg-[#111114] dark:text-zinc-100"
+        class="min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#F5B800] selection:text-[#1B4D20] dark:bg-[#0c170e] dark:text-zinc-100"
         style="
             font-family:
                 ui-sans-serif,
@@ -232,9 +232,9 @@ function resetZoom() {
                 sans-serif;
         "
     >
-        <!-- Top Ambient Glow -->
+        <!-- Top Ambient Glow (Atmospheric Hijau Tua KWS) -->
         <div
-            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#FF5722]/10 via-transparent to-transparent blur-3xl"
+            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#1B4D20]/20 via-transparent to-transparent blur-3xl"
         ></div>
 
         <!-- ============================================================== -->
@@ -245,7 +245,7 @@ function resetZoom() {
         >
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
-                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
+                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1B4D20] via-[#123616] to-[#0c260f] pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
@@ -260,9 +260,9 @@ function resetZoom() {
                     <div
                         class="relative mx-auto max-w-3xl text-center sm:max-w-4xl lg:max-w-5xl"
                     >
-                        <!-- Decorative Orange Star Vector (Left Accent - Enlarged) -->
+                        <!-- Decorative Star Vector (KWS Kuning Emas Accent) -->
                         <div
-                            class="absolute -left-3 top-0 text-[#FF5722] sm:-left-8 sm:top-0 lg:-left-12 lg:top-0.5"
+                            class="absolute -left-3 top-0 text-[#F5B800] sm:-left-8 sm:top-0 lg:-left-12 lg:top-0.5"
                         >
                             <svg
                                 class="h-8 w-8 animate-pulse fill-current sm:h-10 sm:w-10 lg:h-14 lg:w-14"
@@ -283,17 +283,17 @@ function resetZoom() {
                                 t('hero_title_2')
                             }}</span>
                             <span
-                                class="ml-2 inline-block bg-gradient-to-r from-[#FF5722] via-orange-500 to-amber-400 bg-clip-text text-transparent underline decoration-[#FF5722]/80 decoration-wavy"
+                                class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800]/80 decoration-wavy"
                                 >{{ t('hero_title_accent') }}</span
                             >
                         </h1>
 
-                        <!-- Hand-drawn Style Vector Arrow (Right Accent - Pointing to KITA!) -->
+                        <!-- Hand-drawn Style Vector Arrow (KWS Kuning Emas - Pointing to KITA!) -->
                         <div
-                            class="absolute -right-2 bottom-1 hidden text-[#FF5722] sm:-right-8 sm:bottom-2 sm:block lg:-right-14 lg:bottom-3"
+                            class="absolute -right-2 bottom-1 hidden text-[#F5B800] sm:-right-8 sm:bottom-2 sm:block lg:-right-14 lg:bottom-3"
                         >
                             <svg
-                                class="h-8 w-16 -rotate-6 fill-none stroke-current drop-shadow-[0_0_12px_rgba(255,87,34,0.6)] sm:h-10 sm:w-20 lg:h-12 lg:w-24"
+                                class="h-8 w-16 -rotate-6 fill-none stroke-current drop-shadow-[0_0_12px_rgba(245,184,0,0.6)] sm:h-10 sm:w-20 lg:h-12 lg:w-24"
                                 viewBox="0 0 70 30"
                                 stroke-width="2.5"
                                 stroke-linecap="round"
@@ -330,7 +330,7 @@ function resetZoom() {
                                     class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
                                 >
                                     <span
-                                        class="h-1.5 w-1.5 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722]"
+                                        class="h-1.5 w-1.5 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]"
                                     ></span>
                                     <span>{{ t('quick_access') }}</span>
                                 </div>
@@ -339,41 +339,41 @@ function resetZoom() {
                                 >
                                     <button
                                         type="button"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToTree"
                                     >
                                         <span>{{ t('btn_tree') }}</span>
                                         <ArrowUpRight
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
                                     </button>
                                     <button
                                         type="button"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="focusNavbarSearch"
                                     >
                                         <span>{{ t('btn_search') }}</span>
                                         <Search
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
                                     </button>
                                     <button
                                         type="button"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToFaq"
                                     >
                                         <span>{{ t('btn_ask_admin') }}</span>
                                         <MessageCircle
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
                                     </button>
                                     <a
                                         href="#about-kws"
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#FF5722] hover:bg-[#FF5722] hover:shadow-[0_0_15px_rgba(255,87,34,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                     >
                                         <span>{{ t('btn_about') }}</span>
                                         <ArrowUpRight
-                                            class="h-3.5 w-3.5 text-[#FF5722] transition-colors group-hover:text-white"
+                                            class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
                                     </a>
                                 </div>
@@ -385,16 +385,16 @@ function resetZoom() {
                             class="flex justify-start lg:col-span-5 lg:justify-end"
                         >
                             <div
-                                class="relative w-full max-w-sm rounded-2xl border border-white/20 bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#FF5722]/60 hover:shadow-[0_10px_35px_rgba(255,87,34,0.15)] sm:p-5"
+                                class="relative w-full max-w-sm rounded-2xl border border-white/20 bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
                             >
                                 <div class="flex items-center justify-between">
                                     <div
-                                        class="flex items-center gap-1 text-[#FF5722]"
+                                        class="flex items-center gap-1 text-[#F5B800]"
                                     >
                                         <Star
                                             v-for="i in 5"
                                             :key="i"
-                                            class="h-4 w-4 fill-current text-[#FF5722] drop-shadow-[0_0_6px_rgba(255,87,34,0.6)]"
+                                            class="h-4 w-4 fill-current text-[#F5B800] drop-shadow-[0_0_6px_rgba(245,184,0,0.6)]"
                                         />
                                     </div>
 
@@ -411,11 +411,11 @@ function resetZoom() {
                                     >
                                         <Pause
                                             v-if="isVideoPlaying"
-                                            class="h-3 w-3 text-[#FF5722]"
+                                            class="h-3 w-3 text-[#F5B800]"
                                         />
                                         <Play
                                             v-else
-                                            class="h-3 w-3 text-[#FF5722]"
+                                            class="h-3 w-3 text-[#F5B800]"
                                         />
                                     </button>
                                 </div>
@@ -426,7 +426,7 @@ function resetZoom() {
                                     {{ t('stat_gen_title') }}
                                 </div>
                                 <div
-                                    class="text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
+                                    class="text-[10px] font-bold uppercase tracking-wider text-[#F5B800]"
                                 >
                                     {{ t('stat_gen_sub') }}
                                 </div>
@@ -458,17 +458,17 @@ function resetZoom() {
 
                             <!-- Realistic Mouse Body (Enlarged) -->
                             <div
-                                class="relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-white/70 bg-black/30 p-1 shadow-[0_0_15px_rgba(255,87,34,0.35)] backdrop-blur-md transition group-hover:border-[#FF5722] sm:h-9 sm:w-5"
+                                class="relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-white/70 bg-black/30 p-1 shadow-[0_0_15px_rgba(245,184,0,0.35)] backdrop-blur-md transition group-hover:border-[#F5B800] sm:h-9 sm:w-5"
                             >
                                 <!-- Animated Scrolling Wheel Dot -->
                                 <div
-                                    class="mouse-wheel-dot h-2 w-1 rounded-full bg-[#FF5722] shadow-[0_0_8px_#FF5722] sm:h-2.5 sm:w-1.5"
+                                    class="mouse-wheel-dot h-2 w-1 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800] sm:h-2.5 sm:w-1.5"
                                 ></div>
                             </div>
 
                             <!-- Downward Chevron indicator -->
                             <ChevronDown
-                                class="-mt-0.5 h-3.5 w-3.5 text-[#FF5722] transition-transform duration-300 group-hover:translate-y-1 sm:h-4 sm:w-4"
+                                class="-mt-0.5 h-3.5 w-3.5 text-[#F5B800] transition-transform duration-300 group-hover:translate-y-1 sm:h-4 sm:w-4"
                             />
                         </a>
                     </div>
@@ -489,7 +489,7 @@ function resetZoom() {
                         class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                     >
                         <div
-                            class="text-xl font-black tracking-tight text-[#FF5722] sm:text-2xl lg:text-3xl"
+                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
                             200+
                         </div>
@@ -505,7 +505,7 @@ function resetZoom() {
                         class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                     >
                         <div
-                            class="text-xl font-black tracking-tight text-[#FF5722] sm:text-2xl lg:text-3xl"
+                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
                             98%
                         </div>
@@ -521,7 +521,7 @@ function resetZoom() {
                         class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                     >
                         <div
-                            class="text-xl font-black tracking-tight text-[#FF5722] sm:text-2xl lg:text-3xl"
+                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
                             4
                         </div>
@@ -537,7 +537,7 @@ function resetZoom() {
                         class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                     >
                         <div
-                            class="text-xl font-black tracking-tight text-[#FF5722] sm:text-2xl lg:text-3xl"
+                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
                             50+
                         </div>
@@ -564,10 +564,10 @@ function resetZoom() {
                 <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
                     <div class="lg:col-span-5">
                         <h2
-                            class="text-2xl font-extrabold leading-tight tracking-tight text-zinc-900 dark:text-white sm:text-3xl lg:text-4xl"
+                            class="text-2xl font-extrabold leading-tight tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
                             Merawat Ikatan<br />
-                            Menjadi <span class="text-[#FF5722]">Abadi!</span>
+                            Menjadi <span class="text-[#C81E24]">Abadi!</span>
                         </h2>
                     </div>
                     <div class="lg:col-span-7">
@@ -589,10 +589,10 @@ function resetZoom() {
                 <!-- 3 Feature Highlight Cards (Dual Theme Responsive Cards - 1080p Standard) -->
                 <div class="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
                     <div
-                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#1B4D20]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
                     >
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FF5722]/10 text-[#FF5722] transition-transform duration-300 group-hover:scale-110"
+                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
                             <TreeDeciduous class="h-5 w-5" />
                         </div>
@@ -610,10 +610,10 @@ function resetZoom() {
                     </div>
 
                     <div
-                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#F5B800]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
                     >
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-400 transition-transform duration-300 group-hover:scale-110"
+                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5B800]/15 text-[#b88a00] transition-transform duration-300 group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                         >
                             <BookOpen class="h-5 w-5" />
                         </div>
@@ -631,10 +631,10 @@ function resetZoom() {
                     </div>
 
                     <div
-                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#1B4D20]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
                     >
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 transition-transform duration-300 group-hover:scale-110"
+                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
                             <Users class="h-5 w-5" />
                         </div>
@@ -684,11 +684,11 @@ function resetZoom() {
                     >
                         <div>
                             <span
-                                class="text-xs font-bold uppercase tracking-wider text-[#FF5722]"
+                                class="text-xs font-bold uppercase tracking-wider text-[#C81E24]"
                                 >Diagram Silsilah</span
                             >
                             <h2
-                                class="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-3xl lg:text-4xl"
+                                class="text-2xl font-extrabold tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                             >
                                 Pohon Silsilah Keluarga
                             </h2>
@@ -703,14 +703,14 @@ function resetZoom() {
                         <!-- Zoom & View Mode Controls -->
                         <div class="flex items-center gap-2">
                             <div
-                                class="inline-flex rounded-full bg-zinc-100 p-1 dark:bg-zinc-900"
+                                class="inline-flex rounded-full bg-[#EEF3EE] p-1 dark:bg-zinc-900"
                             >
                                 <button
                                     type="button"
                                     class="rounded-full px-3 py-1 text-xs font-bold transition sm:px-4"
                                     :class="
                                         activeTab === 'preview'
-                                            ? 'bg-zinc-900 text-white shadow-sm dark:bg-[#FF5722]'
+                                            ? 'bg-[#1B4D20] text-white shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]'
                                             : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                                     "
                                     @click="activeTab = 'preview'"
@@ -722,7 +722,7 @@ function resetZoom() {
                                     class="rounded-full px-3 py-1 text-xs font-bold transition sm:px-4"
                                     :class="
                                         activeTab === 'empty'
-                                            ? 'bg-zinc-900 text-white shadow-sm dark:bg-[#FF5722]'
+                                            ? 'bg-[#1B4D20] text-white shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]'
                                             : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
                                     "
                                     @click="activeTab = 'empty'"
@@ -769,12 +769,12 @@ function resetZoom() {
 
                     <!-- Guide Instructions Card -->
                     <div
-                        class="mt-5 rounded-2xl border border-orange-200/80 bg-orange-50/80 p-4 dark:border-orange-950/50 dark:bg-orange-950/20 sm:p-5"
+                        class="mt-5 rounded-2xl border border-[#1B4D20]/20 bg-[#EEF3EE]/80 p-4 dark:border-[#1B4D20]/40 dark:bg-[#112414]/40 sm:p-5"
                     >
                         <div
-                            class="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-white sm:text-sm"
+                            class="flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#52c25e] sm:text-sm"
                         >
-                            <Info class="h-4 w-4 text-[#FF5722]" />
+                            <Info class="h-4 w-4 text-[#F5B800]" />
                             <span>Panduan Membaca Diagram</span>
                         </div>
                         <div
@@ -850,16 +850,16 @@ function resetZoom() {
                             <!-- Gen 1 Root Node -->
                             <div class="flex flex-col items-center">
                                 <div
-                                    class="group w-60 cursor-pointer rounded-2xl border-2 border-[#FF5722] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:bg-zinc-900"
+                                    class="group w-60 cursor-pointer rounded-2xl border-2 border-[#1B4D20] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:border-[#F5B800] hover:shadow-xl dark:border-[#52c25e] dark:bg-zinc-900"
                                     @click="openMemberDetail(demoTree)"
                                 >
                                     <span
-                                        class="inline-block rounded-full bg-[#FF5722] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                                        class="inline-block rounded-full bg-[#1B4D20] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F5B800]"
                                     >
                                         Generasi 1 • Akar
                                     </span>
                                     <div
-                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover:text-[#FF5722] dark:text-white"
+                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                     >
                                         {{ demoTree.name }}
                                     </div>
@@ -870,9 +870,11 @@ function resetZoom() {
                                     </div>
                                 </div>
                                 <!-- Connector -->
-                                <div class="h-8 w-0.5 bg-orange-400"></div>
                                 <div
-                                    class="h-0.5 w-[560px] bg-orange-400"
+                                    class="h-8 w-0.5 bg-[#1B4D20]/60 dark:bg-[#52c25e]/60"
+                                ></div>
+                                <div
+                                    class="h-0.5 w-[560px] bg-[#1B4D20]/60 dark:bg-[#52c25e]/60"
                                 ></div>
                             </div>
 
@@ -883,9 +885,11 @@ function resetZoom() {
                                     :key="child.id"
                                     class="flex flex-col items-center"
                                 >
-                                    <div class="h-6 w-0.5 bg-orange-400"></div>
                                     <div
-                                        class="group w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#FF5722] hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900"
+                                        class="h-6 w-0.5 bg-[#1B4D20]/60 dark:bg-[#52c25e]/60"
+                                    ></div>
+                                    <div
+                                        class="group w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#1B4D20] hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
                                         @click="openMemberDetail(child)"
                                     >
                                         <span
@@ -894,7 +898,7 @@ function resetZoom() {
                                             Generasi 2
                                         </span>
                                         <div
-                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover:text-[#FF5722] dark:text-white"
+                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                         >
                                             {{ child.name }}
                                         </div>
@@ -920,16 +924,16 @@ function resetZoom() {
                                             <div
                                                 v-for="gc in child.children"
                                                 :key="gc.id"
-                                                class="shadow-xs group w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#FF5722] dark:border-zinc-700/80 dark:bg-zinc-900"
+                                                class="shadow-xs group w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#1B4D20] dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
                                                 @click="openMemberDetail(gc)"
                                             >
                                                 <span
-                                                    class="rounded-full bg-orange-50 px-1.5 py-0.5 text-[8px] font-bold text-[#EA580C] dark:bg-orange-950/60 dark:text-orange-400"
+                                                    class="rounded-full bg-[#EEF3EE] px-1.5 py-0.5 text-[8px] font-bold text-[#1B4D20] dark:bg-[#1B4D20]/40 dark:text-[#52c25e]"
                                                 >
                                                     Gen 3
                                                 </span>
                                                 <div
-                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover:text-[#FF5722] dark:text-white"
+                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                                 >
                                                     {{ gc.name }}
                                                 </div>
@@ -981,11 +985,11 @@ function resetZoom() {
                 >
                     <div>
                         <span
-                            class="text-xs font-bold uppercase tracking-wider text-[#FF5722]"
+                            class="text-xs font-bold uppercase tracking-wider text-[#C81E24]"
                             >Tanya Jawab</span
                         >
                         <h2
-                            class="mt-1 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-3xl lg:text-4xl"
+                            class="mt-1 text-2xl font-extrabold tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
                             Pertanyaan yang Sering Diajukan
                         </h2>
@@ -1000,7 +1004,7 @@ function resetZoom() {
 
                     <a
                         href="/faq"
-                        class="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#FF5722] hover:bg-[#FF5722] hover:text-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#FF5722] dark:hover:bg-[#FF5722] dark:hover:text-white sm:text-sm"
+                        class="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-[#1B4D20] hover:text-[#F5B800] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-[#F5B800] dark:hover:text-[#1B4D20] sm:text-sm"
                     >
                         <span>Lihat Semua 20 Tanya Jawab (FAQ) Lengkap</span>
                         <ArrowRight class="h-3.5 w-3.5" />
@@ -1019,7 +1023,7 @@ function resetZoom() {
                             class="overflow-hidden rounded-2xl border shadow-sm transition-all duration-300"
                             :class="[
                                 openFaqIndex === index
-                                    ? 'border-[#FF5722]/40 bg-white shadow-md dark:border-[#FF5722]/40 dark:bg-zinc-900'
+                                    ? 'border-[#1B4D20]/40 bg-white shadow-md dark:border-[#52c25e]/40 dark:bg-zinc-900'
                                     : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
                             ]"
                         >
@@ -1035,7 +1039,7 @@ function resetZoom() {
                                 <ChevronDown
                                     class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-300 ease-in-out"
                                     :class="{
-                                        'rotate-180 text-[#FF5722]':
+                                        'rotate-180 text-[#1B4D20] dark:text-[#F5B800]':
                                             openFaqIndex === index,
                                     }"
                                 />
@@ -1068,17 +1072,17 @@ function resetZoom() {
                         >
                             <!-- Background Accent Glow -->
                             <div
-                                class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FF5722]/20 blur-2xl"
+                                class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#1B4D20]/15 blur-2xl"
                             ></div>
 
                             <div>
                                 <span
-                                    class="inline-block rounded-full bg-[#FF5722]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
+                                    class="inline-block rounded-full border border-[#C81E24]/20 bg-[#C81E24]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C81E24]"
                                 >
                                     Layanan Anggota
                                 </span>
                                 <h3
-                                    class="mt-2.5 text-xl font-extrabold text-zinc-900 dark:text-white sm:text-2xl"
+                                    class="mt-2.5 text-xl font-extrabold text-[#1B4D20] dark:text-[#52c25e] sm:text-2xl"
                                 >
                                     Tambahkan Anggota <br />Keluarga Anda!
                                 </h3>
@@ -1098,7 +1102,7 @@ function resetZoom() {
                                     href="https://wa.me/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF5722] py-3 text-xs font-bold text-white shadow-lg shadow-orange-600/30 transition hover:bg-[#EA580C] active:scale-95 sm:text-sm"
+                                    class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#C81E24] py-3 text-xs font-bold text-white shadow-lg shadow-red-700/25 transition hover:bg-[#a8161b] active:scale-95 sm:text-sm"
                                 >
                                     <MessageCircle class="h-4 w-4" />
                                     <span>Chat WhatsApp Admin</span>
@@ -1106,9 +1110,11 @@ function resetZoom() {
 
                                 <a
                                     href="mailto:info@kwsilsilah.com"
-                                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 py-3 text-xs font-bold text-zinc-800 transition hover:bg-zinc-200 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm"
+                                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 py-3 text-xs font-bold text-zinc-800 transition hover:bg-[#EEF3EE] hover:text-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm"
                                 >
-                                    <Mail class="h-4 w-4 text-[#FF5722]" />
+                                    <Mail
+                                        class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                    />
                                     <span>Kirim Arsip via Email</span>
                                 </a>
 
@@ -1152,7 +1158,7 @@ function resetZoom() {
                 >
                     <div class="flex items-center gap-2.5">
                         <div
-                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-xs font-bold text-[#FF5722] dark:bg-orange-950/60 dark:text-orange-400"
+                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF3EE] text-xs font-bold text-[#1B4D20] dark:bg-[#1B4D20]/40 dark:text-[#52c25e]"
                         >
                             G{{ selectedMember.generation }}
                         </div>
@@ -1194,7 +1200,7 @@ function resetZoom() {
                         </div>
                         <div
                             v-if="selectedMember.alias"
-                            class="text-xs font-semibold text-[#FF5722]"
+                            class="text-xs font-semibold text-[#1B4D20] dark:text-[#F5B800]"
                         >
                             {{ selectedMember.alias }}
                         </div>
@@ -1282,7 +1288,7 @@ function resetZoom() {
                 >
                     <button
                         type="button"
-                        class="rounded-full bg-zinc-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+                        class="rounded-full bg-[#1B4D20] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] dark:hover:bg-[#e0a600]"
                         @click="closeMemberDetail"
                     >
                         Tutup

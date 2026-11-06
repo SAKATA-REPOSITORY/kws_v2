@@ -273,7 +273,7 @@ onUnmounted(() => {
             <!-- Floating Reading Guide Line -->
             <div
                 v-if="settings.readingGuide"
-                class="pointer-events-none fixed inset-x-0 z-[99999] h-10 -translate-y-1/2 border-y-2 border-[#FF5722] bg-[#FF5722]/20 backdrop-blur-[0.5px] transition-transform duration-75"
+                class="pointer-events-none fixed inset-x-0 z-[99999] h-10 -translate-y-1/2 border-y-2 border-[#1B4D20] bg-[#1B4D20]/15 backdrop-blur-[0.5px] transition-transform duration-75 dark:border-[#F5B800] dark:bg-[#F5B800]/15"
                 :style="{ top: `${mouseY}px` }"
                 aria-hidden="true"
             />
@@ -282,7 +282,7 @@ onUnmounted(() => {
             <button
                 v-if="!isHidden"
                 type="button"
-                class="fixed bottom-6 left-6 z-[9999] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-gradient-to-tr from-[#FF5722] via-[#FF6B2B] to-[#F59E0B] text-white shadow-[0_8px_30px_rgba(255,87,34,0.45)] transition-all duration-300 hover:scale-110 hover:shadow-[0_12px_36px_rgba(255,87,34,0.7)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#FF5722]/40 active:scale-95 sm:h-14 sm:w-14"
+                class="fixed bottom-6 left-6 z-[9999] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#F5B800]/50 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[0_8px_30px_rgba(27,77,32,0.45)] transition-all duration-300 hover:scale-110 hover:shadow-[0_12px_36px_rgba(27,77,32,0.7)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1B4D20]/40 active:scale-95 sm:h-14 sm:w-14"
                 :aria-expanded="isOpen"
                 :aria-label="t('a11y_title')"
                 :title="t('a11y_title')"
@@ -292,10 +292,10 @@ onUnmounted(() => {
                     class="h-6 w-6 transition-transform duration-300 sm:h-7 sm:w-7"
                 />
 
-                <!-- Active Features Count Badge -->
+                <!-- Active Features Count Badge (Merah micro-accent) -->
                 <span
                     v-if="activeFeaturesCount > 0"
-                    class="absolute -right-1 -top-1 flex h-5 w-5 animate-bounce items-center justify-center rounded-full bg-emerald-500 text-[10px] font-black text-white shadow ring-2 ring-white dark:ring-zinc-950"
+                    class="absolute -right-1 -top-1 flex h-5 w-5 animate-bounce items-center justify-center rounded-full bg-[#C81E24] text-[10px] font-black text-white shadow ring-2 ring-white dark:ring-zinc-950"
                 >
                     {{ activeFeaturesCount }}
                 </span>
@@ -308,11 +308,13 @@ onUnmounted(() => {
                 class="fixed bottom-3 left-3 z-[9999] flex items-center gap-1 rounded-full border border-zinc-300 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-zinc-700 shadow-md backdrop-blur-md transition hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                 @click="isHidden = false"
             >
-                <Accessibility class="h-3 w-3 text-[#FF5722]" />
+                <Accessibility
+                    class="h-3 w-3 text-[#1B4D20] dark:text-[#F5B800]"
+                />
                 <span>Aksesibilitas</span>
             </button>
 
-            <!-- Accessibility Modal Panel (Theme-Aligned with KWS Sunset Orange) -->
+            <!-- Accessibility Modal Panel (Theme-Aligned with KWS Official Colors) -->
             <Transition
                 enter-active-class="transition duration-250 ease-out"
                 enter-from-class="transform translate-y-6 scale-95 opacity-0"
@@ -330,9 +332,11 @@ onUnmounted(() => {
                     <!-- 1. Header (Options View) -->
                     <div
                         v-if="currentView === 'options'"
-                        class="flex items-center justify-between bg-gradient-to-r from-[#FF5722] via-[#FF6B2B] to-[#EA580C] px-4 py-3.5 text-white shadow-sm"
+                        class="flex items-center justify-between bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c260f] px-4 py-3.5 text-white shadow-sm"
                     >
-                        <h2 class="text-base font-bold tracking-tight">
+                        <h2
+                            class="text-base font-bold tracking-tight text-white"
+                        >
                             Accessibility Options
                         </h2>
 
@@ -389,7 +393,7 @@ onUnmounted(() => {
                     <!-- 1b. Header (Sub-Page Views: Statement & Report) -->
                     <div
                         v-else
-                        class="flex items-center justify-between bg-gradient-to-r from-[#FF5722] via-[#FF6B2B] to-[#EA580C] px-4 py-3 text-white shadow-sm"
+                        class="flex items-center justify-between bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c260f] px-4 py-3 text-white shadow-sm"
                     >
                         <button
                             type="button"
@@ -437,7 +441,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.textSizeStep > 0
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722] text-white shadow-sm dark:border-orange-500 dark:bg-orange-500'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-sm dark:border-[#52c25e] dark:bg-[#1B4D20]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleTextSize"
@@ -456,8 +460,8 @@ onUnmounted(() => {
                                             :class="
                                                 i <= settings.textSizeStep
                                                     ? settings.textSizeStep > 0
-                                                        ? 'bg-white'
-                                                        : 'bg-[#FF5722]'
+                                                        ? 'bg-[#F5B800]'
+                                                        : 'bg-[#1B4D20]'
                                                     : settings.textSizeStep > 0
                                                       ? 'bg-white/30'
                                                       : 'bg-zinc-200 dark:bg-zinc-700'
@@ -472,7 +476,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.biggerCursor
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('biggerCursor')"
@@ -490,7 +494,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.tooltips
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('tooltips')"
@@ -508,7 +512,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.hideImages
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('hideImages')"
@@ -526,7 +530,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readableFont
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('readableFont')"
@@ -557,7 +561,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.invertColors
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('invertColors')"
@@ -575,7 +579,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.brightnessStep > 0
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleBrightness"
@@ -592,7 +596,7 @@ onUnmounted(() => {
                                             class="h-1 flex-1 rounded-full transition-colors"
                                             :class="
                                                 i <= settings.brightnessStep
-                                                    ? 'bg-[#FF5722] dark:bg-orange-400'
+                                                    ? 'bg-[#1B4D20] dark:bg-[#F5B800]'
                                                     : 'bg-zinc-200 dark:bg-zinc-700'
                                             "
                                         />
@@ -605,7 +609,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.contrastStep > 0
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleContrast"
@@ -624,7 +628,7 @@ onUnmounted(() => {
                                             class="h-1 flex-1 rounded-full transition-colors"
                                             :class="
                                                 i <= settings.contrastStep
-                                                    ? 'bg-[#FF5722] dark:bg-orange-400'
+                                                    ? 'bg-[#1B4D20] dark:bg-[#F5B800]'
                                                     : 'bg-zinc-200 dark:bg-zinc-700'
                                             "
                                         />
@@ -637,7 +641,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.grayscale
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('grayscale')"
@@ -664,7 +668,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.saturationStep > 0
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleSaturation"
@@ -681,7 +685,7 @@ onUnmounted(() => {
                                             class="h-1 flex-1 rounded-full transition-colors"
                                             :class="
                                                 i <= settings.saturationStep
-                                                    ? 'bg-[#FF5722] dark:bg-orange-400'
+                                                    ? 'bg-[#1B4D20] dark:bg-[#F5B800]'
                                                     : 'bg-zinc-200 dark:bg-zinc-700'
                                             "
                                         />
@@ -704,7 +708,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readingGuide
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('readingGuide')"
@@ -731,7 +735,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.highlightLinks
-                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('highlightLinks')"
@@ -748,7 +752,7 @@ onUnmounted(() => {
                         <!-- Reset Settings Full-Width Button -->
                         <button
                             type="button"
-                            class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-50 py-3 text-xs font-bold text-[#FF5722] transition hover:bg-orange-100 dark:bg-orange-950/50 dark:text-orange-300 dark:hover:bg-orange-950/80"
+                            class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-[#EEF3EE] py-3 text-xs font-bold text-[#1B4D20] transition hover:bg-[#dce8dc] dark:bg-[#1B4D20]/30 dark:text-[#a3e635] dark:hover:bg-[#1B4D20]/50"
                             @click="resetSettings"
                         >
                             <RotateCcw class="h-4 w-4" />
@@ -764,14 +768,14 @@ onUnmounted(() => {
                         <div class="flex flex-col text-[10px] leading-tight">
                             <button
                                 type="button"
-                                class="text-left font-semibold text-zinc-600 transition hover:text-[#FF5722] hover:underline dark:text-zinc-400"
+                                class="text-left font-semibold text-zinc-600 transition hover:text-[#1B4D20] hover:underline dark:text-zinc-400 dark:hover:text-[#F5B800]"
                                 @click="currentView = 'statement'"
                             >
                                 Pernyataan Aksesibilitas
                             </button>
                             <button
                                 type="button"
-                                class="text-left font-semibold text-zinc-600 transition hover:text-[#FF5722] hover:underline dark:text-zinc-400"
+                                class="text-left font-semibold text-zinc-600 transition hover:text-[#1B4D20] hover:underline dark:text-zinc-400 dark:hover:text-[#F5B800]"
                                 @click="currentView = 'report'"
                             >
                                 Laporkan Masalah
@@ -779,11 +783,11 @@ onUnmounted(() => {
                         </div>
 
                         <div
-                            class="notranslate flex items-center gap-1.5 font-bold text-[#FF5722] dark:text-orange-400"
+                            class="notranslate flex items-center gap-1.5 font-bold text-[#1B4D20] dark:text-[#F5B800]"
                             translate="no"
                         >
                             <span
-                                class="shadow-xs flex h-5 w-5 items-center justify-center rounded-full bg-[#FF5722] text-[10px] font-black text-white"
+                                class="shadow-xs flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-black text-[#F5B800] dark:bg-[#F5B800] dark:text-[#123616]"
                             >
                                 K
                             </span>
@@ -830,7 +834,7 @@ onUnmounted(() => {
                             <ul class="mt-2 space-y-1.5 text-[11px]">
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Penskalaan ukuran font adaptif hingga
@@ -839,7 +843,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Kursor kontras tinggi & berukuran
@@ -848,7 +852,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Tipografi ramah disleksia (Readable
@@ -857,7 +861,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Mode pembalikan warna (Invert Colors)
@@ -866,7 +870,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Pengatur kecerahan, kontras, &
@@ -875,7 +879,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Panduan garis baca (Reading
@@ -884,7 +888,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Penyorotan tautan interaktif (Highlight
@@ -893,7 +897,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Navigasi keyboard lengkap (Tab,
@@ -902,7 +906,7 @@ onUnmounted(() => {
                                 </li>
                                 <li class="flex items-start gap-1.5">
                                     <CheckCircle2
-                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                                     />
                                     <span
                                         >Dukungan pembaca layar (NVDA, TalkBack,
@@ -917,7 +921,7 @@ onUnmounted(() => {
                         >
                             <button
                                 type="button"
-                                class="w-full rounded-xl bg-orange-50 py-2.5 text-xs font-bold text-[#FF5722] transition hover:bg-orange-100 dark:bg-orange-950/40 dark:text-orange-300"
+                                class="w-full rounded-xl bg-[#EEF3EE] py-2.5 text-xs font-bold text-[#1B4D20] transition hover:bg-[#dce8dc] dark:bg-[#1B4D20]/30 dark:text-emerald-300"
                                 @click="currentView = 'options'"
                             >
                                 Kembali ke Pengaturan
@@ -925,7 +929,7 @@ onUnmounted(() => {
 
                             <a
                                 href="/pernyataan-aksesibilitas"
-                                class="flex items-center justify-center gap-1.5 py-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#FF5722] dark:text-zinc-400"
+                                class="flex items-center justify-center gap-1.5 py-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#1B4D20] dark:text-zinc-400 dark:hover:text-[#F5B800]"
                             >
                                 <span>Buka Halaman Lengkap</span>
                                 <ExternalLink class="h-3 w-3" />
@@ -960,7 +964,7 @@ onUnmounted(() => {
                             <div class="mt-4 flex flex-col gap-2">
                                 <button
                                     type="button"
-                                    class="rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
+                                    class="rounded-lg bg-[#1B4D20] py-2 text-xs font-bold text-white transition hover:bg-[#123616]"
                                     @click="resetWidgetReport"
                                 >
                                     Kirim Laporan Lain
@@ -986,11 +990,11 @@ onUnmounted(() => {
                                     class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                 >
                                     Kategori Kendala
-                                    <span class="text-[#FF5722]">*</span>
+                                    <span class="text-[#C81E24]">*</span>
                                 </label>
                                 <select
                                     v-model="reportCategory"
-                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                                 >
                                     <option
                                         v-for="(cat, idx) in reportCategories"
@@ -1012,7 +1016,7 @@ onUnmounted(() => {
                                     v-model="reportLocation"
                                     type="text"
                                     placeholder="Misal: Bagan Silsilah, Form Cari"
-                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                                 />
                             </div>
 
@@ -1021,14 +1025,14 @@ onUnmounted(() => {
                                     class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                 >
                                     Uraian Kendala
-                                    <span class="text-[#FF5722]">*</span>
+                                    <span class="text-[#C81E24]">*</span>
                                 </label>
                                 <textarea
                                     v-model="reportDesc"
                                     rows="3"
                                     required
                                     placeholder="Tuliskan teks mana yang sulit dibaca atau tombol yang tidak merespons..."
-                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                                 ></textarea>
                             </div>
 
@@ -1042,7 +1046,7 @@ onUnmounted(() => {
                                     v-model="reportContact"
                                     type="text"
                                     placeholder="No. WhatsApp / Email"
-                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                                 />
                             </div>
 
@@ -1050,7 +1054,7 @@ onUnmounted(() => {
                                 <button
                                     type="submit"
                                     :disabled="!reportDesc.trim()"
-                                    class="flex-1 rounded-xl bg-[#FF5722] py-2 text-xs font-bold text-white shadow transition hover:bg-[#EA580C] disabled:opacity-50"
+                                    class="flex-1 rounded-xl bg-[#1B4D20] py-2 text-xs font-bold text-white shadow transition hover:bg-[#123616] disabled:opacity-50"
                                 >
                                     Kirim Laporan
                                 </button>
@@ -1071,7 +1075,7 @@ onUnmounted(() => {
                             <div class="pt-2 text-center">
                                 <a
                                     href="/laporkan-masalah"
-                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#FF5722] dark:text-zinc-400"
+                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#1B4D20] dark:text-zinc-400 dark:hover:text-[#F5B800]"
                                 >
                                     <span>Buka Formulir di Halaman Penuh</span>
                                     <ExternalLink class="h-3 w-3" />

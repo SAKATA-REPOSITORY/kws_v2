@@ -121,8 +121,8 @@ const displayCode = computed(() => {
                         :class="[
                             currentLocale === locale.code
                                 ? isNavbarLight
-                                    ? 'bg-[#FF5722]/10 font-bold text-[#FF5722]'
-                                    : 'bg-[#FF5722]/20 font-bold text-[#FF5722]'
+                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
+                                    : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
                                 : isNavbarLight
                                   ? 'text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950'
                                   : 'text-zinc-200 hover:bg-zinc-800 hover:text-white',
@@ -140,7 +140,9 @@ const displayCode = computed(() => {
                                 class="notranslate text-[10px] leading-tight transition-colors"
                                 :class="
                                     currentLocale === locale.code
-                                        ? 'text-[#FF5722]/85'
+                                        ? isNavbarLight
+                                            ? 'text-[#1B4D20]/80'
+                                            : 'text-[#F5B800]/90'
                                         : isNavbarLight
                                           ? 'text-zinc-500'
                                           : 'text-zinc-400'
@@ -152,7 +154,12 @@ const displayCode = computed(() => {
                         </div>
                         <Check
                             v-if="currentLocale === locale.code"
-                            class="h-3.5 w-3.5 shrink-0 text-[#FF5722]"
+                            class="h-3.5 w-3.5 shrink-0"
+                            :class="
+                                isNavbarLight
+                                    ? 'text-[#1B4D20]'
+                                    : 'text-[#F5B800]'
+                            "
                         />
                     </button>
                 </div>

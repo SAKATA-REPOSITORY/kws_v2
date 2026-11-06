@@ -158,16 +158,16 @@ defineExpose({
                 ]"
                 aria-label="Navigasi Utama KWS (Kumpulan Wargi Sukapura)"
             >
-                <!-- Brand Logo on Far Left -->
+                <!-- Brand Logo on Far Left (Official KWS Shield Logo) -->
                 <Link
                     href="/"
                     class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition-opacity duration-300 hover:opacity-95"
                 >
-                    <span
-                        class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5722] text-sm font-black text-white shadow-md sm:h-9 sm:w-9 sm:text-base"
-                    >
-                        K
-                    </span>
+                    <img
+                        src="/images/logo-kws.png"
+                        alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
+                        class="h-8 w-8 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105 sm:h-9 sm:w-9"
+                    />
                     <span
                         class="text-base font-black tracking-tight transition-colors duration-500 sm:text-lg"
                         :class="isNavbarLight ? 'text-zinc-950' : 'text-white'"
@@ -182,7 +182,7 @@ defineExpose({
                 >
                     <div class="group relative">
                         <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#FF5722]"
+                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#1B4D20] dark:group-focus-within:text-[#F5B800]"
                             :class="
                                 isNavbarLight
                                     ? 'text-zinc-500'
@@ -194,7 +194,7 @@ defineExpose({
                             v-model="searchQuery"
                             type="text"
                             :placeholder="t('nav_search_placeholder')"
-                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#FF5722] focus:outline-none focus:ring-[#FF5722] sm:py-2 sm:text-sm"
+                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:py-2 sm:text-sm"
                             :class="[
                                 isNavbarLight
                                     ? 'border border-zinc-300/70 bg-white/50 text-zinc-900 placeholder-zinc-500 focus:bg-white/90'
@@ -304,7 +304,7 @@ defineExpose({
                                     </div>
                                 </div>
                                 <span
-                                    class="flex-shrink-0 rounded-full bg-orange-500/20 px-2 py-0.5 text-[9px] font-bold text-orange-400"
+                                    class="flex-shrink-0 rounded-full bg-[#1B4D20]/10 px-2 py-0.5 text-[9px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                                 >
                                     Gen {{ res.generation }}
                                 </span>
@@ -345,7 +345,9 @@ defineExpose({
                         translate="no"
                         :class="[
                             isFaqActive
-                                ? 'font-bold text-[#FF5722]'
+                                ? isNavbarLight
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-[#F5B800]'
                                 : isNavbarLight
                                   ? 'text-zinc-800 hover:text-black'
                                   : 'text-zinc-100 hover:text-white',
@@ -373,7 +375,7 @@ defineExpose({
                     <Link
                         v-if="canLogin && $page.props.auth?.user"
                         :href="route('dashboard')"
-                        class="hidden rounded-full bg-[#FF5722] px-4 py-1.5 text-xs font-bold text-white shadow-md transition-all duration-300 hover:bg-[#EA580C] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
+                        class="hidden rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-4 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                     >
                         Dashboard
                     </Link>
@@ -439,7 +441,9 @@ defineExpose({
                         translate="no"
                         :class="[
                             isFaqActive
-                                ? 'font-bold text-[#FF5722]'
+                                ? isNavbarLight
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-[#F5B800]'
                                 : isNavbarLight
                                   ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
                                   : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
@@ -485,7 +489,7 @@ defineExpose({
                     >
                         <Link
                             :href="route('dashboard')"
-                            class="block w-full rounded-full bg-[#FF5722] py-2 text-center text-xs font-bold text-white shadow-md"
+                            class="block w-full rounded-full border border-[#F5B800]/40 bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] shadow-md"
                         >
                             Dashboard
                         </Link>

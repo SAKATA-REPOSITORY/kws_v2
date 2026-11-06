@@ -71,7 +71,10 @@ const features = [
                 class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
                 aria-label="Breadcrumb"
             >
-                <Link href="/" class="transition hover:text-[#FF5722]">
+                <Link
+                    href="/"
+                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                >
                     Beranda
                 </Link>
                 <span>/</span>
@@ -85,14 +88,14 @@ const features = [
                 class="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
                 <div
-                    class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF5722]"
+                    class="inline-flex items-center gap-2 rounded-full bg-[#C81E24]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#C81E24]"
                 >
                     <Accessibility class="h-4 w-4" />
                     <span>Inklusivitas & Akses Ramah Wargi</span>
                 </div>
 
                 <h1
-                    class="mt-3 text-2xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-4xl"
+                    class="mt-3 text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                 >
                     Pernyataan Aksesibilitas
                 </h1>
@@ -123,7 +126,7 @@ const features = [
                         >
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <Sparkles class="h-4 w-4 text-[#FF5722]" />
+                        <Sparkles class="h-4 w-4 text-[#F5B800]" />
                         <span>Pemutakhiran Resmi Tahun {{ currentYear }}</span>
                     </div>
                 </div>
@@ -137,7 +140,7 @@ const features = [
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-[#FF5722] dark:bg-orange-950/50"
+                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF3EE] text-[#1B4D20] dark:bg-[#1B4D20]/40 dark:text-[#52c25e]"
                         >
                             <HeartHandshake class="h-5 w-5" />
                         </div>
@@ -305,7 +308,7 @@ const features = [
                             class="flex items-start gap-2.5 rounded-2xl border border-zinc-100 bg-zinc-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
                         >
                             <CheckCircle2
-                                class="mt-0.5 h-4 w-4 flex-shrink-0 text-[#FF5722]"
+                                class="mt-0.5 h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                             />
                             <div>
                                 <h3
@@ -372,14 +375,14 @@ const features = [
 
                 <!-- Section 5: Hubungi Kami untuk Kendala -->
                 <section
-                    class="rounded-3xl border border-orange-200 bg-orange-50/60 p-6 shadow-sm dark:border-orange-950/60 dark:bg-orange-950/20 sm:p-8"
+                    class="rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 shadow-sm dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-8"
                 >
                     <div
                         class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
                     >
                         <div>
                             <h2
-                                class="text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
+                                class="text-base font-bold text-[#1B4D20] dark:text-white sm:text-lg"
                             >
                                 Mengalami Kendala Saat Mengakses Situs?
                             </h2>
@@ -397,7 +400,7 @@ const features = [
                         >
                             <Link
                                 href="/laporkan-masalah"
-                                class="inline-flex items-center gap-1.5 rounded-full bg-[#FF5722] px-5 py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#EA580C]"
+                                class="inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white shadow transition hover:bg-[#123616]"
                             >
                                 <span>Laporkan Masalah Sekarang</span>
                                 <ExternalLink class="h-3.5 w-3.5" />
@@ -405,7 +408,7 @@ const features = [
 
                             <Link
                                 href="/"
-                                class="inline-flex items-center gap-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                class="inline-flex items-center gap-1 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                             >
                                 <span>Kembali ke Beranda</span>
                             </Link>

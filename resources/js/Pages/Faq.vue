@@ -198,7 +198,10 @@ const filteredFaqs = computed(() => {
                 class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
                 aria-label="Breadcrumb"
             >
-                <Link href="/" class="transition hover:text-[#FF5722]">
+                <Link
+                    href="/"
+                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                >
                     Beranda
                 </Link>
                 <span>/</span>
@@ -212,14 +215,14 @@ const filteredFaqs = computed(() => {
                 class="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
                 <div
-                    class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF5722]"
+                    class="inline-flex items-center gap-2 rounded-full bg-[#C81E24]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#C81E24]"
                 >
                     <HelpCircle class="h-4 w-4" />
                     <span>Pusat Bantuan & Jawaban Resmi (20 Tanya Jawab)</span>
                 </div>
 
                 <h1
-                    class="mt-3 text-2xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-4xl"
+                    class="mt-3 text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                 >
                     Pertanyaan yang Sering Diajukan (FAQ)
                 </h1>
@@ -242,7 +245,7 @@ const filteredFaqs = computed(() => {
                         v-model="searchQuery"
                         type="text"
                         placeholder="Cari pertanyaan atau kata kunci (contoh: daftar, generasi, foto, privasi)..."
-                        class="w-full rounded-2xl border border-zinc-200 bg-zinc-50 py-3 pl-11 pr-10 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white sm:text-sm"
+                        class="w-full rounded-2xl border border-zinc-200 bg-zinc-50 py-3 pl-11 pr-10 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
                     />
                     <button
                         v-if="searchQuery"
@@ -263,8 +266,8 @@ const filteredFaqs = computed(() => {
                         class="rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95"
                         :class="[
                             selectedCategory === cat
-                                ? 'border-[#FF5722] bg-[#FF5722] text-white shadow-sm'
-                                : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300',
+                                ? 'border-[#1B4D20] bg-[#1B4D20] text-[#F5B800] shadow-sm dark:border-[#52c25e] dark:bg-[#1B4D20] dark:text-[#F5B800]'
+                                : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-[#EEF3EE] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300',
                         ]"
                         @click="selectedCategory = cat"
                     >
@@ -288,7 +291,7 @@ const filteredFaqs = computed(() => {
                     <button
                         v-if="selectedCategory !== 'Semua' || searchQuery"
                         type="button"
-                        class="font-bold text-[#FF5722] hover:underline"
+                        class="font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
                         @click="
                             selectedCategory = 'Semua';
                             searchQuery = '';
@@ -317,7 +320,7 @@ const filteredFaqs = computed(() => {
                     </p>
                     <button
                         type="button"
-                        class="mt-4 rounded-full bg-[#FF5722] px-4 py-2 text-xs font-bold text-white shadow transition hover:bg-[#EA580C]"
+                        class="mt-4 rounded-full bg-[#1B4D20] px-4 py-2 text-xs font-bold text-[#F5B800] shadow transition hover:bg-[#123616]"
                         @click="searchQuery = ''"
                     >
                         Tampilkan Semua Pertanyaan
@@ -332,7 +335,7 @@ const filteredFaqs = computed(() => {
                         class="overflow-hidden rounded-2xl border shadow-sm transition-all duration-300"
                         :class="[
                             openFaqId === faq.id
-                                ? 'border-[#FF5722]/40 bg-white shadow-md dark:border-[#FF5722]/40 dark:bg-zinc-900'
+                                ? 'border-[#1B4D20]/40 bg-white shadow-md dark:border-[#52c25e]/40 dark:bg-zinc-900'
                                 : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
                         ]"
                     >
@@ -344,7 +347,7 @@ const filteredFaqs = computed(() => {
                         >
                             <div class="flex items-center gap-3">
                                 <span
-                                    class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-orange-100 text-xs font-bold text-[#FF5722] dark:bg-orange-950/60"
+                                    class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-[#1B4D20]/10 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                                 >
                                     {{ faq.id }}
                                 </span>
@@ -365,7 +368,7 @@ const filteredFaqs = computed(() => {
                             <ChevronDown
                                 class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-300 ease-in-out"
                                 :class="{
-                                    'rotate-180 text-[#FF5722]':
+                                    'rotate-180 text-[#1B4D20] dark:text-[#F5B800]':
                                         openFaqId === faq.id,
                                 }"
                             />
@@ -394,19 +397,19 @@ const filteredFaqs = computed(() => {
 
             <!-- Bottom Contact & Help Box -->
             <div
-                class="mt-12 overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-tr from-orange-50 via-white to-amber-50 p-6 shadow-xl dark:border-orange-950/60 dark:from-zinc-900 dark:via-zinc-900 dark:to-orange-950/30 sm:p-10"
+                class="mt-12 overflow-hidden rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 shadow-xl dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-10"
             >
                 <div
                     class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center"
                 >
                     <div>
                         <span
-                            class="inline-block rounded-full bg-[#FF5722]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
+                            class="inline-block rounded-full bg-[#C81E24]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C81E24]"
                         >
                             Layanan Wargi
                         </span>
                         <h2
-                            class="mt-2 text-xl font-bold text-zinc-900 dark:text-white sm:text-2xl"
+                            class="mt-2 text-xl font-bold text-[#1B4D20] dark:text-white sm:text-2xl"
                         >
                             Belum Menemukan Jawaban yang Dicari?
                         </h2>
@@ -427,7 +430,7 @@ const filteredFaqs = computed(() => {
                             href="https://wa.me/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF5722] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C]"
+                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#C81E24] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#a8161b]"
                         >
                             <MessageCircle class="h-4 w-4" />
                             <span>Hubungi WhatsApp Admin</span>
@@ -435,7 +438,7 @@ const filteredFaqs = computed(() => {
 
                         <Link
                             href="/laporkan-masalah"
-                            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             <span>Laporkan Kendala</span>
                         </Link>

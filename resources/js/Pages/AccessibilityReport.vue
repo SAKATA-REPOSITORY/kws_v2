@@ -72,13 +72,16 @@ function resetForm() {
                 class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
                 aria-label="Breadcrumb"
             >
-                <Link href="/" class="transition hover:text-[#FF5722]">
+                <Link
+                    href="/"
+                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                >
                     Beranda
                 </Link>
                 <span>/</span>
                 <Link
                     href="/pernyataan-aksesibilitas"
-                    class="transition hover:text-[#FF5722]"
+                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
                 >
                     Aksesibilitas
                 </Link>
@@ -93,14 +96,14 @@ function resetForm() {
                 class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
                 <div
-                    class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FF5722]"
+                    class="inline-flex items-center gap-2 rounded-full bg-[#C81E24]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#C81E24]"
                 >
                     <AlertCircle class="h-4 w-4" />
                     <span>Pusat Bantuan & Laporan Kendala</span>
                 </div>
 
                 <h1
-                    class="mt-3 text-2xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-3xl"
+                    class="mt-3 text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-3xl"
                 >
                     Laporkan Kendala Aksesibilitas
                 </h1>
@@ -173,7 +176,7 @@ function resetForm() {
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
                             1. Kategori Kendala Aksesibilitas
-                            <span class="text-[#FF5722]">*</span>
+                            <span class="text-[#C81E24]">*</span>
                         </label>
                         <div class="mt-2.5 flex flex-wrap gap-2">
                             <button
@@ -183,8 +186,8 @@ function resetForm() {
                                 class="rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95"
                                 :class="[
                                     selectedCategory === cat
-                                        ? 'border-[#FF5722] bg-[#FF5722] text-white shadow-sm'
-                                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300',
+                                        ? 'border-[#1B4D20] bg-[#1B4D20] text-[#F5B800] shadow-sm dark:border-[#52c25e] dark:bg-[#1B4D20] dark:text-[#F5B800]'
+                                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-[#EEF3EE] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300',
                                 ]"
                                 @click="selectedCategory = cat"
                             >
@@ -206,7 +209,7 @@ function resetForm() {
                             v-model="location"
                             type="text"
                             placeholder="Contoh: Bagan Pohon Silsilah, Form Pencarian Wargi, Modal Detail Anggota"
-                            class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white sm:text-sm"
+                            class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
                         />
                     </div>
 
@@ -217,7 +220,7 @@ function resetForm() {
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
                             3. Uraian Kendala yang Anda Alami
-                            <span class="text-[#FF5722]">*</span>
+                            <span class="text-[#C81E24]">*</span>
                         </label>
                         <textarea
                             id="desc"
@@ -225,7 +228,7 @@ function resetForm() {
                             rows="4"
                             required
                             placeholder="Jelaskan secara singkat apa yang terjadi, teks mana yang sulit dibaca, atau tombol mana yang tidak berfungsi..."
-                            class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white sm:text-sm"
+                            class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
                         ></textarea>
                     </div>
 
@@ -243,7 +246,7 @@ function resetForm() {
                                 v-model="contactName"
                                 type="text"
                                 placeholder="Nama lengkap Anda"
-                                class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white sm:text-sm"
+                                class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
                             />
                         </div>
 
@@ -259,7 +262,7 @@ function resetForm() {
                                 v-model="contactInfo"
                                 type="text"
                                 placeholder="Agar admin dapat mengonfirmasi perbaikan"
-                                class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white sm:text-sm"
+                                class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
                             />
                         </div>
                     </div>
@@ -272,7 +275,7 @@ function resetForm() {
                             <button
                                 type="submit"
                                 :disabled="isSubmitting || !description.trim()"
-                                class="inline-flex items-center gap-2 rounded-full bg-[#FF5722] px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                                class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20] px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#123616] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                             >
                                 <Send class="h-4 w-4" />
                                 <span>{{
@@ -296,7 +299,7 @@ function resetForm() {
 
                         <Link
                             href="/pernyataan-aksesibilitas"
-                            class="text-xs text-zinc-500 underline transition hover:text-[#FF5722] dark:text-zinc-400"
+                            class="text-xs text-zinc-500 underline transition hover:text-[#1B4D20] dark:text-zinc-400 dark:hover:text-[#F5B800]"
                         >
                             Baca Pernyataan Aksesibilitas Lengkap
                         </Link>

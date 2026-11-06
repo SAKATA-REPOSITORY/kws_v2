@@ -19,7 +19,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    iconSrc: '',
+    iconSrc: '/images/logo-kws.png',
     brandText: 'KWS',
     minDuration: 2400,
 });
@@ -118,20 +118,20 @@ onUnmounted(() => {
                 class="relative mb-6 flex h-28 w-28 items-center justify-center transition-transform duration-500 hover:scale-105"
             >
                 <div
-                    class="absolute inset-0 animate-pulse rounded-full bg-[#FF5722]/30 blur-2xl"
+                    class="absolute inset-0 animate-pulse rounded-full bg-[#1B4D20]/40 blur-2xl"
                 ></div>
                 <img
                     :src="iconSrc"
                     alt="KWS Logo"
-                    class="relative h-full w-full object-contain drop-shadow-2xl"
+                    class="relative h-full w-full object-contain drop-shadow-[0_10px_25px_rgba(27,77,32,0.5)]"
                 />
             </div>
 
-            <!-- Layered Geometric Icon with KWS Sunset Landing Page Palette -->
+            <!-- Layered Geometric Icon with Official KWS Palette -->
             <div v-else class="relative mb-7 flex items-center justify-center">
-                <!-- Warm Ambient Sunset Glow behind the Icon -->
+                <!-- Ambient Glow behind the Icon -->
                 <div
-                    class="absolute -inset-10 animate-pulse rounded-full bg-gradient-to-r from-[#FF5722]/40 via-amber-500/35 to-[#E11D48]/35 opacity-80 blur-3xl"
+                    class="absolute -inset-10 animate-pulse rounded-full bg-gradient-to-r from-[#1B4D20]/40 via-[#F5B800]/30 to-[#123616]/40 opacity-80 blur-3xl"
                     style="animation-duration: 2.8s"
                 ></div>
 
@@ -143,7 +143,7 @@ onUnmounted(() => {
                     xmlns="http://www.w3.org/2000/svg"
                 >
                     <defs>
-                        <!-- KWS Sunset Orange Palette 1 (Left - Bright Coral / Amber) -->
+                        <!-- KWS Brand Palette 1 (Left - Emerald to Forest Green) -->
                         <linearGradient
                             id="kwsSunset1"
                             x1="0%"
@@ -151,12 +151,12 @@ onUnmounted(() => {
                             x2="100%"
                             y2="100%"
                         >
-                            <stop offset="0%" stop-color="#FFA040" />
-                            <stop offset="45%" stop-color="#FF6B2B" />
-                            <stop offset="100%" stop-color="#FF5722" />
+                            <stop offset="0%" stop-color="#3d8b46" />
+                            <stop offset="45%" stop-color="#2c6b33" />
+                            <stop offset="100%" stop-color="#1B4D20" />
                         </linearGradient>
 
-                        <!-- KWS Sunset Orange Palette 2 (Middle - Signature KWS Deep Orange) -->
+                        <!-- KWS Brand Palette 2 (Middle - Signature KWS Deep Forest Green) -->
                         <linearGradient
                             id="kwsSunset2"
                             x1="0%"
@@ -164,12 +164,12 @@ onUnmounted(() => {
                             x2="100%"
                             y2="100%"
                         >
-                            <stop offset="0%" stop-color="#FF5722" />
-                            <stop offset="60%" stop-color="#EA580C" />
-                            <stop offset="100%" stop-color="#C2410C" />
+                            <stop offset="0%" stop-color="#1B4D20" />
+                            <stop offset="60%" stop-color="#123616" />
+                            <stop offset="100%" stop-color="#0c260f" />
                         </linearGradient>
 
-                        <!-- KWS Sunset Orange Palette 3 (Right - Terracotta / Deep Crimson) -->
+                        <!-- KWS Brand Palette 3 (Right - Kuning Emas Accent) -->
                         <linearGradient
                             id="kwsSunset3"
                             x1="0%"
@@ -177,9 +177,9 @@ onUnmounted(() => {
                             x2="100%"
                             y2="100%"
                         >
-                            <stop offset="0%" stop-color="#C2410C" />
-                            <stop offset="60%" stop-color="#9A3412" />
-                            <stop offset="100%" stop-color="#691605" />
+                            <stop offset="0%" stop-color="#ffd54f" />
+                            <stop offset="60%" stop-color="#F5B800" />
+                            <stop offset="100%" stop-color="#d99b00" />
                         </linearGradient>
 
                         <!-- Soft Drop Shadow with Warm Glow -->
@@ -200,7 +200,7 @@ onUnmounted(() => {
                         </filter>
                     </defs>
 
-                    <!-- Hexagon 1 (Left - Bright Coral / Amber Layer) -->
+                    <!-- Hexagon 1 (Left) -->
                     <path
                         class="shape-wave-1"
                         d="M32 15 C36 10, 44 10, 48 15 L74 38 C78 41, 78 49, 74 52 L48 75 C44 80, 36 80, 32 75 L6 52 C2 49, 2 41, 6 38 Z"
@@ -208,7 +208,7 @@ onUnmounted(() => {
                         filter="url(#hexShadow)"
                     />
 
-                    <!-- Hexagon 2 (Middle - Signature KWS Deep Orange Layer) -->
+                    <!-- Hexagon 2 (Middle) -->
                     <path
                         class="shape-wave-2"
                         d="M92 15 C96 10, 104 10, 108 15 L134 38 C138 41, 138 49, 134 52 L108 75 C104 80, 96 80, 92 75 L66 52 C62 49, 62 41, 66 38 Z"
@@ -216,7 +216,7 @@ onUnmounted(() => {
                         filter="url(#hexShadow)"
                     />
 
-                    <!-- Hexagon 3 (Right - Terracotta / Deep Sunset Layer) -->
+                    <!-- Hexagon 3 (Right) -->
                     <path
                         class="shape-wave-3"
                         d="M152 15 C156 10, 164 10, 168 15 L194 38 C198 41, 198 49, 194 52 L168 75 C164 80, 156 80, 152 75 L126 52 C122 49, 122 41, 126 38 Z"
@@ -230,7 +230,7 @@ onUnmounted(() => {
             <div class="relative flex items-center justify-center">
                 <!-- Warm Glow radiating behind typography -->
                 <div
-                    class="absolute -inset-8 animate-pulse rounded-full bg-gradient-to-r from-[#FF5722]/30 via-amber-500/25 to-[#E11D48]/25 opacity-70 blur-2xl"
+                    class="absolute -inset-8 animate-pulse rounded-full bg-gradient-to-r from-[#1B4D20]/30 via-[#F5B800]/25 to-[#123616]/25 opacity-70 blur-2xl"
                     style="animation-duration: 2.6s"
                 ></div>
 
@@ -270,10 +270,10 @@ onUnmounted(() => {
 
         <!-- Bottom: Radial Dot Spinner, LOADING Text & Smooth Minimalist Progress Line -->
         <div class="flex flex-col items-center justify-center gap-3 pb-4">
-            <!-- Native iOS-Style 12-Dot Radial Spinner in KWS Sunset Orange -->
+            <!-- Native iOS-Style 12-Dot Radial Spinner in KWS Gold -->
             <div class="relative flex h-6 w-6 items-center justify-center">
                 <svg
-                    class="h-5 w-5 animate-spin text-[#FF5722] drop-shadow-[0_0_10px_rgba(255,87,34,0.7)]"
+                    class="h-5 w-5 animate-spin text-[#F5B800] drop-shadow-[0_0_10px_rgba(245,184,0,0.7)]"
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -379,7 +379,7 @@ onUnmounted(() => {
                 class="mt-1 h-0.5 w-28 overflow-hidden rounded-full bg-white/10 sm:w-36"
             >
                 <div
-                    class="h-full rounded-full bg-gradient-to-r from-[#FF5722] to-amber-400 transition-all duration-150 ease-out"
+                    class="h-full rounded-full bg-gradient-to-r from-[#1B4D20] via-[#F5B800] to-[#F5B800] transition-all duration-150 ease-out"
                     :style="{ width: `${progressPercent}%` }"
                 ></div>
             </div>
@@ -422,7 +422,7 @@ onUnmounted(() => {
     }
     50% {
         opacity: 1;
-        filter: drop-shadow(0 0 10px rgba(255, 87, 34, 0.55));
+        filter: drop-shadow(0 0 10px rgba(245, 184, 0, 0.55));
     }
 }
 
@@ -482,16 +482,16 @@ onUnmounted(() => {
     background: linear-gradient(
         105deg,
         #ffffff 0%,
-        #ffe4d6 20%,
-        #ff7a33 45%,
-        #ffe4d6 70%,
+        #fff6d6 20%,
+        #f5b800 45%,
+        #fff6d6 70%,
         #ffffff 100%
     );
     background-size: 250% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 18px rgba(255, 87, 34, 0.45));
+    filter: drop-shadow(0 4px 18px rgba(27, 77, 32, 0.45));
     animation: charShimmer 3.8s ease-in-out infinite 0.9s;
 }
 
