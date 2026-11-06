@@ -292,10 +292,10 @@ onUnmounted(() => {
                     class="h-6 w-6 transition-transform duration-300 sm:h-7 sm:w-7"
                 />
 
-                <!-- Active Features Count Badge (Merah micro-accent) -->
+                <!-- Active Features Count Badge (Golden Accent) -->
                 <span
                     v-if="activeFeaturesCount > 0"
-                    class="absolute -right-1 -top-1 flex h-5 w-5 animate-bounce items-center justify-center rounded-full bg-[#C81E24] text-[10px] font-black text-white shadow ring-2 ring-white dark:ring-zinc-950"
+                    class="absolute -right-1 -top-1 flex h-5 w-5 animate-bounce items-center justify-center rounded-full bg-[#F5B800] text-[10px] font-black text-[#123616] shadow ring-2 ring-white dark:ring-zinc-950"
                 >
                     {{ activeFeaturesCount }}
                 </span>
@@ -990,7 +990,7 @@ onUnmounted(() => {
                                     class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                 >
                                     Kategori Kendala
-                                    <span class="text-[#C81E24]">*</span>
+                                    <span class="text-[#B48200] dark:text-[#F5B800]">*</span>
                                 </label>
                                 <select
                                     v-model="reportCategory"
@@ -1025,7 +1025,7 @@ onUnmounted(() => {
                                     class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                 >
                                     Uraian Kendala
-                                    <span class="text-[#C81E24]">*</span>
+                                    <span class="text-[#B48200] dark:text-[#F5B800]">*</span>
                                 </label>
                                 <textarea
                                     v-model="reportDesc"

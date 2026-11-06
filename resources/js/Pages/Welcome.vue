@@ -567,7 +567,7 @@ function resetZoom() {
                             class="text-2xl font-extrabold leading-tight tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
                             Merawat Ikatan<br />
-                            Menjadi <span class="text-[#C81E24]">Abadi!</span>
+                            Menjadi <span class="text-[#B48200] dark:text-[#F5B800]">Abadi!</span>
                         </h2>
                     </div>
                     <div class="lg:col-span-7">
@@ -684,7 +684,7 @@ function resetZoom() {
                     >
                         <div>
                             <span
-                                class="text-xs font-bold uppercase tracking-wider text-[#C81E24]"
+                                class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
                                 >Diagram Silsilah</span
                             >
                             <h2
@@ -985,7 +985,7 @@ function resetZoom() {
                 >
                     <div>
                         <span
-                            class="text-xs font-bold uppercase tracking-wider text-[#C81E24]"
+                            class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
                             >Tanya Jawab</span
                         >
                         <h2
@@ -1077,7 +1077,7 @@ function resetZoom() {
 
                             <div>
                                 <span
-                                    class="inline-block rounded-full border border-[#C81E24]/20 bg-[#C81E24]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C81E24]"
+                                    class="inline-block rounded-full border border-[#1B4D20]/20 bg-[#1B4D20]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1B4D20] dark:border-[#52c25e]/30 dark:bg-[#52c25e]/15 dark:text-[#52c25e]"
                                 >
                                     Layanan Anggota
                                 </span>
@@ -1102,7 +1102,7 @@ function resetZoom() {
                                     href="https://wa.me/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#C81E24] py-3 text-xs font-bold text-white shadow-lg shadow-red-700/25 transition hover:bg-[#a8161b] active:scale-95 sm:text-sm"
+                                    class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4D20] py-3 text-xs font-bold text-[#F5B800] shadow-lg shadow-[#1B4D20]/25 transition hover:bg-[#123616] active:scale-95 sm:text-sm"
                                 >
                                     <MessageCircle class="h-4 w-4" />
                                     <span>Chat WhatsApp Admin</span>

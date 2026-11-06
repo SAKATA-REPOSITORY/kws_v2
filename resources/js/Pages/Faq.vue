@@ -215,7 +215,7 @@ const filteredFaqs = computed(() => {
                 class="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
                 <div
-                    class="inline-flex items-center gap-2 rounded-full bg-[#C81E24]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#C81E24]"
+                    class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:bg-[#52c25e]/15 dark:text-[#52c25e]"
                 >
                     <HelpCircle class="h-4 w-4" />
                     <span>Pusat Bantuan & Jawaban Resmi (20 Tanya Jawab)</span>
@@ -404,7 +404,7 @@ const filteredFaqs = computed(() => {
                 >
                     <div>
                         <span
-                            class="inline-block rounded-full bg-[#C81E24]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#C81E24]"
+                            class="inline-block rounded-full bg-[#1B4D20]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1B4D20] dark:bg-[#52c25e]/15 dark:text-[#52c25e]"
                         >
                             Layanan Wargi
                         </span>
@@ -430,7 +430,7 @@ const filteredFaqs = computed(() => {
                             href="https://wa.me/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#C81E24] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#a8161b]"
+                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616]"
                         >
                             <MessageCircle class="h-4 w-4" />
                             <span>Hubungi WhatsApp Admin</span>
