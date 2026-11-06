@@ -11,7 +11,7 @@ import { i18nVue } from 'laravel-vue-i18n';
 import { createApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'KWS';
 
 const dictionaries: Record<string, any> = {
     id,
@@ -25,7 +25,15 @@ const initialLang =
         : 'id';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => {
+        if (!title) {
+            return appName;
+        }
+        if (title.includes(appName) || title.includes('KWS')) {
+            return title;
+        }
+        return `${title} - ${appName}`;
+    },
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.vue`,

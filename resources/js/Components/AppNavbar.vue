@@ -375,7 +375,7 @@ defineExpose({
                     <Link
                         v-if="canLogin && $page.props.auth?.user"
                         :href="route('dashboard')"
-                        class="hidden rounded-full bg-[#1B4D20] px-4 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] border border-[#F5B800]/40 sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
+                        class="hidden rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-4 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                     >
                         Dashboard
                     </Link>
@@ -489,7 +489,7 @@ defineExpose({
                     >
                         <Link
                             :href="route('dashboard')"
-                            class="block w-full rounded-full bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] border border-[#F5B800]/40 shadow-md"
+                            class="block w-full rounded-full border border-[#F5B800]/40 bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] shadow-md"
                         >
                             Dashboard
                         </Link>
