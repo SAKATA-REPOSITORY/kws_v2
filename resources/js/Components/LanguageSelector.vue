@@ -89,12 +89,12 @@ const displayCode = computed(() => {
         >
             <div
                 v-if="isOpen"
-                class="notranslate absolute right-0 top-full z-50 mt-2 w-48 rounded-2xl p-1.5 shadow-2xl backdrop-blur-md backdrop-saturate-150 transition-all duration-300"
+                class="notranslate absolute right-0 top-full z-50 mt-2 w-52 rounded-2xl p-1.5 shadow-2xl backdrop-blur-2xl transition-all duration-200"
                 translate="no"
                 :class="[
                     isNavbarLight
-                        ? 'border border-white/70 bg-white/65 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
-                        : 'border border-white/20 bg-zinc-950/50 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.2)]',
+                        ? 'border border-zinc-200/90 bg-white/95 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)]'
+                        : 'border border-zinc-800/90 bg-zinc-900/95 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)]',
                 ]"
                 role="listbox"
                 :aria-label="t('lang_title')"
@@ -121,11 +121,11 @@ const displayCode = computed(() => {
                         :class="[
                             currentLocale === locale.code
                                 ? isNavbarLight
-                                    ? 'bg-[#FF5722]/15 font-bold text-[#FF5722]'
+                                    ? 'bg-[#FF5722]/10 font-bold text-[#FF5722]'
                                     : 'bg-[#FF5722]/20 font-bold text-[#FF5722]'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:bg-black/5 hover:text-black'
-                                  : 'text-zinc-200 hover:bg-white/10 hover:text-white',
+                                  ? 'text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950'
+                                  : 'text-zinc-200 hover:bg-zinc-800 hover:text-white',
                         ]"
                         @click="selectLanguage(locale.code)"
                     >
@@ -140,7 +140,7 @@ const displayCode = computed(() => {
                                 class="notranslate text-[10px] leading-tight transition-colors"
                                 :class="
                                     currentLocale === locale.code
-                                        ? 'text-[#FF5722]/80'
+                                        ? 'text-[#FF5722]/85'
                                         : isNavbarLight
                                           ? 'text-zinc-500'
                                           : 'text-zinc-400'

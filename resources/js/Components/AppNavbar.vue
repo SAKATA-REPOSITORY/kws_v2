@@ -150,11 +150,11 @@ defineExpose({
         >
             <!-- Capsule Glassmorphism Navbar (Smooth Adaptive Light / Dark Glass) -->
             <nav
-                class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 shadow-2xl backdrop-blur-md backdrop-saturate-150 transition-all duration-500 ease-in-out sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
+                class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 shadow-2xl backdrop-blur-2xl transition-all duration-500 ease-in-out sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
                 :class="[
                     isNavbarLight
-                        ? 'border border-white/70 bg-white/65 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
-                        : 'border border-white/20 bg-zinc-950/50 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.2)]',
+                        ? 'border border-zinc-200/80 bg-white/85 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.08),inset_0_1px_1px_0_rgba(255,255,255,1)]'
+                        : 'border border-white/15 bg-zinc-950/80 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.15)]',
                 ]"
                 aria-label="Navigasi Utama KWS (Kumpulan Wargi Sukapura)"
             >
@@ -225,11 +225,11 @@ defineExpose({
                     <!-- Search Dropdown Floating Panel -->
                     <div
                         v-if="isSearchOpen && searchQuery.trim()"
-                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl p-2 text-left shadow-2xl backdrop-blur-md backdrop-saturate-150 transition-all duration-300"
+                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl p-2 text-left shadow-2xl backdrop-blur-2xl transition-all duration-200"
                         :class="[
                             isNavbarLight
-                                ? 'border border-white/70 bg-white/65 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
-                                : 'border border-white/20 bg-zinc-950/50 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.2)]',
+                                ? 'border border-zinc-200/90 bg-white/95 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)]'
+                                : 'border border-zinc-800/90 bg-zinc-900/95 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)]',
                         ]"
                     >
                         <div
@@ -401,11 +401,11 @@ defineExpose({
             <!-- Mobile Dropdown Navigation Menu -->
             <div
                 v-if="isMobileMenuOpen"
-                class="mx-auto mt-2 max-w-sm rounded-2xl p-4 shadow-2xl backdrop-blur-md backdrop-saturate-150 transition-all duration-300 sm:hidden"
+                class="mx-auto mt-2 max-w-sm rounded-2xl p-4 shadow-2xl backdrop-blur-2xl transition-all duration-200 sm:hidden"
                 :class="[
                     isNavbarLight
-                        ? 'border border-white/70 bg-white/65 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
-                        : 'border border-white/20 bg-zinc-950/50 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.2)]',
+                        ? 'border border-zinc-200/90 bg-white/95 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)]'
+                        : 'border border-zinc-800/90 bg-zinc-900/95 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)]',
                 ]"
             >
                 <div class="flex flex-col gap-3 text-sm font-semibold">
