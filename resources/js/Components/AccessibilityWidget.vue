@@ -311,7 +311,7 @@ onUnmounted(() => {
                 <Accessibility
                     class="h-3 w-3 text-[#1B4D20] dark:text-[#F5B800]"
                 />
-                <span>Aksesibilitas</span>
+                <span>{{ t('a11y_restore_pill') }}</span>
             </button>
 
             <!-- Accessibility Modal Panel (Theme-Aligned with KWS Official Colors) -->
@@ -337,7 +337,7 @@ onUnmounted(() => {
                         <h2
                             class="text-base font-bold tracking-tight text-white"
                         >
-                            Accessibility Options
+                            {{ t('a11y_options_title') }}
                         </h2>
 
                         <div class="flex items-center gap-2">
@@ -347,7 +347,9 @@ onUnmounted(() => {
                                 class="notranslate inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 active:scale-95"
                                 translate="no"
                                 :title="
-                                    'Ganti Bahasa: ' + currentLocaleData.name
+                                    t('a11y_change_language') +
+                                    ': ' +
+                                    currentLocaleData.name
                                 "
                                 @click="cycleLanguage"
                             >
@@ -369,7 +371,7 @@ onUnmounted(() => {
                             <button
                                 type="button"
                                 class="rounded-lg p-1.5 text-white/85 transition hover:bg-white/20 hover:text-white"
-                                title="Sembunyikan Tombol Aksesibilitas"
+                                :title="t('a11y_hide_button')"
                                 @click="
                                     isHidden = true;
                                     isOpen = false;
@@ -401,14 +403,14 @@ onUnmounted(() => {
                             @click="currentView = 'options'"
                         >
                             <ArrowLeft class="h-3.5 w-3.5" />
-                            <span>Kembali</span>
+                            <span>{{ t('a11y_back') }}</span>
                         </button>
 
                         <h2 class="text-sm font-bold tracking-tight">
                             {{
                                 currentView === 'statement'
-                                    ? 'Pernyataan Aksesibilitas'
-                                    : 'Laporkan Masalah'
+                                    ? t('a11y_statement')
+                                    : t('a11y_report_issue')
                             }}
                         </h2>
 
@@ -432,7 +434,7 @@ onUnmounted(() => {
                             <h3
                                 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                             >
-                                Content
+                                {{ t('a11y_section_content') }}
                             </h3>
                             <div class="grid grid-cols-3 gap-2.5">
                                 <!-- Bigger Text (Multi-step with 4 dashes) -->
@@ -442,14 +444,14 @@ onUnmounted(() => {
                                     :class="[
                                         settings.textSizeStep > 0
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-sm dark:border-[#52c25e] dark:bg-[#1B4D20]'
-                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleTextSize"
                                 >
                                     <ZoomIn class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Bigger Text</span
+                                        >{{ t('a11y_bigger_text') }}</span
                                     >
                                     <!-- 4-Dash Level Indicator -->
                                     <div class="mt-2 flex w-12 gap-1">
@@ -484,7 +486,7 @@ onUnmounted(() => {
                                     <MousePointer class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Bigger Cursor</span
+                                        >{{ t('a11y_bigger_cursor') }}</span
                                     >
                                 </button>
 
@@ -502,7 +504,7 @@ onUnmounted(() => {
                                     <Info class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Tooltips</span
+                                        >{{ t('a11y_tooltips') }}</span
                                     >
                                 </button>
 
@@ -520,7 +522,7 @@ onUnmounted(() => {
                                     <ImageOff class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Hide Images</span
+                                        >{{ t('a11y_hide_images') }}</span
                                     >
                                 </button>
 
@@ -541,7 +543,7 @@ onUnmounted(() => {
                                     >
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Readable Font</span
+                                        >{{ t('a11y_readable_font') }}</span
                                     >
                                 </button>
                             </div>
@@ -552,7 +554,7 @@ onUnmounted(() => {
                             <h3
                                 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                             >
-                                Colors
+                                {{ t('a11y_section_colors') }}
                             </h3>
                             <div class="grid grid-cols-3 gap-2.5">
                                 <!-- Invert Colors -->
@@ -569,7 +571,7 @@ onUnmounted(() => {
                                     <Contrast class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Invert Colors</span
+                                        >{{ t('a11y_invert_colors') }}</span
                                     >
                                 </button>
 
@@ -587,7 +589,7 @@ onUnmounted(() => {
                                     <Sun class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Brightness</span
+                                        >{{ t('a11y_brightness') }}</span
                                     >
                                     <div class="mt-2 flex w-10 gap-1">
                                         <span
@@ -619,7 +621,7 @@ onUnmounted(() => {
                                     />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Contrast</span
+                                        >{{ t('a11y_contrast') }}</span
                                     >
                                     <div class="mt-2 flex w-10 gap-1">
                                         <span
@@ -658,7 +660,7 @@ onUnmounted(() => {
                                     </svg>
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Grayscale</span
+                                        >{{ t('a11y_grayscale') }}</span
                                     >
                                 </button>
 
@@ -676,7 +678,7 @@ onUnmounted(() => {
                                     <Droplet class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Saturation</span
+                                        >{{ t('a11y_saturation') }}</span
                                     >
                                     <div class="mt-2 flex w-10 gap-1">
                                         <span
@@ -699,7 +701,7 @@ onUnmounted(() => {
                             <h3
                                 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                             >
-                                Navigation
+                                {{ t('a11y_section_navigation') }}
                             </h3>
                             <div class="grid grid-cols-3 gap-2.5">
                                 <!-- Reading Guide (Horizontal Pill/Line Icon) -->
@@ -725,7 +727,7 @@ onUnmounted(() => {
                                     </svg>
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Reading Guide</span
+                                        >{{ t('a11y_reading_guide') }}</span
                                     >
                                 </button>
 
@@ -743,7 +745,7 @@ onUnmounted(() => {
                                     <Link2 class="mb-1.5 h-6 w-6" />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
-                                        >Highlight Links</span
+                                        >{{ t('a11y_highlight_links') }}</span
                                     >
                                 </button>
                             </div>
@@ -756,7 +758,7 @@ onUnmounted(() => {
                             @click="resetSettings"
                         >
                             <RotateCcw class="h-4 w-4" />
-                            <span>Reset Settings</span>
+                            <span>{{ t('a11y_reset_settings') }}</span>
                         </button>
                     </div>
 
@@ -771,14 +773,14 @@ onUnmounted(() => {
                                 class="text-left font-semibold text-zinc-600 transition hover:text-[#1B4D20] hover:underline dark:text-zinc-400 dark:hover:text-[#F5B800]"
                                 @click="currentView = 'statement'"
                             >
-                                Pernyataan Aksesibilitas
+                                {{ t('a11y_statement') }}
                             </button>
                             <button
                                 type="button"
                                 class="text-left font-semibold text-zinc-600 transition hover:text-[#1B4D20] hover:underline dark:text-zinc-400 dark:hover:text-[#F5B800]"
                                 @click="currentView = 'report'"
                             >
-                                Laporkan Masalah
+                                {{ t('a11y_report_issue') }}
                             </button>
                         </div>
 
@@ -795,7 +797,7 @@ onUnmounted(() => {
                                 class="notranslate text-xs font-black tracking-tight"
                                 translate="no"
                             >
-                                Hak Cipta KWS
+                                {{ t('a11y_kws_copyright') }}
                             </span>
                         </div>
                     </div>
@@ -924,14 +926,14 @@ onUnmounted(() => {
                                 class="w-full rounded-xl bg-[#EEF3EE] py-2.5 text-xs font-bold text-[#1B4D20] transition hover:bg-[#dce8dc] dark:bg-[#1B4D20]/30 dark:text-emerald-300"
                                 @click="currentView = 'options'"
                             >
-                                Kembali ke Pengaturan
+                                {{ t('a11y_back_to_settings') }}
                             </button>
 
                             <a
                                 href="/pernyataan-aksesibilitas"
                                 class="flex items-center justify-center gap-1.5 py-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#1B4D20] dark:text-zinc-400 dark:hover:text-[#F5B800]"
                             >
-                                <span>Buka Halaman Lengkap</span>
+                                <span>{{ t('a11y_open_full_page') }}</span>
                                 <ExternalLink class="h-3 w-3" />
                             </a>
                         </div>
@@ -953,13 +955,12 @@ onUnmounted(() => {
                             <h4
                                 class="mt-2 text-xs font-bold text-emerald-900 dark:text-emerald-100"
                             >
-                                Laporan Berhasil Diterima!
+                                {{ t('a11y_report_success_title') }}
                             </h4>
                             <p
                                 class="mt-1 text-[11px] text-emerald-700 dark:text-emerald-300"
                             >
-                                Hatur nuhun. Pengurus KWS akan segera meninjau
-                                kendala aksesibilitas ini.
+                                {{ t('a11y_report_success_desc') }}
                             </p>
                             <div class="mt-4 flex flex-col gap-2">
                                 <button
@@ -967,14 +968,14 @@ onUnmounted(() => {
                                     class="rounded-lg bg-[#1B4D20] py-2 text-xs font-bold text-white transition hover:bg-[#123616]"
                                     @click="resetWidgetReport"
                                 >
-                                    Kirim Laporan Lain
+                                    {{ t('a11y_report_another') }}
                                 </button>
                                 <button
                                     type="button"
                                     class="rounded-lg border border-zinc-300 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200"
                                     @click="currentView = 'options'"
                                 >
-                                    Kembali ke Pengaturan
+                                    {{ t('a11y_back_to_settings') }}
                                 </button>
                             </div>
                         </div>
