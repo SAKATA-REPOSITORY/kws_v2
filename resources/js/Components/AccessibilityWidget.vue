@@ -779,16 +779,20 @@ onUnmounted(() => {
                         </div>
 
                         <div
-                            class="flex items-center gap-1.5 font-bold text-[#FF5722] dark:text-orange-400"
+                            class="notranslate flex items-center gap-1.5 font-bold text-[#FF5722] dark:text-orange-400"
+                            translate="no"
                         >
-                            <div
-                                class="flex h-5 w-5 items-center justify-center rounded-full bg-[#FF5722] text-white"
+                            <span
+                                class="shadow-xs flex h-5 w-5 items-center justify-center rounded-full bg-[#FF5722] text-[10px] font-black text-white"
                             >
-                                <Accessibility class="h-3.5 w-3.5" />
-                            </div>
-                            <span class="text-xs font-black tracking-tight"
-                                >Accessibly</span
+                                K
+                            </span>
+                            <span
+                                class="notranslate text-xs font-black tracking-tight"
+                                translate="no"
                             >
+                                Hak Cipta KWS
+                            </span>
                         </div>
                     </div>
 
