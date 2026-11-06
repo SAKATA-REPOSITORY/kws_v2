@@ -366,7 +366,8 @@ defineExpose({
                     </button>
                     <button
                         type="button"
-                        class="hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
+                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
+                        translate="no"
                         :class="
                             isNavbarLight
                                 ? 'text-zinc-700 hover:text-black'
@@ -374,7 +375,9 @@ defineExpose({
                         "
                         @click="handleScrollToFaq"
                     >
-                        {{ t('nav_faq') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_faq')
+                        }}</span>
                     </button>
 
                     <!-- Theme Toggle Switch Capsule -->
@@ -468,7 +471,8 @@ defineExpose({
                     </button>
                     <button
                         type="button"
-                        class="rounded-xl px-3 py-2 text-left transition"
+                        class="notranslate rounded-xl px-3 py-2 text-left transition"
+                        translate="no"
                         :class="
                             isNavbarLight
                                 ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
@@ -476,7 +480,9 @@ defineExpose({
                         "
                         @click="handleScrollToFaq"
                     >
-                        {{ t('nav_faq') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_faq')
+                        }}</span>
                     </button>
 
                     <!-- Mobile Language Selector Row -->
