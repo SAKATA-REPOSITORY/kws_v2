@@ -975,9 +975,11 @@ function resetZoom() {
             <!-- SECTION 4: FAQ & CONTACT SECTION ("Bring Your Vision to Life") -->
             <!-- ============================================================== -->
             <section id="faq-section" class="py-12 sm:py-16 lg:py-20">
-                <div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
-                    <!-- Left: FAQ Accordion -->
-                    <div class="lg:col-span-7">
+                <!-- Section Header Row -->
+                <div
+                    class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+                >
+                    <div>
                         <span
                             class="text-xs font-bold uppercase tracking-wider text-[#FF5722]"
                             >Tanya Jawab</span
@@ -988,105 +990,107 @@ function resetZoom() {
                             Pertanyaan yang Sering Diajukan
                         </h2>
                         <p
-                            class="mt-2 text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
+                            class="mt-2 max-w-2xl text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
                             Temukan jawaban seputar pendaftaran anggota
                             keluarga, penelusuran garis keturunan, dan privasi
                             data silsilah KWS.
                         </p>
+                    </div>
 
-                        <div class="mt-6 space-y-3 sm:mt-8">
-                            <div
-                                v-for="(faq, index) in faqs"
-                                :key="index"
-                                class="overflow-hidden rounded-2xl border shadow-sm transition-all duration-300"
-                                :class="[
-                                    openFaqIndex === index
-                                        ? 'border-[#FF5722]/40 bg-white shadow-md dark:border-[#FF5722]/40 dark:bg-zinc-900'
-                                        : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
-                                ]"
+                    <a
+                        href="/faq"
+                        class="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#FF5722] hover:bg-[#FF5722] hover:text-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#FF5722] dark:hover:bg-[#FF5722] dark:hover:text-white sm:text-sm"
+                    >
+                        <span>Lihat Semua 20 Tanya Jawab (FAQ) Lengkap</span>
+                        <ArrowRight class="h-3.5 w-3.5" />
+                    </a>
+                </div>
+
+                <!-- 2-Column Balanced Grid: Left 5 FAQ Cards & Right Call to Action Card -->
+                <div class="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+                    <!-- Left: 5 FAQ Accordion Cards (Equal Height Container) -->
+                    <div
+                        class="flex flex-col justify-between space-y-3 lg:col-span-7"
+                    >
+                        <div
+                            v-for="(faq, index) in faqs"
+                            :key="index"
+                            class="overflow-hidden rounded-2xl border shadow-sm transition-all duration-300"
+                            :class="[
+                                openFaqIndex === index
+                                    ? 'border-[#FF5722]/40 bg-white shadow-md dark:border-[#FF5722]/40 dark:bg-zinc-900'
+                                    : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
+                            ]"
+                        >
+                            <button
+                                type="button"
+                                class="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-bold text-zinc-900 transition hover:bg-zinc-50 dark:text-white dark:hover:bg-zinc-800/50"
+                                :aria-expanded="openFaqIndex === index"
+                                @click="toggleFaq(index)"
                             >
-                                <button
-                                    type="button"
-                                    class="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-bold text-zinc-900 transition hover:bg-zinc-50 dark:text-white dark:hover:bg-zinc-800/50"
-                                    :aria-expanded="openFaqIndex === index"
-                                    @click="toggleFaq(index)"
-                                >
-                                    <span class="text-xs sm:text-sm">{{
-                                        faq.q
-                                    }}</span>
-                                    <ChevronDown
-                                        class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-300 ease-in-out"
-                                        :class="{
-                                            'rotate-180 text-[#FF5722]':
-                                                openFaqIndex === index,
-                                        }"
-                                    />
-                                </button>
+                                <span class="text-xs sm:text-sm">{{
+                                    faq.q
+                                }}</span>
+                                <ChevronDown
+                                    class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-300 ease-in-out"
+                                    :class="{
+                                        'rotate-180 text-[#FF5722]':
+                                            openFaqIndex === index,
+                                    }"
+                                />
+                            </button>
 
-                                <!-- Smooth Accordion Animated Collapse / Expand -->
-                                <div
-                                    class="grid transition-all duration-300 ease-in-out"
-                                    :class="
-                                        openFaqIndex === index
-                                            ? 'grid-rows-[1fr] opacity-100'
-                                            : 'grid-rows-[0fr] opacity-0'
-                                    "
-                                >
-                                    <div class="overflow-hidden">
-                                        <div
-                                            class="border-t border-zinc-100 bg-zinc-50/80 px-5 py-3.5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-300 sm:text-sm"
-                                        >
-                                            {{ faq.a }}
-                                        </div>
+                            <!-- Smooth Accordion Animated Collapse / Expand -->
+                            <div
+                                class="grid transition-all duration-300 ease-in-out"
+                                :class="
+                                    openFaqIndex === index
+                                        ? 'grid-rows-[1fr] opacity-100'
+                                        : 'grid-rows-[0fr] opacity-0'
+                                "
+                            >
+                                <div class="overflow-hidden">
+                                    <div
+                                        class="border-t border-zinc-100 bg-zinc-50/80 px-5 py-3.5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-300 sm:text-sm"
+                                    >
+                                        {{ faq.a }}
                                     </div>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Button to View Full 20 FAQs Page -->
-                        <div class="mt-6 text-center sm:text-left">
-                            <a
-                                href="/faq"
-                                class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#FF5722] hover:bg-[#FF5722] hover:text-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#FF5722] dark:hover:bg-[#FF5722] dark:hover:text-white sm:text-sm"
-                            >
-                                <span
-                                    >Lihat Semua 20 Tanya Jawab (FAQ)
-                                    Lengkap</span
-                                >
-                                <ArrowRight class="h-3.5 w-3.5" />
-                            </a>
-                        </div>
                     </div>
 
-                    <!-- Right: Call to Action Card (Reference Card: Bring Your Vision to Life!) -->
+                    <!-- Right: Call to Action Card (Equal Height & Flush with 5 FAQ Cards) -->
                     <div id="hubungi-kami" class="lg:col-span-5">
                         <div
-                            class="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-2xl sm:p-8"
+                            class="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-2xl sm:p-7"
                         >
                             <!-- Background Accent Glow -->
                             <div
                                 class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#FF5722]/20 blur-2xl"
                             ></div>
 
-                            <span
-                                class="inline-block rounded-full bg-[#FF5722]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
-                            >
-                                Layanan Anggota
-                            </span>
-                            <h3
-                                class="mt-3 text-2xl font-extrabold text-zinc-900 dark:text-white sm:text-3xl"
-                            >
-                                Tambahkan Anggota <br />Keluarga Anda!
-                            </h3>
-                            <p
-                                class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
-                            >
-                                Nama Anda atau keluarga belum tercatat dalam
-                                diagram pohon silsilah? Hubungi admin utama kami
-                                untuk proses verifikasi dan penambahan nama
-                                secara resmi.
-                            </p>
+                            <div>
+                                <span
+                                    class="inline-block rounded-full bg-[#FF5722]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FF5722]"
+                                >
+                                    Layanan Anggota
+                                </span>
+                                <h3
+                                    class="mt-2.5 text-xl font-extrabold text-zinc-900 dark:text-white sm:text-2xl"
+                                >
+                                    Tambahkan Anggota <br />Keluarga Anda!
+                                </h3>
+                                <p
+                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
+                                >
+                                    Nama Anda atau keluarga belum tercatat dalam
+                                    diagram pohon silsilah? Hubungi admin utama
+                                    kami untuk proses verifikasi dan penambahan
+                                    nama secara resmi.
+                                </p>
+                            </div>
 
                             <!-- Quick Form / Action Trigger -->
                             <div class="mt-6 space-y-3">
@@ -1107,18 +1111,18 @@ function resetZoom() {
                                     <Mail class="h-4 w-4 text-[#FF5722]" />
                                     <span>Kirim Arsip via Email</span>
                                 </a>
-                            </div>
 
-                            <div
-                                class="mt-6 flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400"
-                            >
-                                <CheckCircle2
-                                    class="h-4 w-4 flex-shrink-0 text-emerald-500"
-                                />
-                                <span
-                                    >Verifikasi dilakukan bersama pengurus
-                                    paguyuban KWS.</span
+                                <div
+                                    class="flex items-center gap-2 pt-1 text-[11px] text-zinc-500 dark:text-zinc-400"
                                 >
+                                    <CheckCircle2
+                                        class="h-4 w-4 flex-shrink-0 text-emerald-500"
+                                    />
+                                    <span
+                                        >Verifikasi dilakukan bersama pengurus
+                                        paguyuban KWS.</span
+                                    >
+                                </div>
                             </div>
                         </div>
                     </div>
