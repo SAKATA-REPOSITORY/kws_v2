@@ -75,6 +75,7 @@ function focusNavbarSearch() {
 
 const activeTab = ref<'preview' | 'empty'>('preview');
 const openFaqIndex = ref<number | null>(null);
+const currentYear = new Date().getFullYear();
 const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
 
@@ -1340,8 +1341,10 @@ function resetZoom() {
                         class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row"
                     >
                         <p>
-                            © 2025 Kumpulan Wargi Sukapura (KWS). Seluruh hak
-                            cipta dilindungi.
+                            © {{ currentYear }}
+                            <span class="notranslate" translate="no"
+                                >Kumpulan Wargi Sukapura (KWS)</span
+                            >. Seluruh hak cipta dilindungi.
                         </p>
                         <div class="flex items-center gap-4">
                             <a
