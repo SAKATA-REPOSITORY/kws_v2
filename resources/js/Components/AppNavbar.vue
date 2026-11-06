@@ -225,11 +225,11 @@ defineExpose({
                     <!-- Search Dropdown Floating Panel -->
                     <div
                         v-if="isSearchOpen && searchQuery.trim()"
-                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl p-2 text-left shadow-2xl backdrop-blur-2xl transition-all duration-300"
+                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl p-2 text-left shadow-2xl backdrop-blur-md backdrop-saturate-150 transition-all duration-300"
                         :class="[
                             isNavbarLight
-                                ? 'border border-zinc-200/90 bg-white/95 text-zinc-900'
-                                : 'border border-zinc-700 bg-zinc-950/95 text-white',
+                                ? 'border border-white/70 bg-white/65 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
+                                : 'border border-white/20 bg-zinc-950/50 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.2)]',
                         ]"
                     >
                         <div
@@ -401,11 +401,11 @@ defineExpose({
             <!-- Mobile Dropdown Navigation Menu -->
             <div
                 v-if="isMobileMenuOpen"
-                class="mx-auto mt-2 max-w-sm rounded-2xl p-4 shadow-2xl backdrop-blur-2xl transition-all duration-300 sm:hidden"
+                class="mx-auto mt-2 max-w-sm rounded-2xl p-4 shadow-2xl backdrop-blur-md backdrop-saturate-150 transition-all duration-300 sm:hidden"
                 :class="[
                     isNavbarLight
-                        ? 'border border-zinc-200/90 bg-white/95 text-zinc-900'
-                        : 'border border-white/15 bg-zinc-950/95 text-white',
+                        ? 'border border-white/70 bg-white/65 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
+                        : 'border border-white/20 bg-zinc-950/50 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.2)]',
                 ]"
             >
                 <div class="flex flex-col gap-3 text-sm font-semibold">
