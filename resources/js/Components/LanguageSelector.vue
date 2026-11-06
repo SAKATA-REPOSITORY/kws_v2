@@ -37,7 +37,7 @@ function selectLanguage(code: LocaleCode) {
         <!-- Trigger Capsule Button -->
         <button
             type="button"
-            class="relative inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5722] active:scale-95 sm:px-3"
+            class="relative inline-flex h-8 cursor-pointer select-none items-center gap-1 rounded-full px-3 text-xs font-bold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5722] active:scale-95"
             :class="[
                 isNavbarLight
                     ? 'border border-black/10 bg-black/[0.04] text-zinc-800 hover:bg-black/[0.08]'
@@ -48,10 +48,7 @@ function selectLanguage(code: LocaleCode) {
             :title="t('lang_title')"
             @click="toggleDropdown"
         >
-            <span class="text-xs leading-none">{{
-                currentLocaleData.flag
-            }}</span>
-            <span class="uppercase tracking-wide">{{
+            <span class="uppercase tracking-wider">{{
                 currentLocaleData.code
             }}</span>
             <ChevronDown
@@ -112,14 +109,11 @@ function selectLanguage(code: LocaleCode) {
                         ]"
                         @click="selectLanguage(locale.code)"
                     >
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm">{{ locale.flag }}</span>
-                            <div class="text-left">
-                                <p class="leading-tight">{{ locale.name }}</p>
-                                <p class="text-[10px] leading-tight opacity-60">
-                                    {{ locale.nativeName }}
-                                </p>
-                            </div>
+                        <div class="text-left">
+                            <p class="leading-tight">{{ locale.name }}</p>
+                            <p class="text-[10px] leading-tight opacity-60">
+                                {{ locale.nativeName }}
+                            </p>
                         </div>
                         <Check
                             v-if="currentLocale === locale.code"

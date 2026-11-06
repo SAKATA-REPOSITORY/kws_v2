@@ -12,7 +12,6 @@ export interface LocaleOption {
     code: LocaleCode;
     name: string;
     nativeName: string;
-    flag: string;
 }
 
 export const supportedLocales: LocaleOption[] = [
@@ -20,19 +19,16 @@ export const supportedLocales: LocaleOption[] = [
         code: 'id',
         name: 'Bahasa Indonesia',
         nativeName: 'Indonesia',
-        flag: '🇮🇩',
     },
     {
         code: 'en',
         name: 'English',
         nativeName: 'English (US)',
-        flag: '🇬🇧',
     },
     {
         code: 'su',
         name: 'Basa Sunda',
         nativeName: 'Sunda (Priangan)',
-        flag: '🌿',
     },
 ];
 
