@@ -227,7 +227,7 @@ onUnmounted(() => {
             <!-- Floating Reading Guide Line -->
             <div
                 v-if="settings.readingGuide"
-                class="pointer-events-none fixed inset-x-0 z-[99999] h-10 -translate-y-1/2 border-y-2 border-[#4F46E5] bg-[#4F46E5]/20 backdrop-blur-[0.5px] transition-transform duration-75"
+                class="pointer-events-none fixed inset-x-0 z-[99999] h-10 -translate-y-1/2 border-y-2 border-[#FF5722] bg-[#FF5722]/20 backdrop-blur-[0.5px] transition-transform duration-75"
                 :style="{ top: `${mouseY}px` }"
                 aria-hidden="true"
             />
@@ -266,7 +266,7 @@ onUnmounted(() => {
                 <span>Aksesibilitas</span>
             </button>
 
-            <!-- Accessibility Modal Panel (Exact Match of Image 2 Reference) -->
+            <!-- Accessibility Modal Panel (Theme-Aligned with KWS Sunset Orange) -->
             <Transition
                 enter-active-class="transition duration-250 ease-out"
                 enter-from-class="transform translate-y-6 scale-95 opacity-0"
@@ -281,9 +281,9 @@ onUnmounted(() => {
                     role="dialog"
                     :aria-label="t('a11y_title')"
                 >
-                    <!-- 1. Header (Solid Indigo #4F46E5 matching Image 2) -->
+                    <!-- 1. Header (KWS Sunset Orange #FF5722 Matching Website Theme) -->
                     <div
-                        class="flex items-center justify-between bg-[#4F46E5] px-4 py-3.5 text-white shadow-sm"
+                        class="flex items-center justify-between bg-gradient-to-r from-[#FF5722] via-[#FF6B2B] to-[#EA580C] px-4 py-3.5 text-white shadow-sm"
                     >
                         <h2 class="text-base font-bold tracking-tight">
                             Accessibility Options
@@ -355,7 +355,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.textSizeStep > 0
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm dark:border-[#6366F1] dark:bg-[#6366F1]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722] text-white shadow-sm dark:border-orange-500 dark:bg-orange-500'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleTextSize"
@@ -375,7 +375,7 @@ onUnmounted(() => {
                                                 i <= settings.textSizeStep
                                                     ? settings.textSizeStep > 0
                                                         ? 'bg-white'
-                                                        : 'bg-[#4F46E5]'
+                                                        : 'bg-[#FF5722]'
                                                     : settings.textSizeStep > 0
                                                       ? 'bg-white/30'
                                                       : 'bg-zinc-200 dark:bg-zinc-700'
@@ -390,7 +390,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.biggerCursor
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('biggerCursor')"
@@ -408,7 +408,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.tooltips
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('tooltips')"
@@ -426,7 +426,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.hideImages
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('hideImages')"
@@ -444,7 +444,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readableFont
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('readableFont')"
@@ -475,7 +475,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.invertColors
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('invertColors')"
@@ -493,7 +493,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.brightnessStep > 0
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleBrightness"
@@ -510,7 +510,7 @@ onUnmounted(() => {
                                             class="h-1 flex-1 rounded-full transition-colors"
                                             :class="
                                                 i <= settings.brightnessStep
-                                                    ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
+                                                    ? 'bg-[#FF5722] dark:bg-orange-400'
                                                     : 'bg-zinc-200 dark:bg-zinc-700'
                                             "
                                         />
@@ -523,7 +523,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.contrastStep > 0
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleContrast"
@@ -542,7 +542,7 @@ onUnmounted(() => {
                                             class="h-1 flex-1 rounded-full transition-colors"
                                             :class="
                                                 i <= settings.contrastStep
-                                                    ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
+                                                    ? 'bg-[#FF5722] dark:bg-orange-400'
                                                     : 'bg-zinc-200 dark:bg-zinc-700'
                                             "
                                         />
@@ -555,7 +555,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.grayscale
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('grayscale')"
@@ -582,7 +582,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.saturationStep > 0
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleSaturation"
@@ -599,7 +599,7 @@ onUnmounted(() => {
                                             class="h-1 flex-1 rounded-full transition-colors"
                                             :class="
                                                 i <= settings.saturationStep
-                                                    ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
+                                                    ? 'bg-[#FF5722] dark:bg-orange-400'
                                                     : 'bg-zinc-200 dark:bg-zinc-700'
                                             "
                                         />
@@ -622,7 +622,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readingGuide
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('readingGuide')"
@@ -649,7 +649,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.highlightLinks
-                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            ? 'border-2 border-[#FF5722] bg-[#FF5722]/10 text-[#FF5722] dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('highlightLinks')"
@@ -666,7 +666,7 @@ onUnmounted(() => {
                         <!-- Reset Settings Full-Width Button -->
                         <button
                             type="button"
-                            class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 py-3 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-950/80"
+                            class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-orange-50 py-3 text-xs font-bold text-[#FF5722] transition hover:bg-orange-100 dark:bg-orange-950/50 dark:text-orange-300 dark:hover:bg-orange-950/80"
                             @click="resetSettings"
                         >
                             <RotateCcw class="h-4 w-4" />
@@ -674,7 +674,7 @@ onUnmounted(() => {
                         </button>
                     </div>
 
-                    <!-- 3. Bottom Footer (Matching Image 2 Reference) -->
+                    <!-- 3. Bottom Footer (Theme-Aligned KWS Orange) -->
                     <div
                         class="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-950/70 dark:text-zinc-400"
                     >
@@ -688,10 +688,10 @@ onUnmounted(() => {
                         </div>
 
                         <div
-                            class="flex items-center gap-1.5 font-bold text-[#4F46E5] dark:text-indigo-400"
+                            class="flex items-center gap-1.5 font-bold text-[#FF5722] dark:text-orange-400"
                         >
                             <div
-                                class="flex h-5 w-5 items-center justify-center rounded-full bg-[#4F46E5] text-white"
+                                class="flex h-5 w-5 items-center justify-center rounded-full bg-[#FF5722] text-white"
                             >
                                 <Accessibility class="h-3.5 w-3.5" />
                             </div>
