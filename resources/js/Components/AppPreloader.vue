@@ -237,12 +237,12 @@ onUnmounted(() => {
 
                 <!-- Animated Container with Staggered Entrance per Letter -->
                 <div
-                    class="kws-container relative flex items-center justify-center space-x-1.5 sm:space-x-2.5"
+                    class="kws-container relative flex items-center justify-center space-x-2 sm:space-x-3"
                 >
                     <!-- Letter K Wrapper (Enters 1st at 0.12s) -->
                     <div class="letter-entry letter-k">
                         <span
-                            class="kws-char text-2xl font-black uppercase tracking-[0.24em] sm:text-3xl sm:tracking-[0.28em] md:text-4xl"
+                            class="kws-char text-4xl font-black uppercase tracking-[0.22em] sm:text-5xl sm:tracking-[0.26em] md:text-6xl"
                         >
                             K
                         </span>
@@ -251,7 +251,7 @@ onUnmounted(() => {
                     <!-- Letter W Wrapper (Enters 2nd at 0.32s) -->
                     <div class="letter-entry letter-w">
                         <span
-                            class="kws-char text-2xl font-black uppercase tracking-[0.24em] sm:text-3xl sm:tracking-[0.28em] md:text-4xl"
+                            class="kws-char text-4xl font-black uppercase tracking-[0.22em] sm:text-5xl sm:tracking-[0.26em] md:text-6xl"
                         >
                             W
                         </span>
@@ -260,7 +260,7 @@ onUnmounted(() => {
                     <!-- Letter S Wrapper (Enters 3rd at 0.52s) -->
                     <div class="letter-entry letter-s">
                         <span
-                            class="kws-char text-2xl font-black uppercase tracking-[0.24em] sm:text-3xl sm:tracking-[0.28em] md:text-4xl"
+                            class="kws-char text-4xl font-black uppercase tracking-[0.22em] sm:text-5xl sm:tracking-[0.26em] md:text-6xl"
                         >
                             S
                         </span>
@@ -480,7 +480,7 @@ onUnmounted(() => {
 .kws-char {
     display: inline-block;
     font-weight: 900;
-    -webkit-text-stroke: 1px #f5b800;
+    -webkit-text-stroke: 1.5px #f5b800;
     paint-order: stroke fill;
     color: #ffffff;
     background: linear-gradient(
@@ -495,8 +495,8 @@ onUnmounted(() => {
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 2px 14px rgba(27, 77, 32, 0.7))
-        drop-shadow(0 0 10px rgba(245, 184, 0, 0.45));
+    filter: drop-shadow(0 3px 18px rgba(27, 77, 32, 0.75))
+        drop-shadow(0 0 14px rgba(245, 184, 0, 0.5));
     animation: charShimmer 3.8s ease-in-out infinite 0.9s;
 }
 
