@@ -20,7 +20,10 @@
 
                     // Pre-sync locale cookie for dynamic whole-page translation
                     const savedLocale = localStorage.getItem('kws-locale');
-                    if (savedLocale && savedLocale !== 'id') {
+                    if (!savedLocale || savedLocale === 'id') {
+                        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=' + window.location.hostname + '; path=/;';
+                    } else {
                         document.cookie = 'googtrans=/id/' + savedLocale + '; path=/;';
                     }
                 } catch (e) {}

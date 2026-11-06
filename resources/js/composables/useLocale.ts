@@ -67,6 +67,8 @@ export function applyDynamicTranslation(code: LocaleCode) {
             'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
         document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${hostname}; path=/;`;
         document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${hostname}; path=/;`;
+        window.location.reload();
+        return;
     } else {
         // Terapkan terjemahan dinamis seluruh halaman
         document.cookie = `googtrans=/id/${code}; path=/;`;

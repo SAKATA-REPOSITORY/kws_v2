@@ -299,14 +299,23 @@ onUnmounted(() => {
                         <!-- Language Cycle Button -->
                         <button
                             type="button"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 active:scale-95"
+                            class="notranslate inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 active:scale-95"
+                            translate="no"
                             :title="'Ganti Bahasa: ' + currentLocaleData.name"
                             @click="cycleLanguage"
                         >
                             <Globe class="h-3.5 w-3.5" />
-                            <span class="uppercase">{{
-                                currentLocaleData.code
-                            }}</span>
+                            <span
+                                class="notranslate font-bold uppercase tracking-wider"
+                                translate="no"
+                                >{{
+                                    currentLocale === 'en'
+                                        ? 'EN'
+                                        : currentLocale === 'su'
+                                          ? 'SU'
+                                          : 'ID'
+                                }}</span
+                            >
                         </button>
 
                         <!-- Hide Floating Button -->

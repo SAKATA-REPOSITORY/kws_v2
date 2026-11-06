@@ -2,7 +2,7 @@
 import { useLocale, type LocaleCode } from '@/composables/useLocale';
 import { onClickOutside } from '@vueuse/core';
 import { Check, ChevronDown } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 withDefaults(
     defineProps<{
@@ -13,7 +13,7 @@ withDefaults(
     },
 );
 
-const { currentLocale, currentLocaleData, locales, setLocale, t } = useLocale();
+const { currentLocale, locales, setLocale, t } = useLocale();
 
 const isOpen = ref(false);
 const dropdownRef = ref<HTMLElement | null>(null);
@@ -30,14 +30,31 @@ function selectLanguage(code: LocaleCode) {
     setLocale(code);
     isOpen.value = false;
 }
+
+const displayCode = computed(() => {
+    switch (currentLocale.value) {
+        case 'en':
+            return 'EN';
+        case 'su':
+            return 'SU';
+        case 'id':
+        default:
+            return 'ID';
+    }
+});
 </script>
 
 <template>
-    <div ref="dropdownRef" class="relative inline-block text-left">
+    <div
+        ref="dropdownRef"
+        class="notranslate relative inline-block text-left"
+        translate="no"
+    >
         <!-- Trigger Capsule Button -->
         <button
             type="button"
-            class="relative inline-flex h-8 cursor-pointer select-none items-center gap-1 rounded-full px-3 text-xs font-bold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5722] active:scale-95"
+            class="notranslate relative inline-flex h-8 cursor-pointer select-none items-center gap-1 rounded-full px-3 text-xs font-bold transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5722] active:scale-95"
+            translate="no"
             :class="[
                 isNavbarLight
                     ? 'border border-black/10 bg-black/[0.04] text-zinc-800 hover:bg-black/[0.08]'
@@ -48,8 +65,8 @@ function selectLanguage(code: LocaleCode) {
             :title="t('lang_title')"
             @click="toggleDropdown"
         >
-            <span class="uppercase tracking-wider">{{
-                currentLocaleData.code
+            <span class="notranslate font-bold tracking-wider" translate="no">{{
+                displayCode
             }}</span>
             <ChevronDown
                 class="h-3 w-3 transition-transform duration-200"
@@ -68,7 +85,8 @@ function selectLanguage(code: LocaleCode) {
         >
             <div
                 v-if="isOpen"
-                class="absolute right-0 top-full z-50 mt-2 w-48 rounded-2xl border p-1.5 shadow-2xl backdrop-blur-2xl transition-all duration-300"
+                class="notranslate absolute right-0 top-full z-50 mt-2 w-48 rounded-2xl border p-1.5 shadow-2xl backdrop-blur-2xl transition-all duration-300"
+                translate="no"
                 :class="[
                     isNavbarLight
                         ? 'border-zinc-200/90 bg-white/95 text-zinc-800 shadow-[0_12px_36px_rgba(0,0,0,0.12)]'
@@ -79,25 +97,22 @@ function selectLanguage(code: LocaleCode) {
             >
                 <!-- Title Header -->
                 <div
-                    class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider"
-                    :class="
-                        isNavbarLight
-                            ? 'text-zinc-500'
-                            : 'text-zinc-400 dark:text-zinc-500'
-                    "
+                    class="notranslate px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+                    translate="no"
                 >
                     {{ t('lang_title') }}
                 </div>
 
                 <!-- Languages List -->
-                <div class="flex flex-col gap-0.5">
+                <div class="notranslate flex flex-col gap-0.5" translate="no">
                     <button
                         v-for="locale in locales"
                         :key="locale.code"
                         type="button"
                         role="option"
                         :aria-selected="currentLocale === locale.code"
-                        class="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors"
+                        class="notranslate flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors"
+                        translate="no"
                         :class="[
                             currentLocale === locale.code
                                 ? isNavbarLight
@@ -109,9 +124,14 @@ function selectLanguage(code: LocaleCode) {
                         ]"
                         @click="selectLanguage(locale.code)"
                     >
-                        <div class="text-left">
-                            <p class="leading-tight">{{ locale.name }}</p>
-                            <p class="text-[10px] leading-tight opacity-60">
+                        <div class="notranslate text-left" translate="no">
+                            <p class="notranslate leading-tight" translate="no">
+                                {{ locale.name }}
+                            </p>
+                            <p
+                                class="notranslate text-[10px] leading-tight opacity-60"
+                                translate="no"
+                            >
                                 {{ locale.nativeName }}
                             </p>
                         </div>
