@@ -57,7 +57,7 @@ const displayCode = computed(() => {
             translate="no"
             :class="[
                 isNavbarLight
-                    ? 'border border-black/10 bg-black/[0.04] text-zinc-800 hover:bg-black/[0.08]'
+                    ? 'border border-zinc-200/90 bg-zinc-100/80 text-zinc-800 hover:bg-zinc-200/80'
                     : 'border border-zinc-700/80 bg-zinc-950/90 text-zinc-200 hover:bg-zinc-800/80',
             ]"
             :aria-expanded="isOpen"

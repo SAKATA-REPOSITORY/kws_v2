@@ -78,7 +78,7 @@ function toggleTheme() {
         class="relative inline-flex h-8 w-16 cursor-pointer select-none items-center justify-between rounded-full p-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5722] active:scale-95"
         :class="[
             isNavbarLight
-                ? 'border border-black/10 bg-black/[0.06] shadow-inner'
+                ? 'border border-zinc-200/90 bg-zinc-100/80 shadow-inner'
                 : 'border border-zinc-700/80 bg-zinc-950/90 shadow-inner',
         ]"
         :title="

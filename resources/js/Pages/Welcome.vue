@@ -364,7 +364,7 @@ function resetZoom() {
         >
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
-                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-16 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-20 lg:pt-24"
+                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
@@ -381,7 +381,7 @@ function resetZoom() {
                     >
                         <!-- Decorative Orange Star Vector (Left Accent - Enlarged) -->
                         <div
-                            class="absolute -left-3 -top-3 text-[#FF5722] sm:-left-8 sm:-top-5 lg:-left-12 lg:-top-7"
+                            class="absolute -left-3 top-0 text-[#FF5722] sm:-left-8 sm:top-0 lg:-left-12 lg:top-0.5"
                         >
                             <svg
                                 class="h-8 w-8 animate-pulse fill-current sm:h-10 sm:w-10 lg:h-14 lg:w-14"

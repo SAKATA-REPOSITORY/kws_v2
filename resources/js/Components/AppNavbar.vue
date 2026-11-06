@@ -195,7 +195,7 @@ defineExpose({
                 >
                     <div class="group relative">
                         <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-300 group-focus-within:text-[#FF5722]"
+                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#FF5722]"
                             :class="
                                 isNavbarLight
                                     ? 'text-zinc-500'
@@ -207,10 +207,10 @@ defineExpose({
                             v-model="searchQuery"
                             type="text"
                             :placeholder="t('nav_search_placeholder')"
-                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs backdrop-blur-md transition-all duration-500 focus:border-[#FF5722] focus:outline-none focus:ring-1 focus:ring-[#FF5722] sm:py-2 sm:text-sm"
+                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-md transition-colors duration-150 ease-out focus:border-[#FF5722] focus:outline-none focus:ring-[#FF5722] sm:py-2 sm:text-sm"
                             :class="[
                                 isNavbarLight
-                                    ? 'border border-black/10 bg-black/[0.05] text-zinc-900 placeholder-zinc-500 focus:bg-white'
+                                    ? 'border border-zinc-200/90 bg-zinc-100/80 text-zinc-900 placeholder-zinc-500 focus:bg-white'
                                     : 'border border-white/20 bg-white/10 text-white placeholder-zinc-400 focus:bg-zinc-900',
                             ]"
                             @focus="isSearchOpen = true"
@@ -386,7 +386,7 @@ defineExpose({
                     <!-- Vertical Divider Line | -->
                     <div
                         class="h-5 w-px self-center rounded-full transition-colors duration-300"
-                        :class="isNavbarLight ? 'bg-black/15' : 'bg-white/20'"
+                        :class="isNavbarLight ? 'bg-zinc-300' : 'bg-white/20'"
                         aria-hidden="true"
                     />
 
@@ -408,7 +408,7 @@ defineExpose({
                         class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-300 sm:hidden"
                         :class="[
                             isNavbarLight
-                                ? 'border border-black/10 bg-black/5 text-zinc-800 hover:bg-black/10'
+                                ? 'border border-zinc-200/90 bg-zinc-100/80 text-zinc-800 hover:bg-zinc-200/80'
                                 : 'border border-white/20 bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800',
                         ]"
                         :aria-label="
