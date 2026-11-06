@@ -245,7 +245,7 @@ function resetZoom() {
         >
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
-                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1B4D20] via-[#123616] to-[#0c260f] pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
+                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
