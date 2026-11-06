@@ -41,12 +41,49 @@ const dictionaries: Record<LocaleCode, Record<string, string>> = {
     su: su as Record<string, string>,
 };
 
+export function detectBrowserLocale(): LocaleCode {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+        return 'id';
+    }
+
+    const candidateLocales: string[] = [];
+    if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+        candidateLocales.push(...navigator.languages);
+    }
+    if (navigator.language) {
+        candidateLocales.push(navigator.language);
+    }
+
+    for (const raw of candidateLocales) {
+        if (!raw) {
+            continue;
+        }
+        const lang = raw.toLowerCase().trim();
+        // Deteksi Basa Sunda
+        if (lang.startsWith('su') || lang === 'sun') {
+            return 'su';
+        }
+        // Deteksi Bahasa Indonesia (termasuk kode legacy 'in')
+        if (lang.startsWith('id') || lang.startsWith('in')) {
+            return 'id';
+        }
+        // Deteksi English
+        if (lang.startsWith('en')) {
+            return 'en';
+        }
+    }
+
+    return 'id';
+}
+
 function getInitialLocale(): LocaleCode {
     if (typeof window !== 'undefined') {
         const saved = localStorage.getItem('kws-locale') as LocaleCode | null;
         if (saved && (saved === 'id' || saved === 'en' || saved === 'su')) {
             return saved;
         }
+        // Pengunjung pertama kali: otomatis mendeteksi bahasa browser/perangkat lokal
+        return detectBrowserLocale();
     }
     return 'id';
 }
@@ -58,6 +95,9 @@ if (typeof window !== 'undefined') {
     const initLocale = getInitialLocale();
     loadLanguageAsync(initLocale);
     document.documentElement.lang = initLocale;
+    if (initLocale !== 'id') {
+        applyDynamicTranslation(initLocale);
+    }
 }
 
 /**

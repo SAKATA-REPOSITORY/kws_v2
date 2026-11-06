@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useColorMode } from '@vueuse/core';
+import { useColorMode, usePreferredDark } from '@vueuse/core';
 import { Moon, Sun } from 'lucide-vue-next';
 import { computed, watch } from 'vue';
 
@@ -11,6 +11,8 @@ withDefaults(
         isNavbarLight: false,
     },
 );
+
+const preferredDark = usePreferredDark();
 
 const mode = useColorMode({
     storageKey: 'kws-color-scheme',
@@ -28,11 +30,8 @@ const isDark = computed(() => {
     if (mode.value === 'light') {
         return false;
     }
-    // Sesuai perangkat secara default jika belum dipilih manual
-    if (typeof window !== 'undefined' && window.matchMedia) {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-    return false;
+    // Sesuai tema lokal perangkat secara default jika belum dipilih manual
+    return preferredDark.value;
 });
 
 // Terapkan transisi halus saat mode berubah
