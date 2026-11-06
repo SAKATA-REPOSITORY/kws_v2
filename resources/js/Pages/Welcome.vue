@@ -707,10 +707,10 @@ function resetZoom() {
                 <!-- 3 Feature Highlight Cards (Dual Theme Responsive Cards - 1080p Standard) -->
                 <div class="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
                     <div
-                        class="group rounded-3xl border border-zinc-200/90 bg-white/90 p-5 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
                     >
                         <div
-                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF5722]/10 text-[#FF5722]"
+                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FF5722]/10 text-[#FF5722] transition-transform duration-300 group-hover:scale-110"
                         >
                             <TreeDeciduous class="h-5 w-5" />
                         </div>
@@ -728,10 +728,10 @@ function resetZoom() {
                     </div>
 
                     <div
-                        class="group rounded-3xl border border-zinc-200/90 bg-white/90 p-5 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
                     >
                         <div
-                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-400"
+                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-400 transition-transform duration-300 group-hover:scale-110"
                         >
                             <BookOpen class="h-5 w-5" />
                         </div>
@@ -749,10 +749,10 @@ function resetZoom() {
                     </div>
 
                     <div
-                        class="group rounded-3xl border border-zinc-200/90 bg-white/90 p-5 shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#FF5722]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
                     >
                         <div
-                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400"
+                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-400 transition-transform duration-300 group-hover:scale-110"
                         >
                             <Users class="h-5 w-5" />
                         </div>
