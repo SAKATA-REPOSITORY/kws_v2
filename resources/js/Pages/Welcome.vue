@@ -88,7 +88,7 @@ const demoTree: FamilyMember = {
     birthPlace: 'Sukapura',
     spouse: 'Ny. Sukapura',
     childrenCount: 3,
-    notes: 'Leluhur perintis keluarga besar Sukapura yang menjadi akar keturunan seluruh wargi trah.',
+    notes: 'Leluhur perintis keluarga besar Sukapura yang menjadi akar keturunan seluruh keluarga besar.',
     children: [
         {
             id: 2,
@@ -203,7 +203,7 @@ const faqs = [
     },
     {
         q: 'Mengapa website ini dibuat?',
-        a: 'Website ini dibuat untuk menjaga kelestarian arsip sejarah trah, mempererat tali silaturahmi antar generasi, serta memastikan generasi penerus dapat dengan mudah mengenali para leluhur dan sanak saudaranya.',
+        a: 'Website ini dibuat untuk menjaga kelestarian arsip silsilah keluarga, mempererat tali silaturahmi antar generasi, serta memastikan generasi penerus dapat dengan mudah mengenali para leluhur dan sanak saudaranya.',
     },
     {
         q: 'Bagaimana cara membaca pohon keluarga?',
@@ -717,7 +717,7 @@ function resetZoom() {
                         <h3
                             class="mt-3.5 text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
                         >
-                            Struktur Trah Terorganisir
+                            Struktur Silsilah Terorganisir
                         </h3>
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
@@ -1109,8 +1109,8 @@ function resetZoom() {
                             class="mt-2 text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
                             Temukan jawaban seputar pendaftaran anggota
-                            keluarga, pembacaan trah, dan privasi data silsilah
-                            KWS.
+                            keluarga, penelusuran garis keturunan, dan privasi
+                            data silsilah KWS.
                         </p>
 
                         <div class="mt-6 space-y-3 sm:mt-8">
