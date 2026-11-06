@@ -1,6 +1,10 @@
 import '../css/app.css';
 import './bootstrap';
 
+import en from '../../lang/en.json';
+import id from '../../lang/id.json';
+import su from '../../lang/su.json';
+
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { i18nVue } from 'laravel-vue-i18n';
@@ -8,6 +12,17 @@ import { createApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+const dictionaries: Record<string, any> = {
+    id,
+    en,
+    su,
+};
+
+const initialLang =
+    typeof window !== 'undefined'
+        ? localStorage.getItem('kws-locale') || 'id'
+        : 'id';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
@@ -21,14 +36,9 @@ createInertiaApp({
             .use(plugin)
             .use(ZiggyVue)
             .use(i18nVue, {
-                lang: 'id',
-                resolve: async (lang: string) => {
-                    const langs = import.meta.glob<any>('../../lang/*.json');
-                    const resolver = langs[`../../lang/${lang}.json`];
-                    if (typeof resolver === 'function') {
-                        return (await resolver()) as any;
-                    }
-                    return { default: {} };
+                lang: initialLang,
+                resolve: (lang: string) => {
+                    return dictionaries[lang] || dictionaries['id'];
                 },
             })
             .mount(el);

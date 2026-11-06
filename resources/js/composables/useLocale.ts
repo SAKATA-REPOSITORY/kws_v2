@@ -5,6 +5,9 @@ import {
     wTrans,
 } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
+import en from '../../../lang/en.json';
+import id from '../../../lang/id.json';
+import su from '../../../lang/su.json';
 
 export type LocaleCode = 'id' | 'en' | 'su';
 
@@ -32,6 +35,12 @@ export const supportedLocales: LocaleOption[] = [
     },
 ];
 
+const dictionaries: Record<LocaleCode, Record<string, string>> = {
+    id: id as Record<string, string>,
+    en: en as Record<string, string>,
+    su: su as Record<string, string>,
+};
+
 function getInitialLocale(): LocaleCode {
     if (typeof window !== 'undefined') {
         const saved = localStorage.getItem('kws-locale') as LocaleCode | null;
@@ -44,7 +53,7 @@ function getInitialLocale(): LocaleCode {
 
 const currentLocale = ref<LocaleCode>(getInitialLocale());
 
-// Inisialisasi bahasa awal secara asinkron dari file dinamis lang/*.json
+// Inisialisasi bahasa awal
 if (typeof window !== 'undefined') {
     const initLocale = getInitialLocale();
     loadLanguageAsync(initLocale);
@@ -62,28 +71,20 @@ export function applyDynamicTranslation(code: LocaleCode) {
     const hostname = window.location.hostname;
 
     if (code === 'id') {
-        // Hapus cookie Google Translate untuk kembali ke teks asli Indonesia
         document.cookie =
             'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
         document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${hostname}; path=/;`;
         document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${hostname}; path=/;`;
-        window.location.reload();
-        return;
     } else {
-        // Terapkan terjemahan dinamis seluruh halaman
         document.cookie = `googtrans=/id/${code}; path=/;`;
         document.cookie = `googtrans=/id/${code}; domain=${hostname}; path=/;`;
         document.cookie = `googtrans=/id/${code}; domain=.${hostname}; path=/;`;
     }
 
-    // Trigger elemen Google Translate jika sudah terpasang
     const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
     if (combo) {
         combo.value = code;
         combo.dispatchEvent(new Event('change'));
-    } else {
-        // Jika belum terpasang atau saat pertama kali beralih, refresh halaman
-        window.location.reload();
     }
 }
 
@@ -106,10 +107,31 @@ export function useLocale() {
     });
 
     /**
-     * Helper terjemahan reaktif menggunakan laravel-vue-i18n
+     * Helper terjemahan reaktif dan instan:
+     * Mengakses currentLocale.value secara langsung agar Vue melacak ketergantungan reaktif.
+     * Mengambil nilai teks langsung dari kamus in-memory tanpa jeda asinkron.
      */
     function t(key: string, replacements?: Record<string, any>): string {
-        return trans(key, replacements);
+        const lang = currentLocale.value;
+        const dict = dictionaries[lang] || dictionaries['id'];
+        let text = dict[key];
+
+        if (!text) {
+            text = trans(key, replacements);
+            if (!text || text === key) {
+                text = dictionaries['id'][key] || key;
+            }
+        }
+
+        if (replacements && typeof text === 'string') {
+            for (const [k, v] of Object.entries(replacements)) {
+                text = text
+                    .replace(new RegExp(`{${k}}`, 'g'), String(v))
+                    .replace(new RegExp(`:${k}`, 'g'), String(v));
+            }
+        }
+
+        return text;
     }
 
     return {
@@ -122,5 +144,6 @@ export function useLocale() {
         wTrans,
         getActiveLanguage,
         loadLanguageAsync,
+        dictionaries,
     };
 }
