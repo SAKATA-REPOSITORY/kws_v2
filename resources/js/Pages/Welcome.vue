@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import AccessibilityWidget from '@/Components/AccessibilityWidget.vue';
+import AppFooter from '@/Components/AppFooter.vue';
 import AppNavbar from '@/Components/AppNavbar.vue';
 import AppPreloader from '@/Components/AppPreloader.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { useLocale } from '@/composables/useLocale';
+import { demoTree, flattenMembers, type FamilyMember } from '@/data/familyData';
 import { Head } from '@inertiajs/vue3';
 import {
     ArrowRight,
@@ -13,10 +15,8 @@ import {
     ChevronDown,
     Info,
     Mail,
-    MapPin,
     MessageCircle,
     Pause,
-    Phone,
     Play,
     RotateCcw,
     Search,
@@ -27,22 +27,7 @@ import {
     ZoomIn,
     ZoomOut,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
-
-interface FamilyMember {
-    id: number;
-    name: string;
-    alias?: string;
-    gender: 'male' | 'female';
-    generation: number;
-    birthDate?: string;
-    birthPlace?: string;
-    spouse?: string;
-    parents?: string;
-    childrenCount?: number;
-    notes?: string;
-    children?: FamilyMember[];
-}
+import { computed, onMounted, ref } from 'vue';
 
 defineProps<{
     canLogin?: boolean;
@@ -76,126 +61,31 @@ function focusNavbarSearch() {
 
 const activeTab = ref<'preview' | 'empty'>('preview');
 const openFaqIndex = ref<number | null>(null);
-const currentYear = new Date().getFullYear();
 const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
 
-const demoTree: FamilyMember = {
-    id: 1,
-    name: 'Mbah Sukapura',
-    alias: 'Generasi Pertama (Pendiri)',
-    gender: 'male',
-    generation: 1,
-    birthDate: '1935',
-    birthPlace: 'Sukapura',
-    spouse: 'Ny. Sukapura',
-    childrenCount: 3,
-    notes: 'Leluhur perintis keluarga besar Sukapura yang menjadi akar keturunan seluruh keluarga besar.',
-    children: [
-        {
-            id: 2,
-            name: 'H. Ahmad Sukapura',
-            alias: 'Putra Sulung',
-            gender: 'male',
-            generation: 2,
-            birthDate: '1960',
-            birthPlace: 'Sukapura',
-            spouse: 'Hj. Siti Aminah',
-            parents: 'Mbah Sukapura & Ny. Sukapura',
-            childrenCount: 2,
-            notes: 'Tokoh masyarakat dan pembina paguyuban wargi Sukapura.',
-            children: [
-                {
-                    id: 5,
-                    name: 'Fikri Haikal',
-                    alias: 'Cucu Pertama',
-                    gender: 'male',
-                    generation: 3,
-                    birthDate: '1988',
-                    birthPlace: 'Tasikmalaya',
-                    parents: 'H. Ahmad Sukapura & Hj. Siti Aminah',
-                    notes: 'Generasi penerus yang menginisiasi digitalisasi silsilah KWS.',
-                },
-                {
-                    id: 6,
-                    name: 'Aisyah Putri',
-                    alias: 'Cucu Kedua',
-                    gender: 'female',
-                    generation: 3,
-                    birthDate: '1992',
-                    birthPlace: 'Bandung',
-                    spouse: 'Budi Santoso',
-                    parents: 'H. Ahmad Sukapura & Hj. Siti Aminah',
-                    notes: 'Alumni Universitas Padjadjaran, aktif dalam dokumentasi arsip.',
-                },
-            ],
-        },
-        {
-            id: 3,
-            name: 'Hj. Fatimah',
-            alias: 'Putri Kedua',
-            gender: 'female',
-            generation: 2,
-            birthDate: '1964',
-            birthPlace: 'Sukapura',
-            spouse: 'H. Ridwan',
-            parents: 'Mbah Sukapura & Ny. Sukapura',
-            childrenCount: 1,
-            notes: 'Pendidik dan pemerhati catatan riwayat keluarga.',
-            children: [
-                {
-                    id: 7,
-                    name: 'Rizky Ramadhan',
-                    alias: 'Cucu Ketiga',
-                    gender: 'male',
-                    generation: 3,
-                    birthDate: '1995',
-                    birthPlace: 'Tasikmalaya',
-                    parents: 'H. Ridwan & Hj. Fatimah',
-                    notes: 'Praktisi teknologi dan pengembang arsip silsilah.',
-                },
-            ],
-        },
-        {
-            id: 4,
-            name: 'Drs. Bambang',
-            alias: 'Putra Bungsu',
-            gender: 'male',
-            generation: 2,
-            birthDate: '1970',
-            birthPlace: 'Sukapura',
-            spouse: 'Ratna Dewi',
-            parents: 'Mbah Sukapura & Ny. Sukapura',
-            childrenCount: 1,
-            notes: 'Wiraswasta di bidang kerajinan dan pegiat kebudayaan Sukapura.',
-            children: [
-                {
-                    id: 8,
-                    name: 'Dimas Kurnia',
-                    alias: 'Cucu Keempat',
-                    gender: 'male',
-                    generation: 3,
-                    birthDate: '2001',
-                    birthPlace: 'Sukapura',
-                    parents: 'Drs. Bambang & Ratna Dewi',
-                    notes: 'Generasi muda yang sedang menempuh pendidikan perguruan tinggi.',
-                },
-            ],
-        },
-    ],
-};
+const allMembers = computed(() => flattenMembers(demoTree));
 
-function flattenMembers(member: FamilyMember): FamilyMember[] {
-    const list: FamilyMember[] = [member];
-    if (member.children && member.children.length > 0) {
-        for (const child of member.children) {
-            list.push(...flattenMembers(child));
+onMounted(() => {
+    if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const memberParam = params.get('member');
+        if (memberParam) {
+            const id = parseInt(memberParam, 10);
+            const found = allMembers.value.find((m) => m.id === id);
+            if (found) {
+                setTimeout(() => {
+                    openMemberDetail(found);
+                    scrollToTree(800);
+                }, 300);
+            }
+        } else if (window.location.hash === '#pohon-silsilah') {
+            setTimeout(() => {
+                scrollToTree(800);
+            }, 300);
         }
     }
-    return list;
-}
-
-const allMembers = computed(() => flattenMembers(demoTree));
+});
 
 // FAQ Items (5 Pilihan Utama di Beranda)
 const faqs = [
@@ -1236,143 +1126,9 @@ function resetZoom() {
             </section>
 
             <!-- ============================================================== -->
-            <!-- FOOTER (Matching Reference Lower Style with Orange Accent Bar) -->
+            <!-- GLOBAL REUSABLE FOOTER                                         -->
             <!-- ============================================================== -->
-            <footer
-                class="mt-8 overflow-hidden rounded-t-[2.5rem] border-t border-zinc-200 bg-white text-zinc-800 shadow-2xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300"
-            >
-                <div class="px-6 py-12 sm:px-10 sm:py-16">
-                    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-                        <!-- Brand -->
-                        <div class="lg:col-span-5">
-                            <div class="flex items-center gap-2">
-                                <span
-                                    class="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF5722] text-sm font-black text-white"
-                                >
-                                    K
-                                </span>
-                                <span
-                                    class="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-white"
-                                >
-                                    KWS
-                                </span>
-                            </div>
-                            <p
-                                class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
-                            >
-                                Dokumentasi resmi garis keturunan Kumpulan Wargi
-                                Sukapura. Merawat ikatan leluhur, mempererat
-                                silaturahmi antar generasi melalui arsip
-                                silsilah digital.
-                            </p>
-                        </div>
-
-                        <!-- Site Map Links -->
-                        <div class="lg:col-span-3">
-                            <div
-                                class="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white"
-                            >
-                                Navigasi Cepat
-                            </div>
-                            <ul
-                                class="mt-4 space-y-2 text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
-                            >
-                                <li>
-                                    <a
-                                        href="#"
-                                        class="transition hover:text-[#FF5722]"
-                                        >Beranda</a
-                                    >
-                                </li>
-                                <li>
-                                    <button
-                                        type="button"
-                                        class="transition hover:text-[#FF5722]"
-                                        @click="scrollToTree"
-                                    >
-                                        Pohon Silsilah
-                                    </button>
-                                </li>
-                                <li>
-                                    <a
-                                        href="#about-kws"
-                                        class="transition hover:text-[#FF5722]"
-                                        >Tentang Sukapura</a
-                                    >
-                                </li>
-                                <li>
-                                    <a
-                                        href="/faq"
-                                        class="transition hover:text-[#FF5722]"
-                                        >Pertanyaan Umum (FAQ)</a
-                                    >
-                                </li>
-                                <li>
-                                    <a
-                                        href="/pernyataan-aksesibilitas"
-                                        class="transition hover:text-[#FF5722]"
-                                        >Aksesibilitas</a
-                                    >
-                                </li>
-                            </ul>
-                        </div>
-
-                        <!-- Contact Column -->
-                        <div class="lg:col-span-4">
-                            <div
-                                class="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white"
-                            >
-                                Hubungi Kami
-                            </div>
-                            <ul
-                                class="mt-4 space-y-2.5 text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
-                            >
-                                <li class="flex items-center gap-2">
-                                    <Phone class="h-4 w-4 text-[#FF5722]" />
-                                    <span>+62 812-3456-7890</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <Mail class="h-4 w-4 text-[#FF5722]" />
-                                    <span>info@kwsilsilah.com</span>
-                                </li>
-                                <li class="flex items-center gap-2">
-                                    <MapPin class="h-4 w-4 text-[#FF5722]" />
-                                    <span
-                                        >Sukapura, Tasikmalaya, Jawa Barat,
-                                        Indonesia</span
-                                    >
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Bottom Copyright Bar -->
-                    <div
-                        class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row"
-                    >
-                        <p class="notranslate" translate="no">
-                            © {{ currentYear }} Kumpulan Wargi Sukapura (KWS).
-                            Seluruh hak cipta dilindungi.
-                        </p>
-                        <div class="flex items-center gap-4">
-                            <a
-                                href="#"
-                                class="hover:text-zinc-900 dark:hover:text-white"
-                                >Kebijakan Privasi</a
-                            >
-                            <span>•</span>
-                            <a
-                                href="#"
-                                class="hover:text-zinc-900 dark:hover:text-white"
-                                >Ketentuan Layanan</a
-                            >
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bottom Orange Vibrant Accent Stripe (Exact Reference Detail) -->
-                <div class="h-2 w-full bg-[#FF5722]"></div>
-            </footer>
+            <AppFooter @scroll-to-tree="scrollToTree" />
         </div>
 
         <!-- ============================================================== -->

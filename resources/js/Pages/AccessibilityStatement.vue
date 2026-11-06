@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import PublicLayout from '@/Layouts/PublicLayout.vue';
+import { Link } from '@inertiajs/vue3';
 import {
     Accessibility,
-    ArrowLeft,
     CheckCircle2,
     ExternalLink,
     Globe,
@@ -61,63 +61,25 @@ const features = [
 </script>
 
 <template>
-    <Head title="Pernyataan Aksesibilitas - Kumpulan Wargi Sukapura" />
-
-    <div
-        class="min-h-screen bg-slate-100 text-zinc-900 antialiased transition-colors duration-300 dark:bg-[#111114] dark:text-zinc-100"
+    <PublicLayout
+        title="Pernyataan Aksesibilitas - Kumpulan Wargi Sukapura"
+        :has-hero="false"
     >
-        <!-- Top Glow Ambient -->
-        <div
-            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#FF5722]/10 via-transparent to-transparent blur-3xl"
-            aria-hidden="true"
-        />
-
-        <!-- Top Navigation Header -->
-        <header
-            class="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/80"
-        >
-            <div
-                class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6"
+        <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+            <!-- Breadcrumb Navigation -->
+            <nav
+                class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+                aria-label="Breadcrumb"
             >
-                <!-- Brand & Back Button -->
-                <div class="flex items-center gap-3">
-                    <Link
-                        href="/"
-                        class="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:border-[#FF5722] hover:text-[#FF5722] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
-                    >
-                        <ArrowLeft class="h-3.5 w-3.5" />
-                        <span>Kembali ke Beranda</span>
-                    </Link>
-
-                    <div class="flex items-center gap-2 pl-2">
-                        <span
-                            class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF5722] text-xs font-black text-white"
-                        >
-                            K
-                        </span>
-                        <span
-                            class="notranslate text-sm font-black tracking-tight"
-                            translate="no"
-                            >KWS</span
-                        >
-                    </div>
-                </div>
-
-                <!-- Action Button to Report Issue -->
-                <Link
-                    href="/laporkan-masalah"
-                    class="inline-flex items-center gap-1.5 rounded-full bg-[#FF5722] px-3.5 py-1.5 text-xs font-bold text-white shadow transition hover:bg-[#EA580C] sm:px-4"
-                >
-                    <span>Laporkan Kendala</span>
-                    <ExternalLink class="h-3 w-3" />
+                <Link href="/" class="transition hover:text-[#FF5722]">
+                    Beranda
                 </Link>
-            </div>
-        </header>
+                <span>/</span>
+                <span class="font-semibold text-zinc-800 dark:text-zinc-200">
+                    Pernyataan Aksesibilitas
+                </span>
+            </nav>
 
-        <!-- Main Content Container -->
-        <main
-            class="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12"
-        >
             <!-- Hero Header Box -->
             <div
                 class="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
@@ -451,6 +413,6 @@ const features = [
                     </div>
                 </section>
             </div>
-        </main>
-    </div>
+        </div>
+    </PublicLayout>
 </template>

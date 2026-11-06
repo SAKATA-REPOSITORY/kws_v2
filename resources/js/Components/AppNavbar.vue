@@ -2,33 +2,23 @@
 import LanguageSelector from '@/Components/LanguageSelector.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { useLocale } from '@/composables/useLocale';
-import { Link } from '@inertiajs/vue3';
+import { defaultMembers, type FamilyMember } from '@/data/familyData';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { Menu, Search, X } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-export interface FamilyMember {
-    id: number;
-    name: string;
-    alias?: string;
-    gender: 'male' | 'female';
-    generation: number;
-    birthDate?: string;
-    birthPlace?: string;
-    spouse?: string;
-    parents?: string;
-    childrenCount?: number;
-    notes?: string;
-    children?: FamilyMember[];
-}
+export type { FamilyMember };
 
 interface Props {
     canLogin?: boolean;
     members?: FamilyMember[];
+    hasHero?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     canLogin: true,
-    members: () => [],
+    members: () => defaultMembers,
+    hasHero: true,
 });
 
 const emit = defineEmits<{
@@ -36,6 +26,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useLocale();
+const page = usePage();
+const isFaqActive = computed(() => page.url.startsWith('/faq'));
 
 const searchQuery = ref('');
 const isSearchOpen = ref(false);
@@ -96,6 +88,10 @@ onUnmounted(() => {
  *   2. Setelah di-scroll ke bawah melewati Hero: PUTIH (isNavbarLight = true)
  */
 const isNavbarLight = computed(() => {
+    if (!props.hasHero) {
+        // Pada halaman non-hero (FAQ, Aksesibilitas, dsb), sesuaikan langsung dengan dark mode
+        return !isDarkMode.value;
+    }
     if (isDarkMode.value) {
         // Mode Gelap: Paling atas jadi GELAP (false), saat scroll ke bawah jadi PUTIH (true)
         return isPastHero.value;
@@ -134,6 +130,9 @@ function selectMember(member: FamilyMember) {
     emit('select-member', member);
     isSearchOpen.value = false;
     isMobileMenuOpen.value = false;
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+        router.visit(`/?member=${member.id}`);
+    }
 }
 
 defineExpose({
@@ -160,8 +159,8 @@ defineExpose({
                 aria-label="Navigasi Utama KWS (Kumpulan Wargi Sukapura)"
             >
                 <!-- Brand Logo on Far Left -->
-                <a
-                    href="#"
+                <Link
+                    href="/"
                     class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition-opacity duration-300 hover:opacity-95"
                 >
                     <span
@@ -175,7 +174,7 @@ defineExpose({
                     >
                         KWS
                     </span>
-                </a>
+                </Link>
 
                 <!-- CENTER: Live Family Search Bar -->
                 <div
@@ -319,7 +318,7 @@ defineExpose({
                     class="flex flex-shrink-0 items-center gap-2.5 text-xs font-semibold sm:gap-4 sm:text-sm md:gap-5"
                 >
                     <a
-                        href="#about-kws"
+                        href="/#about-kws"
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
                         :class="
                             isNavbarLight
@@ -330,7 +329,7 @@ defineExpose({
                         {{ t('nav_about') }}
                     </a>
                     <a
-                        href="#hubungi-kami"
+                        href="/#hubungi-kami"
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
                         :class="
                             isNavbarLight
@@ -340,20 +339,22 @@ defineExpose({
                     >
                         {{ t('nav_contact') }}
                     </a>
-                    <a
+                    <Link
                         href="/faq"
                         class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
                         translate="no"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-800 hover:text-black'
-                                : 'text-zinc-100 hover:text-white'
-                        "
+                        :class="[
+                            isFaqActive
+                                ? 'font-bold text-[#FF5722]'
+                                : isNavbarLight
+                                  ? 'text-zinc-800 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
+                        ]"
                     >
                         <span class="notranslate" translate="no">{{
                             t('nav_faq')
                         }}</span>
-                    </a>
+                    </Link>
 
                     <!-- Theme Toggle Switch Capsule -->
                     <ThemeToggle :is-navbar-light="isNavbarLight" />
@@ -409,7 +410,7 @@ defineExpose({
             >
                 <div class="flex flex-col gap-3 text-sm font-semibold">
                     <a
-                        href="#about-kws"
+                        href="/#about-kws"
                         class="rounded-xl px-3 py-2 transition"
                         :class="
                             isNavbarLight
@@ -421,7 +422,7 @@ defineExpose({
                         {{ t('nav_about') }}
                     </a>
                     <a
-                        href="#hubungi-kami"
+                        href="/#hubungi-kami"
                         class="rounded-xl px-3 py-2 transition"
                         :class="
                             isNavbarLight
@@ -432,21 +433,23 @@ defineExpose({
                     >
                         {{ t('nav_contact') }}
                     </a>
-                    <a
+                    <Link
                         href="/faq"
                         class="notranslate rounded-xl px-3 py-2 text-left transition"
                         translate="no"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
-                        "
+                        :class="[
+                            isFaqActive
+                                ? 'font-bold text-[#FF5722]'
+                                : isNavbarLight
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                        ]"
                         @click="isMobileMenuOpen = false"
                     >
                         <span class="notranslate" translate="no">{{
                             t('nav_faq')
                         }}</span>
-                    </a>
+                    </Link>
 
                     <!-- Mobile Language Selector Row -->
                     <div
