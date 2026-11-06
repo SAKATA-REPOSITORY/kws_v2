@@ -216,9 +216,9 @@ function resetZoom() {
         @select-member="openMemberDetail"
     />
 
-    <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->
+    <!-- Main Outer Wrapper: Dual Theme (Light Mode warm canvas #F8FAF7 / Dark Mode pure dark black zinc-950) -->
     <div
-        class="min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#F5B800] selection:text-[#1B4D20] dark:bg-[#0c170e] dark:text-zinc-100"
+        class="min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#F5B800] selection:text-[#1B4D20] dark:bg-zinc-950 dark:text-zinc-100"
         style="
             font-family:
                 ui-sans-serif,
@@ -232,9 +232,9 @@ function resetZoom() {
                 sans-serif;
         "
     >
-        <!-- Top Ambient Glow (Atmospheric Hijau Tua KWS) -->
+        <!-- Top Ambient Glow (Light mode subtle glow, hidden in dark mode for pure dark black) -->
         <div
-            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-[#1B4D20]/20 via-transparent to-transparent blur-3xl"
+            class="pointer-events-none fixed inset-x-0 top-0 h-96 bg-gradient-to-b from-zinc-200/40 via-transparent to-transparent blur-3xl dark:hidden"
         ></div>
 
         <!-- ============================================================== -->
@@ -769,7 +769,7 @@ function resetZoom() {
 
                     <!-- Guide Instructions Card -->
                     <div
-                        class="mt-5 rounded-2xl border border-[#1B4D20]/20 bg-[#EEF3EE]/80 p-4 dark:border-[#1B4D20]/40 dark:bg-[#112414]/40 sm:p-5"
+                        class="mt-5 rounded-2xl border border-[#1B4D20]/20 bg-[#EEF3EE]/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/70 sm:p-5"
                     >
                         <div
                             class="flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#52c25e] sm:text-sm"
@@ -1070,9 +1070,9 @@ function resetZoom() {
                         <div
                             class="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-2xl sm:p-7"
                         >
-                            <!-- Background Accent Glow -->
+                            <!-- Background Accent Glow (Hidden in dark mode for pure dark black) -->
                             <div
-                                class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#1B4D20]/15 blur-2xl"
+                                class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#1B4D20]/15 blur-2xl dark:hidden"
                             ></div>
 
                             <div>

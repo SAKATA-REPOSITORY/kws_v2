@@ -31,7 +31,7 @@ function handleTreeClick() {
         class="relative mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:max-w-[1680px] 2xl:px-10"
     >
         <footer
-            class="mt-8 overflow-hidden rounded-t-[2.5rem] border-t border-[#F5B800]/30 bg-[#1B4D20] text-zinc-100 shadow-2xl transition-colors duration-300 dark:border-[#F5B800]/20 dark:bg-[#0c260f] dark:text-zinc-200 sm:mt-12"
+            class="mt-8 overflow-hidden rounded-t-[2.5rem] border-t border-[#F5B800]/30 bg-[#1B4D20] text-zinc-100 shadow-2xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 sm:mt-12"
         >
             <div class="px-6 py-12 sm:px-10 sm:py-16">
                 <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
