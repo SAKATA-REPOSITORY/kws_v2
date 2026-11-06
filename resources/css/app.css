@@ -52,8 +52,7 @@ html.a11y-invert {
 
 html.a11y-invert img,
 html.a11y-invert video,
-html.a11y-invert canvas,
-html.a11y-invert [data-no-invert] {
+html.a11y-invert canvas {
     filter: invert(100%) hue-rotate(180deg) !important;
 }
 

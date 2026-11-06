@@ -222,487 +222,486 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div
-        ref="widgetRef"
-        data-a11y-widget="true"
-        data-no-invert="true"
-        class="select-none"
-    >
-        <!-- Floating Reading Guide Line (Teleported to root body) -->
-        <Teleport to="body">
+    <Teleport to="body">
+        <div ref="widgetRef" data-a11y-widget="true" class="select-none">
+            <!-- Floating Reading Guide Line -->
             <div
                 v-if="settings.readingGuide"
                 class="pointer-events-none fixed inset-x-0 z-[99999] h-10 -translate-y-1/2 border-y-2 border-[#4F46E5] bg-[#4F46E5]/20 backdrop-blur-[0.5px] transition-transform duration-75"
                 :style="{ top: `${mouseY}px` }"
                 aria-hidden="true"
             />
-        </Teleport>
 
-        <!-- Floating Accessibility Trigger Button (Bottom-Left) -->
-        <button
-            v-if="!isHidden"
-            type="button"
-            class="fixed bottom-6 left-6 z-50 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-gradient-to-tr from-[#FF5722] via-[#FF6B2B] to-[#F59E0B] text-white shadow-[0_8px_30px_rgba(255,87,34,0.45)] transition-all duration-300 hover:scale-110 hover:shadow-[0_12px_36px_rgba(255,87,34,0.7)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#FF5722]/40 active:scale-95 sm:h-14 sm:w-14"
-            :aria-expanded="isOpen"
-            :aria-label="t('a11y_title')"
-            :title="t('a11y_title')"
-            @click="isOpen = !isOpen"
-        >
-            <Accessibility
-                class="h-6 w-6 transition-transform duration-300 sm:h-7 sm:w-7"
-            />
-
-            <!-- Active Features Count Badge -->
-            <span
-                v-if="activeFeaturesCount > 0"
-                class="absolute -right-1 -top-1 flex h-5 w-5 animate-bounce items-center justify-center rounded-full bg-emerald-500 text-[10px] font-black text-white shadow ring-2 ring-white dark:ring-zinc-950"
-            >
-                {{ activeFeaturesCount }}
-            </span>
-        </button>
-
-        <!-- Unhide Small Restore Pill if Hidden -->
-        <button
-            v-else
-            type="button"
-            class="fixed bottom-3 left-3 z-50 flex items-center gap-1 rounded-full border border-zinc-300 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-zinc-700 shadow-md backdrop-blur-md transition hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-            @click="isHidden = false"
-        >
-            <Accessibility class="h-3 w-3 text-[#FF5722]" />
-            <span>Aksesibilitas</span>
-        </button>
-
-        <!-- Accessibility Modal Panel (Exact Match of Image 2 Reference) -->
-        <Transition
-            enter-active-class="transition duration-250 ease-out"
-            enter-from-class="transform translate-y-6 scale-95 opacity-0"
-            enter-to-class="transform translate-y-0 scale-100 opacity-100"
-            leave-active-class="transition duration-200 ease-in"
-            leave-from-class="transform translate-y-0 scale-100 opacity-100"
-            leave-to-class="transform translate-y-6 scale-95 opacity-0"
-        >
-            <div
-                v-if="isOpen"
-                class="fixed bottom-24 left-6 z-50 flex max-h-[calc(100vh-125px)] w-[350px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900 sm:w-[390px]"
-                role="dialog"
+            <!-- Floating Accessibility Trigger Button (Bottom-Left) -->
+            <button
+                v-if="!isHidden"
+                type="button"
+                class="fixed bottom-6 left-6 z-[9999] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-gradient-to-tr from-[#FF5722] via-[#FF6B2B] to-[#F59E0B] text-white shadow-[0_8px_30px_rgba(255,87,34,0.45)] transition-all duration-300 hover:scale-110 hover:shadow-[0_12px_36px_rgba(255,87,34,0.7)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#FF5722]/40 active:scale-95 sm:h-14 sm:w-14"
+                :aria-expanded="isOpen"
                 :aria-label="t('a11y_title')"
+                :title="t('a11y_title')"
+                @click="isOpen = !isOpen"
             >
-                <!-- 1. Header (Solid Indigo #4F46E5 matching Image 2) -->
-                <div
-                    class="flex items-center justify-between bg-[#4F46E5] px-4 py-3.5 text-white shadow-sm"
+                <Accessibility
+                    class="h-6 w-6 transition-transform duration-300 sm:h-7 sm:w-7"
+                />
+
+                <!-- Active Features Count Badge -->
+                <span
+                    v-if="activeFeaturesCount > 0"
+                    class="absolute -right-1 -top-1 flex h-5 w-5 animate-bounce items-center justify-center rounded-full bg-emerald-500 text-[10px] font-black text-white shadow ring-2 ring-white dark:ring-zinc-950"
                 >
-                    <h2 class="text-base font-bold tracking-tight">
-                        Accessibility Options
-                    </h2>
+                    {{ activeFeaturesCount }}
+                </span>
+            </button>
 
-                    <div class="flex items-center gap-2">
-                        <!-- Language Cycle Button -->
-                        <button
-                            type="button"
-                            class="notranslate inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 active:scale-95"
-                            translate="no"
-                            :title="'Ganti Bahasa: ' + currentLocaleData.name"
-                            @click="cycleLanguage"
-                        >
-                            <Globe class="h-3.5 w-3.5" />
-                            <span
-                                class="notranslate font-bold uppercase tracking-wider"
-                                translate="no"
-                                >{{
-                                    currentLocale === 'en'
-                                        ? 'EN'
-                                        : currentLocale === 'su'
-                                          ? 'SU'
-                                          : 'ID'
-                                }}</span
-                            >
-                        </button>
+            <!-- Unhide Small Restore Pill if Hidden -->
+            <button
+                v-else
+                type="button"
+                class="fixed bottom-3 left-3 z-[9999] flex items-center gap-1 rounded-full border border-zinc-300 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-zinc-700 shadow-md backdrop-blur-md transition hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                @click="isHidden = false"
+            >
+                <Accessibility class="h-3 w-3 text-[#FF5722]" />
+                <span>Aksesibilitas</span>
+            </button>
 
-                        <!-- Hide Floating Button -->
-                        <button
-                            type="button"
-                            class="rounded-lg p-1.5 text-white/85 transition hover:bg-white/20 hover:text-white"
-                            title="Sembunyikan Tombol Aksesibilitas"
-                            @click="
-                                isHidden = true;
-                                isOpen = false;
-                            "
-                        >
-                            <EyeOff class="h-4 w-4" />
-                        </button>
-
-                        <!-- Close Button -->
-                        <button
-                            type="button"
-                            class="rounded-lg p-1.5 text-white/85 transition hover:bg-white/20 hover:text-white"
-                            :aria-label="t('nav_close')"
-                            @click="isOpen = false"
-                        >
-                            <X class="h-4.5 w-4.5" />
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 2. Scrollable Body (3-Column Grid Layout matching Image 2) -->
-                <div class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-                    <!-- SECTION 1: CONTENT -->
-                    <div>
-                        <h3
-                            class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                        >
-                            Content
-                        </h3>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <!-- Bigger Text (Multi-step with 4 dashes) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.textSizeStep > 0
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm dark:border-[#6366F1] dark:bg-[#6366F1]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="cycleTextSize"
-                            >
-                                <ZoomIn class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Bigger Text</span
-                                >
-                                <!-- 4-Dash Level Indicator -->
-                                <div class="mt-2 flex w-12 gap-1">
-                                    <span
-                                        v-for="i in 4"
-                                        :key="i"
-                                        class="h-1 flex-1 rounded-full transition-colors"
-                                        :class="
-                                            i <= settings.textSizeStep
-                                                ? settings.textSizeStep > 0
-                                                    ? 'bg-white'
-                                                    : 'bg-[#4F46E5]'
-                                                : settings.textSizeStep > 0
-                                                  ? 'bg-white/30'
-                                                  : 'bg-zinc-200 dark:bg-zinc-700'
-                                        "
-                                    />
-                                </div>
-                            </button>
-
-                            <!-- Bigger Cursor -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.biggerCursor
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('biggerCursor')"
-                            >
-                                <MousePointer class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Bigger Cursor</span
-                                >
-                            </button>
-
-                            <!-- Tooltips -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.tooltips
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('tooltips')"
-                            >
-                                <Info class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Tooltips</span
-                                >
-                            </button>
-
-                            <!-- Hide Images -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.hideImages
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('hideImages')"
-                            >
-                                <ImageOff class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Hide Images</span
-                                >
-                            </button>
-
-                            <!-- Readable Font (Aa representation) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.readableFont
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('readableFont')"
-                            >
-                                <span
-                                    class="mb-1 font-serif text-2xl font-bold leading-none"
-                                    >Aa</span
-                                >
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Readable Font</span
-                                >
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- SECTION 2: COLORS -->
-                    <div>
-                        <h3
-                            class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                        >
-                            Colors
-                        </h3>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <!-- Invert Colors -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.invertColors
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('invertColors')"
-                            >
-                                <Contrast class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Invert Colors</span
-                                >
-                            </button>
-
-                            <!-- Brightness (3-Step Level Indicator) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.brightnessStep > 0
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="cycleBrightness"
-                            >
-                                <Sun class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Brightness</span
-                                >
-                                <div class="mt-2 flex w-10 gap-1">
-                                    <span
-                                        v-for="i in 3"
-                                        :key="i"
-                                        class="h-1 flex-1 rounded-full transition-colors"
-                                        :class="
-                                            i <= settings.brightnessStep
-                                                ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
-                                                : 'bg-zinc-200 dark:bg-zinc-700'
-                                        "
-                                    />
-                                </div>
-                            </button>
-
-                            <!-- Contrast (3-Step Level Indicator) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.contrastStep > 0
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="cycleContrast"
-                            >
-                                <Contrast class="mb-1.5 h-6 w-6 fill-current" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Contrast</span
-                                >
-                                <div class="mt-2 flex w-10 gap-1">
-                                    <span
-                                        v-for="i in 3"
-                                        :key="i"
-                                        class="h-1 flex-1 rounded-full transition-colors"
-                                        :class="
-                                            i <= settings.contrastStep
-                                                ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
-                                                : 'bg-zinc-200 dark:bg-zinc-700'
-                                        "
-                                    />
-                                </div>
-                            </button>
-
-                            <!-- Grayscale (Overlapping Circles Icon matching Image 2) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.grayscale
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('grayscale')"
-                            >
-                                <svg
-                                    class="mb-1.5 h-6 w-6"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                >
-                                    <circle cx="9" cy="12" r="5" />
-                                    <circle cx="15" cy="12" r="5" />
-                                </svg>
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Grayscale</span
-                                >
-                            </button>
-
-                            <!-- Saturation (3-Step Level Indicator) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.saturationStep > 0
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="cycleSaturation"
-                            >
-                                <Droplet class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Saturation</span
-                                >
-                                <div class="mt-2 flex w-10 gap-1">
-                                    <span
-                                        v-for="i in 3"
-                                        :key="i"
-                                        class="h-1 flex-1 rounded-full transition-colors"
-                                        :class="
-                                            i <= settings.saturationStep
-                                                ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
-                                                : 'bg-zinc-200 dark:bg-zinc-700'
-                                        "
-                                    />
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- SECTION 3: NAVIGATION -->
-                    <div>
-                        <h3
-                            class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                        >
-                            Navigation
-                        </h3>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <!-- Reading Guide (Horizontal Pill/Line Icon) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.readingGuide
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('readingGuide')"
-                            >
-                                <svg
-                                    class="mb-1.5 h-6 w-6"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.5"
-                                    stroke-linecap="round"
-                                >
-                                    <line x1="4" y1="12" x2="20" y2="12" />
-                                </svg>
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Reading Guide</span
-                                >
-                            </button>
-
-                            <!-- Highlight Links (Chain Link) -->
-                            <button
-                                type="button"
-                                class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
-                                :class="[
-                                    settings.highlightLinks
-                                        ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
-                                ]"
-                                @click="toggleBoolean('highlightLinks')"
-                            >
-                                <Link2 class="mb-1.5 h-6 w-6" />
-                                <span
-                                    class="text-[11px] font-semibold leading-tight"
-                                    >Highlight Links</span
-                                >
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Reset Settings Full-Width Button -->
-                    <button
-                        type="button"
-                        class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 py-3 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-950/80"
-                        @click="resetSettings"
-                    >
-                        <RotateCcw class="h-4 w-4" />
-                        <span>Reset Settings</span>
-                    </button>
-                </div>
-
-                <!-- 3. Bottom Footer (Matching Image 2 Reference) -->
+            <!-- Accessibility Modal Panel (Exact Match of Image 2 Reference) -->
+            <Transition
+                enter-active-class="transition duration-250 ease-out"
+                enter-from-class="transform translate-y-6 scale-95 opacity-0"
+                enter-to-class="transform translate-y-0 scale-100 opacity-100"
+                leave-active-class="transition duration-200 ease-in"
+                leave-from-class="transform translate-y-0 scale-100 opacity-100"
+                leave-to-class="transform translate-y-6 scale-95 opacity-0"
+            >
                 <div
-                    class="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-950/70 dark:text-zinc-400"
+                    v-if="isOpen"
+                    class="fixed bottom-24 left-6 z-[9999] flex max-h-[calc(100vh-125px)] w-[350px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900 sm:w-[390px]"
+                    role="dialog"
+                    :aria-label="t('a11y_title')"
                 >
-                    <div class="flex flex-col text-[10px] leading-tight">
-                        <span class="cursor-pointer hover:underline"
-                            >Accessibility Statement</span
-                        >
-                        <span class="cursor-pointer hover:underline"
-                            >Report an Issue</span
-                        >
-                    </div>
-
+                    <!-- 1. Header (Solid Indigo #4F46E5 matching Image 2) -->
                     <div
-                        class="flex items-center gap-1.5 font-bold text-[#4F46E5] dark:text-indigo-400"
+                        class="flex items-center justify-between bg-[#4F46E5] px-4 py-3.5 text-white shadow-sm"
                     >
-                        <div
-                            class="flex h-5 w-5 items-center justify-center rounded-full bg-[#4F46E5] text-white"
-                        >
-                            <Accessibility class="h-3.5 w-3.5" />
+                        <h2 class="text-base font-bold tracking-tight">
+                            Accessibility Options
+                        </h2>
+
+                        <div class="flex items-center gap-2">
+                            <!-- Language Cycle Button -->
+                            <button
+                                type="button"
+                                class="notranslate inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 active:scale-95"
+                                translate="no"
+                                :title="
+                                    'Ganti Bahasa: ' + currentLocaleData.name
+                                "
+                                @click="cycleLanguage"
+                            >
+                                <Globe class="h-3.5 w-3.5" />
+                                <span
+                                    class="notranslate font-bold uppercase tracking-wider"
+                                    translate="no"
+                                    >{{
+                                        currentLocale === 'en'
+                                            ? 'EN'
+                                            : currentLocale === 'su'
+                                              ? 'SU'
+                                              : 'ID'
+                                    }}</span
+                                >
+                            </button>
+
+                            <!-- Hide Floating Button -->
+                            <button
+                                type="button"
+                                class="rounded-lg p-1.5 text-white/85 transition hover:bg-white/20 hover:text-white"
+                                title="Sembunyikan Tombol Aksesibilitas"
+                                @click="
+                                    isHidden = true;
+                                    isOpen = false;
+                                "
+                            >
+                                <EyeOff class="h-4 w-4" />
+                            </button>
+
+                            <!-- Close Button -->
+                            <button
+                                type="button"
+                                class="rounded-lg p-1.5 text-white/85 transition hover:bg-white/20 hover:text-white"
+                                :aria-label="t('nav_close')"
+                                @click="isOpen = false"
+                            >
+                                <X class="h-4.5 w-4.5" />
+                            </button>
                         </div>
-                        <span class="text-xs font-black tracking-tight"
-                            >Accessibly</span
+                    </div>
+
+                    <!-- 2. Scrollable Body (3-Column Grid Layout matching Image 2) -->
+                    <div class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+                        <!-- SECTION 1: CONTENT -->
+                        <div>
+                            <h3
+                                class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >
+                                Content
+                            </h3>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <!-- Bigger Text (Multi-step with 4 dashes) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.textSizeStep > 0
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm dark:border-[#6366F1] dark:bg-[#6366F1]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="cycleTextSize"
+                                >
+                                    <ZoomIn class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Bigger Text</span
+                                    >
+                                    <!-- 4-Dash Level Indicator -->
+                                    <div class="mt-2 flex w-12 gap-1">
+                                        <span
+                                            v-for="i in 4"
+                                            :key="i"
+                                            class="h-1 flex-1 rounded-full transition-colors"
+                                            :class="
+                                                i <= settings.textSizeStep
+                                                    ? settings.textSizeStep > 0
+                                                        ? 'bg-white'
+                                                        : 'bg-[#4F46E5]'
+                                                    : settings.textSizeStep > 0
+                                                      ? 'bg-white/30'
+                                                      : 'bg-zinc-200 dark:bg-zinc-700'
+                                            "
+                                        />
+                                    </div>
+                                </button>
+
+                                <!-- Bigger Cursor -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.biggerCursor
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('biggerCursor')"
+                                >
+                                    <MousePointer class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Bigger Cursor</span
+                                    >
+                                </button>
+
+                                <!-- Tooltips -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.tooltips
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('tooltips')"
+                                >
+                                    <Info class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Tooltips</span
+                                    >
+                                </button>
+
+                                <!-- Hide Images -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.hideImages
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('hideImages')"
+                                >
+                                    <ImageOff class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Hide Images</span
+                                    >
+                                </button>
+
+                                <!-- Readable Font (Aa representation) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.readableFont
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('readableFont')"
+                                >
+                                    <span
+                                        class="mb-1 font-serif text-2xl font-bold leading-none"
+                                        >Aa</span
+                                    >
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Readable Font</span
+                                    >
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: COLORS -->
+                        <div>
+                            <h3
+                                class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >
+                                Colors
+                            </h3>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <!-- Invert Colors -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.invertColors
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('invertColors')"
+                                >
+                                    <Contrast class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Invert Colors</span
+                                    >
+                                </button>
+
+                                <!-- Brightness (3-Step Level Indicator) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.brightnessStep > 0
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="cycleBrightness"
+                                >
+                                    <Sun class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Brightness</span
+                                    >
+                                    <div class="mt-2 flex w-10 gap-1">
+                                        <span
+                                            v-for="i in 3"
+                                            :key="i"
+                                            class="h-1 flex-1 rounded-full transition-colors"
+                                            :class="
+                                                i <= settings.brightnessStep
+                                                    ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
+                                                    : 'bg-zinc-200 dark:bg-zinc-700'
+                                            "
+                                        />
+                                    </div>
+                                </button>
+
+                                <!-- Contrast (3-Step Level Indicator) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.contrastStep > 0
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="cycleContrast"
+                                >
+                                    <Contrast
+                                        class="mb-1.5 h-6 w-6 fill-current"
+                                    />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Contrast</span
+                                    >
+                                    <div class="mt-2 flex w-10 gap-1">
+                                        <span
+                                            v-for="i in 3"
+                                            :key="i"
+                                            class="h-1 flex-1 rounded-full transition-colors"
+                                            :class="
+                                                i <= settings.contrastStep
+                                                    ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
+                                                    : 'bg-zinc-200 dark:bg-zinc-700'
+                                            "
+                                        />
+                                    </div>
+                                </button>
+
+                                <!-- Grayscale (Overlapping Circles Icon matching Image 2) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.grayscale
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('grayscale')"
+                                >
+                                    <svg
+                                        class="mb-1.5 h-6 w-6"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <circle cx="9" cy="12" r="5" />
+                                        <circle cx="15" cy="12" r="5" />
+                                    </svg>
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Grayscale</span
+                                    >
+                                </button>
+
+                                <!-- Saturation (3-Step Level Indicator) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.saturationStep > 0
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="cycleSaturation"
+                                >
+                                    <Droplet class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Saturation</span
+                                    >
+                                    <div class="mt-2 flex w-10 gap-1">
+                                        <span
+                                            v-for="i in 3"
+                                            :key="i"
+                                            class="h-1 flex-1 rounded-full transition-colors"
+                                            :class="
+                                                i <= settings.saturationStep
+                                                    ? 'bg-[#4F46E5] dark:bg-[#818CF8]'
+                                                    : 'bg-zinc-200 dark:bg-zinc-700'
+                                            "
+                                        />
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 3: NAVIGATION -->
+                        <div>
+                            <h3
+                                class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            >
+                                Navigation
+                            </h3>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <!-- Reading Guide (Horizontal Pill/Line Icon) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.readingGuide
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('readingGuide')"
+                                >
+                                    <svg
+                                        class="mb-1.5 h-6 w-6"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                    >
+                                        <line x1="4" y1="12" x2="20" y2="12" />
+                                    </svg>
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Reading Guide</span
+                                    >
+                                </button>
+
+                                <!-- Highlight Links (Chain Link) -->
+                                <button
+                                    type="button"
+                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    :class="[
+                                        settings.highlightLinks
+                                            ? 'border-2 border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15 dark:text-[#818CF8]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                    ]"
+                                    @click="toggleBoolean('highlightLinks')"
+                                >
+                                    <Link2 class="mb-1.5 h-6 w-6" />
+                                    <span
+                                        class="text-[11px] font-semibold leading-tight"
+                                        >Highlight Links</span
+                                    >
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Reset Settings Full-Width Button -->
+                        <button
+                            type="button"
+                            class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 py-3 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-950/80"
+                            @click="resetSettings"
                         >
+                            <RotateCcw class="h-4 w-4" />
+                            <span>Reset Settings</span>
+                        </button>
+                    </div>
+
+                    <!-- 3. Bottom Footer (Matching Image 2 Reference) -->
+                    <div
+                        class="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-950/70 dark:text-zinc-400"
+                    >
+                        <div class="flex flex-col text-[10px] leading-tight">
+                            <span class="cursor-pointer hover:underline"
+                                >Accessibility Statement</span
+                            >
+                            <span class="cursor-pointer hover:underline"
+                                >Report an Issue</span
+                            >
+                        </div>
+
+                        <div
+                            class="flex items-center gap-1.5 font-bold text-[#4F46E5] dark:text-indigo-400"
+                        >
+                            <div
+                                class="flex h-5 w-5 items-center justify-center rounded-full bg-[#4F46E5] text-white"
+                            >
+                                <Accessibility class="h-3.5 w-3.5" />
+                            </div>
+                            <span class="text-xs font-black tracking-tight"
+                                >Accessibly</span
+                            >
+                        </div>
                     </div>
                 </div>
-            </div>
-        </Transition>
-    </div>
+            </Transition>
+        </div>
+    </Teleport>
 </template>
