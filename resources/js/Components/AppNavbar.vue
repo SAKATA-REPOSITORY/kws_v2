@@ -163,11 +163,11 @@ defineExpose({
         >
             <!-- Capsule Glassmorphism Navbar (Smooth Adaptive Light / Dark Glass) -->
             <nav
-                class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 shadow-2xl backdrop-blur-2xl transition-all duration-500 ease-in-out sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
+                class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 shadow-2xl backdrop-blur-md backdrop-saturate-150 transition-all duration-500 ease-in-out sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
                 :class="[
                     isNavbarLight
-                        ? 'border border-zinc-200/90 bg-white/90 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.08),inset_0_1px_1px_0_rgba(255,255,255,1)]'
-                        : 'border border-white/15 bg-zinc-950/75 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.15)]',
+                        ? 'border border-white/70 bg-white/65 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.9)]'
+                        : 'border border-white/20 bg-zinc-950/50 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.2)]',
                 ]"
                 aria-label="Navigasi Utama KWS (Kumpulan Wargi Sukapura)"
             >
@@ -207,11 +207,11 @@ defineExpose({
                             v-model="searchQuery"
                             type="text"
                             :placeholder="t('nav_search_placeholder')"
-                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-md transition-colors duration-150 ease-out focus:border-[#FF5722] focus:outline-none focus:ring-[#FF5722] sm:py-2 sm:text-sm"
+                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#FF5722] focus:outline-none focus:ring-[#FF5722] sm:py-2 sm:text-sm"
                             :class="[
                                 isNavbarLight
-                                    ? 'border border-zinc-200/90 bg-zinc-100/80 text-zinc-900 placeholder-zinc-500 focus:bg-white'
-                                    : 'border border-white/20 bg-white/10 text-white placeholder-zinc-400 focus:bg-zinc-900',
+                                    ? 'border border-zinc-300/70 bg-white/50 text-zinc-900 placeholder-zinc-500 focus:bg-white/90'
+                                    : 'border border-white/20 bg-white/10 text-white placeholder-zinc-300 focus:bg-zinc-900/80',
                             ]"
                             @focus="isSearchOpen = true"
                             @blur="onSearchBlur"
@@ -335,8 +335,8 @@ defineExpose({
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
                         :class="
                             isNavbarLight
-                                ? 'text-zinc-700 hover:text-black'
-                                : 'text-zinc-300 hover:text-white'
+                                ? 'text-zinc-800 hover:text-black'
+                                : 'text-zinc-100 hover:text-white'
                         "
                     >
                         {{ t('nav_about') }}
@@ -346,8 +346,8 @@ defineExpose({
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
                         :class="
                             isNavbarLight
-                                ? 'text-zinc-700 hover:text-black'
-                                : 'text-zinc-300 hover:text-white'
+                                ? 'text-zinc-800 hover:text-black'
+                                : 'text-zinc-100 hover:text-white'
                         "
                     >
                         {{ t('nav_contact') }}
@@ -357,8 +357,8 @@ defineExpose({
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
                         :class="
                             isNavbarLight
-                                ? 'text-zinc-700 hover:text-black'
-                                : 'text-zinc-300 hover:text-white'
+                                ? 'text-zinc-800 hover:text-black'
+                                : 'text-zinc-100 hover:text-white'
                         "
                         @click="handleScrollToTree"
                     >
@@ -370,8 +370,8 @@ defineExpose({
                         translate="no"
                         :class="
                             isNavbarLight
-                                ? 'text-zinc-700 hover:text-black'
-                                : 'text-zinc-300 hover:text-white'
+                                ? 'text-zinc-800 hover:text-black'
+                                : 'text-zinc-100 hover:text-white'
                         "
                         @click="handleScrollToFaq"
                     >
@@ -408,8 +408,8 @@ defineExpose({
                         class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-300 sm:hidden"
                         :class="[
                             isNavbarLight
-                                ? 'border border-zinc-200/90 bg-zinc-100/80 text-zinc-800 hover:bg-zinc-200/80'
-                                : 'border border-white/20 bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800',
+                                ? 'border border-zinc-300/70 bg-zinc-200/50 text-zinc-800 hover:bg-zinc-200/80'
+                                : 'border border-white/20 bg-white/10 text-zinc-100 hover:bg-white/20',
                         ]"
                         :aria-label="
                             isMobileMenuOpen ? 'Tutup Menu' : 'Buka Menu'
