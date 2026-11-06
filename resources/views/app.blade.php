@@ -17,6 +17,12 @@
                     } else {
                         document.documentElement.classList.remove('dark');
                     }
+
+                    // Pre-sync locale cookie for dynamic whole-page translation
+                    const savedLocale = localStorage.getItem('kws-locale');
+                    if (savedLocale && savedLocale !== 'id') {
+                        document.cookie = 'googtrans=/id/' + savedLocale + '; path=/;';
+                    }
                 } catch (e) {}
             })();
         </script>
@@ -32,5 +38,20 @@
     </head>
     <body class="font-sans antialiased">
         @inertia
+
+        <!-- Headless Google Translate Dynamic Engine Container -->
+        <div id="google_translate_element" style="display:none"></div>
+        <script type="text/javascript">
+            function googleTranslateElementInit() {
+                if (window.google && window.google.translate) {
+                    new window.google.translate.TranslateElement({
+                        pageLanguage: 'id',
+                        includedLanguages: 'id,en,su',
+                        autoDisplay: false
+                    }, 'google_translate_element');
+                }
+            }
+        </script>
+        <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
     </body>
 </html>

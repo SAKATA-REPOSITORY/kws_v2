@@ -100,3 +100,41 @@ html.a11y-reduce-motion *::after {
     transition-duration: 0.001s !important;
     scroll-behavior: auto !important;
 }
+
+/* ============================================================== */
+/* DYNAMIC TRANSLATE ENGINE - HEADLESS & SEAMLESS INTEGRATION    */
+/* ============================================================== */
+
+/* Hide Google Translate top banner, toolbar, and iframes */
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-te-spinner-pos,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-l4eHX-hSRGPd {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* Prevent Google Translate from adding margin/top padding to body */
+body {
+    top: 0px !important;
+    position: static !important;
+}
+
+#google_translate_element {
+    display: none !important;
+}
+
+/* Hide standard gadget skiptranslate wrapper */
+.skiptranslate:not(.goog-te-gadget) {
+    display: none !important;
+}
+
+/* Ensure translated text nodes don't get ugly background highlights */
+font {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}

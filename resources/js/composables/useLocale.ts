@@ -51,6 +51,40 @@ if (typeof window !== 'undefined') {
     document.documentElement.lang = initLocale;
 }
 
+/**
+ * Terapkan terjemahan dinamis ke seluruh DOM halaman (Headless Engine)
+ */
+export function applyDynamicTranslation(code: LocaleCode) {
+    if (typeof window === 'undefined') {
+        return;
+    }
+
+    const hostname = window.location.hostname;
+
+    if (code === 'id') {
+        // Hapus cookie Google Translate untuk kembali ke teks asli Indonesia
+        document.cookie =
+            'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${hostname}; path=/;`;
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${hostname}; path=/;`;
+    } else {
+        // Terapkan terjemahan dinamis seluruh halaman
+        document.cookie = `googtrans=/id/${code}; path=/;`;
+        document.cookie = `googtrans=/id/${code}; domain=${hostname}; path=/;`;
+        document.cookie = `googtrans=/id/${code}; domain=.${hostname}; path=/;`;
+    }
+
+    // Trigger elemen Google Translate jika sudah terpasang
+    const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
+    if (combo) {
+        combo.value = code;
+        combo.dispatchEvent(new Event('change'));
+    } else {
+        // Jika belum terpasang atau saat pertama kali beralih, refresh halaman
+        window.location.reload();
+    }
+}
+
 export function useLocale() {
     async function setLocale(code: LocaleCode) {
         currentLocale.value = code;
@@ -59,6 +93,7 @@ export function useLocale() {
             document.documentElement.lang = code;
         }
         await loadLanguageAsync(code);
+        applyDynamicTranslation(code);
     }
 
     const currentLocaleData = computed(() => {
