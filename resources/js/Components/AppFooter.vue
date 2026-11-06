@@ -39,7 +39,7 @@ function handleTreeClick() {
                     <div class="lg:col-span-5">
                         <Link href="/" class="flex items-center gap-2.5">
                             <img
-                                src="/images/logo-kws.png?v=2"
+                                src="/images/logo-kws.png?v=3"
                                 alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
                                 class="h-9 w-9 object-contain drop-shadow sm:h-10 sm:w-10"
                             />

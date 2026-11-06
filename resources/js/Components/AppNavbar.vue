@@ -164,7 +164,7 @@ defineExpose({
                     class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition-opacity duration-300 hover:opacity-95"
                 >
                     <img
-                        src="/images/logo-kws.png?v=2"
+                        src="/images/logo-kws.png?v=3"
                         alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
                         class="h-8 w-8 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105 sm:h-9 sm:w-9"
                     />

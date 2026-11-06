@@ -19,7 +19,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    iconSrc: '/images/logo-kws.png?v=2',
+    iconSrc: '/images/logo-kws.png?v=3',
     brandText: 'KWS',
     minDuration: 2400,
 });
@@ -115,15 +115,16 @@ onUnmounted(() => {
             <!-- Custom Image Icon if provided by user -->
             <div
                 v-if="iconSrc"
-                class="relative mb-6 flex h-28 w-28 items-center justify-center transition-transform duration-500 hover:scale-105"
+                class="relative mb-5 flex h-48 w-48 items-center justify-center transition-transform duration-500 hover:scale-105 sm:h-56 sm:w-56 md:h-64 md:w-64"
             >
                 <div
-                    class="absolute inset-0 animate-pulse rounded-full bg-[#1B4D20]/40 blur-2xl"
+                    class="absolute -inset-4 animate-pulse rounded-full bg-gradient-to-tr from-[#1B4D20]/50 via-[#F5B800]/30 to-[#1B4D20]/40 opacity-80 blur-3xl"
+                    style="animation-duration: 3s"
                 ></div>
                 <img
                     :src="iconSrc"
-                    alt="KWS Logo"
-                    class="relative h-full w-full object-contain drop-shadow-[0_10px_25px_rgba(27,77,32,0.5)]"
+                    alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
+                    class="relative h-full w-full object-contain drop-shadow-[0_12px_32px_rgba(27,77,32,0.6)]"
                 />
             </div>
 
@@ -236,12 +237,12 @@ onUnmounted(() => {
 
                 <!-- Animated Container with Staggered Entrance per Letter -->
                 <div
-                    class="kws-container relative flex items-center justify-center space-x-1.5 sm:space-x-3"
+                    class="kws-container relative flex items-center justify-center space-x-1.5 sm:space-x-2.5"
                 >
                     <!-- Letter K Wrapper (Enters 1st at 0.12s) -->
                     <div class="letter-entry letter-k">
                         <span
-                            class="kws-char text-6xl font-black uppercase tracking-[0.22em] sm:text-7xl md:text-8xl"
+                            class="kws-char text-2xl font-black uppercase tracking-[0.24em] sm:text-3xl sm:tracking-[0.28em] md:text-4xl"
                         >
                             K
                         </span>
@@ -250,7 +251,7 @@ onUnmounted(() => {
                     <!-- Letter W Wrapper (Enters 2nd at 0.32s) -->
                     <div class="letter-entry letter-w">
                         <span
-                            class="kws-char text-6xl font-black uppercase tracking-[0.22em] sm:text-7xl md:text-8xl"
+                            class="kws-char text-2xl font-black uppercase tracking-[0.24em] sm:text-3xl sm:tracking-[0.28em] md:text-4xl"
                         >
                             W
                         </span>
@@ -259,7 +260,7 @@ onUnmounted(() => {
                     <!-- Letter S Wrapper (Enters 3rd at 0.52s) -->
                     <div class="letter-entry letter-s">
                         <span
-                            class="kws-char text-6xl font-black uppercase tracking-[0.22em] sm:text-7xl md:text-8xl"
+                            class="kws-char text-2xl font-black uppercase tracking-[0.24em] sm:text-3xl sm:tracking-[0.28em] md:text-4xl"
                         >
                             S
                         </span>
@@ -479,7 +480,7 @@ onUnmounted(() => {
 .kws-char {
     display: inline-block;
     font-weight: 900;
-    -webkit-text-stroke: 2px #f5b800;
+    -webkit-text-stroke: 1px #f5b800;
     paint-order: stroke fill;
     color: #ffffff;
     background: linear-gradient(
@@ -494,8 +495,8 @@ onUnmounted(() => {
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 24px rgba(27, 77, 32, 0.7))
-        drop-shadow(0 0 16px rgba(245, 184, 0, 0.45));
+    filter: drop-shadow(0 2px 14px rgba(27, 77, 32, 0.7))
+        drop-shadow(0 0 10px rgba(245, 184, 0, 0.45));
     animation: charShimmer 3.8s ease-in-out infinite 0.9s;
 }
 
