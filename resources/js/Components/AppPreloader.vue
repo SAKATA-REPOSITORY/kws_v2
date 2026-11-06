@@ -19,7 +19,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    iconSrc: '/images/logo-kws.png',
+    iconSrc: '/images/logo-kws.png?v=2',
     brandText: 'KWS',
     minDuration: 2400,
 });
@@ -236,12 +236,12 @@ onUnmounted(() => {
 
                 <!-- Animated Container with Staggered Entrance per Letter -->
                 <div
-                    class="kws-container relative flex items-center justify-center space-x-1 sm:space-x-2"
+                    class="kws-container relative flex items-center justify-center space-x-1.5 sm:space-x-3"
                 >
                     <!-- Letter K Wrapper (Enters 1st at 0.12s) -->
                     <div class="letter-entry letter-k">
                         <span
-                            class="kws-char text-5xl font-black uppercase tracking-[0.2em] sm:text-6xl md:text-7xl"
+                            class="kws-char text-6xl font-black uppercase tracking-[0.22em] sm:text-7xl md:text-8xl"
                         >
                             K
                         </span>
@@ -250,7 +250,7 @@ onUnmounted(() => {
                     <!-- Letter W Wrapper (Enters 2nd at 0.32s) -->
                     <div class="letter-entry letter-w">
                         <span
-                            class="kws-char text-5xl font-black uppercase tracking-[0.2em] sm:text-6xl md:text-7xl"
+                            class="kws-char text-6xl font-black uppercase tracking-[0.22em] sm:text-7xl md:text-8xl"
                         >
                             W
                         </span>
@@ -259,7 +259,7 @@ onUnmounted(() => {
                     <!-- Letter S Wrapper (Enters 3rd at 0.52s) -->
                     <div class="letter-entry letter-s">
                         <span
-                            class="kws-char text-5xl font-black uppercase tracking-[0.2em] sm:text-6xl md:text-7xl"
+                            class="kws-char text-6xl font-black uppercase tracking-[0.22em] sm:text-7xl md:text-8xl"
                         >
                             S
                         </span>
@@ -475,23 +475,27 @@ onUnmounted(() => {
     }
 }
 
-/* KWS Character Styling & Continuous Shimmer */
+/* KWS Character Styling & Continuous Shimmer (Bold & Solid) */
 .kws-char {
     display: inline-block;
+    font-weight: 900;
+    -webkit-text-stroke: 2px #f5b800;
+    paint-order: stroke fill;
     color: #ffffff;
     background: linear-gradient(
         105deg,
         #ffffff 0%,
-        #fff6d6 20%,
+        #fff9e6 20%,
         #f5b800 45%,
-        #fff6d6 70%,
+        #fff9e6 70%,
         #ffffff 100%
     );
     background-size: 250% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 18px rgba(27, 77, 32, 0.45));
+    filter: drop-shadow(0 4px 24px rgba(27, 77, 32, 0.7))
+        drop-shadow(0 0 16px rgba(245, 184, 0, 0.45));
     animation: charShimmer 3.8s ease-in-out infinite 0.9s;
 }
 
