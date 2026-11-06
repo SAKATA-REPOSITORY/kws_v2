@@ -1340,11 +1340,9 @@ function resetZoom() {
                     <div
                         class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row"
                     >
-                        <p>
-                            © {{ currentYear }}
-                            <span class="notranslate" translate="no"
-                                >Kumpulan Wargi Sukapura (KWS)</span
-                            >. Seluruh hak cipta dilindungi.
+                        <p class="notranslate" translate="no">
+                            © {{ currentYear }} Kumpulan Wargi Sukapura (KWS).
+                            Seluruh hak cipta dilindungi.
                         </p>
                         <div class="flex items-center gap-4">
                             <a
