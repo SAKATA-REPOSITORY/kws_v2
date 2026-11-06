@@ -554,22 +554,6 @@ function resetZoom() {
                                 >
                                     {{ t('stat_gen_desc') }}
                                 </p>
-
-                                <div
-                                    class="mt-3 flex items-center justify-between border-t border-white/10 pt-2 text-[11px]"
-                                >
-                                    <span class="text-zinc-400">{{
-                                        t('stat_status_trah')
-                                    }}</span>
-                                    <span
-                                        class="inline-flex items-center font-bold text-white"
-                                    >
-                                        <span
-                                            class="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34D399]"
-                                        ></span>
-                                        {{ t('stat_verified') }}
-                                    </span>
-                                </div>
                             </div>
                         </div>
                     </div>

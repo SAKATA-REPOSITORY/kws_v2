@@ -20,8 +20,6 @@
     "stat_gen_title": "4+ Turunan",
     "stat_gen_sub": "Kacatet & Dipaluruh",
     "stat_gen_desc": "Ti mimiti karuhun perintis Sukapura dugi ka wargi anom danget ieu, nganteng dina hiji runtuyan silsilah anu sauyunan.",
-    "stat_status_trah": "Status Trah:",
-    "stat_verified": "A (Sah / Dipaluruh)",
     "stats_members": "Wargi Kulawarga",
     "stats_verified_records": "Data Dipaluruh",
     "stats_generations": "Tingkat Turunan",
@@ -44,3 +42,4 @@
     "a11y_stop_reading": "Eureunkeun Sora",
     "a11y_active": "Hurung"
 }
+

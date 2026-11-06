@@ -20,8 +20,6 @@
     "stat_gen_title": "4+ Generasi",
     "stat_gen_sub": "Terdata & Terverifikasi",
     "stat_gen_desc": "Dari perintis awal Sukapura hingga generasi muda masa kini, terhubung dalam satu rantai silsilah yang utuh.",
-    "stat_status_trah": "Status Trah:",
-    "stat_verified": "A (Terverifikasi)",
     "stats_members": "Anggota Keluarga",
     "stats_verified_records": "Data Terverifikasi",
     "stats_generations": "Tingkat Generasi",
@@ -44,3 +42,4 @@
     "a11y_stop_reading": "Hentikan Suara",
     "a11y_active": "Aktif"
 }
+

@@ -20,8 +20,6 @@
     "stat_gen_title": "4+ Generations",
     "stat_gen_sub": "Documented & Verified",
     "stat_gen_desc": "From the earliest pioneers of Sukapura to today's generation, preserved in an unbroken family line.",
-    "stat_status_trah": "Lineage Status:",
-    "stat_verified": "A (Verified)",
     "stats_members": "Family Members",
     "stats_verified_records": "Verified Records",
     "stats_generations": "Generations",
@@ -44,3 +42,4 @@
     "a11y_stop_reading": "Stop Reading",
     "a11y_active": "Active"
 }
+
