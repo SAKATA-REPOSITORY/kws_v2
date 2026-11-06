@@ -74,7 +74,7 @@ function focusNavbarSearch() {
 }
 
 const activeTab = ref<'preview' | 'empty'>('preview');
-const openFaqIndex = ref<number | null>(0);
+const openFaqIndex = ref<number | null>(null);
 const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
 
@@ -1117,29 +1117,47 @@ function resetZoom() {
                             <div
                                 v-for="(faq, index) in faqs"
                                 :key="index"
-                                class="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700"
+                                class="overflow-hidden rounded-2xl border shadow-sm transition-all duration-300"
+                                :class="[
+                                    openFaqIndex === index
+                                        ? 'border-[#FF5722]/40 bg-white shadow-md dark:border-[#FF5722]/40 dark:bg-zinc-900'
+                                        : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
+                                ]"
                             >
                                 <button
                                     type="button"
-                                    class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-bold text-zinc-900 transition hover:bg-zinc-50 dark:text-white dark:hover:bg-zinc-800/50"
+                                    class="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-bold text-zinc-900 transition hover:bg-zinc-50 dark:text-white dark:hover:bg-zinc-800/50"
+                                    :aria-expanded="openFaqIndex === index"
                                     @click="toggleFaq(index)"
                                 >
                                     <span class="text-xs sm:text-sm">{{
                                         faq.q
                                     }}</span>
                                     <ChevronDown
-                                        class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-200"
+                                        class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-300 ease-in-out"
                                         :class="{
                                             'rotate-180 text-[#FF5722]':
                                                 openFaqIndex === index,
                                         }"
                                     />
                                 </button>
+
+                                <!-- Smooth Accordion Animated Collapse / Expand -->
                                 <div
-                                    v-if="openFaqIndex === index"
-                                    class="border-t border-zinc-100 bg-zinc-50/80 px-5 py-3.5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-300 sm:text-sm"
+                                    class="grid transition-all duration-300 ease-in-out"
+                                    :class="
+                                        openFaqIndex === index
+                                            ? 'grid-rows-[1fr] opacity-100'
+                                            : 'grid-rows-[0fr] opacity-0'
+                                    "
                                 >
-                                    {{ faq.a }}
+                                    <div class="overflow-hidden">
+                                        <div
+                                            class="border-t border-zinc-100 bg-zinc-50/80 px-5 py-3.5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-300 sm:text-sm"
+                                        >
+                                            {{ faq.a }}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
