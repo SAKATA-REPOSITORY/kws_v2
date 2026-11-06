@@ -324,8 +324,6 @@ function resetZoom() {
         :can-login="canLogin"
         :members="allMembers"
         @select-member="openMemberDetail"
-        @scroll-to-tree="scrollToTree"
-        @scroll-to-faq="scrollToFaq"
     />
 
     <!-- Main Outer Wrapper: Dual Theme (Light Mode slate-100 / Dark Mode deep charcoal #111114) -->

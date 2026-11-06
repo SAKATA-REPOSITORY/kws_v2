@@ -33,7 +33,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
     (e: 'select-member', member: FamilyMember): void;
-    (e: 'scroll-to-tree'): void;
 }>();
 
 const { t } = useLocale();
@@ -134,11 +133,6 @@ function onSearchBlur() {
 function selectMember(member: FamilyMember) {
     emit('select-member', member);
     isSearchOpen.value = false;
-    isMobileMenuOpen.value = false;
-}
-
-function handleScrollToTree() {
-    emit('scroll-to-tree');
     isMobileMenuOpen.value = false;
 }
 
@@ -346,18 +340,6 @@ defineExpose({
                     >
                         {{ t('nav_contact') }}
                     </a>
-                    <button
-                        type="button"
-                        class="hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-800 hover:text-black'
-                                : 'text-zinc-100 hover:text-white'
-                        "
-                        @click="handleScrollToTree"
-                    >
-                        {{ t('nav_tree') }}
-                    </button>
                     <a
                         href="/faq"
                         class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
@@ -450,18 +432,6 @@ defineExpose({
                     >
                         {{ t('nav_contact') }}
                     </a>
-                    <button
-                        type="button"
-                        class="rounded-xl px-3 py-2 text-left transition"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
-                        "
-                        @click="handleScrollToTree"
-                    >
-                        {{ t('nav_tree') }}
-                    </button>
                     <a
                         href="/faq"
                         class="notranslate rounded-xl px-3 py-2 text-left transition"
