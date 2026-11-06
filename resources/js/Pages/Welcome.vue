@@ -6,6 +6,7 @@ import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { useLocale } from '@/composables/useLocale';
 import { Head } from '@inertiajs/vue3';
 import {
+    ArrowRight,
     ArrowUpRight,
     BookOpen,
     CheckCircle2,
@@ -196,7 +197,7 @@ function flattenMembers(member: FamilyMember): FamilyMember[] {
 
 const allMembers = computed(() => flattenMembers(demoTree));
 
-// FAQ Items
+// FAQ Items (5 Pilihan Utama di Beranda)
 const faqs = [
     {
         q: 'Apa itu Silsilah Keluarga KWS?',
@@ -217,14 +218,6 @@ const faqs = [
     {
         q: 'Bagaimana jika nama saya belum ada di pohon keluarga?',
         a: 'Silakan gunakan tombol "Chat Admin" di formulir kontak untuk mengajukan penambahan data atau pembaruan anggota keluarga kepada pengurus silsilah.',
-    },
-    {
-        q: 'Apakah data pribadi saya aman?',
-        a: 'Ya, data disimpan secara aman dan website ini dirancang untuk dokumentasi internal keluarga besar KWS tanpa menyebarkan informasi sensitif ke pihak luar.',
-    },
-    {
-        q: 'Bagaimana cara menambahkan foto keluarga?',
-        a: 'Hubungi pengurus/admin melalui WhatsApp dengan menyertakan foto yang jelas, nama lengkap anggota keluarga, dan nomor generasi yang bersangkutan.',
     },
 ];
 
@@ -1162,6 +1155,20 @@ function resetZoom() {
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Button to View Full 20 FAQs Page -->
+                        <div class="mt-6 text-center sm:text-left">
+                            <a
+                                href="/faq"
+                                class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#FF5722] hover:bg-[#FF5722] hover:text-white dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#FF5722] dark:hover:bg-[#FF5722] dark:hover:text-white sm:text-sm"
+                            >
+                                <span
+                                    >Lihat Semua 20 Tanya Jawab (FAQ)
+                                    Lengkap</span
+                                >
+                                <ArrowRight class="h-3.5 w-3.5" />
+                            </a>
+                        </div>
                     </div>
 
                     <!-- Right: Call to Action Card (Reference Card: Bring Your Vision to Life!) -->
@@ -1296,13 +1303,11 @@ function resetZoom() {
                                     >
                                 </li>
                                 <li>
-                                    <button
-                                        type="button"
+                                    <a
+                                        href="/faq"
                                         class="transition hover:text-[#FF5722]"
-                                        @click="scrollToFaq"
+                                        >Pertanyaan Umum (FAQ)</a
                                     >
-                                        Pertanyaan Umum
-                                    </button>
                                 </li>
                                 <li>
                                     <a

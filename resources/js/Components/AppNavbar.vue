@@ -34,7 +34,6 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
     (e: 'select-member', member: FamilyMember): void;
     (e: 'scroll-to-tree'): void;
-    (e: 'scroll-to-faq'): void;
 }>();
 
 const { t } = useLocale();
@@ -140,11 +139,6 @@ function selectMember(member: FamilyMember) {
 
 function handleScrollToTree() {
     emit('scroll-to-tree');
-    isMobileMenuOpen.value = false;
-}
-
-function handleScrollToFaq() {
-    emit('scroll-to-faq');
     isMobileMenuOpen.value = false;
 }
 
@@ -364,8 +358,8 @@ defineExpose({
                     >
                         {{ t('nav_tree') }}
                     </button>
-                    <button
-                        type="button"
+                    <a
+                        href="/faq"
                         class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
                         translate="no"
                         :class="
@@ -373,12 +367,11 @@ defineExpose({
                                 ? 'text-zinc-800 hover:text-black'
                                 : 'text-zinc-100 hover:text-white'
                         "
-                        @click="handleScrollToFaq"
                     >
                         <span class="notranslate" translate="no">{{
                             t('nav_faq')
                         }}</span>
-                    </button>
+                    </a>
 
                     <!-- Theme Toggle Switch Capsule -->
                     <ThemeToggle :is-navbar-light="isNavbarLight" />
@@ -469,8 +462,8 @@ defineExpose({
                     >
                         {{ t('nav_tree') }}
                     </button>
-                    <button
-                        type="button"
+                    <a
+                        href="/faq"
                         class="notranslate rounded-xl px-3 py-2 text-left transition"
                         translate="no"
                         :class="
@@ -478,12 +471,12 @@ defineExpose({
                                 ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
                                 : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
                         "
-                        @click="handleScrollToFaq"
+                        @click="isMobileMenuOpen = false"
                     >
                         <span class="notranslate" translate="no">{{
                             t('nav_faq')
                         }}</span>
-                    </button>
+                    </a>
 
                     <!-- Mobile Language Selector Row -->
                     <div

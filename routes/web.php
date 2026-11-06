@@ -22,6 +22,10 @@ Route::get('/laporkan-masalah', function () {
     return Inertia::render('AccessibilityReport');
 })->name('accessibility.report');
 
+Route::get('/faq', function () {
+    return Inertia::render('Faq');
+})->name('faq');
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
