@@ -1304,6 +1304,13 @@ function resetZoom() {
                                         Pertanyaan Umum
                                     </button>
                                 </li>
+                                <li>
+                                    <a
+                                        href="/pernyataan-aksesibilitas"
+                                        class="transition hover:text-[#FF5722]"
+                                        >Aksesibilitas</a
+                                    >
+                                </li>
                             </ul>
                         </div>
 

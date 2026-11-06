@@ -14,6 +14,14 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/pernyataan-aksesibilitas', function () {
+    return Inertia::render('AccessibilityStatement');
+})->name('accessibility.statement');
+
+Route::get('/laporkan-masalah', function () {
+    return Inertia::render('AccessibilityReport');
+})->name('accessibility.report');
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');

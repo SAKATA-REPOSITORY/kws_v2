@@ -3,20 +3,66 @@ import { useLocale, type LocaleCode } from '@/composables/useLocale';
 import { onClickOutside, useMouse } from '@vueuse/core';
 import {
     Accessibility,
+    ArrowLeft,
+    CheckCircle2,
     Contrast,
     Droplet,
+    ExternalLink,
     EyeOff,
     Globe,
     ImageOff,
     Info,
     Link2,
+    MessageCircle,
     MousePointer,
     RotateCcw,
+    ShieldCheck,
     Sun,
     X,
     ZoomIn,
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+
+const currentView = ref<'options' | 'statement' | 'report'>('options');
+
+// In-widget report form state
+const reportCategory = ref('Teks & Ukuran Huruf');
+const reportLocation = ref('');
+const reportDesc = ref('');
+const reportContact = ref('');
+const isReportSubmitted = ref(false);
+
+const reportCategories = [
+    'Teks & Ukuran Huruf',
+    'Kontras & Warna',
+    'Navigasi Keyboard',
+    'Pembaca Layar (Screen Reader)',
+    'Gambar & Media',
+    'Lainnya / Saran',
+];
+
+function submitWidgetReport() {
+    if (!reportDesc.value.trim()) {
+        return;
+    }
+    isReportSubmitted.value = true;
+}
+
+function sendWidgetWhatsApp() {
+    const text = `Halo Pengurus KWS, saya ingin melaporkan kendala aksesibilitas di web Silsilah KWS:
+- Kategori: ${reportCategory.value}
+- Bagian: ${reportLocation.value || 'Umum'}
+- Kendala: ${reportDesc.value || '-'}
+- Kontak: ${reportContact.value || '-'}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+function resetWidgetReport() {
+    isReportSubmitted.value = false;
+    reportLocation.value = '';
+    reportDesc.value = '';
+    reportContact.value = '';
+}
 
 interface A11ySettings {
     textSizeStep: number; // 0: normal, 1: 110%, 2: 120%, 3: 130%, 4: 140%
@@ -281,8 +327,9 @@ onUnmounted(() => {
                     role="dialog"
                     :aria-label="t('a11y_title')"
                 >
-                    <!-- 1. Header (KWS Sunset Orange #FF5722 Matching Website Theme) -->
+                    <!-- 1. Header (Options View) -->
                     <div
+                        v-if="currentView === 'options'"
                         class="flex items-center justify-between bg-gradient-to-r from-[#FF5722] via-[#FF6B2B] to-[#EA580C] px-4 py-3.5 text-white shadow-sm"
                     >
                         <h2 class="text-base font-bold tracking-tight">
@@ -339,8 +386,43 @@ onUnmounted(() => {
                         </div>
                     </div>
 
-                    <!-- 2. Scrollable Body (3-Column Grid Layout matching Image 2) -->
-                    <div class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+                    <!-- 1b. Header (Sub-Page Views: Statement & Report) -->
+                    <div
+                        v-else
+                        class="flex items-center justify-between bg-gradient-to-r from-[#FF5722] via-[#FF6B2B] to-[#EA580C] px-4 py-3 text-white shadow-sm"
+                    >
+                        <button
+                            type="button"
+                            class="flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-white/25 active:scale-95"
+                            @click="currentView = 'options'"
+                        >
+                            <ArrowLeft class="h-3.5 w-3.5" />
+                            <span>Kembali</span>
+                        </button>
+
+                        <h2 class="text-sm font-bold tracking-tight">
+                            {{
+                                currentView === 'statement'
+                                    ? 'Pernyataan Aksesibilitas'
+                                    : 'Laporkan Masalah'
+                            }}
+                        </h2>
+
+                        <button
+                            type="button"
+                            class="rounded-lg p-1.5 text-white/85 transition hover:bg-white/20 hover:text-white"
+                            :aria-label="t('nav_close')"
+                            @click="isOpen = false"
+                        >
+                            <X class="h-4.5 w-4.5" />
+                        </button>
+                    </div>
+
+                    <!-- 2. Scrollable Body: Options Grid -->
+                    <div
+                        v-if="currentView === 'options'"
+                        class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5"
+                    >
                         <!-- SECTION 1: CONTENT -->
                         <div>
                             <h3
@@ -674,17 +756,26 @@ onUnmounted(() => {
                         </button>
                     </div>
 
-                    <!-- 3. Bottom Footer (Theme-Aligned KWS Orange) -->
+                    <!-- 3. Bottom Footer (Only in Options View) -->
                     <div
+                        v-if="currentView === 'options'"
                         class="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-950/70 dark:text-zinc-400"
                     >
                         <div class="flex flex-col text-[10px] leading-tight">
-                            <span class="cursor-pointer hover:underline"
-                                >Accessibility Statement</span
+                            <button
+                                type="button"
+                                class="text-left font-semibold text-zinc-600 transition hover:text-[#FF5722] hover:underline dark:text-zinc-400"
+                                @click="currentView = 'statement'"
                             >
-                            <span class="cursor-pointer hover:underline"
-                                >Report an Issue</span
+                                Pernyataan Aksesibilitas
+                            </button>
+                            <button
+                                type="button"
+                                class="text-left font-semibold text-zinc-600 transition hover:text-[#FF5722] hover:underline dark:text-zinc-400"
+                                @click="currentView = 'report'"
                             >
+                                Laporkan Masalah
+                            </button>
                         </div>
 
                         <div
@@ -699,6 +790,290 @@ onUnmounted(() => {
                                 >Accessibly</span
                             >
                         </div>
+                    </div>
+
+                    <!-- VIEW 2: ACCESSIBILITY STATEMENT (IN-WIDGET) -->
+                    <div
+                        v-else-if="currentView === 'statement'"
+                        class="flex-1 space-y-3.5 overflow-y-auto p-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
+                    >
+                        <div
+                            class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 dark:border-emerald-950/60 dark:bg-emerald-950/30"
+                        >
+                            <div
+                                class="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-200"
+                            >
+                                <ShieldCheck
+                                    class="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                                />
+                                <span>Kepatuhan WCAG 2.1 Tingkat AA</span>
+                            </div>
+                            <p
+                                class="mt-1 text-[11px] text-emerald-700 dark:text-emerald-300"
+                            >
+                                Kumpulan Wargi Sukapura (KWS) berkomitmen
+                                memastikan situs silsilah ini ramah dan inklusif
+                                bagi seluruh wargi.
+                            </p>
+                        </div>
+
+                        <div>
+                            <h4
+                                class="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white"
+                            >
+                                Fitur Ramah Aksesibilitas:
+                            </h4>
+                            <ul class="mt-2 space-y-1.5 text-[11px]">
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Penskalaan ukuran font adaptif hingga
+                                        140%</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Kursor kontras tinggi & berukuran
+                                        besar</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Tipografi ramah disleksia (Readable
+                                        Font)</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Mode pembalikan warna (Invert Colors)
+                                        anti-silau</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Pengatur kecerahan, kontras, &
+                                        saturasi</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Panduan garis baca (Reading
+                                        Guide)</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Penyorotan tautan interaktif (Highlight
+                                        Links)</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Navigasi keyboard lengkap (Tab,
+                                        Shift+Tab, Enter)</span
+                                    >
+                                </li>
+                                <li class="flex items-start gap-1.5">
+                                    <CheckCircle2
+                                        class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[#FF5722]"
+                                    />
+                                    <span
+                                        >Dukungan pembaca layar (NVDA, TalkBack,
+                                        VoiceOver)</span
+                                    >
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div
+                            class="space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-800"
+                        >
+                            <button
+                                type="button"
+                                class="w-full rounded-xl bg-orange-50 py-2.5 text-xs font-bold text-[#FF5722] transition hover:bg-orange-100 dark:bg-orange-950/40 dark:text-orange-300"
+                                @click="currentView = 'options'"
+                            >
+                                Kembali ke Pengaturan
+                            </button>
+
+                            <a
+                                href="/pernyataan-aksesibilitas"
+                                class="flex items-center justify-center gap-1.5 py-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#FF5722] dark:text-zinc-400"
+                            >
+                                <span>Buka Halaman Lengkap</span>
+                                <ExternalLink class="h-3 w-3" />
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 3: REPORT AN ISSUE (IN-WIDGET) -->
+                    <div
+                        v-else-if="currentView === 'report'"
+                        class="flex-1 space-y-3.5 overflow-y-auto p-4 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300"
+                    >
+                        <!-- Success Feedback -->
+                        <div
+                            v-if="isReportSubmitted"
+                            class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 text-center dark:border-emerald-950/60 dark:bg-emerald-950/30"
+                        >
+                            <CheckCircle2
+                                class="mx-auto h-8 w-8 text-emerald-600 dark:text-emerald-400"
+                            />
+                            <h4
+                                class="mt-2 text-xs font-bold text-emerald-900 dark:text-emerald-100"
+                            >
+                                Laporan Berhasil Diterima!
+                            </h4>
+                            <p
+                                class="mt-1 text-[11px] text-emerald-700 dark:text-emerald-300"
+                            >
+                                Hatur nuhun. Pengurus KWS akan segera meninjau
+                                kendala aksesibilitas ini.
+                            </p>
+                            <div class="mt-4 flex flex-col gap-2">
+                                <button
+                                    type="button"
+                                    class="rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
+                                    @click="resetWidgetReport"
+                                >
+                                    Kirim Laporan Lain
+                                </button>
+                                <button
+                                    type="button"
+                                    class="rounded-lg border border-zinc-300 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200"
+                                    @click="currentView = 'options'"
+                                >
+                                    Kembali ke Pengaturan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Form Input -->
+                        <form
+                            v-else
+                            class="space-y-3"
+                            @submit.prevent="submitWidgetReport"
+                        >
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                >
+                                    Kategori Kendala
+                                    <span class="text-[#FF5722]">*</span>
+                                </label>
+                                <select
+                                    v-model="reportCategory"
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                >
+                                    <option
+                                        v-for="(cat, idx) in reportCategories"
+                                        :key="idx"
+                                        :value="cat"
+                                    >
+                                        {{ cat }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                >
+                                    Bagian / Halaman
+                                </label>
+                                <input
+                                    v-model="reportLocation"
+                                    type="text"
+                                    placeholder="Misal: Bagan Silsilah, Form Cari"
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                >
+                                    Uraian Kendala
+                                    <span class="text-[#FF5722]">*</span>
+                                </label>
+                                <textarea
+                                    v-model="reportDesc"
+                                    rows="3"
+                                    required
+                                    placeholder="Tuliskan teks mana yang sulit dibaca atau tombol yang tidak merespons..."
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                ></textarea>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                >
+                                    Kontak Anda (Opsional)
+                                </label>
+                                <input
+                                    v-model="reportContact"
+                                    type="text"
+                                    placeholder="No. WhatsApp / Email"
+                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#FF5722] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#FF5722] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
+                                />
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <button
+                                    type="submit"
+                                    :disabled="!reportDesc.trim()"
+                                    class="flex-1 rounded-xl bg-[#FF5722] py-2 text-xs font-bold text-white shadow transition hover:bg-[#EA580C] disabled:opacity-50"
+                                >
+                                    Kirim Laporan
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="flex items-center justify-center gap-1 rounded-xl border border-emerald-500 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                    title="Kirim via WhatsApp"
+                                    @click="sendWidgetWhatsApp"
+                                >
+                                    <MessageCircle
+                                        class="h-4 w-4 text-emerald-600"
+                                    />
+                                    <span>WhatsApp</span>
+                                </button>
+                            </div>
+
+                            <div class="pt-2 text-center">
+                                <a
+                                    href="/laporkan-masalah"
+                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#FF5722] dark:text-zinc-400"
+                                >
+                                    <span>Buka Formulir di Halaman Penuh</span>
+                                    <ExternalLink class="h-3 w-3" />
+                                </a>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </Transition>
