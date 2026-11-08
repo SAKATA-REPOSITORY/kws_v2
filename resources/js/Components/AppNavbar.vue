@@ -82,20 +82,83 @@ function updateState() {
 
 let mutationObserver: MutationObserver | null = null;
 let visitorPingTimer: ReturnType<typeof setInterval> | null = null;
+let removeNavListener: (() => void) | null = null;
+
+function getTabId(): string {
+    if (typeof window === 'undefined') return 'main';
+    try {
+        let tabId = sessionStorage.getItem('kws_telemetry_tab_id');
+        if (!tabId) {
+            tabId =
+                'tab_' +
+                Math.random().toString(36).substring(2, 9) +
+                '_' +
+                Date.now().toString(36);
+            sessionStorage.setItem('kws_telemetry_tab_id', tabId);
+        }
+        return tabId;
+    } catch {
+        return 'tab_default';
+    }
+}
 
 function sendVisitorPing() {
-    if (
-        typeof window !== 'undefined' &&
-        !window.location.pathname.startsWith('/superadmin')
-    ) {
+    if (typeof window === 'undefined') return;
+    const currentPath = window.location.pathname || '/';
+    if (currentPath.startsWith('/superadmin')) return;
+
+    const payload = JSON.stringify({
+        path: currentPath,
+        tab_id: getTabId(),
+    });
+
+    try {
         fetch('/api/visitor-ping', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
             },
-            body: JSON.stringify({ path: window.location.pathname }),
+            body: payload,
+            keepalive: true,
         }).catch(() => {});
+    } catch {
+        // Silently ignore network quirks
+    }
+}
+
+function sendVisitorLeave() {
+    if (typeof window === 'undefined') return;
+    const currentPath = window.location.pathname || '/';
+    if (currentPath.startsWith('/superadmin')) return;
+
+    const payload = JSON.stringify({
+        tab_id: getTabId(),
+    });
+
+    try {
+        if (navigator.sendBeacon) {
+            const blob = new Blob([payload], { type: 'application/json' });
+            navigator.sendBeacon('/api/visitor-leave', blob);
+        } else {
+            fetch('/api/visitor-leave', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: payload,
+                keepalive: true,
+            }).catch(() => {});
+        }
+    } catch {
+        // Silently ignore
+    }
+}
+
+function onVisibilityChange() {
+    if (
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'visible'
+    ) {
+        sendVisitorPing();
     }
 }
 
@@ -104,8 +167,21 @@ onMounted(() => {
     window.addEventListener('scroll', updateState, { passive: true });
     window.addEventListener('resize', updateState, { passive: true });
 
+    // Initial ping and heartbeat every 5 seconds
     sendVisitorPing();
-    visitorPingTimer = setInterval(sendVisitorPing, 10000);
+    visitorPingTimer = setInterval(sendVisitorPing, 5000);
+
+    // Track SPA page navigation within Inertia
+    removeNavListener = router.on('navigate', () => {
+        setTimeout(sendVisitorPing, 80);
+    });
+
+    // Instant tracking when switching back to tab
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    // Instant leave tracking when tab closes or refreshes
+    window.addEventListener('beforeunload', sendVisitorLeave);
+    window.addEventListener('pagehide', sendVisitorLeave);
 
     if (
         typeof MutationObserver !== 'undefined' &&
@@ -125,7 +201,11 @@ onMounted(() => {
 onUnmounted(() => {
     window.removeEventListener('scroll', updateState);
     window.removeEventListener('resize', updateState);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('beforeunload', sendVisitorLeave);
+    window.removeEventListener('pagehide', sendVisitorLeave);
     mutationObserver?.disconnect();
+    removeNavListener?.();
     if (visitorPingTimer) clearInterval(visitorPingTimer);
 });
 

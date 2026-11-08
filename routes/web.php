@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\SuperadminAuthController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -73,19 +75,25 @@ Route::middleware('auth')->group(function () {
 });
 
 // Public Visitor Live Telemetry Ping
-Route::match(['get', 'post'], '/api/visitor-ping', function (\Illuminate\Http\Request $request) {
-    if ($request->user()?->isSuperadmin()) {
-        return response()->json(['status' => 'ignored_superadmin']);
+Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
+    $data = $request->isJson() ? $request->json()->all() : $request->all();
+    if (empty($data)) {
+        $content = $request->getContent();
+        if ($content) {
+            $data = json_decode($content, true) ?: [];
+        }
     }
 
-    $rawPath = $request->input('path', '/');
+    $rawPath = $data['path'] ?? $request->input('path', '/');
     $path = $rawPath === '/' ? '/' : '/'.ltrim((string) $rawPath, '/');
     if (str_starts_with($path, '/superadmin')) {
         return response()->json(['status' => 'ignored_admin_path']);
     }
 
-    $sessionId = $request->session()->getId();
-    $visitorId = $sessionId ?: md5($request->ip().$request->userAgent());
+    $rawSessionId = $request->session()->getId();
+    $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
+    $tabId = (string) ($data['tab_id'] ?? $request->input('tab_id', ''));
+    $visitorId = $tabId ? $baseId.'_'.$tabId : $baseId;
 
     $ua = strtolower((string) $request->userAgent());
     $device = 'desktop';
@@ -97,17 +105,23 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (\Illuminate\Http\Re
 
     $pageName = match ($path) {
         '/' => 'Beranda Silsilah KWS',
-        '/galeri' => 'Galeri Kenangan Sukapura',
-        '/tentang-kami' => 'Tentang Kami',
+        '/galeri', '/gallery' => 'Galeri Kenangan Sukapura',
+        '/tentang-kami', '/about' => 'Tentang Kami',
         '/faq' => 'Tanya Jawab (FAQ)',
-        '/kebijakan-privasi' => 'Kebijakan Privasi',
-        '/ketentuan-layanan' => 'Ketentuan Layanan',
+        '/kebijakan-privasi', '/privacy-policy' => 'Kebijakan Privasi',
+        '/ketentuan-layanan', '/terms-of-service' => 'Ketentuan Layanan',
         '/laporkan-masalah' => 'Laporkan Masalah',
         '/pernyataan-aksesibilitas' => 'Pernyataan Aksesibilitas',
         default => 'Halaman: '.$path,
     };
 
-    $visitors = \Illuminate\Support\Facades\Cache::get('kws_public_active_visitors', []);
+    $visitors = Cache::get('kws_public_active_visitors', []);
+
+    // Clean up untagged session entry if upgrading with tab_id
+    if ($tabId && isset($visitors[$baseId])) {
+        unset($visitors[$baseId]);
+    }
+
     $visitors[$visitorId] = [
         'id' => $visitorId,
         'path' => $path,
@@ -116,10 +130,42 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (\Illuminate\Http\Re
         'last_seen' => now()->timestamp,
     ];
 
-    \Illuminate\Support\Facades\Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
+    Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
 
     return response()->json(['status' => 'recorded', 'online' => count($visitors)]);
 })->name('visitor.ping');
+
+// Public Visitor Leave (Tab closed)
+Route::match(['get', 'post'], '/api/visitor-leave', function (Request $request) {
+    $data = $request->isJson() ? $request->json()->all() : $request->all();
+    if (empty($data)) {
+        $content = $request->getContent();
+        if ($content) {
+            $data = json_decode($content, true) ?: [];
+        }
+    }
+
+    $rawSessionId = $request->session()->getId();
+    $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
+    $tabId = (string) ($data['tab_id'] ?? $request->input('tab_id', ''));
+    $visitorId = $tabId ? $baseId.'_'.$tabId : $baseId;
+
+    $visitors = Cache::get('kws_public_active_visitors', []);
+
+    if ($tabId) {
+        foreach ($visitors as $key => $v) {
+            if (str_ends_with($key, '_'.$tabId) || $key === $tabId) {
+                unset($visitors[$key]);
+            }
+        }
+    } elseif (isset($visitors[$visitorId])) {
+        unset($visitors[$visitorId]);
+    }
+
+    Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
+
+    return response()->json(['status' => 'left']);
+})->name('visitor.leave');
 
 // Superadmin Portal Routes
 Route::prefix('superadmin')->name('superadmin.')->group(function () {

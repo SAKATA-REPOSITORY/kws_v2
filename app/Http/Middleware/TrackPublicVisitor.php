@@ -12,18 +12,15 @@ class TrackPublicVisitor
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
 
         // Only track GET requests for public web pages (exclude admin routes, API, assets)
-        if ($request->isMethod('GET') && ! $request->is('superadmin*', 'api/*', 'build/*', 'images/*', 'favicon*', 'up', '_debugbar*')) {
-            // Do not track if current authenticated user is Superadmin
-            if (! $request->user()?->isSuperadmin()) {
-                $this->recordVisitor($request);
-            }
+        if ($request->isMethod('GET') && ! $request->is('superadmin*', 'api/*', 'build/*', 'images/*', 'favicon*', 'up', '_debugbar*', 'sanctum/*')) {
+            $this->recordVisitor($request);
         }
 
         return $response;
@@ -37,7 +34,7 @@ class TrackPublicVisitor
         try {
             $sessionId = $request->session()->getId();
             $ip = $request->ip();
-            $visitorId = $sessionId ?: md5($ip . $request->userAgent());
+            $visitorId = $sessionId ?: md5($ip.$request->userAgent());
 
             $ua = strtolower((string) $request->userAgent());
             $device = 'desktop';
@@ -48,7 +45,7 @@ class TrackPublicVisitor
             }
 
             $rawPath = $request->path();
-            $path = $rawPath === '/' ? '/' : '/' . ltrim($rawPath, '/');
+            $path = $rawPath === '/' ? '/' : '/'.ltrim($rawPath, '/');
 
             // Skip superadmin paths completely
             if (str_starts_with($path, '/superadmin')) {
@@ -57,14 +54,14 @@ class TrackPublicVisitor
 
             $pageName = match ($path) {
                 '/' => 'Beranda Silsilah KWS',
-                '/galeri' => 'Galeri Kenangan Sukapura',
-                '/tentang-kami' => 'Tentang Kami',
+                '/galeri', '/gallery' => 'Galeri Kenangan Sukapura',
+                '/tentang-kami', '/about' => 'Tentang Kami',
                 '/faq' => 'Tanya Jawab (FAQ)',
-                '/kebijakan-privasi' => 'Kebijakan Privasi',
-                '/ketentuan-layanan' => 'Ketentuan Layanan',
+                '/kebijakan-privasi', '/privacy-policy' => 'Kebijakan Privasi',
+                '/ketentuan-layanan', '/terms-of-service' => 'Ketentuan Layanan',
                 '/laporkan-masalah' => 'Laporkan Masalah',
                 '/pernyataan-aksesibilitas' => 'Pernyataan Aksesibilitas',
-                default => 'Halaman: ' . $path,
+                default => 'Halaman: '.$path,
             };
 
             $visitors = Cache::get('kws_public_active_visitors', []);
