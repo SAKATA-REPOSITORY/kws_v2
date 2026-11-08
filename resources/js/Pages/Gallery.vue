@@ -45,7 +45,7 @@ interface GalleryMemory {
     gradient: string;
 }
 
-// 8 Koleksi Utama Khazanah Arsip Karuhun Sukapura
+// 8 Koleksi Utama Khazanah Arsip Karuhun Sukapura (Bahasa Indonesia Baku)
 const initialMemories: GalleryMemory[] = [
     {
         id: 'mem-1',
@@ -58,7 +58,7 @@ const initialMemories: GalleryMemory[] = [
         summary:
             'Kompleks pusara karuhun pendiri dinasti Wiradadaha yang dianugerahi gelar Tumenggung atas keteguhan memimpin tatar Priangan Timur.',
         description:
-            'Raden Ngabehi Wirawangsa (Dalem Sawidak) nyaéta bupati munggaran Kadipaten Sukapura anu diangkat resmi ku Sultan Agung Mataram dina tanggal 9 Muharram 1042 H (26 Juli 1632). Makam kabuyutan ieu janten puseur ziarah ruhaniyah pikeun sadayana turunan dzuriah Sukapura pikeun ngingetkeun sumanget amanah, katakwaan, sareng pangabdian ka balarea.',
+            'Raden Ngabehi Wirawangsa (Dalem Sawidak) merupakan bupati pertama Kadipaten Sukapura yang diangkat secara resmi oleh Sultan Agung Mataram pada tanggal 9 Muharram 1042 H (26 Juli 1632). Makam keramat bersejarah ini menjadi pusat ziarah spiritual bagi seluruh keturunan dzuriah Sukapura untuk mengenang semangat amanah, ketakwaan, dan pengabdian kepada masyarakat.',
         figure: 'R.N. Wirawangsa (Dalem Sawidak) & Para Sesepuh',
         verifiedStatus: 'Terverifikasi Dewan Arsiparis KWS',
         imageUrl: '/images/hero-poster.jpg',
@@ -76,7 +76,7 @@ const initialMemories: GalleryMemory[] = [
         summary:
             'Piagam tembaga kuno penetapan wilayah Sukapura yang menjadi tonggak hari jadi Kabupaten & Kota Tasikmalaya.',
         description:
-            'Naskah bersejarah piagam penetapan wilayah Kadipaten Sukapura ku Sultan Agung Mataram. Piagam ieu janten bukti otentik yén wewengkon Sukapura mibanda otonomi pamaréntahan anu sah sarta janten dadasar sajarah resmi ngadegna pamaréntahan di Tasikmalaya dugi ka kiwari.',
+            'Naskah bersejarah piagam penetapan wilayah Kadipaten Sukapura oleh Sultan Agung Mataram. Piagam ini menjadi bukti otentik bahwa wilayah Sukapura memiliki otonomi pemerintahan yang sah serta menjadi dasar sejarah resmi berdirinya pemerintahan di Tasikmalaya hingga saat ini.',
         figure: 'Sultan Agung Hanyakrakusuma & R.N. Wirawangsa',
         verifiedStatus: 'Arsip Cagar Budaya Terdaftar',
         imageUrl: '/images/logo-kws.png',
@@ -94,7 +94,7 @@ const initialMemories: GalleryMemory[] = [
         summary:
             'Masjid bersejarah peninggalan Raden Tumenggung Danuningrat dengan kekhasan 60 tiang saka guru berornamen ukiran Sunda-Islam.',
         description:
-            'Diwangun nalika puseur dayeuh Kadipaten Sukapura dialihkeun ti Leuwiloa ka Manonjaya ku Bupati Sukapura ka-VIII (Raden Tumenggung Danuningrat). Arsitektur masjid ieu ngagabungkeun kabeungharan filosofi Islam Sunda kalayan kai jati pilihan anu kuat ngadeg langkung ti dua abad.',
+            'Dibangun ketika pusat pemerintahan Kadipaten Sukapura dipindahkan dari Leuwiloa ke Manonjaya oleh Bupati Sukapura ke-VIII (Raden Tumenggung Danuningrat). Arsitektur masjid agung ini memadukan kekayaan filosofi Islam dan Sunda dengan tiang kayu jati pilihan yang kokoh berdiri selama lebih dari dua abad.',
         figure: 'R.T. Danuningrat (Bupati Sukapura VIII)',
         verifiedStatus: 'Terverifikasi Dewan Arsiparis KWS',
         imageUrl: '/images/hero-poster.jpg',
@@ -107,12 +107,12 @@ const initialMemories: GalleryMemory[] = [
         category: 'naskah',
         categoryLabel: 'Naskah & Piagam Kuno',
         year: '1920',
-        location: 'Sekretariat Puseur KWS, Tasikmalaya',
+        location: 'Sekretariat Pusat KWS, Tasikmalaya',
         badge: 'Naskah Pendirian Paguyuban',
         summary:
             'Manuskrip tulisan tangan Pegon dan Cacarakan Sunda yang mendokumentasikan 7 turunan pertama keluarga besar Wiradadaha.',
         description:
-            'Dina taun 1920, para sepuh dzuriah Sukapura ngariung sacara resmi ngadegkeun Kumpulan Wargi Sukapura (KWS) pikeun nyegah leungitna lacak turunan (pareumeun obor). Buku naskah mimiti ieu ditulis ku aksara Pegon sareng Cacarakan Sunda, ngamuat runtuyan silsilah ti Wiradadaha I dugi ka Wiradadaha VIII.',
+            'Pada tahun 1920, para sesepuh dzuriah Sukapura bermusyawarah secara resmi mendirikan Kumpulan Wargi Sukapura (KWS) guna mencegah terputusnya mata rantai silsilah (pareumeun obor). Buku naskah perdana ini ditulis dalam aksara Pegon dan Cacarakan Sunda, memuat urutan silsilah trah dari Wiradadaha I hingga Wiradadaha VIII.',
         figure: 'Dewan Pendiri & Kasepuhan Trah Wiradadaha (1920)',
         verifiedStatus: 'Koleksi Pusaka Inti KWS',
         imageUrl: '/images/logo-kws.png',
@@ -121,7 +121,7 @@ const initialMemories: GalleryMemory[] = [
     },
     {
         id: 'mem-5',
-        title: 'Silaturahmi Akbar Mieling 100 Taun KWS (1920-2020)',
+        title: 'Silaturahmi Akbar Mengenang 100 Tahun KWS (1920-2020)',
         category: 'silaturahmi',
         categoryLabel: 'Silaturahmi Akbar',
         year: '1920 - 2020',
@@ -130,8 +130,8 @@ const initialMemories: GalleryMemory[] = [
         summary:
             'Pertemuan akbar satu abad Kumpulan Wargi Sukapura yang mempertemukan ribuan keturunan dzuriah dari seluruh pelosok Nusantara.',
         description:
-            'Dokuméntasi sajarah nalika kulawarga ageung KWS nincak umur hiji abad (100 taun). Riungan ieu dihadiran ku rébuan dulur sajati, mintonkeun pagelaran tembang Sukapura, pameran naskah kuno, sarta panandatanganan komitmen pelestarian silsilah digital.',
-        figure: 'Rébuan Dzuriah KWS Lintas Generasi',
+            'Dokumentasi bersejarah saat keluarga besar KWS menginjak usia satu abad (100 tahun). Pertemuan akbar ini dihadiri oleh ribuan keluarga dzuriah, menampilkan pagelaran seni Kasukapuraan, pameran naskah kuno, serta penandatanganan komitmen pelestarian silsilah digital lintas generasi.',
+        figure: 'Ribuan Dzuriah KWS Lintas Generasi',
         verifiedStatus: 'Dokumentasi Resmi Paguyuban',
         imageUrl: '/images/hero-poster.jpg',
         likesCount: 215,
@@ -142,13 +142,13 @@ const initialMemories: GalleryMemory[] = [
         title: 'Pusaka Karuhun: Keris Ki Gajah & Cap Bupati Sukapura',
         category: 'pusaka',
         categoryLabel: 'Pusaka & Artefak',
-        year: 'Abad ka-17 & 18',
+        year: 'Abad ke-17 & 18',
         location: 'Museum Pusaka Sukapura, Tasikmalaya',
         badge: 'Pusaka Lambang Amanah',
         summary:
             'Senjata pusaka berpamor luhur dan stempel tembaga lambang ketetapan hukum para Adipati Sukapura tempo dulu.',
         description:
-            'Pusaka titipan karuhun Sukapura sanés kanggo kasaktian mistis, nanging janten simbul amanah kepemimpinan, panangtayungan ka rayat leutik, sareng kasatiaan kana bebeneran. Cap stempel bupati nganggo ukiran kaligrafi Arab Melayu sareng ornamen khas Pasundan.',
+            'Pusaka peninggalan leluhur Sukapura bukan untuk tujuan mistis, melainkan menjadi simbol amanah kepemimpinan, perlindungan bagi rakyat, dan kesetiaan pada kebenaran. Cap stempel bupati diukir dengan kaligrafi Arab Melayu dan ornamen khas Pasundan tempo dulu.',
         figure: 'Para Dalem Wiradadaha Sukapura',
         verifiedStatus: 'Terverifikasi Tim Pusaka KWS',
         imageUrl: '/images/logo-kws.png',
@@ -162,11 +162,11 @@ const initialMemories: GalleryMemory[] = [
         categoryLabel: 'Foto Lawas Menak',
         year: '1893 - 1901',
         location: 'Pendopo Kadipaten Sukapura',
-        badge: 'Bupati Sukapura Ka-XII',
+        badge: 'Bupati Sukapura Ke-XII',
         summary:
             'Potret lawas resmi Bupati Sukapura ke-XII yang memimpin pada masa peralihan ke era modern awal abad ke-20.',
         description:
-            'R.A.A. Wiratanuningrat nyaéta bupati Sukapura ka-XII anu dipikawanoh wijaksana, ngahargaan pendidikan, sarta getol ngajaga kasenian tembang Sunda Kasukapuraan. Potret ieu dipotret dina taun 1895 kalayan busana pinuh kaagungan menak priangan.',
+            'R.A.A. Wiratanuningrat merupakan bupati Sukapura ke-XII yang dikenal bijaksana, peduli pada kemajuan pendidikan, dan gigih merawat kelestarian seni tembang Sunda Kasukapuraan. Potret resmi ini diabadikan pada tahun 1895 dengan busana kebesaran bupati Priangan.',
         figure: 'R.A.A. Wiratanuningrat (Bupati Sukapura XII)',
         verifiedStatus: 'Arsip Foto KITLV & KWS',
         imageUrl: '/images/hero-poster.jpg',
@@ -184,8 +184,8 @@ const initialMemories: GalleryMemory[] = [
         summary:
             'Kegiatan tahunan generasi muda dan sesepuh KWS berziarah bersama serta merawat makam para leluhur.',
         description:
-            'Tradisi nyekar taunan anu dilakonan ku wargi KWS sateuacan sasih saum Ramadhan. Salain ngadoakeun para karuhun, kagiatan ieu janten wahana edukasi sajarah langsung ka barudak anom ngeunaan jasa-jasa para pahlawan lokal Sukapura.',
-        figure: 'Dzuriah Anom & Sesepuh Paguyuban',
+            'Tradisi ziarah kubur tahunan yang diselenggarakan oleh keluarga besar KWS menjelang bulan suci Ramadhan. Selain mendoakan para leluhur, kegiatan ini menjadi wahana edukasi sejarah langsung bagi generasi muda mengenai jasa dan perjuangan para perintis Sukapura.',
+        figure: 'Dzuriah Muda & Sesepuh Paguyuban',
         verifiedStatus: 'Dokumentasi Resmi Paguyuban',
         imageUrl: '/images/hero-poster.jpg',
         likesCount: 194,
@@ -310,7 +310,7 @@ function submitNewMemory() {
             gradient: 'from-emerald-950 via-zinc-900 to-black',
         };
 
-        // Langsung masukkan ke daftar memori teratas secara dinamis
+        // Masukkan ke daftar memori paling atas
         memories.value.unshift(newEntry);
 
         isSubmitting.value = false;
@@ -333,12 +333,12 @@ function resetUploadForm() {
 }
 
 function openWhatsAppArchivist(item: GalleryMemory) {
-    const text = `Sampurasun Dewan Arsiparis KWS,
+    const text = `Halo Dewan Arsiparis KWS,
 Saya wargi Sukapura ingin mengonfirmasi / menyumbang data tambahan terkait arsip kenangan:
 - Judul: ${item.title}
 - Periode/Tahun: ${item.year}
 - Lokasi: ${item.location}
-Mohon arahan dan verifikasinya. Hatur nuhun.`;
+Mohon arahan dan verifikasinya. Terima kasih.`;
     const url = `https://wa.me/6281234567890?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
 }
@@ -368,7 +368,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                 </span>
             </nav>
 
-            <!-- Hero Banner: Galeri Kenangan KWS -->
+            <!-- Hero Banner: Galeri Kenangan KWS (Bahasa Indonesia) -->
             <div
                 class="relative mb-10 overflow-hidden rounded-3xl border border-zinc-200 bg-gradient-to-br from-emerald-900 via-[#1B4D20] to-zinc-950 p-6 text-white shadow-2xl dark:border-zinc-800 sm:p-10 lg:p-12"
             >
@@ -389,7 +389,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F5B800]/40 bg-[#F5B800]/10 px-3.5 py-1.5 text-xs font-semibold text-[#F5B800] backdrop-blur-sm"
                         >
                             <Sparkles class="h-4 w-4" />
-                            <span>Khazanah Karuhun & Memori Paguyuban</span>
+                            <span>Khazanah Leluhur & Memori Paguyuban</span>
                             <span class="text-[#F5B800]/60">•</span>
                             <span>Sejak 1632</span>
                         </div>
@@ -403,11 +403,10 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                         <p
                             class="mt-4 text-sm leading-relaxed text-zinc-200 sm:text-base lg:text-lg"
                         >
-                            Ruang pusaka digital pikeun ngarumat sarta nyimpen
-                            unggal memori, potret kabuyutan makam karuhun,
-                            naskah piagam bupati, artefak pusaka Wiradadaha,
-                            sarta momen silaturahmi akbar dzuriah KWS lintas
-                            generasi.
+                            Ruang arsip digital untuk merawat dan melestarikan
+                            setiap memori, potret makam leluhur, naskah piagam
+                            bupati, artefak pusaka Wiradadaha, serta momen
+                            silaturahmi akbar dzuriah KWS lintas generasi.
                         </p>
 
                         <!-- Quick Statistics Pills -->
@@ -417,7 +416,8 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             >
                                 <Clock class="h-4 w-4 text-[#F5B800]" />
                                 <span
-                                    ><strong>4 Abad</strong> Warisan Trah</span
+                                    ><strong>4 Abad</strong> Warisan
+                                    Silsilah</span
                                 >
                             </div>
                             <div
@@ -426,7 +426,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                                 <Landmark class="h-4 w-4 text-[#F5B800]" />
                                 <span
                                     ><strong>1920</strong> Paguyuban
-                                    Diadegkeun</span
+                                    Didirikan</span
                                 >
                             </div>
                             <div
@@ -455,12 +455,12 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                         </button>
 
                         <a
-                            href="https://wa.me/6281234567890?text=Sampurasun%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20karuhun."
+                            href="https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura."
                             target="_blank"
                             class="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                         >
                             <MessageCircle class="h-4 w-4 text-[#F5B800]" />
-                            <span>Konsultasi Arsip Karuhun (WA)</span>
+                            <span>Konsultasi Arsip Leluhur (WA)</span>
                         </a>
                     </div>
                 </div>
@@ -544,10 +544,10 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                 <h3
                     class="mt-4 text-base font-bold text-zinc-900 dark:text-white"
                 >
-                    Henteu Aya Kenangan Anu Cocog
+                    Tidak Ada Kenangan yang Ditemukan
                 </h3>
                 <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                    Cobi pilari nganggo kecap konci sanés atanapi pilih sadaya
+                    Coba cari menggunakan kata kunci lain atau pilih semua
                     kategori.
                 </p>
                 <button
@@ -558,7 +558,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                         searchQuery = '';
                     "
                 >
-                    Reset Filter
+                    Atur Ulang Filter
                 </button>
             </div>
 
@@ -599,7 +599,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                                 v-if="item.isUserSubmitted"
                                 class="rounded-lg bg-emerald-500/90 px-2 py-1 text-[10px] font-bold text-white shadow-sm"
                             >
-                                Kenangan Anyar
+                                Kenangan Baru
                             </span>
                         </div>
 
@@ -621,7 +621,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                                 class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md"
                             >
                                 <Info class="h-3.5 w-3.5 text-[#1B4D20]" />
-                                <span>Tingali Carita</span>
+                                <span>Lihat Kisah</span>
                             </span>
                         </div>
                     </div>
@@ -675,7 +675,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                                 class="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"
                             >
                                 <ShieldCheck class="h-3.5 w-3.5" />
-                                <span>Sah & Kacatet</span>
+                                <span>Sah & Terverifikasi</span>
                             </div>
 
                             <div class="flex items-center gap-2">
@@ -702,7 +702,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                 </article>
             </div>
 
-            <!-- Section 2: Banner Kirim Kenangan Keluarga (Bottom Invitation) -->
+            <!-- Section 2: Banner Kirim Kenangan Keluarga (Bahasa Indonesia Baku) -->
             <div
                 class="mt-16 rounded-3xl border border-zinc-200 bg-gradient-to-r from-zinc-50 via-white to-zinc-50 p-6 shadow-sm dark:border-zinc-800 dark:bg-gradient-to-r dark:from-zinc-900 dark:via-zinc-900/90 dark:to-zinc-900 sm:p-10"
             >
@@ -712,23 +712,23 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20]/10 px-3 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
                         >
                             <Camera class="h-4 w-4" />
-                            <span>Pangrumat Kenangan Dzuriah</span>
+                            <span>Pelestarian Kenangan Dzuriah</span>
                         </div>
                         <h2
                             class="mt-3 text-2xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-3xl"
                         >
-                            Dupi Anjeun Gaduh Poto Karuhun atanapi Dokumén
+                            Apakah Anda Memiliki Foto Leluhur atau Dokumen
                             Silsilah?
                         </h2>
                         <p
                             class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300"
                         >
-                            Ulah dugi ka carita jeung potret karuhun urang
-                            leungit ditelen jaman (*ulaha pareumeun obor*).
-                            Wargi kulawarga Sukapura tiasa ngalebetkeun potret
-                            makam kabuyutan, naskah piagam sepuh, piagam
-                            silsilah, atanapi potret riungan kulawarga supados
-                            disimpen dina khazanah arsip digital KWS.
+                            Jangan biarkan kisah dan potret leluhur kita hilang
+                            ditelan zaman (<em>ulah pareumeun obor</em>). Wargi
+                            keluarga besar Sukapura dapat menitipkan foto makam
+                            leluhur, naskah piagam kuno, pohon silsilah
+                            keluarga, maupun foto pertemuan wargi agar tersimpan
+                            aman dalam khazanah arsip digital KWS.
                         </p>
                         <div
                             class="mt-4 flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400"
@@ -737,13 +737,13 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                                 <CheckCircle2
                                     class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                 />
-                                Kurasi resmi ku Dewan Arsiparis KWS
+                                Kurasi resmi oleh Dewan Arsiparis KWS
                             </span>
                             <span class="flex items-center gap-1.5">
                                 <CheckCircle2
                                     class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                 />
-                                Aman & terlindung hak cipta kulawarga
+                                Aman & terlindungi hak cipta keluarga
                             </span>
                         </div>
                     </div>
@@ -755,7 +755,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             @click="isUploadModalOpen = true"
                         >
                             <Upload class="h-4 w-4" />
-                            <span>Titipkan Kenangan Ayeuna</span>
+                            <span>Titipkan Kenangan Sekarang</span>
                         </button>
                         <button
                             type="button"
@@ -763,7 +763,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             @click="openWhatsAppArchivist(memories[0])"
                         >
                             <MessageCircle class="h-4 w-4 text-emerald-600" />
-                            <span>Kirim Liwat WhatsApp Sekretariat</span>
+                            <span>Kirim Melalui WhatsApp Sekretariat</span>
                         </button>
                     </div>
                 </div>
@@ -851,7 +851,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                     <h4
                         class="mb-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                     >
-                        Riwayat & Carita Sajarah:
+                        Riwayat & Kisah Sejarah:
                     </h4>
                     <p class="whitespace-pre-line">
                         {{ activeDetailMemory.description }}
@@ -875,7 +875,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             <div
                                 class="text-[11px] text-emerald-700 dark:text-emerald-400/80"
                             >
-                                Divalidasi dumasar kana Piagam & Naskah Sah
+                                Divalidasi berdasarkan Piagam & Naskah Sah
                                 Sukapura
                             </div>
                         </div>
@@ -928,17 +928,17 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                         class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20]/10 px-3 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
                     >
                         <Camera class="h-4 w-4" />
-                        <span>Formulir Pangrumat Kenangan</span>
+                        <span>Formulir Titip Kenangan</span>
                     </div>
                     <h2
                         class="mt-2 text-2xl font-black text-zinc-900 dark:text-white"
                     >
-                        Titipkan Kenangan Kulawarga Sukapura
+                        Titipkan Kenangan Keluarga Sukapura
                     </h2>
                     <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        Unggah potret, naskah, atanapi carita sajarah kulawarga
-                        anjeun supados janten warisan abadi pikeun sakumna
-                        dzuriah.
+                        Unggah potret, naskah, atau kisah sejarah keluarga Anda
+                        agar menjadi warisan abadi bagi seluruh dzuriah
+                        Sukapura.
                     </p>
                 </div>
 
@@ -955,15 +955,15 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                     <h3
                         class="mt-3 text-base font-bold text-emerald-900 dark:text-emerald-300"
                     >
-                        Hatur Nuhun! Kenangan Parantos Kasimpen
+                        Terima Kasih! Kenangan Berhasil Disimpan
                     </h3>
                     <p
                         class="mt-2 text-xs leading-relaxed text-emerald-800 dark:text-emerald-400"
                     >
-                        Kenangan anjeun parantos dilebetkeun kana galeri sarta
-                        bakal ditaliti ku Dewan Arsiparis KWS. Pikeun koordinasi
-                        naskah fisik, anjeun ogé tiasa ngahubungan sekretariat
-                        liwat WhatsApp.
+                        Kenangan Anda telah ditambahkan ke galeri dan akan
+                        ditinjau oleh Dewan Arsiparis KWS. Untuk koordinasi
+                        naskah fisik, Anda juga dapat menghubungi sekretariat
+                        melalui WhatsApp.
                     </p>
                     <div class="mt-5 flex justify-center gap-3">
                         <button
@@ -971,7 +971,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             class="rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
                             @click="resetUploadForm"
                         >
-                            Tutup & Tingali di Galeri
+                            Tutup & Lihat di Galeri
                         </button>
                     </div>
                 </div>
@@ -987,13 +987,13 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             <label
                                 class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                             >
-                                Nami Lengkep Wargi *
+                                Nama Lengkap Anggota / Wargi *
                             </label>
                             <input
                                 v-model="newMemorySubmitter"
                                 type="text"
                                 required
-                                placeholder="Conto: Raden Asep Wiradadaha"
+                                placeholder="Contoh: Raden Asep Wiradadaha"
                                 class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             />
                         </div>
@@ -1002,13 +1002,13 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             <label
                                 class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                             >
-                                Dzuriah / Rundayan Trah *
+                                Garis Silsilah / Trah *
                             </label>
                             <input
                                 v-model="newMemoryLineage"
                                 type="text"
                                 required
-                                placeholder="Conto: Turunan Dalem Wiradadaha IV (Manonjaya)"
+                                placeholder="Contoh: Keturunan Dalem Wiradadaha IV (Manonjaya)"
                                 class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             />
                         </div>
@@ -1024,7 +1024,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             v-model="newMemoryTitle"
                             type="text"
                             required
-                            placeholder="Conto: Foto Makam Dalem Wiradadaha di Leuwiloa (1975)"
+                            placeholder="Contoh: Foto Makam Dalem Wiradadaha di Leuwiloa (1975)"
                             class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                         />
                     </div>
@@ -1058,12 +1058,12 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             <label
                                 class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                             >
-                                Taun / Periode
+                                Tahun / Periode
                             </label>
                             <input
                                 v-model="newMemoryYear"
                                 type="text"
-                                placeholder="Conto: 1968 / Abad ka-19"
+                                placeholder="Contoh: 1968 / Abad ke-19"
                                 class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             />
                         </div>
@@ -1072,12 +1072,12 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             <label
                                 class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                             >
-                                Lokasi Dokumen / Poto
+                                Lokasi Dokumen / Foto
                             </label>
                             <input
                                 v-model="newMemoryLocation"
                                 type="text"
-                                placeholder="Conto: Manonjaya, Tasikmalaya"
+                                placeholder="Contoh: Manonjaya, Tasikmalaya"
                                 class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             />
                         </div>
@@ -1088,7 +1088,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                         <label
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
-                            Pilih Poto / Dokumen Scan (Opsional)
+                            Pilih Foto / Dokumen Scan (Opsional)
                         </label>
                         <div
                             class="mt-1.5 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 p-4 transition hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]"
@@ -1099,7 +1099,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             >
                                 <img
                                     :src="newMemoryImagePreview"
-                                    alt="Preview Poto"
+                                    alt="Preview Foto"
                                     class="h-full w-full object-cover"
                                 />
                                 <button
@@ -1117,7 +1117,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                                 <label
                                     class="mt-2 inline-block cursor-pointer text-xs font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
                                 >
-                                    Pilih Berkas ti HP / Komputer
+                                    Pilih Berkas dari HP / Komputer
                                     <input
                                         type="file"
                                         accept="image/*,.pdf"
@@ -1126,7 +1126,7 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                                     />
                                 </label>
                                 <p class="text-[11px] text-zinc-400">
-                                    Format JPG, PNG, WEBP dugi ka 10 MB
+                                    Format JPG, PNG, WEBP hingga 10 MB
                                 </p>
                             </div>
                         </div>
@@ -1136,13 +1136,13 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                         <label
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
-                            Carita di Balik Kenangan & Asal Usul *
+                            Kisah di Balik Kenangan & Asal-usul *
                         </label>
                         <textarea
                             v-model="newMemoryStory"
                             rows="4"
                             required
-                            placeholder="Tuliskeun carita lengkep ngeunaan potret ieu: saha waé tokoh di lebetna, iraha dicandakna, sarta hubunganana sareng sajarah Kadipaten Sukapura..."
+                            placeholder="Tuliskan kisah lengkap mengenai foto ini: siapa saja tokoh di dalamnya, kapan diabadikan, serta kaitannya dengan sejarah Kadipaten Sukapura..."
                             class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                         />
                     </div>
@@ -1151,12 +1151,12 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                         <label
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
-                            No. WhatsApp Anjeun (Kanggo Konfirmasi Arsip)
+                            Nomor WhatsApp Anda (Untuk Konfirmasi Arsip)
                         </label>
                         <input
                             v-model="newMemoryPhone"
                             type="tel"
-                            placeholder="Conto: 081234567890"
+                            placeholder="Contoh: 081234567890"
                             class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                         />
                     </div>
@@ -1177,8 +1177,8 @@ Mohon arahan dan verifikasinya. Hatur nuhun.`;
                             <Upload class="h-4 w-4" />
                             <span>{{
                                 isSubmitting
-                                    ? 'Nyimpen Kenangan...'
-                                    : 'Simpen Kenangan'
+                                    ? 'Menyimpan Kenangan...'
+                                    : 'Simpan Kenangan'
                             }}</span>
                         </button>
                     </div>
