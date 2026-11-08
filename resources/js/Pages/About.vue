@@ -182,10 +182,7 @@ const keyPrinciples = [
 </script>
 
 <template>
-    <PublicLayout
-        title="Tentang Kami - Kumpulan Wargi Sukapura (KWS)"
-        :has-hero="false"
-    >
+    <PublicLayout title="Tentang Kami" :has-hero="false">
         <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav

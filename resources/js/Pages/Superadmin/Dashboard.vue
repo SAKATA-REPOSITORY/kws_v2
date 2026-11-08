@@ -46,7 +46,7 @@ function logout() {
 </script>
 
 <template>
-    <Head title="Konsol Superadmin - KWS (1920)" />
+    <Head title="Dashboard Superadmin" />
 
     <div
         class="min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"

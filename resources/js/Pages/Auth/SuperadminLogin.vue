@@ -52,7 +52,7 @@ function submit() {
 </script>
 
 <template>
-    <Head title="Login Superadmin - Kumpulan Wargi Sukapura (1920)" />
+    <Head title="Login Superadmin" />
 
     <!-- Main Viewport Canvas (Warm Creamy Tone #F6F3ED matching reference / Dark Neutral Black #09090b) -->
     <div

@@ -126,10 +126,7 @@ function resetForm() {
 </script>
 
 <template>
-    <PublicLayout
-        title="Laporkan Kendala Aksesibilitas - Kumpulan Wargi Sukapura"
-        :has-hero="false"
-    >
+    <PublicLayout title="Lapor Kendala Aksesibilitas" :has-hero="false">
         <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav

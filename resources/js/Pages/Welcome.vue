@@ -203,7 +203,7 @@ function resetZoom() {
 </script>
 
 <template>
-    <Head title="Silsilah Kumpulan Wargi Sukapura (KWS)" />
+    <Head title="Beranda" />
 
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
     <AppPreloader brand-text="KWS" :min-duration="2400" />

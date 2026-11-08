@@ -60,10 +60,7 @@ const features = [
 </script>
 
 <template>
-    <PublicLayout
-        title="Pernyataan Aksesibilitas - Kumpulan Wargi Sukapura"
-        :has-hero="false"
-    >
+    <PublicLayout title="Pernyataan Aksesibilitas" :has-hero="false">
         <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav

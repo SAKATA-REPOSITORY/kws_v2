@@ -189,7 +189,7 @@ const filteredFaqs = computed(() => {
 
 <template>
     <PublicLayout
-        title="Pertanyaan yang Sering Diajukan (FAQ) - Kumpulan Wargi Sukapura"
+        title="Pertanyaan yang Sering Diajukan (FAQ)"
         :has-hero="false"
     >
         <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">

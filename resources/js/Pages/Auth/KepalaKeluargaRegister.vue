@@ -71,7 +71,7 @@ function submit() {
 </script>
 
 <template>
-    <Head title="Registrasi Kepala Keluarga - KWS (1920)" />
+    <Head title="Registrasi Kepala Keluarga" />
 
     <!-- Full Viewport Canvas in Warm Creamy Neutral Tone #F6F3EE (Matching Reference) -->
     <div

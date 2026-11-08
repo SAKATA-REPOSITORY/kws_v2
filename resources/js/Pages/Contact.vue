@@ -75,10 +75,7 @@ function resetForm() {
 </script>
 
 <template>
-    <PublicLayout
-        title="Kontak Pengurus - Kumpulan Wargi Sukapura (KWS)"
-        :has-hero="false"
-    >
+    <PublicLayout title="Kontak Pengurus" :has-hero="false">
         <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav

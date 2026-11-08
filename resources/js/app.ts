@@ -11,7 +11,8 @@ import { i18nVue } from 'laravel-vue-i18n';
 import { createApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
-const appName = import.meta.env.VITE_APP_NAME || 'KWS';
+const appName = import.meta.env.VITE_APP_NAME || 'Kumpulan Wargi Sukapura';
+const siteSuffix = appName.includes('KWS') ? appName : `${appName} (KWS)`;
 
 const dictionaries: Record<string, any> = {
     id,
@@ -26,13 +27,26 @@ const initialLang =
 
 createInertiaApp({
     title: (title) => {
-        if (!title) {
-            return appName;
+        if (!title || !title.trim()) {
+            return `Beranda - ${siteSuffix}`;
         }
-        if (title.includes(appName) || title.includes('KWS')) {
-            return title;
+
+        const cleanTitle = title
+            .replace(/\s*-\s*Kumpulan Wargi Sukapura\s*(\(KWS\))?$/i, '')
+            .replace(/\s*-\s*KWS\s*(\(1920\))?$/i, '')
+            .replace(/\s*\(1920\)$/i, '')
+            .trim();
+
+        if (
+            !cleanTitle ||
+            cleanTitle.toLowerCase() === 'beranda' ||
+            cleanTitle.toLowerCase() === 'home' ||
+            cleanTitle === 'Silsilah Kumpulan Wargi Sukapura'
+        ) {
+            return `Beranda - ${siteSuffix}`;
         }
-        return `${title} - ${appName}`;
+
+        return `${cleanTitle} - ${siteSuffix}`;
     },
     resolve: (name) =>
         resolvePageComponent(
