@@ -1,28 +1,12 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
-import { Link, router } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import { Mail, MapPin, Phone } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const { t } = useLocale();
 
-const emit = defineEmits<{
-    (e: 'scroll-to-tree'): void;
-}>();
-
 const currentYear = computed(() => new Date().getFullYear());
-
-function handleTreeClick() {
-    if (typeof window !== 'undefined' && window.location.pathname === '/') {
-        emit('scroll-to-tree');
-        const el = document.getElementById('pohon-silsilah');
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-        }
-    } else {
-        router.visit('/#pohon-silsilah');
-    }
-}
 </script>
 
 <template>
@@ -62,15 +46,17 @@ function handleTreeClick() {
                         </p>
                     </div>
 
-                    <!-- Site Map Links -->
+                    <!-- Site Map Links (100% Synced with Navbar) -->
                     <div class="lg:col-span-3">
                         <div
                             class="text-xs font-bold uppercase tracking-wider text-[#F5B800]"
                         >
-                            Navigasi Cepat
+                            <span class="notranslate" translate="no">{{
+                                t('nav_quick')
+                            }}</span>
                         </div>
                         <ul
-                            class="mt-4 space-y-2 text-xs text-zinc-200 sm:text-sm"
+                            class="mt-4 space-y-2.5 text-xs text-zinc-200 sm:text-sm"
                         >
                             <li>
                                 <Link
@@ -81,15 +67,6 @@ function handleTreeClick() {
                                         t('nav_home')
                                     }}</span>
                                 </Link>
-                            </li>
-                            <li>
-                                <button
-                                    type="button"
-                                    class="text-left transition hover:text-[#F5B800]"
-                                    @click="handleTreeClick"
-                                >
-                                    Pohon Silsilah
-                                </button>
                             </li>
                             <li>
                                 <Link
@@ -119,30 +96,6 @@ function handleTreeClick() {
                                     <span class="notranslate" translate="no">{{
                                         t('nav_faq')
                                     }}</span>
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/pernyataan-aksesibilitas"
-                                    class="transition hover:text-[#F5B800]"
-                                >
-                                    Aksesibilitas
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/laporkan-masalah"
-                                    class="transition hover:text-[#F5B800]"
-                                >
-                                    Laporkan Masalah
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    href="/superadmin/login"
-                                    class="transition hover:text-[#F5B800]"
-                                >
-                                    Portal Superadmin
                                 </Link>
                             </li>
                         </ul>
