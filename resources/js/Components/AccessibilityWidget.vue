@@ -409,11 +409,19 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
     const text = el.innerText?.trim();
     const href = el.getAttribute('href');
 
-    if (el.closest('a[href="/"]') || el.classList.contains('brand-logo')) {
+    if (el.closest('[data-brand-logo]')) {
         return {
-            title: 'Beranda KWS (1920)',
-            desc: 'Klik untuk kembali ke halaman utama silsilah Kumpulan Wargi Sukapura.',
-            hint: 'Kembali ke Beranda',
+            title: 'Lambang Resmi KWS (1920)',
+            desc: 'Identitas resmi lambang kebesaran Kumpulan Wargi Sukapura yang berdiri sejak tahun 1920 menjaga sejarah leluhur Sukapura.',
+            hint: 'Lambang identitas resmi organisasi',
+        };
+    }
+
+    if (href === '/' || text === 'Beranda' || text === 'Home' || el.closest('a[href="/"]')) {
+        return {
+            title: 'Halaman Beranda',
+            desc: 'Kembali ke halaman utama dan diagram pohon silsilah keluarga Kumpulan Wargi Sukapura.',
+            hint: 'Klik untuk ke beranda',
         };
     }
 

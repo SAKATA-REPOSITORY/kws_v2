@@ -28,6 +28,20 @@ const emit = defineEmits<{
 const { t } = useLocale();
 const page = usePage();
 const isFaqActive = computed(() => page.url.startsWith('/faq'));
+const isHomeActive = computed(() => page.url === '/' || page.url.startsWith('/?') || page.url.startsWith('/#'));
+
+function onHomeClick() {
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+function onMobileHomeClick() {
+    isMobileMenuOpen.value = false;
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
 
 const searchQuery = ref('');
 const isSearchOpen = ref(false);
@@ -158,17 +172,17 @@ defineExpose({
                 ]"
                 aria-label="Navigasi Utama KWS (Kumpulan Wargi Sukapura)"
             >
-                <!-- Brand Logo on Far Left (Official KWS Shield Logo) -->
-                <Link
-                    href="/"
-                    data-tooltip-title="Beranda KWS (1920)"
-                    data-tooltip-desc="Klik untuk kembali ke halaman utama dan diagram silsilah keluarga Kumpulan Wargi Sukapura."
-                    class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition-opacity duration-300 hover:opacity-95"
+                <!-- Brand Logo on Far Left (Official KWS Shield Logo) - Static (No Hyperlink) -->
+                <div
+                    data-brand-logo="true"
+                    data-tooltip-title="Lambang Resmi KWS (1920)"
+                    data-tooltip-desc="Identitas lambang kebesaran Kumpulan Wargi Sukapura yang berdiri sejak tahun 1920."
+                    class="flex flex-shrink-0 cursor-default select-none items-center gap-2.5 pr-1"
                 >
                     <img
                         src="/images/logo-kws.png?v=3"
                         alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
-                        class="h-8 w-8 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105 sm:h-9 sm:w-9"
+                        class="h-8 w-8 object-contain drop-shadow-sm sm:h-9 sm:w-9"
                     />
                     <span
                         class="text-lg font-black tracking-tight transition-colors duration-500 sm:text-xl"
@@ -176,7 +190,7 @@ defineExpose({
                     >
                         KWS
                     </span>
-                </Link>
+                </div>
 
                 <!-- CENTER: Live Family Search Bar -->
                 <div
@@ -321,6 +335,24 @@ defineExpose({
                 <div
                     class="flex flex-shrink-0 items-center gap-2.5 text-xs font-semibold sm:gap-4 sm:text-sm md:gap-5"
                 >
+                    <Link
+                        href="/"
+                        data-tooltip-title="Beranda Silsilah"
+                        data-tooltip-desc="Kembali ke halaman utama dan tampilan silsilah pohon keluarga KWS."
+                        class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        :class="[
+                            isHomeActive
+                                ? isNavbarLight
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-[#F5B800]'
+                                : isNavbarLight
+                                  ? 'text-zinc-800 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
+                        ]"
+                        @click="onHomeClick"
+                    >
+                        {{ t('nav_home') }}
+                    </Link>
                     <a
                         href="/#about-kws"
                         data-tooltip-title="Tentang Sukapura"
@@ -447,6 +479,22 @@ defineExpose({
                 ]"
             >
                 <div class="flex flex-col gap-3 text-sm font-semibold">
+                    <Link
+                        href="/"
+                        class="rounded-xl px-3 py-2 transition"
+                        :class="[
+                            isHomeActive
+                                ? isNavbarLight
+                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
+                                    : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
+                                : isNavbarLight
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                        ]"
+                        @click="onMobileHomeClick"
+                    >
+                        {{ t('nav_home') }}
+                    </Link>
                     <a
                         href="/#about-kws"
                         class="rounded-xl px-3 py-2 transition"
