@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LanguageSelector from '@/Components/LanguageSelector.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
@@ -863,6 +864,8 @@ function deleteGallery() {
 
                 <!-- Right Header Actions -->
                 <div class="flex items-center gap-2.5 sm:gap-3">
+                    <LanguageSelector variant="dashboard" />
+
                     <ThemeToggle />
 
                     <Link

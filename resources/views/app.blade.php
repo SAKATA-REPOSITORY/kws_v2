@@ -55,9 +55,11 @@
                     if (activeLocale === 'id') {
                         document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
                         document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=' + window.location.hostname + '; path=/;';
+                        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.' + window.location.hostname + '; path=/;';
                     } else {
                         document.cookie = 'googtrans=/id/' + activeLocale + '; path=/;';
                         document.cookie = 'googtrans=/id/' + activeLocale + '; domain=' + window.location.hostname + '; path=/;';
+                        document.cookie = 'googtrans=/id/' + activeLocale + '; domain=.' + window.location.hostname + '; path=/;';
                     }
                 } catch (e) {}
             })();
