@@ -981,7 +981,7 @@ onUnmounted(() => {
                                 :aria-label="t('nav_close')"
                                 @click="isOpen = false"
                             >
-                                <X class="h-4.5 w-4.5" />
+                                <X class="h-4 w-4" />
                             </button>
                         </div>
                     </div>
@@ -1014,7 +1014,7 @@ onUnmounted(() => {
                             :aria-label="t('nav_close')"
                             @click="isOpen = false"
                         >
-                            <X class="h-4.5 w-4.5" />
+                            <X class="h-4 w-4" />
                         </button>
                     </div>
 

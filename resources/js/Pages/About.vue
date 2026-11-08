@@ -345,21 +345,37 @@ const keyPrinciples = [
                         <div
                             v-for="p in keyPrinciples"
                             :key="p.number"
-                            class="p-4.5 flex items-start gap-3.5 rounded-2xl border border-zinc-200 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-800/40"
+                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50 sm:p-6"
                         >
+                            <!-- Watermark Number in Corner -->
                             <span
-                                class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-xl bg-[#1B4D20] text-xs font-black text-[#F5B800] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="pointer-events-none absolute -right-2 -top-4 select-none text-7xl font-black text-zinc-100/80 transition-all duration-300 group-hover:text-emerald-50 dark:text-zinc-800/25 dark:group-hover:text-zinc-700/30"
+                                aria-hidden="true"
                             >
-                                {{ p.number }}
+                                0{{ p.number }}
                             </span>
-                            <div>
+
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-between">
+                                    <div
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F5B800]/40 bg-[#1B4D20] text-sm font-black tracking-wide text-[#F5B800] shadow-sm transition duration-300 group-hover:scale-105 group-hover:border-[#F5B800] dark:border-[#1B4D20]/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    >
+                                        0{{ p.number }}
+                                    </div>
+                                    <span
+                                        class="rounded-full border border-zinc-200/80 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400"
+                                    >
+                                        0{{ p.number }} / 04
+                                    </span>
+                                </div>
+
                                 <h3
-                                    class="text-sm font-bold text-zinc-900 dark:text-white"
+                                    class="mt-4 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] sm:text-base"
                                 >
                                     {{ p.title }}
                                 </h3>
                                 <p
-                                    class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm sm:leading-relaxed"
                                 >
                                     {{ p.desc }}
                                 </p>
@@ -456,7 +472,7 @@ const keyPrinciples = [
                                     >
                                         <component
                                             :is="site.icon"
-                                            class="h-4.5 w-4.5"
+                                            class="h-4 w-4"
                                         />
                                     </div>
                                     <div>
@@ -652,7 +668,7 @@ const keyPrinciples = [
                         <div
                             v-for="p in philosophies"
                             :key="p.title"
-                            class="p-5.5 flex flex-col justify-between rounded-2xl border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10 sm:p-6"
+                            class="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white p-5 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10 sm:p-6"
                         >
                             <div>
                                 <div
@@ -710,7 +726,7 @@ const keyPrinciples = [
                                 >
                                     <component
                                         :is="prog.icon"
-                                        class="h-4.5 w-4.5"
+                                        class="h-4 w-4"
                                     />
                                 </div>
                                 <h3
