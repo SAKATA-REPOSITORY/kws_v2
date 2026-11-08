@@ -46,6 +46,7 @@ import {
     Tablet,
     Trash2,
     TreeDeciduous,
+    User,
     UserCheck,
     Users,
     X,
@@ -1183,42 +1184,44 @@ function deleteGallery() {
                                 <!-- Active Pages List (When Visitors Present) -->
                                 <div
                                     v-if="liveData.active_pages.length > 0"
-                                    class="mt-3 space-y-2"
+                                    class="mt-3 space-y-2.5"
                                 >
                                     <div
                                         v-for="page in liveData.active_pages"
                                         :key="page.path"
-                                        class="shadow-2xs rounded-xl border border-zinc-200/70 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
+                                        class="shadow-2xs rounded-xl border border-zinc-200/80 bg-white p-3.5 transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-[#F5B800]/40"
                                     >
                                         <div
-                                            class="flex items-center justify-between text-xs"
+                                            class="flex items-center justify-between gap-3"
                                         >
-                                            <span
-                                                class="truncate font-bold text-zinc-900 dark:text-white"
-                                                :title="page.name"
-                                            >
-                                                {{ page.name }}
-                                            </span>
-                                            <span
-                                                class="font-mono font-bold text-[#1B4D20] dark:text-[#F5B800]"
-                                            >
-                                                {{ page.count }} online
-                                            </span>
-                                        </div>
-                                        <p
-                                            class="truncate font-mono text-[10px] text-zinc-400"
-                                        >
-                                            {{ page.path }}
-                                        </p>
-                                        <div
-                                            class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
-                                        >
-                                            <div
-                                                class="h-full rounded-full bg-[#1B4D20] dark:bg-[#F5B800]"
-                                                :style="{
-                                                    width: `${page.percentage}%`,
-                                                }"
-                                            />
+                                            <div class="min-w-0 flex-1">
+                                                <div
+                                                    class="flex items-center gap-2"
+                                                >
+                                                    <span
+                                                        class="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse"
+                                                    />
+                                                    <span
+                                                        class="truncate text-xs font-bold text-zinc-900 dark:text-white"
+                                                        :title="page.name"
+                                                    >
+                                                        {{ page.name }}
+                                                    </span>
+                                                </div>
+                                                <p
+                                                    class="truncate font-mono text-[10px] text-zinc-400 pl-4 mt-0.5"
+                                                >
+                                                    {{ page.path }}
+                                                </p>
+                                            </div>
+                                            <div class="shrink-0 text-right">
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-[#1B4D20] ring-1 ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-400 dark:ring-emerald-500/30"
+                                                >
+                                                    <User class="h-3 w-3" />
+                                                    {{ page.count }} Orang Online
+                                                </span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
