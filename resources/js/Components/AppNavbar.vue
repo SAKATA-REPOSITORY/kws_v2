@@ -30,7 +30,12 @@ const page = usePage();
 const isFaqActive = computed(() => page.url.startsWith('/faq'));
 const isAboutActive = computed(() => page.url.startsWith('/tentang-kami'));
 const isContactActive = computed(() => page.url.startsWith('/kontak'));
-const isHomeActive = computed(() => page.url === '/' || page.url.startsWith('/?') || page.url.startsWith('/#'));
+const isHomeActive = computed(
+    () =>
+        page.url === '/' ||
+        page.url.startsWith('/?') ||
+        page.url.startsWith('/#'),
+);
 
 function onHomeClick() {
     if (typeof window !== 'undefined' && window.location.pathname === '/') {
@@ -608,7 +613,9 @@ defineExpose({
                             class="flex w-full items-center justify-center gap-2 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] shadow-md"
                         >
                             <Shield
-                                v-if="$page.props.auth.user.role === 'superadmin'"
+                                v-if="
+                                    $page.props.auth.user.role === 'superadmin'
+                                "
                                 class="h-3.5 w-3.5"
                             />
                             <span>{{

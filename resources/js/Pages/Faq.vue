@@ -406,10 +406,10 @@ const filteredFaqs = computed(() => {
                     <p
                         class="mx-auto mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
                     >
-                        Pengurus paguyuban Kumpulan Wargi Sukapura siap
-                        membantu Anda menelusuri garis keturunan leluhur
-                        atau mendaftarkan keluarga baru ke dalam pohon
-                        silsilah resmi.
+                        Pengurus paguyuban Kumpulan Wargi Sukapura siap membantu
+                        Anda menelusuri garis keturunan leluhur atau
+                        mendaftarkan keluarga baru ke dalam pohon silsilah
+                        resmi.
                     </p>
 
                     <div
@@ -427,7 +427,7 @@ const filteredFaqs = computed(() => {
 
                         <Link
                             href="/laporkan-masalah"
-                            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 active:scale-95"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             <span>Laporkan Kendala</span>
                         </Link>

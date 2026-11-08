@@ -234,10 +234,15 @@ function resetForm() {
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
                             1. Kategori Kendala Aksesibilitas
-                            <span class="text-[#B48200] dark:text-[#F5B800]">*</span>
+                            <span class="text-[#B48200] dark:text-[#F5B800]"
+                                >*</span
+                            >
                         </label>
-                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            Pilih kategori yang paling sesuai dengan kendala yang Anda temui.
+                        <p
+                            class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"
+                        >
+                            Pilih kategori yang paling sesuai dengan kendala
+                            yang Anda temui.
                         </p>
 
                         <div class="relative mt-2">
@@ -278,9 +283,13 @@ function resetForm() {
                         </div>
 
                         <!-- Selected Category Visual Confirmation Badge -->
-                        <div class="mt-2.5 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                        <div
+                            class="mt-2.5 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
+                        >
                             <span class="font-medium">Kategori terpilih:</span>
-                            <span class="rounded-lg bg-[#1B4D20]/10 px-2.5 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#52c25e]/15 dark:text-[#52c25e]">
+                            <span
+                                class="rounded-lg bg-[#1B4D20]/10 px-2.5 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#52c25e]/15 dark:text-[#52c25e]"
+                            >
                                 {{ selectedCategory }}
                             </span>
                         </div>
@@ -310,7 +319,9 @@ function resetForm() {
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
                             3. Uraian Kendala yang Anda Alami
-                            <span class="text-[#B48200] dark:text-[#F5B800]">*</span>
+                            <span class="text-[#B48200] dark:text-[#F5B800]"
+                                >*</span
+                            >
                         </label>
                         <textarea
                             id="desc"

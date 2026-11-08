@@ -13,4 +13,3 @@ defineProps<{
 <template>
     <KepalaKeluargaRegister :default-branches="defaultBranches" />
 </template>
-

@@ -582,7 +582,10 @@ function resetZoom() {
                             class="text-2xl font-extrabold leading-tight tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
                             Merawat Ikatan<br />
-                            Menjadi <span class="text-[#B48200] dark:text-[#F5B800]">Abadi!</span>
+                            Menjadi
+                            <span class="text-[#B48200] dark:text-[#F5B800]"
+                                >Abadi!</span
+                            >
                         </h2>
                     </div>
                     <div class="lg:col-span-7">
@@ -594,9 +597,10 @@ function resetZoom() {
                                 >Kumpulan Wargi Sukapura (KWS)</strong
                             >, kami tidak sekadar mencatat nama: kami
                             mendengarkan cerita para sesepuh, merangkum sejarah
-                            setiap garis keluarga, dan menyatukannya dalam sistem pohon
-                            digital. Setiap anggota keluarga memiliki tempat,
-                            setiap generasi mewarisi kebanggaan.
+                            setiap garis keluarga, dan menyatukannya dalam
+                            sistem pohon digital. Setiap anggota keluarga
+                            memiliki tempat, setiap generasi mewarisi
+                            kebanggaan.
                         </p>
                     </div>
                 </div>

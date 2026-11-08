@@ -273,10 +273,14 @@ function hideTooltip() {
     activeTooltip.value.visible = false;
 }
 
-function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?: string } | null {
+function findTooltipData(
+    el: HTMLElement,
+): { title: string; desc: string; hint?: string } | null {
     // 1. Explicit data attributes on element or its parents
-    const explicitDesc = el.getAttribute('data-tooltip-desc') || el.getAttribute('data-tooltip');
-    const explicitTitle = el.getAttribute('data-tooltip-title') || el.getAttribute('aria-label');
+    const explicitDesc =
+        el.getAttribute('data-tooltip-desc') || el.getAttribute('data-tooltip');
+    const explicitTitle =
+        el.getAttribute('data-tooltip-title') || el.getAttribute('aria-label');
 
     if (explicitDesc) {
         return {
@@ -287,7 +291,8 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
     }
 
     // 2. Suppress and extract native title if present
-    const nativeTitle = el.getAttribute('title') || el.getAttribute('data-a11y-title');
+    const nativeTitle =
+        el.getAttribute('title') || el.getAttribute('data-a11y-title');
     if (nativeTitle) {
         if (!el.getAttribute('data-a11y-title')) {
             el.setAttribute('data-a11y-title', nativeTitle);
@@ -296,7 +301,12 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
         return {
             title: el.getAttribute('aria-label') || 'Keterangan Elemen',
             desc: nativeTitle,
-            hint: el.tagName === 'BUTTON' ? 'Klik untuk memilih' : el.tagName === 'A' ? 'Klik untuk membuka tautan' : undefined,
+            hint:
+                el.tagName === 'BUTTON'
+                    ? 'Klik untuk memilih'
+                    : el.tagName === 'A'
+                      ? 'Klik untuk membuka tautan'
+                      : undefined,
         };
     }
 
@@ -417,7 +427,12 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
         };
     }
 
-    if (href === '/' || text === 'Beranda' || text === 'Home' || el.closest('a[href="/"]')) {
+    if (
+        href === '/' ||
+        text === 'Beranda' ||
+        text === 'Home' ||
+        el.closest('a[href="/"]')
+    ) {
         return {
             title: 'Halaman Beranda',
             desc: 'Kembali ke halaman utama dan diagram pohon silsilah keluarga Kumpulan Wargi Sukapura.',
@@ -425,7 +440,11 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
         };
     }
 
-    if (href === '/#about-kws' || text === 'Tentang Kami' || text === 'Tentang Sukapura') {
+    if (
+        href === '/#about-kws' ||
+        text === 'Tentang Kami' ||
+        text === 'Tentang Sukapura'
+    ) {
         return {
             title: 'Tentang Sukapura',
             desc: 'Menuju bagian penjelasan sejarah, falsafah leluhur, dan latar belakang Kumpulan Wargi Sukapura.',
@@ -433,7 +452,11 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
         };
     }
 
-    if (href === '/#hubungi-kami' || text === 'Kontak' || text === 'Hubungi Kami') {
+    if (
+        href === '/#hubungi-kami' ||
+        text === 'Kontak' ||
+        text === 'Hubungi Kami'
+    ) {
         return {
             title: 'Hubungi Kami',
             desc: 'Menuju bagian formulir kontak dan layanan konsultasi untuk permohonan data silsilah keluarga.',
@@ -441,7 +464,11 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
         };
     }
 
-    if (href === '/faq' || text === 'FAQ' || text?.includes('Pertanyaan Umum')) {
+    if (
+        href === '/faq' ||
+        text === 'FAQ' ||
+        text?.includes('Pertanyaan Umum')
+    ) {
         return {
             title: 'Tanya Jawab (FAQ)',
             desc: 'Halaman kumpulan pertanyaan yang sering ditanyakan seputar arsip dan struktur silsilah keluarga.',
@@ -473,7 +500,11 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
         };
     }
 
-    if (el.closest('#pohon-silsilah') || el.closest('.family-node') || el.closest('[data-member-id]')) {
+    if (
+        el.closest('#pohon-silsilah') ||
+        el.closest('.family-node') ||
+        el.closest('[data-member-id]')
+    ) {
         return {
             title: 'Kartu Anggota Silsilah',
             desc: 'Klik kartu ini untuk membuka biodata lengkap, tanggal lahir, riwayat pasangan, dan anak keturunan.',
@@ -544,7 +575,10 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
     }
 
     // Accessibility widget trigger button itself
-    if (el.closest('button[data-a11y-trigger]') || el.getAttribute('aria-label') === t('a11y_title')) {
+    if (
+        el.closest('button[data-a11y-trigger]') ||
+        el.getAttribute('aria-label') === t('a11y_title')
+    ) {
         return {
             title: 'Opsi Aksesibilitas Web',
             desc: 'Buka menu panel pengaturan ukuran teks, kontras, warna, dan fitur pembaca ramah disabilitas.',
@@ -558,15 +592,24 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
         return {
             title: 'Panduan Navigasi',
             desc: aria,
-            hint: el.tagName === 'A' ? 'Klik untuk membuka tautan' : 'Klik untuk memilih',
+            hint:
+                el.tagName === 'A'
+                    ? 'Klik untuk membuka tautan'
+                    : 'Klik untuk memilih',
         };
     }
 
-    if (text && text.length > 2 && text.length < 50 && (el.tagName === 'BUTTON' || el.tagName === 'A')) {
+    if (
+        text &&
+        text.length > 2 &&
+        text.length < 50 &&
+        (el.tagName === 'BUTTON' || el.tagName === 'A')
+    ) {
         return {
             title: text,
             desc: `Elemen interaktif "${text}".`,
-            hint: el.tagName === 'A' ? 'Klik untuk navigasi' : 'Klik untuk aksi',
+            hint:
+                el.tagName === 'A' ? 'Klik untuk navigasi' : 'Klik untuk aksi',
         };
     }
 
@@ -576,7 +619,7 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
 function handlePointerOver(e: Event) {
     if (!settings.value.tooltips) return;
     const target = (e.target as HTMLElement)?.closest(
-        'button, a, input, select, textarea, [data-tooltip], [title], [aria-label], [data-a11y-opt], [role="button"]'
+        'button, a, input, select, textarea, [data-tooltip], [title], [aria-label], [data-a11y-opt], [role="button"]',
     ) as HTMLElement | null;
 
     if (!target) {
@@ -596,7 +639,10 @@ function handlePointerOver(e: Event) {
 
     let x = rect.left + rect.width / 2 - tooltipWidth / 2;
     if (x < 16) x = 16;
-    if (typeof window !== 'undefined' && x + tooltipWidth > window.innerWidth - 16) {
+    if (
+        typeof window !== 'undefined' &&
+        x + tooltipWidth > window.innerWidth - 16
+    ) {
         x = window.innerWidth - tooltipWidth - 16;
     }
 
@@ -609,7 +655,10 @@ function handlePointerOver(e: Event) {
     }
 
     const targetCenter = rect.left + rect.width / 2;
-    const arrowLeft = Math.max(16, Math.min(tooltipWidth - 16, targetCenter - x));
+    const arrowLeft = Math.max(
+        16,
+        Math.min(tooltipWidth - 16, targetCenter - x),
+    );
 
     activeTooltip.value = {
         visible: true,
@@ -629,7 +678,7 @@ function handlePointerOut(e: Event) {
     if (
         !related ||
         !related.closest(
-            'button, a, input, select, textarea, [data-tooltip], [title], [aria-label], [data-a11y-opt], [role="button"]'
+            'button, a, input, select, textarea, [data-tooltip], [title], [aria-label], [data-a11y-opt], [role="button"]',
         )
     ) {
         hideTooltip();
@@ -658,10 +707,18 @@ function resetSettings() {
 onMounted(() => {
     if (typeof window !== 'undefined') {
         window.addEventListener('keydown', handleKeyDown);
-        document.addEventListener('pointerover', handlePointerOver, { passive: true });
-        document.addEventListener('pointerout', handlePointerOut, { passive: true });
-        document.addEventListener('focusin', handlePointerOver, { passive: true });
-        document.addEventListener('focusout', handlePointerOut, { passive: true });
+        document.addEventListener('pointerover', handlePointerOver, {
+            passive: true,
+        });
+        document.addEventListener('pointerout', handlePointerOut, {
+            passive: true,
+        });
+        document.addEventListener('focusin', handlePointerOver, {
+            passive: true,
+        });
+        document.addEventListener('focusout', handlePointerOut, {
+            passive: true,
+        });
         window.addEventListener('scroll', hideTooltip, { passive: true });
 
         try {
@@ -721,7 +778,9 @@ onUnmounted(() => {
                                 </span>
                             </div>
                             <p class="text-xs leading-snug text-zinc-200">
-                                Arahkan kursor atau sentuh elemen (tombol, menu, kolom pencarian, kartu silsilah) untuk melihat panduan fungsinya!
+                                Arahkan kursor atau sentuh elemen (tombol, menu,
+                                kolom pencarian, kartu silsilah) untuk melihat
+                                panduan fungsinya!
                             </p>
                         </div>
                     </div>
@@ -758,8 +817,8 @@ onUnmounted(() => {
                         class="absolute h-3 w-3 rotate-45 border-l-2 border-t-2 border-[#F5B800] bg-[#0c1b10]"
                         :class="[
                             activeTooltip.placement === 'top'
-                                ? '-bottom-1.5 border-l-0 border-t-0 border-r-2 border-b-2'
-                                : '-top-1.5 border-r-0 border-b-0 border-l-2 border-t-2',
+                                ? '-bottom-1.5 border-b-2 border-l-0 border-r-2 border-t-0'
+                                : '-top-1.5 border-b-0 border-l-2 border-r-0 border-t-2',
                         ]"
                         :style="{ left: `${activeTooltip.arrowLeft - 6}px` }"
                     />
@@ -771,7 +830,9 @@ onUnmounted(() => {
                             <Info class="h-4 w-4" />
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-1">
+                            <div
+                                class="flex items-center justify-between gap-1"
+                            >
                                 <span
                                     class="text-xs font-black tracking-tight text-[#F5B800]"
                                 >
@@ -783,14 +844,18 @@ onUnmounted(() => {
                                     Panduan
                                 </span>
                             </div>
-                            <p class="mt-1 text-[11px] leading-relaxed text-zinc-100">
+                            <p
+                                class="mt-1 text-[11px] leading-relaxed text-zinc-100"
+                            >
                                 {{ activeTooltip.description }}
                             </p>
                             <div
                                 v-if="activeTooltip.actionHint"
                                 class="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-[#F5B800]"
                             >
-                                <Lightbulb class="h-3 w-3 flex-shrink-0 text-[#F5B800]" />
+                                <Lightbulb
+                                    class="h-3 w-3 flex-shrink-0 text-[#F5B800]"
+                                />
                                 <span>{{ activeTooltip.actionHint }}</span>
                             </div>
                         </div>
@@ -1028,14 +1093,18 @@ onUnmounted(() => {
                                     class="relative flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.tooltips
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-md hover:bg-[#123616] hover:border-[#123616] dark:border-[#F5B800] dark:bg-[#1B4D20] dark:hover:bg-[#123616]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-md hover:border-[#123616] hover:bg-[#123616] dark:border-[#F5B800] dark:bg-[#1B4D20] dark:hover:bg-[#123616]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleTooltips"
                                 >
                                     <Info
                                         class="mb-1.5 h-6 w-6 transition-colors"
-                                        :class="settings.tooltips ? 'text-[#F5B800]' : ''"
+                                        :class="
+                                            settings.tooltips
+                                                ? 'text-[#F5B800]'
+                                                : ''
+                                        "
                                     />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
@@ -1536,7 +1605,10 @@ onUnmounted(() => {
                                     class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                 >
                                     Kategori Kendala
-                                    <span class="text-[#B48200] dark:text-[#F5B800]">*</span>
+                                    <span
+                                        class="text-[#B48200] dark:text-[#F5B800]"
+                                        >*</span
+                                    >
                                 </label>
                                 <select
                                     v-model="reportCategory"
@@ -1571,7 +1643,10 @@ onUnmounted(() => {
                                     class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                 >
                                     Uraian Kendala
-                                    <span class="text-[#B48200] dark:text-[#F5B800]">*</span>
+                                    <span
+                                        class="text-[#B48200] dark:text-[#F5B800]"
+                                        >*</span
+                                    >
                                 </label>
                                 <textarea
                                     v-model="reportDesc"

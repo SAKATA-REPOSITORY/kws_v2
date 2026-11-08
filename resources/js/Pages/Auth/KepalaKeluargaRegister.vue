@@ -15,7 +15,7 @@ import {
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
-const props = defineProps<{
+defineProps<{
     defaultBranches?: string[];
 }>();
 
@@ -97,14 +97,18 @@ function submit() {
                 <!-- Top-Left [X] Close / Return Button -->
                 <Link
                     href="/"
-                    class="group flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-[#F9F7F2] text-zinc-700 shadow-2xs transition-all hover:bg-zinc-200 hover:text-black dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white"
+                    class="shadow-2xs group flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-[#F9F7F2] text-zinc-700 transition-all hover:bg-zinc-200 hover:text-black dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white"
                     title="Kembali ke Beranda"
                 >
-                    <X class="h-4 w-4 transition-transform group-hover:scale-110" />
+                    <X
+                        class="h-4 w-4 transition-transform group-hover:scale-110"
+                    />
                 </Link>
 
                 <!-- Top-Right Actions (Sign in + Action Button) -->
-                <div class="flex items-center gap-3 sm:gap-4 text-xs font-semibold">
+                <div
+                    class="flex items-center gap-3 text-xs font-semibold sm:gap-4"
+                >
                     <Link
                         :href="route('login')"
                         class="text-zinc-600 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
@@ -114,7 +118,7 @@ function submit() {
 
                     <Link
                         href="/"
-                        class="rounded-xl bg-[#373A3C] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-zinc-900 active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+                        class="shadow-2xs rounded-xl bg-[#373A3C] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-zinc-900 active:scale-95 dark:bg-zinc-800 dark:hover:bg-zinc-700"
                     >
                         Beranda Silsilah
                     </Link>
@@ -141,12 +145,18 @@ function submit() {
                         >
                             Create An Account
                         </h1>
-                        <p class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-sm">
-                            Daftarkan akun Anda sebagai perwakilan kepala keluarga dalam silsilah wargi Sukapura.
+                        <p
+                            class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-sm"
+                        >
+                            Daftarkan akun Anda sebagai perwakilan kepala
+                            keluarga dalam silsilah wargi Sukapura.
                         </p>
                     </div>
 
-                    <form class="space-y-4 sm:space-y-5" @submit.prevent="submit">
+                    <form
+                        class="space-y-4 sm:space-y-5"
+                        @submit.prevent="submit"
+                    >
                         <!-- FULL NAME FIELD -->
                         <div>
                             <label
@@ -156,7 +166,9 @@ function submit() {
                                 FULL NAME
                             </label>
                             <div class="relative mt-1">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400">
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400"
+                                >
                                     <UserIcon class="h-4 w-4" />
                                 </div>
                                 <input
@@ -170,7 +182,10 @@ function submit() {
                                     class="w-full border-0 border-b-2 border-zinc-200 bg-transparent py-2.5 pl-8 pr-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-[#B57A27] focus:ring-0 dark:border-zinc-700 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#F5B800]"
                                 />
                             </div>
-                            <InputError class="mt-1.5" :message="form.errors.name" />
+                            <InputError
+                                class="mt-1.5"
+                                :message="form.errors.name"
+                            />
                         </div>
 
                         <!-- EMAIL FIELD -->
@@ -182,7 +197,9 @@ function submit() {
                                 EMAIL
                             </label>
                             <div class="relative mt-1">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400">
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400"
+                                >
                                     <Mail class="h-4 w-4" />
                                 </div>
                                 <input
@@ -195,7 +212,10 @@ function submit() {
                                     class="w-full border-0 border-b-2 border-zinc-200 bg-transparent py-2.5 pl-8 pr-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-[#B57A27] focus:ring-0 dark:border-zinc-700 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#F5B800]"
                                 />
                             </div>
-                            <InputError class="mt-1.5" :message="form.errors.email" />
+                            <InputError
+                                class="mt-1.5"
+                                :message="form.errors.email"
+                            />
                         </div>
 
                         <!-- DOMISILI / PUSAT PAGUYUBAN FIELD -->
@@ -207,7 +227,9 @@ function submit() {
                                 DOMISILI / PUSAT PAGUYUBAN
                             </label>
                             <div class="relative mt-1">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400">
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400"
+                                >
                                     <MapPin class="h-4 w-4" />
                                 </div>
                                 <input
@@ -219,10 +241,16 @@ function submit() {
                                     class="w-full border-0 border-b-2 border-zinc-200 bg-transparent py-2.5 pl-8 pr-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-[#B57A27] focus:ring-0 dark:border-zinc-700 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#F5B800]"
                                 />
                             </div>
-                            <span class="mt-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
-                                Paguyuban KWS berpusat tunggal di Sukapura, Tasikmalaya.
+                            <span
+                                class="mt-1 block text-[11px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                Paguyuban KWS berpusat tunggal di Sukapura,
+                                Tasikmalaya.
                             </span>
-                            <InputError class="mt-1.5" :message="form.errors.family_branch" />
+                            <InputError
+                                class="mt-1.5"
+                                :message="form.errors.family_branch"
+                            />
                         </div>
 
                         <!-- PHONE NUMBER FIELD -->
@@ -234,7 +262,9 @@ function submit() {
                                 NOMOR WHATSAPP / KONTAK
                             </label>
                             <div class="relative mt-1">
-                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400">
+                                <div
+                                    class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400"
+                                >
                                     <Phone class="h-4 w-4" />
                                 </div>
                                 <input
@@ -246,7 +276,10 @@ function submit() {
                                     class="w-full border-0 border-b-2 border-zinc-200 bg-transparent py-2.5 pl-8 pr-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-[#B57A27] focus:ring-0 dark:border-zinc-700 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#F5B800]"
                                 />
                             </div>
-                            <InputError class="mt-1.5" :message="form.errors.phone" />
+                            <InputError
+                                class="mt-1.5"
+                                :message="form.errors.phone"
+                            />
                         </div>
 
                         <!-- PASSWORD FIELD (Grid on Tablet+) -->
@@ -259,13 +292,17 @@ function submit() {
                                     PASSWORD
                                 </label>
                                 <div class="relative mt-1">
-                                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400">
+                                    <div
+                                        class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400"
+                                    >
                                         <Lock class="h-4 w-4" />
                                     </div>
                                     <input
                                         id="password"
                                         v-model="form.password"
-                                        :type="showPassword ? 'text' : 'password'"
+                                        :type="
+                                            showPassword ? 'text' : 'password'
+                                        "
                                         required
                                         autocomplete="new-password"
                                         placeholder="Minimal 8 karakter"
@@ -276,11 +313,17 @@ function submit() {
                                         class="absolute inset-y-0 right-0 flex items-center pr-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
                                         @click="showPassword = !showPassword"
                                     >
-                                        <EyeOff v-if="showPassword" class="h-4 w-4" />
+                                        <EyeOff
+                                            v-if="showPassword"
+                                            class="h-4 w-4"
+                                        />
                                         <Eye v-else class="h-4 w-4" />
                                     </button>
                                 </div>
-                                <InputError class="mt-1.5" :message="form.errors.password" />
+                                <InputError
+                                    class="mt-1.5"
+                                    :message="form.errors.password"
+                                />
                             </div>
 
                             <div>
@@ -291,13 +334,19 @@ function submit() {
                                     CONFIRM PASSWORD
                                 </label>
                                 <div class="relative mt-1">
-                                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400">
+                                    <div
+                                        class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400"
+                                    >
                                         <Lock class="h-4 w-4" />
                                     </div>
                                     <input
                                         id="password_confirmation"
                                         v-model="form.password_confirmation"
-                                        :type="showConfirmPassword ? 'text' : 'password'"
+                                        :type="
+                                            showConfirmPassword
+                                                ? 'text'
+                                                : 'password'
+                                        "
                                         required
                                         autocomplete="new-password"
                                         placeholder="Ulangi kata sandi"
@@ -306,19 +355,30 @@ function submit() {
                                     <button
                                         type="button"
                                         class="absolute inset-y-0 right-0 flex items-center pr-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-                                        @click="showConfirmPassword = !showConfirmPassword"
+                                        @click="
+                                            showConfirmPassword =
+                                                !showConfirmPassword
+                                        "
                                     >
-                                        <EyeOff v-if="showConfirmPassword" class="h-4 w-4" />
+                                        <EyeOff
+                                            v-if="showConfirmPassword"
+                                            class="h-4 w-4"
+                                        />
                                         <Eye v-else class="h-4 w-4" />
                                     </button>
                                 </div>
-                                <InputError class="mt-1.5" :message="form.errors.password_confirmation" />
+                                <InputError
+                                    class="mt-1.5"
+                                    :message="form.errors.password_confirmation"
+                                />
                             </div>
                         </div>
 
                         <!-- TERMS CHECKBOX (Matching reference design) -->
                         <div class="pt-1">
-                            <label class="flex cursor-pointer items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-400">
+                            <label
+                                class="flex cursor-pointer items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-400"
+                            >
                                 <input
                                     v-model="form.terms"
                                     type="checkbox"
@@ -327,13 +387,19 @@ function submit() {
                                 />
                                 <span>
                                     I've read and accepted the
-                                    <Link href="/faq" class="font-bold text-[#A36B24] underline hover:text-[#8b5517] dark:text-[#F5B800]">
+                                    <Link
+                                        href="/faq"
+                                        class="font-bold text-[#A36B24] underline hover:text-[#8b5517] dark:text-[#F5B800]"
+                                    >
                                         Terms and Conditions
                                     </Link>
                                     KWS.
                                 </span>
                             </label>
-                            <InputError class="mt-1" :message="form.errors.terms" />
+                            <InputError
+                                class="mt-1"
+                                :message="form.errors.terms"
+                            />
                         </div>
 
                         <!-- CREATE BUTTON (Warm Brown/Gold Pill as in Reference Image) -->
@@ -341,15 +407,19 @@ function submit() {
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="flex w-full items-center justify-center rounded-2xl bg-[#9E641B] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#9E641B]/25 transition hover:bg-[#855113] active:scale-98 disabled:opacity-50 dark:bg-[#B57A27] dark:hover:bg-[#9E641B]"
+                                class="active:scale-98 flex w-full items-center justify-center rounded-2xl bg-[#9E641B] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#9E641B]/25 transition hover:bg-[#855113] disabled:opacity-50 dark:bg-[#B57A27] dark:hover:bg-[#9E641B]"
                             >
-                                <span v-if="form.processing">Memproses Pendaftaran...</span>
+                                <span v-if="form.processing"
+                                    >Memproses Pendaftaran...</span
+                                >
                                 <span v-else>Create Account</span>
                             </button>
                         </div>
 
                         <!-- Bottom Link to Login -->
-                        <div class="pt-2 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                        <div
+                            class="pt-2 text-center text-xs text-zinc-500 dark:text-zinc-400"
+                        >
                             Sudah memiliki akun pengurus?
                             <Link
                                 :href="route('login')"
@@ -369,7 +439,7 @@ function submit() {
                 >
                     <!-- Background Soft Leaves Accent Vector (Matching Reference Image) -->
                     <svg
-                        class="pointer-events-none absolute bottom-36 left-4 h-36 w-28 opacity-45 text-[#DBCBB5] dark:text-zinc-800"
+                        class="pointer-events-none absolute bottom-36 left-4 h-36 w-28 text-[#DBCBB5] opacity-45 dark:text-zinc-800"
                         viewBox="0 0 100 130"
                         fill="currentColor"
                     >
@@ -383,41 +453,57 @@ function submit() {
                     </svg>
 
                     <!-- ILLUSTRATION: Smartphone Device with Stand-By Character -->
-                    <div class="relative my-auto flex items-center justify-center">
+                    <div
+                        class="relative my-auto flex items-center justify-center"
+                    >
                         <div class="relative flex items-end justify-center">
                             <!-- 3D Smartphone Device Graphic (Cream/Beige Chassis with Floating Controls) -->
                             <div
                                 class="relative z-10 h-[320px] w-[180px] rounded-[2.25rem] border-4 border-[#EADFCF] bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
                             >
                                 <!-- Smartphone Speaker Notch & Camera -->
-                                <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                                <div
+                                    class="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200 dark:bg-zinc-700"
+                                />
 
                                 <!-- Display UI Screen Elements (Matching Mockup in Image) -->
                                 <div class="space-y-3 pt-2">
                                     <!-- Card with Two Dots -->
                                     <div
-                                        class="flex items-center justify-center gap-2 rounded-2xl bg-[#FAF8F5] p-4 border border-[#F0EAE1] dark:border-zinc-800 dark:bg-zinc-800/60"
+                                        class="flex items-center justify-center gap-2 rounded-2xl border border-[#F0EAE1] bg-[#FAF8F5] p-4 dark:border-zinc-800 dark:bg-zinc-800/60"
                                     >
-                                        <span class="h-3.5 w-3.5 rounded-full bg-[#E5D7C3] dark:bg-zinc-700" />
-                                        <span class="h-4 w-4 rounded-full bg-[#A36B24] dark:bg-[#F5B800]" />
+                                        <span
+                                            class="h-3.5 w-3.5 rounded-full bg-[#E5D7C3] dark:bg-zinc-700"
+                                        />
+                                        <span
+                                            class="h-4 w-4 rounded-full bg-[#A36B24] dark:bg-[#F5B800]"
+                                        />
                                     </div>
 
                                     <!-- Horizontal Lines & Dots UI -->
                                     <div class="space-y-2 px-1 pt-3">
                                         <div class="flex items-center gap-2">
-                                            <span class="h-2 w-2 rounded-full bg-[#A36B24]" />
-                                            <div class="h-1.5 w-20 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                                            <span
+                                                class="h-2 w-2 rounded-full bg-[#A36B24]"
+                                            />
+                                            <div
+                                                class="h-1.5 w-20 rounded-full bg-zinc-200 dark:bg-zinc-700"
+                                            />
                                         </div>
                                         <div class="flex items-center gap-2">
-                                            <span class="h-2 w-2 rounded-full bg-[#C89551]" />
-                                            <div class="h-1.5 w-16 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                                            <span
+                                                class="h-2 w-2 rounded-full bg-[#C89551]"
+                                            />
+                                            <div
+                                                class="h-1.5 w-16 rounded-full bg-zinc-200 dark:bg-zinc-700"
+                                            />
                                         </div>
                                     </div>
 
                                     <!-- Bottom Mini CTA Pill on Screen -->
                                     <div class="pt-4">
                                         <div
-                                            class="ml-auto h-5 w-12 rounded-lg bg-[#A36B24] shadow-xs"
+                                            class="shadow-xs ml-auto h-5 w-12 rounded-lg bg-[#A36B24]"
                                         />
                                     </div>
                                 </div>
@@ -425,7 +511,7 @@ function submit() {
 
                             <!-- Modern Character Standing next to Smartphone (Warm Palette) -->
                             <svg
-                                class="relative -ml-4 z-20 h-[210px] w-[95px] drop-shadow-sm"
+                                class="relative z-20 -ml-4 h-[210px] w-[95px] drop-shadow-sm"
                                 viewBox="0 0 100 220"
                                 fill="none"
                                 xmlns="http://www.w3.org/2000/svg"
@@ -478,8 +564,24 @@ function submit() {
                                 />
 
                                 <!-- White / Cream Sneakers -->
-                                <ellipse cx="45" cy="190" rx="9" ry="4" fill="#FFFFFF" stroke="#2B2D42" stroke-width="1.5" />
-                                <ellipse cx="58" cy="190" rx="9" ry="4" fill="#FFFFFF" stroke="#2B2D42" stroke-width="1.5" />
+                                <ellipse
+                                    cx="45"
+                                    cy="190"
+                                    rx="9"
+                                    ry="4"
+                                    fill="#FFFFFF"
+                                    stroke="#2B2D42"
+                                    stroke-width="1.5"
+                                />
+                                <ellipse
+                                    cx="58"
+                                    cy="190"
+                                    rx="9"
+                                    ry="4"
+                                    fill="#FFFFFF"
+                                    stroke="#2B2D42"
+                                    stroke-width="1.5"
+                                />
                             </svg>
                         </div>
                     </div>
@@ -498,7 +600,9 @@ function submit() {
                         </p>
 
                         <!-- Carousel Controls: (<) Left Arrow, Pagination Dots, (>) Right Arrow -->
-                        <div class="mt-5 flex items-center justify-center gap-4">
+                        <div
+                            class="mt-5 flex items-center justify-center gap-4"
+                        >
                             <button
                                 type="button"
                                 class="flex h-7 w-7 items-center justify-center rounded-full border border-[#B37326] text-[#B37326] transition hover:bg-[#B37326] hover:text-white active:scale-90"
@@ -539,4 +643,3 @@ function submit() {
         </div>
     </div>
 </template>
-

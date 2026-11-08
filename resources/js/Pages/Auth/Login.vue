@@ -94,7 +94,9 @@ const submit = () => {
                 </PrimaryButton>
             </div>
 
-            <div class="mt-6 border-t border-zinc-200 pt-4 text-center dark:border-zinc-700">
+            <div
+                class="mt-6 border-t border-zinc-200 pt-4 text-center dark:border-zinc-700"
+            >
                 <Link
                     :href="route('superadmin.login')"
                     class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
