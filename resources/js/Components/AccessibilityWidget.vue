@@ -695,7 +695,7 @@ onUnmounted(() => {
                 >
                     <div class="flex items-center gap-3">
                         <div
-                            class="flex h-9 w-9 flex-shrink-0 animate-pulse items-center justify-center rounded-xl bg-[#F5B800] text-[#123616] shadow-sm"
+                            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#F5B800] text-[#123616] shadow-sm"
                         >
                             <Info class="h-5 w-5" />
                         </div>
@@ -706,9 +706,6 @@ onUnmounted(() => {
                                 >
                                     Mode Petunjuk Info Aktif
                                 </span>
-                                <span
-                                    class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"
-                                ></span>
                             </div>
                             <p class="text-xs leading-snug text-zinc-200">
                                 Arahkan kursor atau sentuh elemen (tombol, menu, kolom pencarian, kartu silsilah) untuk melihat panduan fungsinya!
