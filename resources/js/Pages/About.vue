@@ -356,7 +356,7 @@ const milestones = [
                             </Link>
 
                             <Link
-                                :href="route('contact')"
+                                href="/kontak"
                                 class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 active:scale-95"
                             >
                                 <MessageCircle class="h-4 w-4" />
@@ -369,3 +369,4 @@ const milestones = [
         </div>
     </PublicLayout>
 </template>
+

@@ -88,7 +88,7 @@ function handleTreeClick() {
                             </li>
                             <li>
                                 <Link
-                                    :href="route('about')"
+                                    href="/tentang-kami"
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     Tentang Sukapura
@@ -96,7 +96,7 @@ function handleTreeClick() {
                             </li>
                             <li>
                                 <Link
-                                    :href="route('contact')"
+                                    href="/kontak"
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     Kontak Pengurus

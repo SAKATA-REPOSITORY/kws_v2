@@ -234,7 +234,7 @@ function resetForm() {
                         </p>
                         <div class="mt-4">
                             <Link
-                                :href="route('about')"
+                                href="/tentang-kami"
                                 class="text-xs font-bold text-[#A36B24] underline hover:text-[#7f5117] dark:text-[#F5B800]"
                             >
                                 Lihat Detail 7 Cabang Wilayah &rarr;
@@ -489,3 +489,4 @@ function resetForm() {
         </div>
     </PublicLayout>
 </template>
+

@@ -30,10 +30,16 @@ Route::get('/faq', function () {
 Route::get('/tentang-kami', function () {
     return Inertia::render('About');
 })->name('about');
+Route::get('/about', function () {
+    return redirect('/tentang-kami');
+});
 
 Route::get('/kontak', function () {
     return Inertia::render('Contact');
 })->name('contact');
+Route::get('/contact', function () {
+    return redirect('/kontak');
+});
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');

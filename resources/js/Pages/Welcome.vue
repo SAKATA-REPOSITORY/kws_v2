@@ -373,8 +373,8 @@ function resetZoom() {
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
                                     </button>
-                                    <a
-                                        href="#about-kws"
+                                    <Link
+                                        href="/tentang-kami"
                                         data-tooltip-title="Tentang KWS (1920)"
                                         data-tooltip-desc="Pelajari sejarah asal-usul dan peran persatuan Kumpulan Wargi Sukapura."
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
@@ -383,7 +383,7 @@ function resetZoom() {
                                         <ArrowUpRight
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
-                                    </a>
+                                    </Link>
                                 </div>
                             </div>
                         </div>

@@ -366,7 +366,7 @@ defineExpose({
                         {{ t('nav_home') }}
                     </Link>
                     <Link
-                        :href="route('about')"
+                        href="/tentang-kami"
                         data-tooltip-title="Tentang Sukapura"
                         data-tooltip-desc="Menuju ringkasan sejarah, nilai leluhur, dan falsafah Kumpulan Wargi Sukapura (1920)."
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
@@ -383,7 +383,7 @@ defineExpose({
                         {{ t('nav_about') }}
                     </Link>
                     <Link
-                        :href="route('contact')"
+                        href="/kontak"
                         data-tooltip-title="Hubungi Pengurus"
                         data-tooltip-desc="Konsultasi penambahan nama wargi atau verifikasi silsilah keluarga Sukapura."
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
@@ -516,7 +516,7 @@ defineExpose({
                         {{ t('nav_home') }}
                     </Link>
                     <Link
-                        :href="route('about')"
+                        href="/tentang-kami"
                         class="rounded-xl px-3 py-2 transition"
                         :class="[
                             isAboutActive
@@ -532,7 +532,7 @@ defineExpose({
                         {{ t('nav_about') }}
                     </Link>
                     <Link
-                        :href="route('contact')"
+                        href="/kontak"
                         class="rounded-xl px-3 py-2 transition"
                         :class="[
                             isContactActive
