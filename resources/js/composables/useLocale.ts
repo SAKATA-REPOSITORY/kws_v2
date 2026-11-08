@@ -115,35 +115,16 @@ export function applyDynamicTranslation(code: LocaleCode) {
             'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
         document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${hostname}; path=/;`;
         document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${hostname}; path=/;`;
-
-        const combo =
-            document.querySelector<HTMLSelectElement>('.goog-te-combo');
-        if (combo) {
-            combo.value = '';
-            combo.dispatchEvent(new Event('change'));
-        }
-
-        // Jika halaman sebelumnya sedang diterjemahkan, reload untuk mengembalikan seluruh DOM ke Bahasa Indonesia asli
-        if (
-            document.documentElement.classList.contains('translated-ltr') ||
-            document.body.classList.contains('translated-ltr') ||
-            document.querySelector('.goog-te-banner-frame')
-        ) {
-            window.location.reload();
-        }
     } else {
         document.cookie = `googtrans=/id/${code}; path=/;`;
         document.cookie = `googtrans=/id/${code}; domain=${hostname}; path=/;`;
         document.cookie = `googtrans=/id/${code}; domain=.${hostname}; path=/;`;
+    }
 
-        const combo =
-            document.querySelector<HTMLSelectElement>('.goog-te-combo');
-        if (combo) {
-            combo.value = code;
-            combo.dispatchEvent(new Event('change'));
-        } else {
-            window.location.reload();
-        }
+    const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
+    if (combo) {
+        combo.value = code === 'id' ? '' : code;
+        combo.dispatchEvent(new Event('change'));
     }
 }
 
