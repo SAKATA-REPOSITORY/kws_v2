@@ -397,40 +397,36 @@ const filteredFaqs = computed(() => {
 
             <!-- Bottom Contact & Help Box -->
             <div
-                class="mt-12 overflow-hidden rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 shadow-xl dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-10"
+                class="mt-12 overflow-hidden rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 text-center shadow-xl dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-10"
             >
-                <div
-                    class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center"
-                >
-                    <div>
-                        <span
-                            class="inline-block rounded-full bg-[#1B4D20]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1B4D20] dark:bg-[#52c25e]/15 dark:text-[#52c25e]"
-                        >
-                            Layanan Wargi
-                        </span>
-                        <h2
-                            class="mt-2 text-xl font-bold text-[#1B4D20] dark:text-white sm:text-2xl"
-                        >
-                            Belum Menemukan Jawaban yang Dicari?
-                        </h2>
-                        <p
-                            class="mt-1.5 max-w-xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
-                        >
-                            Pengurus paguyuban Kumpulan Wargi Sukapura siap
-                            membantu Anda menelusuri garis keturunan leluhur
-                            atau mendaftarkan keluarga baru ke dalam pohon
-                            silsilah resmi.
-                        </p>
-                    </div>
+                <div class="mx-auto max-w-2xl text-center">
+                    <span
+                        class="inline-block text-xs font-black uppercase tracking-widest text-zinc-950 dark:text-zinc-100"
+                    >
+                        Layanan Wargi
+                    </span>
+                    <h2
+                        class="mt-2.5 text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                    >
+                        Belum Menemukan Jawaban yang Dicari?
+                    </h2>
+                    <p
+                        class="mx-auto mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                    >
+                        Pengurus paguyuban Kumpulan Wargi Sukapura siap
+                        membantu Anda menelusuri garis keturunan leluhur
+                        atau mendaftarkan keluarga baru ke dalam pohon
+                        silsilah resmi.
+                    </p>
 
                     <div
-                        class="flex flex-shrink-0 flex-col gap-2.5 sm:flex-row"
+                        class="mt-6 flex flex-wrap items-center justify-center gap-3"
                     >
                         <a
                             href="https://wa.me/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616]"
+                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] active:scale-95"
                         >
                             <MessageCircle class="h-4 w-4" />
                             <span>Hubungi WhatsApp Admin</span>
@@ -438,7 +434,7 @@ const filteredFaqs = computed(() => {
 
                         <Link
                             href="/laporkan-masalah"
-                            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 active:scale-95"
                         >
                             <span>Laporkan Kendala</span>
                         </Link>
