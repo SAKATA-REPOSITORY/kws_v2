@@ -609,11 +609,11 @@ function deleteGallery() {
                     : '-translate-x-full'
             "
         >
-            <!-- Sidebar Header / Brand Logo -->
+            <!-- Sidebar Header / Brand Logo (Non-clickable, no hyperlink) -->
             <div
                 class="flex h-20 items-center justify-between border-b border-zinc-100 px-5 pb-2 pt-3 dark:border-zinc-800"
             >
-                <Link href="/" class="flex items-center gap-3">
+                <div class="flex select-none items-center gap-3">
                     <div
                         class="shadow-xs flex h-10 w-10 items-center justify-center rounded-xl border border-[#F5B800]/30 bg-[#1B4D20]/10 p-1.5 dark:bg-[#1B4D20]/30"
                     >
@@ -637,7 +637,7 @@ function deleteGallery() {
                             CMS PANEL OTORITAS
                         </span>
                     </div>
-                </Link>
+                </div>
 
                 <!-- Mobile Close Button -->
                 <button
