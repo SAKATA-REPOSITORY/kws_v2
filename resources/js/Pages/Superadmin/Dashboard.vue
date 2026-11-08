@@ -403,11 +403,11 @@ const featuredHeritageItems = [
         >
             <!-- Sidebar Header / Brand Logo -->
             <div
-                class="h-18 flex items-center justify-between border-b border-zinc-100 px-5 dark:border-zinc-800"
+                class="flex h-20 items-center justify-between border-b border-zinc-100 px-5 pb-2 pt-3 dark:border-zinc-800"
             >
-                <Link href="/" class="flex items-center gap-2.5">
+                <Link href="/" class="flex items-center gap-3">
                     <div
-                        class="shadow-2xs flex h-9 w-9 items-center justify-center rounded-xl border border-[#F5B800]/30 bg-[#1B4D20]/10 p-1 dark:bg-[#1B4D20]/30"
+                        class="shadow-xs flex h-10 w-10 items-center justify-center rounded-xl border border-[#F5B800]/30 bg-[#1B4D20]/10 p-1.5 dark:bg-[#1B4D20]/30"
                     >
                         <img
                             src="/images/logo-kws.png?v=3"
@@ -626,7 +626,7 @@ const featuredHeritageItems = [
         <div class="flex flex-1 flex-col overflow-x-hidden">
             <!-- Top Workspace Header -->
             <header
-                class="h-18 sticky top-0 z-30 flex items-center justify-between border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 sm:px-6 lg:px-8"
+                class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 sm:px-6 lg:px-8"
             >
                 <div class="flex items-center gap-3">
                     <!-- Mobile Hamburger -->
