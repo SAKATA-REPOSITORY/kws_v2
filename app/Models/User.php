@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'family_branch', 'phone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -41,10 +41,26 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if the user is a Kepala Keluarga.
+     */
+    public function isKepalaKeluarga(): bool
+    {
+        return $this->role === UserRole::KepalaKeluarga;
+    }
+
+    /**
+     * Check if the user is a regular user.
+     */
+    public function isRegularUser(): bool
+    {
+        return $this->role === UserRole::User;
+    }
+
+    /**
      * Check if the user is an Admin or Superadmin.
      */
     public function isAdmin(): bool
     {
-        return in_array($this->role, [UserRole::Superadmin, UserRole::Admin], true);
+        return in_array($this->role, [UserRole::Superadmin, UserRole::KepalaKeluarga, UserRole::Admin], true);
     }
 }

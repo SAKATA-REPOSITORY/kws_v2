@@ -46,6 +46,18 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the model's role should be Kepala Keluarga.
+     */
+    public function kepalaKeluarga(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::KepalaKeluarga,
+            'family_branch' => 'Cabang Sukapura',
+            'phone' => '081234567890',
+        ]);
+    }
+
+    /**
      * Indicate that the model's role should be Admin.
      */
     public function admin(): static

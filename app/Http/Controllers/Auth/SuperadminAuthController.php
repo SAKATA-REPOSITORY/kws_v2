@@ -53,6 +53,7 @@ class SuperadminAuthController extends Controller
         $stats = [
             'total_users' => User::count(),
             'superadmins' => User::where('role', UserRole::Superadmin)->count(),
+            'kepala_keluarga' => User::where('role', UserRole::KepalaKeluarga)->count(),
             'admins' => User::where('role', UserRole::Admin)->count(),
             'regular_users' => User::where('role', UserRole::User)->count(),
             'laravel_version' => Application::VERSION,
