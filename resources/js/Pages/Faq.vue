@@ -58,13 +58,13 @@ const faqs: FaqItem[] = [
         id: 5,
         category: 'Pendaftaran Anggota',
         q: 'Bagaimana jika nama saya atau keluarga inti belum tercantum di pohon silsilah?',
-        a: 'Anda dapat mengajukan penambahan data dengan menghubungi pengurus silsilah melalui tombol "Chat WhatsApp Admin" atau formulir pendaftaran anggota. Pengurus akan meminta data silsilah penghubung (nama orang tua/kakek-nenek) untuk verifikasi penempatan cabang.',
+        a: 'Anda dapat mengajukan penambahan data dengan menghubungi pengurus silsilah melalui tombol "Chat WhatsApp Admin" atau formulir pendaftaran anggota. Pengurus akan meminta data silsilah penghubung (nama orang tua/kakek-nenek) untuk verifikasi penempatan garis keturunan keluarga.',
     },
     {
         id: 6,
         category: 'Pendaftaran Anggota',
         q: 'Dokumen atau bukti apa yang diperlukan untuk verifikasi silsilah?',
-        a: 'Untuk menjaga keaslian arsip, pengurus biasanya meminta salinan dokumen keluarga (seperti catatan silsilah turun-temurun keluarga), konfirmasi dari sesepuh keluarga cabang yang sudah terdaftar, atau buku silsilah cetak terdahulu.',
+        a: 'Untuk menjaga keaslian arsip, pengurus biasanya meminta salinan dokumen keluarga (seperti catatan silsilah turun-temurun keluarga), konfirmasi dari sesepuh keluarga Sukapura yang sudah terdaftar, atau buku silsilah cetak terdahulu.',
     },
     {
         id: 7,
@@ -90,7 +90,7 @@ const faqs: FaqItem[] = [
         id: 10,
         category: 'Membaca Diagram',
         q: 'Bagaimana cara membaca susunan diagram pohon silsilah?',
-        a: 'Pohon silsilah disusun secara vertikal hierarkis dari atas ke bawah. Generasi paling atas merupakan leluhur generasi awal, yang kemudian bercabang ke generasi anak, cucu, cicit, hingga generasi terkini dengan garis relasi yang jelas.',
+        a: 'Pohon silsilah disusun secara vertikal hierarkis dari atas ke bawah. Generasi paling atas merupakan leluhur generasi awal, yang kemudian mengalir ke generasi anak, cucu, cicit, hingga generasi terkini dengan garis relasi yang jelas.',
     },
     {
         id: 11,

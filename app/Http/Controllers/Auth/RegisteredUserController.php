@@ -22,13 +22,7 @@ class RegisteredUserController extends Controller
     public function create(): Response
     {
         $defaultBranches = [
-            'Cabang Sukapura (Pusat)',
-            'Cabang Tasikmalaya',
-            'Cabang Bandung Raya',
-            'Cabang Garut',
-            'Cabang Ciamis & Banjar',
-            'Cabang Jabodetabek',
-            'Cabang Luar Jawa / Perantauan',
+            'Sukapura, Tasikmalaya (Pusat)',
         ];
 
         return Inertia::render('Auth/Register', [
@@ -62,7 +56,7 @@ class RegisteredUserController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => UserRole::KepalaKeluarga,
-            'family_branch' => $validated['family_branch'] ?? 'Cabang Sukapura',
+            'family_branch' => $validated['family_branch'] ?? 'Sukapura, Tasikmalaya',
             'phone' => $validated['phone'] ?? null,
         ]);
 

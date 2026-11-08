@@ -6,9 +6,9 @@ import {
     ChevronRight,
     Eye,
     EyeOff,
-    GitBranch,
     Lock,
     Mail,
+    MapPin,
     Phone,
     User as UserIcon,
     X,
@@ -19,42 +19,32 @@ const props = defineProps<{
     defaultBranches?: string[];
 }>();
 
-const branches = props.defaultBranches ?? [
-    'Cabang Sukapura (Pusat)',
-    'Cabang Tasikmalaya',
-    'Cabang Bandung Raya',
-    'Cabang Garut',
-    'Cabang Ciamis & Banjar',
-    'Cabang Jabodetabek',
-    'Cabang Luar Jawa / Perantauan',
-];
+const defaultCenter = 'Sukapura, Tasikmalaya';
 
 const form = useForm({
     name: '',
     email: '',
-    family_branch: branches[0],
-    custom_branch: '',
+    family_branch: defaultCenter,
     phone: '',
     password: '',
     password_confirmation: '',
     terms: false,
 });
 
-const isCustomBranch = ref(false);
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 
 const activeSlide = ref(0);
 const slides = [
     {
-        title: 'KEPALA KELUARGA CABANG',
+        title: 'KEPALA KELUARGA SUKAPURA',
         description:
-            'Kelola dan verifikasi silsilah keturunan cabang keluarga Anda secara mandiri dalam satu pohon digital terpadu.',
+            'Kelola dan verifikasi silsilah keturunan keluarga Anda secara mandiri dalam satu sistem digital terpadu Sukapura Tasikmalaya.',
     },
     {
         title: 'VERIFIKASI WARGI BARU',
         description:
-            'Validasi data permohonan penambahan anggota keluarga dari garis cabang Anda sebelum dicatat resmi.',
+            'Validasi data permohonan penambahan anggota keluarga dari garis keturunan Anda sebelum dicatat resmi.',
     },
     {
         title: 'PRESERVASI ARSIP LELUHUR',
@@ -71,26 +61,7 @@ function prevSlide() {
     activeSlide.value = (activeSlide.value - 1 + slides.length) % slides.length;
 }
 
-function onBranchChange(e: Event) {
-    const val = (e.target as HTMLSelectElement).value;
-    if (val === '__custom__') {
-        isCustomBranch.value = true;
-        form.family_branch = form.custom_branch || '';
-    } else {
-        isCustomBranch.value = false;
-        form.family_branch = val;
-    }
-}
-
-function onCustomBranchInput() {
-    form.family_branch = form.custom_branch;
-}
-
 function submit() {
-    if (isCustomBranch.value && form.custom_branch.trim()) {
-        form.family_branch = form.custom_branch.trim();
-    }
-
     form.post(route('kepala-keluarga.register.store'), {
         onFinish: () => {
             form.reset('password', 'password_confirmation');
@@ -161,8 +132,8 @@ function submit() {
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-full bg-[#B57A27]/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#A36B24] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                             >
-                                <GitBranch class="h-3 w-3" />
-                                <span>Peran: Kepala Keluarga Cabang</span>
+                                <MapPin class="h-3 w-3" />
+                                <span>Peran: Kepala Keluarga Sukapura</span>
                             </span>
                         </div>
                         <h1
@@ -171,7 +142,7 @@ function submit() {
                             Create An Account
                         </h1>
                         <p class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-sm">
-                            Daftarkan akun Anda sebagai perwakilan pengurus cabang silsilah keluarga KWS.
+                            Daftarkan akun Anda sebagai perwakilan kepala keluarga dalam silsilah wargi Sukapura.
                         </p>
                     </div>
 
@@ -227,45 +198,30 @@ function submit() {
                             <InputError class="mt-1.5" :message="form.errors.email" />
                         </div>
 
-                        <!-- CABANG KELUARGA FIELD -->
+                        <!-- DOMISILI / PUSAT PAGUYUBAN FIELD -->
                         <div>
                             <label
-                                for="branch"
+                                for="family_branch"
                                 class="block text-[11px] font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                             >
-                                CABANG KELUARGA
+                                DOMISILI / PUSAT PAGUYUBAN
                             </label>
                             <div class="relative mt-1">
                                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-1 text-zinc-400">
-                                    <GitBranch class="h-4 w-4" />
+                                    <MapPin class="h-4 w-4" />
                                 </div>
-                                <select
-                                    id="branch"
-                                    class="w-full border-0 border-b-2 border-zinc-200 bg-transparent py-2.5 pl-8 pr-3 text-sm font-medium text-zinc-900 focus:border-[#B57A27] focus:ring-0 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:focus:border-[#F5B800]"
-                                    @change="onBranchChange"
-                                >
-                                    <option
-                                        v-for="b in branches"
-                                        :key="b"
-                                        :value="b"
-                                        :selected="form.family_branch === b"
-                                    >
-                                        {{ b }}
-                                    </option>
-                                    <option value="__custom__">+ Tulis Nama Cabang Lainnya...</option>
-                                </select>
-                            </div>
-
-                            <!-- Custom Branch Text Input if selected -->
-                            <div v-if="isCustomBranch" class="mt-2 pl-8">
                                 <input
-                                    v-model="form.custom_branch"
+                                    id="family_branch"
+                                    v-model="form.family_branch"
                                     type="text"
-                                    placeholder="Ketik nama cabang keluarga Anda..."
-                                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-900 placeholder:text-zinc-400 focus:border-[#B57A27] focus:bg-white focus:ring-0 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                    @input="onCustomBranchInput"
+                                    required
+                                    placeholder="Contoh: Sukapura, Tasikmalaya"
+                                    class="w-full border-0 border-b-2 border-zinc-200 bg-transparent py-2.5 pl-8 pr-3 text-sm font-medium text-zinc-900 placeholder:text-zinc-400 focus:border-[#B57A27] focus:ring-0 dark:border-zinc-700 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-[#F5B800]"
                                 />
                             </div>
+                            <span class="mt-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
+                                Paguyuban KWS berpusat tunggal di Sukapura, Tasikmalaya.
+                            </span>
                             <InputError class="mt-1.5" :message="form.errors.family_branch" />
                         </div>
 

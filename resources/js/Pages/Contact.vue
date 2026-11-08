@@ -5,8 +5,8 @@ import {
     CheckCircle2,
     ChevronDown,
     Clock,
-    GitBranch,
     HelpCircle,
+    Landmark,
     Mail,
     MapPin,
     MessageCircle,
@@ -16,17 +16,6 @@ import {
     User,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
-
-const branches = [
-    'Cabang Sukapura (Pusat)',
-    'Cabang Tasikmalaya',
-    'Cabang Bandung Raya',
-    'Cabang Garut',
-    'Cabang Ciamis & Banjar',
-    'Cabang Jabodetabek',
-    'Cabang Luar Jawa / Perantauan',
-    'Belum Mengetahui Cabang',
-];
 
 const subjects = [
     'Pendaftaran Anggota Keluarga Baru',
@@ -41,7 +30,7 @@ const subjects = [
 const name = ref('');
 const email = ref('');
 const phone = ref('');
-const selectedBranch = ref(branches[0]);
+const originCity = ref('');
 const selectedSubject = ref(subjects[0]);
 const message = ref('');
 
@@ -65,7 +54,7 @@ function sendWhatsAppDirect() {
 Saya ingin berkonsultasi mengenai silsilah keluarga:
 
 - Nama Lengkap: ${name.value || 'Wargi Sukapura'}
-- Cabang Keluarga: ${selectedBranch.value}
+- Kota / Domisili: ${originCity.value || 'Sukapura / Luar Daerah'}
 - Keperluan: ${selectedSubject.value}
 - No. WhatsApp: ${phone.value || '-'}
 - Pesan: ${message.value || 'Mohon informasi dan panduan silsilah keluarga.'}`;
@@ -79,7 +68,7 @@ function resetForm() {
     name.value = '';
     email.value = '';
     phone.value = '';
-    selectedBranch.value = branches[0];
+    originCity.value = '';
     selectedSubject.value = subjects[0];
     message.value = '';
 }
@@ -153,7 +142,7 @@ function resetForm() {
             <!-- Main Content: Left Details + Right Form -->
             <div class="mt-8 grid gap-8 lg:grid-cols-12">
                 <!-- ========================================================== -->
-                <!-- LEFT COLUMN: Sekretariat & Info Cabang                     -->
+                <!-- LEFT COLUMN: Sekretariat & Info Pusat                    -->
                 <!-- ========================================================== -->
                 <div class="space-y-6 lg:col-span-5">
                     <!-- Sekretariat Card -->
@@ -219,25 +208,25 @@ function resetForm() {
                         </div>
                     </div>
 
-                    <!-- Cabang Info Box -->
+                    <!-- Pusat Paguyuban Info Box -->
                     <div
                         class="rounded-3xl border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white p-6 shadow-sm dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-900/50 sm:p-7"
                     >
                         <div class="flex items-center gap-2">
-                            <GitBranch class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
+                            <Landmark class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
                             <h3 class="text-sm font-bold text-zinc-900 dark:text-white">
-                                Koordinator Cabang Wilayah
+                                Pusat Paguyuban Sukapura Tasikmalaya
                             </h3>
                         </div>
                         <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                            Bagi wargi yang ingin bersilaturahmi atau menyerahkan dokumen silsilah di wilayah terdekat, Anda dapat berkoordinasi langsung dengan pengurus cabang di Bandung, Tasikmalaya, Garut, Ciamis/Banjar, dan Jabodetabek.
+                            Kumpulan Wargi Sukapura (KWS) berpusat tunggal di Sukapura, Tasikmalaya sebagai pusat pelestarian trah leluhur dan penyimpanan seluruh arsip silsilah resmi keluarga besar.
                         </p>
                         <div class="mt-4">
                             <Link
                                 href="/tentang-kami"
                                 class="text-xs font-bold text-[#A36B24] underline hover:text-[#7f5117] dark:text-[#F5B800]"
                             >
-                                Lihat Detail 7 Cabang Wilayah &rarr;
+                                Pelajari Profil & Sejarah Paguyuban &rarr;
                             </Link>
                         </div>
                     </div>
@@ -366,31 +355,26 @@ function resetForm() {
                                 </div>
                             </div>
 
-                            <!-- Branch & Subject Grid -->
+                            <!-- Domicile & Subject Grid -->
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <label
-                                        for="branch"
+                                        for="originCity"
                                         class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                                     >
-                                        Cabang Keluarga
+                                        Kota / Domisili Tinggal
                                     </label>
                                     <div class="relative mt-1.5">
                                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400">
-                                            <GitBranch class="h-4 w-4" />
+                                            <MapPin class="h-4 w-4" />
                                         </div>
-                                        <select
-                                            id="branch"
-                                            v-model="selectedBranch"
-                                            class="w-full appearance-none rounded-2xl border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-8 text-xs font-semibold text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
-                                        >
-                                            <option v-for="b in branches" :key="b" :value="b">
-                                                {{ b }}
-                                            </option>
-                                        </select>
-                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400">
-                                            <ChevronDown class="h-4 w-4" />
-                                        </div>
+                                        <input
+                                            id="originCity"
+                                            v-model="originCity"
+                                            type="text"
+                                            placeholder="Contoh: Tasikmalaya, Bandung, Jakarta"
+                                            class="w-full rounded-2xl border border-zinc-200 bg-zinc-50 py-2.5 pl-10 pr-4 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
+                                        />
                                     </div>
                                 </div>
 

@@ -594,7 +594,7 @@ function resetZoom() {
                                 >Kumpulan Wargi Sukapura (KWS)</strong
                             >, kami tidak sekadar mencatat nama: kami
                             mendengarkan cerita para sesepuh, merangkum sejarah
-                            setiap cabang, dan menyatukannya dalam sistem pohon
+                            setiap garis keluarga, dan menyatukannya dalam sistem pohon
                             digital. Setiap anggota keluarga memiliki tempat,
                             setiap generasi mewarisi kebanggaan.
                         </p>
@@ -821,7 +821,7 @@ function resetZoom() {
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
                                 <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >2. Garis Cabang:</strong
+                                    >2. Garis Keturunan:</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"

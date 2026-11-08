@@ -17,18 +17,12 @@ use Inertia\Response;
 class KepalaKeluargaRegisterController extends Controller
 {
     /**
-     * Tampilkan formulir registrasi Kepala Keluarga Cabang.
+     * Tampilkan formulir registrasi Kepala Keluarga.
      */
     public function create(): Response
     {
         $defaultBranches = [
-            'Cabang Sukapura (Pusat)',
-            'Cabang Tasikmalaya',
-            'Cabang Bandung Raya',
-            'Cabang Garut',
-            'Cabang Ciamis & Banjar',
-            'Cabang Jabodetabek',
-            'Cabang Luar Jawa / Perantauan',
+            'Sukapura, Tasikmalaya (Pusat)',
         ];
 
         return Inertia::render('Auth/KepalaKeluargaRegister', [
@@ -52,7 +46,7 @@ class KepalaKeluargaRegisterController extends Controller
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.unique' => 'Email ini sudah terdaftar dalam sistem.',
-            'family_branch.required' => 'Cabang keluarga wajib dipilih atau diisi.',
+            'family_branch.required' => 'Domisili atau pusat wilayah paguyuban wajib diisi.',
             'phone.required' => 'Nomor kontak WhatsApp/telepon wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
@@ -72,6 +66,6 @@ class KepalaKeluargaRegisterController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('status', 'Selamat datang! Akun Kepala Keluarga Cabang Anda telah berhasil didaftarkan.');
+        return redirect()->route('dashboard')->with('status', 'Selamat datang! Akun Kepala Keluarga Anda telah berhasil didaftarkan.');
     }
 }

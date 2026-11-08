@@ -5,10 +5,10 @@ import {
     Award,
     BookOpen,
     Compass,
-    GitBranch,
     HeartHandshake,
     History,
     Landmark,
+    MapPin,
     MessageCircle,
     Shield,
     Sparkles,
@@ -37,44 +37,6 @@ const philosophies = [
     },
 ];
 
-const branches = [
-    {
-        name: 'Cabang Sukapura (Pusat)',
-        region: 'Sukapura & Leuwiloa',
-        role: 'Sekretariat Pusat & Penjaga Makam Leluhur Pamijahan / Sukapura',
-    },
-    {
-        name: 'Cabang Tasikmalaya',
-        region: 'Kota & Kab. Tasikmalaya',
-        role: 'Pusat Koordinasi Kegiatan Silaturahmi Priangan Timur',
-    },
-    {
-        name: 'Cabang Bandung Raya',
-        region: 'Bandung, Cimahi, & Sekitarnya',
-        role: 'Penghubung Akademisi, Arsiparis, & Dokumentasi Digital',
-    },
-    {
-        name: 'Cabang Garut',
-        region: 'Kabupaten Garut',
-        role: 'Pelestarian Hubungan Kekerabatan Trah Limbangan & Sukapura',
-    },
-    {
-        name: 'Cabang Ciamis & Banjar',
-        region: 'Ciamis, Banjar, & Pangandaran',
-        role: 'Pengembangan Basis Data Silsilah Galuh-Sukapura',
-    },
-    {
-        name: 'Cabang Jabodetabek',
-        region: 'Jakarta, Bogor, Depok, Tangerang, Bekasi',
-        role: 'Wadah Temu Wargi Rantau Ibu Kota & Jejaring Profesional',
-    },
-    {
-        name: 'Cabang Luar Jawa / Perantauan',
-        region: 'Sumatra, Kalimantan, Nusantara & Mancanegara',
-        role: 'Jaringan Silaturahmi Global Wargi Keturunan Sukapura',
-    },
-];
-
 const milestones = [
     {
         year: '1632',
@@ -89,7 +51,7 @@ const milestones = [
     {
         year: '1970 - 2000',
         title: 'Penerbitan Buku Silsilah Cetak',
-        desc: 'Penyusunan dan kodifikasi naskah silsilah terpadu dalam buku cetak pohon keluarga yang dibagikan kepada perwakilan trah cabang.',
+        desc: 'Penyusunan dan kodifikasi naskah silsilah terpadu dalam buku cetak pohon keluarga yang dibagikan kepada perwakilan keluarga keturunan.',
     },
     {
         year: 'Masa Kini',
@@ -152,8 +114,8 @@ const milestones = [
                         <span>Ribuan Wargi Lintas Generasi</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <TreeDeciduous class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
-                        <span>7 Cabang Wilayah & Perantauan</span>
+                        <Landmark class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
+                        <span>Berpusat Tunggal di Sukapura, Tasikmalaya</span>
                     </div>
                 </div>
             </div>
@@ -232,7 +194,7 @@ const milestones = [
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]">2</span>
-                                    <span><strong>Silaturahmi Lintas Generasi:</strong> Menyelenggarakan pertemuan rutin, halalbihalal tahunan, dan temu wargi antar cabang perantauan.</span>
+                                    <span><strong>Silaturahmi Lintas Generasi:</strong> Menyelenggarakan pertemuan rutin, halalbihalal tahunan, dan temu silaturahmi wargi perantauan.</span>
                                 </li>
                                 <li class="flex items-start gap-3">
                                     <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]">3</span>
@@ -284,41 +246,43 @@ const milestones = [
                     </div>
                 </section>
 
-                <!-- Section 4: Cabang-Cabang Keluarga KWS -->
+                <!-- Section 4: Pusat Paguyuban Tunggal Sukapura -->
                 <section
                     class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <div class="flex items-center justify-between">
-                        <div>
+                    <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+                        <div class="lg:col-span-8">
                             <h2
                                 class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                             >
-                                Jaringan Cabang Keluarga
+                                Pusat Paguyuban Sukapura Tasikmalaya
                             </h2>
-                            <p class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm">
-                                Struktur koordinasi paguyuban KWS terbagi ke dalam 7 cabang utama untuk memudahkan pelacakan silsilah di setiap wilayah:
+                            <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm">
+                                Kumpulan Wargi Sukapura (KWS) berdiri sebagai satu kesatuan paguyuban tunggal yang berpusat di tanah leluhur Sukapura, Tasikmalaya, Jawa Barat. Seluruh arsip fisik, catatan silsilah resmi, dan koordinasi kekeluargaan dihimpun langsung di sekretariat pusat Sukapura untuk menjaga keotentikan sejarah trah Wiradadaha.
                             </p>
+                            <div class="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                                <div class="flex items-center gap-1.5">
+                                    <MapPin class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
+                                    <span>Sukapura, Kab. Tasikmalaya, Jawa Barat</span>
+                                </div>
+                                <span class="text-zinc-300 dark:text-zinc-700">|</span>
+                                <div class="flex items-center gap-1.5">
+                                    <Shield class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
+                                    <span>Pusat Arsip Tunggal & Terverifikasi</span>
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        <div
-                            v-for="b in branches"
-                            :key="b.name"
-                            class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4 transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:border-[#F5B800]/40"
-                        >
-                            <div class="flex items-center gap-2">
-                                <GitBranch class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
-                                <span class="font-bold text-xs text-zinc-900 dark:text-white">
-                                    {{ b.name }}
-                                </span>
+                        <div class="lg:col-span-4">
+                            <div class="rounded-2xl border border-[#1B4D20]/20 bg-emerald-50/50 p-5 text-center dark:border-zinc-800 dark:bg-zinc-800/50">
+                                <Landmark class="mx-auto h-8 w-8 text-[#1B4D20] dark:text-[#F5B800]" />
+                                <h3 class="mt-2 font-bold text-sm text-zinc-900 dark:text-white">
+                                    Satu Wadah, Satu Leluhur
+                                </h3>
+                                <p class="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                    Menghimpun seluruh keturunan wargi Sukapura di manapun berada dalam satu ikatan silaturahmi terpusat.
+                                </p>
                             </div>
-                            <div class="mt-1 text-[11px] font-semibold text-[#A36B24] dark:text-[#F5B800]">
-                                Wilayah: {{ b.region }}
-                            </div>
-                            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                {{ b.role }}
-                            </p>
                         </div>
                     </div>
                 </section>
@@ -341,7 +305,7 @@ const milestones = [
                         <p
                             class="mx-auto mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
                         >
-                            Jelajahi bagan pohon silsilah interaktif di beranda utama atau hubungi pengurus kami jika Anda memiliki catatan silsilah cabang untuk diverifikasi.
+                            Jelajahi bagan pohon silsilah interaktif di beranda utama atau hubungi pengurus kami jika Anda memiliki catatan silsilah keluarga untuk diverifikasi.
                         </p>
 
                         <div
