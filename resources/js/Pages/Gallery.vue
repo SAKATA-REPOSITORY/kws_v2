@@ -18,6 +18,7 @@ import {
     Search,
     ShieldCheck,
     Sparkles,
+    TreeDeciduous,
     Upload,
     Users,
     X,
@@ -349,7 +350,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
         <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
             <!-- Breadcrumb Navigation -->
             <nav
-                class="mb-6 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+                class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
                 aria-label="Breadcrumb"
             >
                 <Link
@@ -368,100 +369,124 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </span>
             </nav>
 
-            <!-- Hero Banner: Galeri Kenangan KWS (Bahasa Indonesia) -->
+            <!-- Hero Header Box (Matching Tentang Kami Style) -->
             <div
-                class="relative mb-10 overflow-hidden rounded-3xl border border-zinc-200 bg-gradient-to-br from-emerald-900 via-[#1B4D20] to-zinc-950 p-6 text-white shadow-2xl dark:border-zinc-800 sm:p-10 lg:p-12"
+                class="mb-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
-                <!-- Decorative Glow Shapes -->
                 <div
-                    class="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-[#F5B800]/20 blur-3xl"
-                />
-                <div
-                    class="pointer-events-none absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl"
-                />
-
-                <div
-                    class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between"
+                    class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between"
                 >
                     <div class="max-w-3xl">
-                        <!-- Badge Pill -->
-                        <div
-                            class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F5B800]/40 bg-[#F5B800]/10 px-3.5 py-1.5 text-xs font-semibold text-[#F5B800] backdrop-blur-sm"
-                        >
-                            <Sparkles class="h-4 w-4" />
-                            <span>Khazanah Leluhur & Memori Paguyuban</span>
-                            <span class="text-[#F5B800]/60">•</span>
-                            <span>Sejak 1632</span>
-                        </div>
-
                         <h1
-                            class="text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl"
+                            class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                         >
                             Galeri Kenangan Sukapura
                         </h1>
 
                         <p
-                            class="mt-4 text-sm leading-relaxed text-zinc-200 sm:text-base lg:text-lg"
+                            class="mt-2 text-sm font-semibold text-[#A36B24] dark:text-[#F5B800] sm:text-base"
+                        >
+                            Khazanah Leluhur & Memori Paguyuban — Cikal Bakal Sejarah
+                            Sukapura & Tasikmalaya Sejak 1632
+                        </p>
+
+                        <p
+                            class="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                         >
                             Ruang arsip digital untuk merawat dan melestarikan
                             setiap memori, potret makam leluhur, naskah piagam
                             bupati, artefak pusaka Wiradadaha, serta momen
                             silaturahmi akbar dzuriah KWS lintas generasi.
                         </p>
-
-                        <!-- Quick Statistics Pills -->
-                        <div class="mt-6 flex flex-wrap items-center gap-3">
-                            <div
-                                class="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm"
-                            >
-                                <Clock class="h-4 w-4 text-[#F5B800]" />
-                                <span
-                                    ><strong>4 Abad</strong> Warisan
-                                    Silsilah</span
-                                >
-                            </div>
-                            <div
-                                class="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm"
-                            >
-                                <Landmark class="h-4 w-4 text-[#F5B800]" />
-                                <span
-                                    ><strong>1920</strong> Paguyuban
-                                    Didirikan</span
-                                >
-                            </div>
-                            <div
-                                class="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm"
-                            >
-                                <ShieldCheck class="h-4 w-4 text-[#F5B800]" />
-                                <span
-                                    ><strong>100%</strong> Arsip
-                                    Terverifikasi</span
-                                >
-                            </div>
-                        </div>
                     </div>
 
-                    <!-- Call To Action: Simpan Kenangan Baru -->
+                    <!-- Call To Action Buttons (Clean & Sleek) -->
                     <div
-                        class="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-end"
+                        class="flex flex-wrap items-center gap-2.5 sm:shrink-0"
                     >
                         <button
                             type="button"
-                            class="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#F5B800] px-6 py-3.5 text-sm font-bold text-zinc-950 shadow-xl transition-all duration-200 hover:scale-[1.02] hover:bg-[#ffc720] active:scale-[0.98]"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#123616] hover:scale-[1.02] active:scale-[0.98] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
                             @click="isUploadModalOpen = true"
                         >
-                            <PlusCircle class="h-5 w-5" />
-                            <span>+ Titipkan Kenangan Keluarga</span>
+                            <PlusCircle class="h-4 w-4 text-[#F5B800] dark:text-zinc-950" />
+                            <span>+ Titipkan Kenangan</span>
                         </button>
 
                         <a
                             href="https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura."
                             target="_blank"
-                            class="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:border-[#1B4D20]/40 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
-                            <MessageCircle class="h-4 w-4 text-[#F5B800]" />
-                            <span>Konsultasi Arsip Leluhur (WA)</span>
+                            <MessageCircle class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
+                            <span>Konsultasi WA</span>
                         </a>
+                    </div>
+                </div>
+
+                <!-- Quick Metadata Highlights (Matching Tentang Kami) -->
+                <div
+                    class="mt-6 grid grid-cols-2 gap-4 border-t border-zinc-100 pt-5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400 sm:grid-cols-4"
+                >
+                    <div class="flex items-center gap-2">
+                        <Clock
+                            class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
+                        />
+                        <div>
+                            <div
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                4 Abad
+                            </div>
+                            <div class="text-[11px] text-zinc-500">
+                                Warisan Silsilah
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <Calendar
+                            class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
+                        />
+                        <div>
+                            <div
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                Tahun 1920
+                            </div>
+                            <div class="text-[11px] text-zinc-500">
+                                Paguyuban Didirikan
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <Landmark
+                            class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
+                        />
+                        <div>
+                            <div
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                Sukapura, Tasik
+                            </div>
+                            <div class="text-[11px] text-zinc-500">
+                                Pusat Arsip Sejarah
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <TreeDeciduous
+                            class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
+                        />
+                        <div>
+                            <div
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                Lintas Generasi
+                            </div>
+                            <div class="text-[11px] text-zinc-500">
+                                Ribuan Dzuriah Wargi
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -570,12 +595,11 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 <article
                     v-for="item in filteredMemories"
                     :key="item.id"
-                    class="group flex flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
+                    class="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
                 >
                     <!-- Visual Card Cover / Image / Gradient Banner -->
                     <div
-                        class="relative h-48 w-full cursor-pointer overflow-hidden bg-gradient-to-br"
-                        :class="item.gradient"
+                        class="relative h-48 w-full cursor-pointer overflow-hidden bg-zinc-100 dark:bg-zinc-800"
                         @click="openDetailModal(item)"
                     >
                         <!-- Cover Image if exists -->
@@ -583,7 +607,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             v-if="item.imageUrl"
                             :src="item.imageUrl"
                             :alt="item.title"
-                            class="h-full w-full object-cover opacity-60 transition-transform duration-500 group-hover:scale-105"
+                            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
 
                         <!-- Overlay Badge Pills -->
@@ -591,13 +615,13 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             class="absolute left-3 top-3 flex flex-wrap items-center gap-1.5"
                         >
                             <span
-                                class="rounded-lg bg-zinc-950/80 px-2.5 py-1 text-[11px] font-bold text-[#F5B800] backdrop-blur-md"
+                                class="rounded-lg bg-[#1B4D20] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm"
                             >
                                 {{ item.categoryLabel }}
                             </span>
                             <span
                                 v-if="item.isUserSubmitted"
-                                class="rounded-lg bg-emerald-500/90 px-2 py-1 text-[10px] font-bold text-white shadow-sm"
+                                class="rounded-lg bg-[#F5B800] px-2 py-1 text-[10px] font-bold text-zinc-950 shadow-sm"
                             >
                                 Kenangan Baru
                             </span>
@@ -615,7 +639,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
                         <!-- Hover Prompt -->
                         <div
-                            class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100"
+                            class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100"
                         >
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md"
@@ -640,7 +664,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
                         <!-- Title -->
                         <h3
-                            class="cursor-pointer text-base font-bold text-zinc-900 transition hover:text-[#1B4D20] dark:text-white dark:hover:text-[#F5B800]"
+                            class="cursor-pointer text-base font-extrabold text-zinc-900 transition hover:text-[#1B4D20] dark:text-white dark:hover:text-[#F5B800]"
                             @click="openDetailModal(item)"
                         >
                             {{ item.title }}
@@ -648,7 +672,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
                         <!-- Summary -->
                         <p
-                            class="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                            class="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
                         >
                             {{ item.summary }}
                         </p>
@@ -702,9 +726,9 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </article>
             </div>
 
-            <!-- Section 2: Banner Kirim Kenangan Keluarga (Bahasa Indonesia Baku) -->
+            <!-- Section 2: Banner Kirim Kenangan Keluarga (Matching Tentang Kami Style) -->
             <div
-                class="mt-16 rounded-3xl border border-zinc-200 bg-gradient-to-r from-zinc-50 via-white to-zinc-50 p-6 shadow-sm dark:border-zinc-800 dark:bg-gradient-to-r dark:from-zinc-900 dark:via-zinc-900/90 dark:to-zinc-900 sm:p-10"
+                class="mt-16 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
                 <div class="grid items-center gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
@@ -715,7 +739,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             <span>Pelestarian Kenangan Dzuriah</span>
                         </div>
                         <h2
-                            class="mt-3 text-2xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-3xl"
+                            class="mt-3 text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-3xl"
                         >
                             Apakah Anda Memiliki Foto Leluhur atau Dokumen
                             Silsilah?
