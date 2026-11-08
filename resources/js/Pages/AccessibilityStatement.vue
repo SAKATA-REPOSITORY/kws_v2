@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import {
@@ -12,6 +13,8 @@ import {
     Sparkles,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
+
+const { t } = useLocale();
 
 const currentYear = computed(() => new Date().getFullYear());
 
@@ -69,9 +72,10 @@ const features = [
             >
                 <Link
                     href="/"
-                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    class="notranslate transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    translate="no"
                 >
-                    Beranda
+                    {{ t('nav_home') }}
                 </Link>
                 <span>/</span>
                 <span class="font-semibold text-zinc-800 dark:text-zinc-200">

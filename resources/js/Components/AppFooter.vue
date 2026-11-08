@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import { Link, router } from '@inertiajs/vue3';
 import { Mail, MapPin, Phone } from 'lucide-vue-next';
 import { computed } from 'vue';
+
+const { t } = useLocale();
 
 const emit = defineEmits<{
     (e: 'scroll-to-tree'): void;
@@ -74,7 +77,9 @@ function handleTreeClick() {
                                     href="/"
                                     class="transition hover:text-[#F5B800]"
                                 >
-                                    Beranda
+                                    <span class="notranslate" translate="no">{{
+                                        t('nav_home')
+                                    }}</span>
                                 </Link>
                             </li>
                             <li>
@@ -91,7 +96,9 @@ function handleTreeClick() {
                                     href="/tentang-kami"
                                     class="transition hover:text-[#F5B800]"
                                 >
-                                    Tentang Sukapura
+                                    <span class="notranslate" translate="no">{{
+                                        t('nav_about')
+                                    }}</span>
                                 </Link>
                             </li>
                             <li>
@@ -99,7 +106,9 @@ function handleTreeClick() {
                                     href="/kontak"
                                     class="transition hover:text-[#F5B800]"
                                 >
-                                    Kontak Pengurus
+                                    <span class="notranslate" translate="no">{{
+                                        t('nav_contact')
+                                    }}</span>
                                 </Link>
                             </li>
                             <li>
@@ -107,7 +116,9 @@ function handleTreeClick() {
                                     href="/faq"
                                     class="transition hover:text-[#F5B800]"
                                 >
-                                    Pertanyaan Umum (FAQ)
+                                    <span class="notranslate" translate="no">{{
+                                        t('nav_faq')
+                                    }}</span>
                                 </Link>
                             </li>
                             <li>

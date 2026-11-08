@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import {
@@ -9,6 +10,8 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+
+const { t } = useLocale();
 
 interface FaqItem {
     id: number;
@@ -188,10 +191,7 @@ const filteredFaqs = computed(() => {
 </script>
 
 <template>
-    <PublicLayout
-        title="Pertanyaan yang Sering Diajukan (FAQ)"
-        :has-hero="false"
-    >
+    <PublicLayout :title="t('nav_faq')" :has-hero="false">
         <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav
@@ -200,13 +200,17 @@ const filteredFaqs = computed(() => {
             >
                 <Link
                     href="/"
-                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    class="notranslate transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    translate="no"
                 >
-                    Beranda
+                    {{ t('nav_home') }}
                 </Link>
                 <span>/</span>
-                <span class="font-semibold text-zinc-800 dark:text-zinc-200">
-                    Tanya Jawab (FAQ)
+                <span
+                    class="notranslate font-semibold text-zinc-800 dark:text-zinc-200"
+                    translate="no"
+                >
+                    {{ t('nav_faq') }}
                 </span>
             </nav>
 

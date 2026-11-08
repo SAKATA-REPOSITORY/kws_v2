@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import {
@@ -16,6 +17,8 @@ import {
     User,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useLocale();
 
 const subjects = [
     'Pendaftaran Anggota Keluarga Baru',
@@ -75,7 +78,7 @@ function resetForm() {
 </script>
 
 <template>
-    <PublicLayout title="Kontak Pengurus" :has-hero="false">
+    <PublicLayout :title="t('nav_contact')" :has-hero="false">
         <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav
@@ -84,13 +87,17 @@ function resetForm() {
             >
                 <Link
                     href="/"
-                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    class="notranslate transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    translate="no"
                 >
-                    Beranda
+                    {{ t('nav_home') }}
                 </Link>
                 <span>/</span>
-                <span class="font-semibold text-zinc-800 dark:text-zinc-200">
-                    Kontak Pengurus
+                <span
+                    class="notranslate font-semibold text-zinc-800 dark:text-zinc-200"
+                    translate="no"
+                >
+                    {{ t('nav_contact') }}
                 </span>
             </nav>
 

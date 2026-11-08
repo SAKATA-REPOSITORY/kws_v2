@@ -356,7 +356,8 @@ defineExpose({
                         href="/"
                         data-tooltip-title="Beranda Silsilah"
                         data-tooltip-desc="Kembali ke halaman utama dan tampilan silsilah pohon keluarga KWS."
-                        class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        translate="no"
                         :class="[
                             isHomeActive
                                 ? isNavbarLight
@@ -368,13 +369,16 @@ defineExpose({
                         ]"
                         @click="onHomeClick"
                     >
-                        {{ t('nav_home') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_home')
+                        }}</span>
                     </Link>
                     <Link
                         href="/tentang-kami"
                         data-tooltip-title="Tentang Sukapura"
                         data-tooltip-desc="Menuju ringkasan sejarah, nilai leluhur, dan falsafah Kumpulan Wargi Sukapura (1920)."
-                        class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        translate="no"
                         :class="[
                             isAboutActive
                                 ? isNavbarLight
@@ -385,13 +389,16 @@ defineExpose({
                                   : 'text-zinc-100 hover:text-white',
                         ]"
                     >
-                        {{ t('nav_about') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_about')
+                        }}</span>
                     </Link>
                     <Link
                         href="/kontak"
                         data-tooltip-title="Hubungi Pengurus"
                         data-tooltip-desc="Konsultasi penambahan nama wargi atau verifikasi silsilah keluarga Sukapura."
-                        class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        translate="no"
                         :class="[
                             isContactActive
                                 ? isNavbarLight
@@ -402,7 +409,9 @@ defineExpose({
                                   : 'text-zinc-100 hover:text-white',
                         ]"
                     >
-                        {{ t('nav_contact') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_contact')
+                        }}</span>
                     </Link>
                     <Link
                         href="/faq"
@@ -506,7 +515,8 @@ defineExpose({
                 <div class="flex flex-col gap-3 text-sm font-semibold">
                     <Link
                         href="/"
-                        class="rounded-xl px-3 py-2 transition"
+                        class="notranslate rounded-xl px-3 py-2 transition"
+                        translate="no"
                         :class="[
                             isHomeActive
                                 ? isNavbarLight
@@ -518,11 +528,14 @@ defineExpose({
                         ]"
                         @click="onMobileHomeClick"
                     >
-                        {{ t('nav_home') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_home')
+                        }}</span>
                     </Link>
                     <Link
                         href="/tentang-kami"
-                        class="rounded-xl px-3 py-2 transition"
+                        class="notranslate rounded-xl px-3 py-2 transition"
+                        translate="no"
                         :class="[
                             isAboutActive
                                 ? isNavbarLight
@@ -534,11 +547,14 @@ defineExpose({
                         ]"
                         @click="isMobileMenuOpen = false"
                     >
-                        {{ t('nav_about') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_about')
+                        }}</span>
                     </Link>
                     <Link
                         href="/kontak"
-                        class="rounded-xl px-3 py-2 transition"
+                        class="notranslate rounded-xl px-3 py-2 transition"
+                        translate="no"
                         :class="[
                             isContactActive
                                 ? isNavbarLight
@@ -550,7 +566,9 @@ defineExpose({
                         ]"
                         @click="isMobileMenuOpen = false"
                     >
-                        {{ t('nav_contact') }}
+                        <span class="notranslate" translate="no">{{
+                            t('nav_contact')
+                        }}</span>
                     </Link>
                     <Link
                         href="/faq"

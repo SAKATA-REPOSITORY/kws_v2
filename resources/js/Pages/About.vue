@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import {
@@ -21,6 +22,8 @@ import {
     TreeDeciduous,
     Users,
 } from 'lucide-vue-next';
+
+const { t } = useLocale();
 
 // 6 Tonggak Sejarah Sukapura & KWS
 const milestones = [
@@ -182,7 +185,7 @@ const keyPrinciples = [
 </script>
 
 <template>
-    <PublicLayout title="Tentang Kami" :has-hero="false">
+    <PublicLayout :title="t('nav_about')" :has-hero="false">
         <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav
@@ -191,13 +194,17 @@ const keyPrinciples = [
             >
                 <Link
                     href="/"
-                    class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    class="notranslate transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                    translate="no"
                 >
-                    Beranda
+                    {{ t('nav_home') }}
                 </Link>
                 <span>/</span>
-                <span class="font-semibold text-zinc-800 dark:text-zinc-200">
-                    Tentang Kami
+                <span
+                    class="notranslate font-semibold text-zinc-800 dark:text-zinc-200"
+                    translate="no"
+                >
+                    {{ t('nav_about') }}
                 </span>
             </nav>
 
@@ -208,7 +215,9 @@ const keyPrinciples = [
                 <h1
                     class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                 >
-                    Tentang Kumpulan Wargi Sukapura (KWS)
+                    <span class="notranslate" translate="no">{{
+                        t('about_title')
+                    }}</span>
                 </h1>
 
                 <p
