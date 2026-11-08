@@ -82,18 +82,18 @@ function submit() {
                     href="/"
                     class="group flex items-center gap-3 transition-transform hover:scale-102"
                 >
-                    <div class="relative flex h-9 w-9 items-center justify-center">
+                    <div class="relative flex h-10 w-10 items-center justify-center">
                         <img
                             src="/images/logo-kws.png?v=3"
                             alt="Logo KWS (1920)"
                             class="h-full w-full object-contain drop-shadow-xs"
                         />
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xl font-black tracking-tight text-zinc-900 dark:text-white">
+                    <div class="flex flex-col">
+                        <span class="text-xl font-black leading-none tracking-tight text-zinc-900 dark:text-white">
                             KWS
                         </span>
-                        <span class="hidden rounded-full border border-amber-300/80 bg-[#F5B800]/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300 sm:inline-block">
+                        <span class="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                             Superadmin
                         </span>
                     </div>
