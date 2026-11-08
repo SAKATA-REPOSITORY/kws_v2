@@ -1099,14 +1099,14 @@ function resetZoom() {
                                 class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#1B4D20]/15 blur-2xl dark:hidden"
                             ></div>
 
-                            <div>
+                            <div class="text-center">
                                 <span
-                                    class="inline-block rounded-full border border-[#1B4D20]/20 bg-[#1B4D20]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1B4D20] dark:border-[#52c25e]/30 dark:bg-[#52c25e]/15 dark:text-[#52c25e]"
+                                    class="inline-block text-xs font-black uppercase tracking-widest text-zinc-950 dark:text-zinc-100"
                                 >
                                     Layanan Anggota
                                 </span>
                                 <h3
-                                    class="mt-2.5 text-xl font-extrabold text-[#1B4D20] dark:text-[#52c25e] sm:text-2xl"
+                                    class="mt-2.5 text-xl font-extrabold text-zinc-950 dark:text-white sm:text-2xl"
                                 >
                                     Tambahkan Anggota <br />Keluarga Anda!
                                 </h3>
@@ -1143,7 +1143,7 @@ function resetZoom() {
                                 </a>
 
                                 <div
-                                    class="flex items-center gap-2 pt-1 text-[11px] text-zinc-500 dark:text-zinc-400"
+                                    class="flex items-center justify-center gap-2 pt-1 text-[11px] text-zinc-500 dark:text-zinc-400"
                                 >
                                     <CheckCircle2
                                         class="h-4 w-4 flex-shrink-0 text-emerald-500"
