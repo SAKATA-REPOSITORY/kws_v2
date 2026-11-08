@@ -111,18 +111,11 @@ let chartInstance: ChartJS | null = null;
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 const liveData = ref<LiveMetricsData>({
-    online_users: 1,
-    desktop: 1,
+    online_users: 0,
+    desktop: 0,
     mobile: 0,
     tablet: 0,
-    active_pages: [
-        {
-            path: '/superadmin/dashboard',
-            name: 'Konsol Superadmin (Ringkasan & Analisis)',
-            count: 1,
-            percentage: 100,
-        },
-    ],
+    active_pages: [],
     timestamp: new Date().toLocaleTimeString('id-ID', {
         hour: '2-digit',
         minute: '2-digit',
@@ -148,8 +141,7 @@ function initChartHistory() {
                 second: '2-digit',
             }),
         );
-        // Initial gentle curve
-        chartValues.value.push(i === 3 ? 1 : 0);
+        chartValues.value.push(0);
     }
 }
 
@@ -969,8 +961,11 @@ const featuredHeritageItems = [
                                     </span>
                                 </div>
 
-                                <!-- Active Pages List -->
-                                <div class="mt-3 space-y-2">
+                                <!-- Active Pages List (When Visitors Present) -->
+                                <div
+                                    v-if="liveData.active_pages.length > 0"
+                                    class="mt-3 space-y-2"
+                                >
                                     <div
                                         v-for="page in liveData.active_pages"
                                         :key="page.path"
@@ -1007,6 +1002,30 @@ const featuredHeritageItems = [
                                             />
                                         </div>
                                     </div>
+                                </div>
+
+                                <!-- Empty / Waiting State (Matching Reference When 0 Visitors) -->
+                                <div
+                                    v-else
+                                    class="my-auto flex flex-col items-center justify-center py-8 text-center"
+                                >
+                                    <div
+                                        class="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100/90 text-zinc-400 dark:bg-zinc-800/80"
+                                    >
+                                        <Globe class="h-5 w-5" />
+                                    </div>
+                                    <p
+                                        class="mt-3 text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
+                                        Menunggu kunjungan pengguna...
+                                    </p>
+                                    <p
+                                        class="mx-auto mt-1 max-w-[210px] text-[11px] leading-relaxed text-zinc-400"
+                                    >
+                                        Buka halaman publik di tab baru untuk
+                                        melihat data langsung bertambah secara
+                                        real-time.
+                                    </p>
                                 </div>
                             </div>
 

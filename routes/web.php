@@ -72,6 +72,55 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Public Visitor Live Telemetry Ping
+Route::match(['get', 'post'], '/api/visitor-ping', function (\Illuminate\Http\Request $request) {
+    if ($request->user()?->isSuperadmin()) {
+        return response()->json(['status' => 'ignored_superadmin']);
+    }
+
+    $rawPath = $request->input('path', '/');
+    $path = $rawPath === '/' ? '/' : '/'.ltrim((string) $rawPath, '/');
+    if (str_starts_with($path, '/superadmin')) {
+        return response()->json(['status' => 'ignored_admin_path']);
+    }
+
+    $sessionId = $request->session()->getId();
+    $visitorId = $sessionId ?: md5($request->ip().$request->userAgent());
+
+    $ua = strtolower((string) $request->userAgent());
+    $device = 'desktop';
+    if (str_contains($ua, 'ipad') || str_contains($ua, 'tablet')) {
+        $device = 'tablet';
+    } elseif (str_contains($ua, 'mobile') || str_contains($ua, 'android') || str_contains($ua, 'iphone')) {
+        $device = 'mobile';
+    }
+
+    $pageName = match ($path) {
+        '/' => 'Beranda Silsilah KWS',
+        '/galeri' => 'Galeri Kenangan Sukapura',
+        '/tentang-kami' => 'Tentang Kami',
+        '/faq' => 'Tanya Jawab (FAQ)',
+        '/kebijakan-privasi' => 'Kebijakan Privasi',
+        '/ketentuan-layanan' => 'Ketentuan Layanan',
+        '/laporkan-masalah' => 'Laporkan Masalah',
+        '/pernyataan-aksesibilitas' => 'Pernyataan Aksesibilitas',
+        default => 'Halaman: '.$path,
+    };
+
+    $visitors = \Illuminate\Support\Facades\Cache::get('kws_public_active_visitors', []);
+    $visitors[$visitorId] = [
+        'id' => $visitorId,
+        'path' => $path,
+        'page_name' => $pageName,
+        'device' => $device,
+        'last_seen' => now()->timestamp,
+    ];
+
+    \Illuminate\Support\Facades\Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
+
+    return response()->json(['status' => 'recorded', 'online' => count($visitors)]);
+})->name('visitor.ping');
+
 // Superadmin Portal Routes
 Route::prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/login', [SuperadminAuthController::class, 'create'])->name('login');

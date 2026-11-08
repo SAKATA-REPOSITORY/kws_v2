@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -83,44 +84,67 @@ class SuperadminAuthController extends Controller
     }
 
     /**
-     * Get live monitoring metrics for Superadmin.
+     * Get live monitoring metrics for Superadmin (tracks active public website visitors).
      */
     public function liveMetrics(): JsonResponse
     {
-        $threshold = now()->subMinutes(5)->timestamp;
+        $now = now()->timestamp;
+        $timeout = 25; // Window aktif 25 detik
 
-        $sessions = DB::table('sessions')
-            ->where('last_activity', '>=', $threshold)
-            ->get(['user_agent', 'last_activity']);
+        $visitors = Cache::get('kws_public_active_visitors', []);
 
-        $totalOnline = max($sessions->count(), 1);
+        $activeVisitors = [];
         $desktop = 0;
         $mobile = 0;
         $tablet = 0;
+        $pageCounts = [];
 
-        foreach ($sessions as $session) {
-            $ua = strtolower((string) ($session->user_agent ?? ''));
-            if (str_contains($ua, 'ipad') || str_contains($ua, 'tablet')) {
-                $tablet++;
-            } elseif (str_contains($ua, 'mobile') || str_contains($ua, 'android') || str_contains($ua, 'iphone')) {
-                $mobile++;
-            } else {
-                $desktop++;
+        foreach ($visitors as $id => $v) {
+            $lastSeen = (int) ($v['last_seen'] ?? 0);
+            if (($now - $lastSeen) <= $timeout) {
+                $path = $v['path'] ?? '/';
+                // Hindari konsol superadmin agar yang terpantau murni pengunjung web
+                if (! str_starts_with($path, '/superadmin')) {
+                    $activeVisitors[$id] = $v;
+
+                    $device = $v['device'] ?? 'desktop';
+                    if ($device === 'mobile') {
+                        $mobile++;
+                    } elseif ($device === 'tablet') {
+                        $tablet++;
+                    } else {
+                        $desktop++;
+                    }
+
+                    $pageName = $v['page_name'] ?? $path;
+                    if (! isset($pageCounts[$path])) {
+                        $pageCounts[$path] = [
+                            'path' => $path,
+                            'name' => $pageName,
+                            'count' => 0,
+                        ];
+                    }
+                    $pageCounts[$path]['count']++;
+                }
             }
         }
 
-        if ($desktop === 0 && $mobile === 0 && $tablet === 0) {
-            $desktop = 1;
+        Cache::put('kws_public_active_visitors', $activeVisitors, now()->addMinutes(5));
+
+        $totalOnline = count($activeVisitors);
+
+        $activePages = [];
+        foreach ($pageCounts as $item) {
+            $percentage = $totalOnline > 0 ? (int) round(($item['count'] / $totalOnline) * 100) : 0;
+            $activePages[] = [
+                'path' => $item['path'],
+                'name' => $item['name'],
+                'count' => $item['count'],
+                'percentage' => $percentage,
+            ];
         }
 
-        $activePages = [
-            [
-                'path' => '/superadmin/dashboard',
-                'name' => 'Konsol Superadmin (Silsilah & Analisis)',
-                'count' => 1,
-                'percentage' => 100,
-            ],
-        ];
+        usort($activePages, fn ($a, $b) => $b['count'] <=> $a['count']);
 
         return response()->json([
             'online_users' => $totalOnline,

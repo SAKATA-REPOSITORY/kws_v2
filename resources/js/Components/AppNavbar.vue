@@ -81,11 +81,31 @@ function updateState() {
 }
 
 let mutationObserver: MutationObserver | null = null;
+let visitorPingTimer: ReturnType<typeof setInterval> | null = null;
+
+function sendVisitorPing() {
+    if (
+        typeof window !== 'undefined' &&
+        !window.location.pathname.startsWith('/superadmin')
+    ) {
+        fetch('/api/visitor-ping', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ path: window.location.pathname }),
+        }).catch(() => {});
+    }
+}
 
 onMounted(() => {
     updateState();
     window.addEventListener('scroll', updateState, { passive: true });
     window.addEventListener('resize', updateState, { passive: true });
+
+    sendVisitorPing();
+    visitorPingTimer = setInterval(sendVisitorPing, 10000);
 
     if (
         typeof MutationObserver !== 'undefined' &&
@@ -106,6 +126,7 @@ onUnmounted(() => {
     window.removeEventListener('scroll', updateState);
     window.removeEventListener('resize', updateState);
     mutationObserver?.disconnect();
+    if (visitorPingTimer) clearInterval(visitorPingTimer);
 });
 
 /**
