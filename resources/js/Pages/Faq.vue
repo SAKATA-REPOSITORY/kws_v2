@@ -214,15 +214,8 @@ const filteredFaqs = computed(() => {
             <div
                 class="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
-                <div
-                    class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:bg-[#52c25e]/15 dark:text-[#52c25e]"
-                >
-                    <HelpCircle class="h-4 w-4" />
-                    <span>Pusat Bantuan & Jawaban Resmi (20 Tanya Jawab)</span>
-                </div>
-
                 <h1
-                    class="mt-3 text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
+                    class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                 >
                     Pertanyaan yang Sering Diajukan (FAQ)
                 </h1>
