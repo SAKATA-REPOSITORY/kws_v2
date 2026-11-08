@@ -145,13 +145,23 @@ const currentYear = computed(() => new Date().getFullYear());
                         Seluruh hak cipta dilindungi.
                     </p>
                     <div class="flex items-center gap-4">
-                        <a href="#" class="transition hover:text-[#F5B800]">
-                            Kebijakan Privasi
-                        </a>
+                        <Link
+                            href="/kebijakan-privasi"
+                            class="transition hover:text-[#F5B800]"
+                        >
+                            <span class="notranslate" translate="no">{{
+                                t('nav_privacy')
+                            }}</span>
+                        </Link>
                         <span>•</span>
-                        <a href="#" class="transition hover:text-[#F5B800]">
-                            Ketentuan Layanan
-                        </a>
+                        <Link
+                            href="/ketentuan-layanan"
+                            class="transition hover:text-[#F5B800]"
+                        >
+                            <span class="notranslate" translate="no">{{
+                                t('nav_terms')
+                            }}</span>
+                        </Link>
                     </div>
                 </div>
             </div>

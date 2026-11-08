@@ -5,6 +5,8 @@
     "nav_tree": "Family Tree",
     "nav_faq": "FAQ",
     "nav_quick": "Quick Navigation",
+    "nav_privacy": "Privacy Policy",
+    "nav_terms": "Terms of Service",
     "nav_search_placeholder": "Search family members...",
     "nav_search_results": "Search Results",
     "nav_search_not_found": "Name \"{query}\" not found",

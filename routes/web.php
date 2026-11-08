@@ -41,6 +41,20 @@ Route::get('/contact', function () {
     return redirect('/kontak');
 });
 
+Route::get('/kebijakan-privasi', function () {
+    return Inertia::render('PrivacyPolicy');
+})->name('privacy.policy');
+Route::get('/privacy-policy', function () {
+    return redirect('/kebijakan-privasi');
+});
+
+Route::get('/ketentuan-layanan', function () {
+    return Inertia::render('TermsOfService');
+})->name('terms.service');
+Route::get('/terms-of-service', function () {
+    return redirect('/ketentuan-layanan');
+});
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
