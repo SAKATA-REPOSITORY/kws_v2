@@ -17,33 +17,39 @@ import {
     Activity,
     AlertCircle,
     ArrowRight,
+    Calendar,
     CheckCircle2,
     Crown,
     Database,
     ExternalLink,
+    Eye,
     HelpCircle,
     Image as ImageIcon,
     Info,
     Layers,
     LayoutDashboard,
     LogOut,
+    MapPin,
     Menu,
     MessageSquareQuote,
     Monitor,
+    Pencil,
     PhoneCall,
     Plus,
+    PlusCircle,
     RefreshCw,
     Scroll,
     Shield,
     Smartphone,
     Sparkles,
     Tablet,
+    Trash2,
     TreeDeciduous,
     UserCheck,
     Users,
     X,
 } from 'lucide-vue-next';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 // Register Chart.js modules
 ChartJS.register(
@@ -69,10 +75,28 @@ interface RecentUser {
     is_verified: boolean;
 }
 
+interface GalleryItem {
+    id: number;
+    title: string;
+    category: string;
+    category_label?: string;
+    period?: string;
+    location?: string;
+    badge?: string;
+    summary?: string;
+    description?: string;
+    figure?: string;
+    image_url?: string;
+    likes_count: number;
+    is_featured: boolean;
+    created_at?: string;
+}
+
 interface Stats {
     total_users: number;
     superadmins: number;
     admins: number;
+    total_galleries?: number;
     laravel_version: string;
     php_version: string;
 }
@@ -93,9 +117,10 @@ interface LiveMetricsData {
     timestamp: string;
 }
 
-defineProps<{
+const props = defineProps<{
     stats: Stats;
     recentUsers: RecentUser[];
+    galleryItems?: GalleryItem[];
 }>();
 
 // Mobile sidebar toggle
@@ -361,41 +386,201 @@ onUnmounted(() => {
     }
 });
 
-// Featured Heritage Items (Khazanah Kasukapuraan) matching reference cards
-const featuredHeritageItems = [
+// ==============================================================
+// MANAJEMEN GALERI & KHAZANAH SUKAPURA
+// ==============================================================
+const isShowAllGalleries = ref(false);
+const activeCategoryFilter = ref<string>('all');
+const isGalleryModalOpen = ref(false);
+const isEditingGallery = ref(false);
+const isDetailModalOpen = ref(false);
+const isDeleteConfirmOpen = ref(false);
+const isSubmittingGallery = ref(false);
+const toastMessage = ref<string | null>(null);
+
+const selectedGallery = ref<GalleryItem | null>(null);
+const galleryToDelete = ref<GalleryItem | null>(null);
+
+const defaultGalleryForm = () => ({
+    id: 0,
+    title: '',
+    category: 'situs',
+    period: '',
+    location: '',
+    badge: '',
+    summary: '',
+    description: '',
+    figure: '',
+    image_url: '/images/hero-poster.jpg',
+    is_featured: true,
+});
+
+const galleryForm = ref(defaultGalleryForm());
+
+const categoryOptions = [
     {
-        id: 1,
-        title: 'Makam Karuhun Wiradadaha I (Raden Ngabehi Wirawangsa)',
-        period: '1632 - 1674',
-        location: 'Situs Karuhun Sukapura, Situ Sukarame',
-        badge: 'Situs & Kabuyutan',
-        image: '/images/makam-wiradadaha.png',
+        value: 'situs',
+        label: 'Situs & Kabuyutan',
+        badgeClass:
+            'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300',
     },
     {
-        id: 2,
-        title: 'Piagam Titimangsa Kasukapuraan (1632 M)',
-        period: '26 Juli 1632',
-        location: 'Khazanah Kasunanan Mataram & Sukapura',
-        badge: 'Naskah & Piagam Kuno',
-        image: '/images/piagam-1632.png',
+        value: 'naskah',
+        label: 'Naskah & Piagam Kuno',
+        badgeClass:
+            'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300',
     },
     {
-        id: 3,
-        title: 'Masjid Agung Manonjaya (Ibu Kota Sukapura 1832)',
-        period: '1832 - 1834',
-        location: 'Kecamatan Manonjaya, Kabupaten Tasikmalaya',
-        badge: 'Situs Warisan Adat',
-        image: '/images/masjid-manonjaya.png',
+        value: 'pusaka',
+        label: 'Pusaka & Artefak',
+        badgeClass:
+            'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/60 dark:text-purple-300',
     },
     {
-        id: 4,
-        title: 'Naskah Asli Buku Silsilah KWS Edisi Perdana (1920)',
-        period: '1920 Masehi',
-        location: 'Sekretariat Puseur KWS, Tasikmalaya',
-        badge: 'Arsip Manuskrip KWS',
-        image: '/images/naskah-1920.png',
+        value: 'foto_lawas',
+        label: 'Foto Lawas Menak',
+        badgeClass:
+            'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300',
+    },
+    {
+        value: 'silaturahmi',
+        label: 'Silaturahmi Akbar',
+        badgeClass:
+            'bg-teal-100 text-teal-800 border-teal-300 dark:bg-teal-950/60 dark:text-teal-300',
     },
 ];
+
+const imagePresets = [
+    { label: 'Situs & Kabuyutan (Hero)', url: '/images/hero-poster.jpg' },
+    { label: 'Logo Lambang KWS', url: '/images/logo-kws.png' },
+    { label: 'Lambang Sukapura', url: '/images/logo.png' },
+];
+
+function getCategoryBadgeClass(category: string): string {
+    const found = categoryOptions.find((c) => c.value === category);
+    return (
+        found?.badgeClass ||
+        'bg-zinc-100 text-zinc-800 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300'
+    );
+}
+
+const allGalleries = computed<GalleryItem[]>(() => {
+    return props.galleryItems || [];
+});
+
+const filteredGalleries = computed<GalleryItem[]>(() => {
+    if (activeCategoryFilter.value === 'all') {
+        return allGalleries.value;
+    }
+    return allGalleries.value.filter(
+        (item) => item.category === activeCategoryFilter.value,
+    );
+});
+
+const displayedGalleries = computed<GalleryItem[]>(() => {
+    if (isShowAllGalleries.value) {
+        return filteredGalleries.value;
+    }
+    return filteredGalleries.value.slice(0, 4);
+});
+
+function showToast(message: string) {
+    toastMessage.value = message;
+    setTimeout(() => {
+        toastMessage.value = null;
+    }, 3500);
+}
+
+function openCreateGalleryModal(category = 'situs') {
+    galleryForm.value = defaultGalleryForm();
+    galleryForm.value.category = category;
+    const cat = categoryOptions.find((c) => c.value === category);
+    if (cat) {
+        galleryForm.value.badge = cat.label;
+    }
+    isEditingGallery.value = false;
+    isGalleryModalOpen.value = true;
+}
+
+function openEditGalleryModal(item: GalleryItem) {
+    galleryForm.value = {
+        id: item.id,
+        title: item.title,
+        category: item.category,
+        period: item.period || '',
+        location: item.location || '',
+        badge: item.badge || '',
+        summary: item.summary || '',
+        description: item.description || '',
+        figure: item.figure || '',
+        image_url: item.image_url || '/images/hero-poster.jpg',
+        is_featured: !!item.is_featured,
+    };
+    isEditingGallery.value = true;
+    isGalleryModalOpen.value = true;
+}
+
+function openDetailModal(item: GalleryItem) {
+    selectedGallery.value = item;
+    isDetailModalOpen.value = true;
+}
+
+function confirmDeleteGallery(item: GalleryItem) {
+    galleryToDelete.value = item;
+    isDeleteConfirmOpen.value = true;
+}
+
+function submitGalleryForm() {
+    if (!galleryForm.value.title.trim()) return;
+
+    isSubmittingGallery.value = true;
+
+    if (isEditingGallery.value) {
+        router.put(
+            route('superadmin.gallery.update', galleryForm.value.id),
+            galleryForm.value,
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    isGalleryModalOpen.value = false;
+                    isSubmittingGallery.value = false;
+                    showToast('Item galeri berhasil diperbarui!');
+                },
+                onError: () => {
+                    isSubmittingGallery.value = false;
+                },
+            },
+        );
+    } else {
+        router.post(route('superadmin.gallery.store'), galleryForm.value, {
+            preserveScroll: true,
+            onSuccess: () => {
+                isGalleryModalOpen.value = false;
+                isSubmittingGallery.value = false;
+                showToast('Item galeri baru berhasil ditambahkan!');
+            },
+            onError: () => {
+                isSubmittingGallery.value = false;
+            },
+        });
+    }
+}
+
+function deleteGallery() {
+    if (!galleryToDelete.value) return;
+
+    router.delete(route('superadmin.gallery.destroy', galleryToDelete.value.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            isDeleteConfirmOpen.value = false;
+            if (selectedGallery.value?.id === galleryToDelete.value?.id) {
+                isDetailModalOpen.value = false;
+            }
+            galleryToDelete.value = null;
+            showToast('Item galeri berhasil dihapus.');
+        },
+    });
+}
 </script>
 
 <template>
@@ -772,7 +957,7 @@ const featuredHeritageItems = [
                                 <span
                                     class="text-2xl font-black text-zinc-900 dark:text-white sm:text-3xl"
                                 >
-                                    8
+                                    {{ stats.total_galleries ?? allGalleries.length }}
                                 </span>
                             </div>
                             <p
@@ -1118,78 +1303,263 @@ const featuredHeritageItems = [
                 </div>
 
                 <!-- ========================================================== -->
-                <!-- SECTION 3: BOTTOM SPLIT (Featured Heritage & Quick Actions)-->
+                <!-- SECTION 3: MANAJEMEN GALERI & AKSI CEPAT NAVIGASI          -->
                 <!-- ========================================================== -->
                 <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                    <!-- Left: Featured Heritage & Documentation (8 cols) -->
+                    <!-- Left: Manajemen Galeri Khazanah & Dokumentasi (8 cols) -->
                     <div
                         class="shadow-2xs rounded-3xl border border-zinc-200/90 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:p-6 lg:col-span-8"
                     >
+                        <!-- Header with Title & Action Controls -->
                         <div
-                            class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800"
+                            class="flex flex-col justify-between gap-4 border-b border-zinc-100 pb-4 dark:border-zinc-800 sm:flex-row sm:items-center"
                         >
                             <div>
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                                    >
+                                        <ImageIcon class="h-3 w-3" />
+                                        <span>KHAZANAH SUKAPURA</span>
+                                    </span>
+                                    <span
+                                        class="text-[11px] text-zinc-400 dark:text-zinc-500"
+                                    >
+                                        {{ allGalleries.length }} Arsip Terdata
+                                    </span>
+                                </div>
                                 <h3
-                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                                    class="mt-1 text-base font-black tracking-tight text-zinc-900 dark:text-white sm:text-lg"
                                 >
-                                    Dokumentasi & Khazanah Silsilah Unggulan
+                                    Manajemen Galeri & Dokumentasi Sejarah
                                 </h3>
                                 <p
                                     class="text-xs text-zinc-500 dark:text-zinc-400"
                                 >
-                                    Arsip titimangsa dan pusaka sejarah yang
-                                    ditampilkan di beranda.
+                                    Kelola foto kenangan, naskah piagam kuno, dan
+                                    situs pusaka sejarah Sukapura secara
+                                    langsung.
                                 </p>
                             </div>
-                            <Link
-                                :href="route('gallery')"
-                                class="inline-flex items-center gap-1 text-xs font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
-                            >
-                                <span>Lihat Semua (8)</span>
-                                <ArrowRight class="h-3.5 w-3.5" />
-                            </Link>
+
+                            <div class="flex items-center gap-2">
+                                <!-- + Tambah Galeri Button -->
+                                <button
+                                    type="button"
+                                    @click="openCreateGalleryModal('situs')"
+                                    class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#123616] active:scale-95"
+                                >
+                                    <PlusCircle
+                                        class="h-3.5 w-3.5 text-[#F5B800]"
+                                    />
+                                    <span>+ Tambah Galeri</span>
+                                </button>
+
+                                <!-- Toggle Lihat Semua / Ciutkan -->
+                                <button
+                                    v-if="filteredGalleries.length > 4"
+                                    type="button"
+                                    @click="
+                                        isShowAllGalleries = !isShowAllGalleries
+                                    "
+                                    class="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-bold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                >
+                                    <span>{{
+                                        isShowAllGalleries
+                                            ? 'Ciutkan (4)'
+                                            : `Lihat Semua (${filteredGalleries.length})`
+                                    }}</span>
+                                    <ArrowRight
+                                        class="h-3.5 w-3.5 transition-transform"
+                                        :class="
+                                            isShowAllGalleries
+                                                ? '-rotate-90'
+                                                : 'rotate-90 sm:rotate-0'
+                                        "
+                                    />
+                                </button>
+                            </div>
                         </div>
 
-                        <!-- 2x2 Heritage Cards Grid -->
-                        <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div
-                                v-for="item in featuredHeritageItems"
-                                :key="item.id"
-                                class="flex gap-3.5 rounded-2xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 transition hover:border-[#1B4D20]/40 hover:bg-white dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:bg-zinc-800/40"
+                        <!-- Category Filter Tabs -->
+                        <div
+                            class="mt-4 flex flex-wrap items-center gap-1.5 pb-2"
+                        >
+                            <button
+                                type="button"
+                                @click="activeCategoryFilter = 'all'"
+                                class="rounded-lg px-2.5 py-1 text-[11px] font-bold transition"
+                                :class="
+                                    activeCategoryFilter === 'all'
+                                        ? 'bg-[#1B4D20] text-white shadow-2xs'
+                                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                                "
                             >
+                                Semua ({{ allGalleries.length }})
+                            </button>
+                            <button
+                                v-for="cat in categoryOptions"
+                                :key="cat.value"
+                                type="button"
+                                @click="activeCategoryFilter = cat.value"
+                                class="rounded-lg px-2.5 py-1 text-[11px] font-bold transition"
+                                :class="
+                                    activeCategoryFilter === cat.value
+                                        ? 'bg-[#1B4D20] text-white shadow-2xs'
+                                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'
+                                "
+                            >
+                                {{ cat.label }}
+                            </button>
+                        </div>
+
+                        <!-- Gallery Cards Grid -->
+                        <div
+                            v-if="displayedGalleries.length > 0"
+                            class="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-2"
+                        >
+                            <div
+                                v-for="item in displayedGalleries"
+                                :key="item.id"
+                                class="group relative flex gap-3.5 rounded-2xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 transition hover:border-[#1B4D20]/40 hover:bg-white hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:bg-zinc-900/80"
+                            >
+                                <!-- Thumbnail Image with Fallback -->
                                 <div
-                                    class="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-white p-1 dark:border-zinc-700 dark:bg-zinc-900"
+                                    class="relative flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-200/80 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-900"
                                 >
                                     <img
-                                        src="/images/logo-kws.png?v=3"
+                                        :src="
+                                            item.image_url ||
+                                            '/images/hero-poster.jpg'
+                                        "
                                         :alt="item.title"
-                                        class="h-full w-full object-contain"
+                                        class="h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
+                                        @error="
+                                            (e: any) =>
+                                                (e.target.src =
+                                                    '/images/logo-kws.png')
+                                        "
                                     />
-                                </div>
-                                <div class="min-w-0 flex-1">
                                     <span
-                                        class="inline-block rounded-md bg-[#1B4D20]/10 px-2 py-0.5 text-[9px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                                        v-if="item.is_featured"
+                                        title="Koleksi Unggulan"
+                                        class="absolute bottom-1 right-1 rounded-md bg-[#1B4D20]/90 px-1 py-0.5 text-[8px] font-black text-[#F5B800] backdrop-blur-xs"
                                     >
-                                        {{ item.badge }}
+                                        ★
                                     </span>
+                                </div>
+
+                                <!-- Item Info -->
+                                <div class="min-w-0 flex-1">
+                                    <div
+                                        class="flex items-start justify-between gap-1"
+                                    >
+                                        <span
+                                            class="inline-block rounded-md border px-2 py-0.5 text-[9px] font-bold"
+                                            :class="
+                                                getCategoryBadgeClass(
+                                                    item.category,
+                                                )
+                                            "
+                                        >
+                                            {{
+                                                item.badge ||
+                                                item.category_label ||
+                                                'Khazanah Sukapura'
+                                            }}
+                                        </span>
+
+                                        <!-- Action Buttons matching reference style -->
+                                        <div
+                                            class="flex items-center gap-1 opacity-90 transition group-hover:opacity-100"
+                                        >
+                                            <!-- Preview Button -->
+                                            <button
+                                                type="button"
+                                                @click="openDetailModal(item)"
+                                                title="Lihat Detail"
+                                                class="rounded-lg border border-zinc-200/80 bg-white p-1 text-zinc-500 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-emerald-300"
+                                            >
+                                                <Eye class="h-3.5 w-3.5" />
+                                            </button>
+
+                                            <!-- Edit Button -->
+                                            <button
+                                                type="button"
+                                                @click="
+                                                    openEditGalleryModal(item)
+                                                "
+                                                title="Edit Item"
+                                                class="rounded-lg border border-zinc-200/80 bg-white p-1 text-zinc-500 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-amber-300"
+                                            >
+                                                <Pencil class="h-3.5 w-3.5" />
+                                            </button>
+
+                                            <!-- Delete Button -->
+                                            <button
+                                                type="button"
+                                                @click="
+                                                    confirmDeleteGallery(item)
+                                                "
+                                                title="Hapus Item"
+                                                class="rounded-lg border border-zinc-200/80 bg-white p-1 text-zinc-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-rose-300"
+                                            >
+                                                <Trash2 class="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
+                                    </div>
+
                                     <h4
-                                        class="mt-1 line-clamp-2 text-xs font-bold leading-snug text-zinc-900 dark:text-white"
+                                        class="mt-1 line-clamp-2 text-xs font-bold leading-snug text-zinc-900 transition group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                         :title="item.title"
                                     >
                                         {{ item.title }}
                                     </h4>
+
                                     <p
-                                        class="mt-1 text-[11px] font-semibold text-[#1B4D20] dark:text-[#F5B800]"
+                                        class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#1B4D20] dark:text-[#F5B800]"
                                     >
-                                        Titimangsa: {{ item.period }}
+                                        <Calendar class="h-3 w-3" />
+                                        <span>Titimangsa: {{
+                                            item.period ||
+                                            'Sejarah Kasukapuraan'
+                                        }}</span>
                                     </p>
+
                                     <p
-                                        class="truncate text-[10px] text-zinc-400"
+                                        class="mt-0.5 flex items-center gap-1 truncate text-[10px] text-zinc-400"
                                     >
-                                        {{ item.location }}
+                                        <MapPin class="h-3 w-3 flex-shrink-0" />
+                                        <span class="truncate">{{
+                                            item.location ||
+                                            'Tasikmalaya, Jawa Barat'
+                                        }}</span>
                                     </p>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div
+                            v-else
+                            class="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-200 p-8 text-center dark:border-zinc-800"
+                        >
+                            <ImageIcon
+                                class="h-8 w-8 text-zinc-300 dark:text-zinc-600"
+                            />
+                            <p
+                                class="mt-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+                            >
+                                Tidak ada entri galeri dalam kategori ini.
+                            </p>
+                            <button
+                                type="button"
+                                @click="openCreateGalleryModal('situs')"
+                                class="mt-3 inline-flex items-center gap-1 rounded-xl bg-[#1B4D20] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#123616]"
+                            >
+                                <Plus class="h-3.5 w-3.5 text-[#F5B800]" />
+                                <span>Tambah Item Sekarang</span>
+                            </button>
                         </div>
                     </div>
 
@@ -1223,25 +1593,29 @@ const featuredHeritageItems = [
                                 <TreeDeciduous class="h-4 w-4 text-[#F5B800]" />
                             </Link>
 
-                            <!-- Secondary Action Links -->
-                            <Link
-                                :href="route('gallery')"
-                                class="flex items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            <!-- Secondary Action 1: Open Create Gallery Modal (Foto Lawas) -->
+                            <button
+                                type="button"
+                                @click="openCreateGalleryModal('foto_lawas')"
+                                class="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
                             >
                                 <span>+ Tambah Galeri Kenangan</span>
                                 <ImageIcon class="h-3.5 w-3.5 text-zinc-400" />
-                            </Link>
+                            </button>
 
-                            <Link
-                                :href="route('gallery')"
-                                class="flex items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            <!-- Secondary Action 2: Open Create Gallery Modal (Naskah) -->
+                            <button
+                                type="button"
+                                @click="openCreateGalleryModal('naskah')"
+                                class="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
                             >
                                 <span
                                     >+ Unggah Naskah / Piagam Kasukapuraan</span
                                 >
                                 <Scroll class="h-3.5 w-3.5 text-zinc-400" />
-                            </Link>
+                            </button>
 
+                            <!-- Link to Testimoni Section -->
                             <a
                                 href="#testimoni"
                                 class="flex items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -1252,6 +1626,7 @@ const featuredHeritageItems = [
                                 />
                             </a>
 
+                            <!-- Link to FAQ -->
                             <Link
                                 :href="route('faq')"
                                 class="flex items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
@@ -1260,12 +1635,14 @@ const featuredHeritageItems = [
                                 <HelpCircle class="h-3.5 w-3.5 text-zinc-400" />
                             </Link>
 
+                            <!-- Link to Public Gallery -->
                             <Link
-                                href="/laporkan-masalah"
-                                class="flex items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/70 px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-white hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                :href="route('gallery')"
+                                target="_blank"
+                                class="flex items-center justify-between rounded-xl border border-emerald-200/80 bg-emerald-50/40 px-4 py-2.5 text-xs font-bold text-[#1B4D20] transition hover:bg-emerald-100/60 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-400"
                             >
-                                <span>Pengaturan Kontak & Pengurus</span>
-                                <PhoneCall class="h-3.5 w-3.5 text-zinc-400" />
+                                <span>Lihat Galeri di Website Publik</span>
+                                <ExternalLink class="h-3.5 w-3.5" />
                             </Link>
                         </div>
                     </div>
@@ -1380,5 +1757,376 @@ const featuredHeritageItems = [
                 </div>
             </main>
         </div>
+
+        <!-- ============================================================== -->
+        <!-- MODAL 1: FORM TAMBAH / EDIT ITEM GALERI                        -->
+        <!-- ============================================================== -->
+        <div
+            v-if="isGalleryModalOpen"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+            @click.self="isGalleryModalOpen = false"
+        >
+            <div
+                class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900 sm:p-7"
+            >
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-[#1B4D20] dark:bg-emerald-950/50 dark:text-emerald-400">
+                            <ImageIcon class="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-zinc-900 dark:text-white">
+                                {{ isEditingGallery ? 'Edit Entri Galeri' : 'Tambah Entri Galeri Baru' }}
+                            </h3>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                {{
+                                    isEditingGallery
+                                        ? 'Perbarui data arsip khazanah dan dokumentasi sejarah Sukapura.'
+                                        : 'Tambahkan dokumentasi foto, naskah piagam, atau situs pusaka.'
+                                }}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        @click="isGalleryModalOpen = false"
+                        class="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    >
+                        <X class="h-5 w-5" />
+                    </button>
+                </div>
+
+                <!-- Modal Body Form -->
+                <form @submit.prevent="submitGalleryForm" class="mt-5 space-y-4">
+                    <!-- Title Field -->
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            Judul Koleksi / Dokumentasi <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            v-model="galleryForm.title"
+                            type="text"
+                            required
+                            placeholder="Contoh: Makam Karuhun Wiradadaha I (Raden Ngabehi Wirawangsa)"
+                            class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        />
+                    </div>
+
+                    <!-- Category & Titimangsa Grid -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                Kategori Khazanah <span class="text-rose-500">*</span>
+                            </label>
+                            <select
+                                v-model="galleryForm.category"
+                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            >
+                                <option
+                                    v-for="cat in categoryOptions"
+                                    :key="cat.value"
+                                    :value="cat.value"
+                                >
+                                    {{ cat.label }}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                Titimangsa / Periode Waktu
+                            </label>
+                            <input
+                                v-model="galleryForm.period"
+                                type="text"
+                                placeholder="Contoh: 1632 - 1674 / 1920 Masehi"
+                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Location & Tokoh Grid -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                Lokasi / Asal Situs
+                            </label>
+                            <input
+                                v-model="galleryForm.location"
+                                type="text"
+                                placeholder="Contoh: Manonjaya, Kabupaten Tasikmalaya"
+                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                Tokoh / Dzuriah Terkait
+                            </label>
+                            <input
+                                v-model="galleryForm.figure"
+                                type="text"
+                                placeholder="Contoh: R.N. Wirawangsa (Dalem Sawidak)"
+                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Image URL Field & Presets -->
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                URL Foto / Gambar
+                            </label>
+                            <span class="text-[10px] text-zinc-400">Pilih cepat atau masukkan URL</span>
+                        </div>
+                        <input
+                            v-model="galleryForm.image_url"
+                            type="text"
+                            placeholder="Contoh: /images/hero-poster.jpg atau https://..."
+                            class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        />
+                        <!-- Preset Buttons -->
+                        <div class="mt-2 flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-semibold text-zinc-400">Preset:</span>
+                            <button
+                                v-for="preset in imagePresets"
+                                :key="preset.url"
+                                type="button"
+                                @click="galleryForm.image_url = preset.url"
+                                class="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[10px] font-medium text-zinc-600 transition hover:border-[#1B4D20] hover:bg-emerald-50 hover:text-emerald-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                            >
+                                {{ preset.label }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Field -->
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            Ringkasan Singkat (1-2 Kalimat)
+                        </label>
+                        <textarea
+                            v-model="galleryForm.summary"
+                            rows="2"
+                            placeholder="Ringkasan singkat mengenai sejarah atau nilai penting pusaka ini..."
+                            class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        ></textarea>
+                    </div>
+
+                    <!-- Detailed Description Field -->
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            Deskripsi & Catatan Sejarah Lengkap
+                        </label>
+                        <textarea
+                            v-model="galleryForm.description"
+                            rows="3"
+                            placeholder="Catatan narasi sejarah lengkap terkait naskah, pusaka, atau situs ini..."
+                            class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        ></textarea>
+                    </div>
+
+                    <!-- Checkbox Featured -->
+                    <div class="flex items-center gap-2 pt-1">
+                        <input
+                            v-model="galleryForm.is_featured"
+                            type="checkbox"
+                            id="is_featured"
+                            class="h-4 w-4 rounded-md border-zinc-300 text-[#1B4D20] focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800"
+                        />
+                        <label for="is_featured" class="text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                            Tandai sebagai Koleksi Unggulan di Beranda
+                        </label>
+                    </div>
+
+                    <!-- Modal Actions -->
+                    <div class="flex items-center justify-end gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                        <button
+                            type="button"
+                            @click="isGalleryModalOpen = false"
+                            class="rounded-xl border border-zinc-200 px-4 py-2.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="isSubmittingGallery"
+                            class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] disabled:opacity-50"
+                        >
+                            <RefreshCw v-if="isSubmittingGallery" class="h-3.5 w-3.5 animate-spin" />
+                            <span>{{ isEditingGallery ? 'Simpan Perubahan' : 'Tambahkan ke Galeri' }}</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- MODAL 2: DETAIL PREVIEW ITEM GALERI (LIGHTBOX)                 -->
+        <!-- ============================================================== -->
+        <div
+            v-if="isDetailModalOpen && selectedGallery"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+            @click.self="isDetailModalOpen = false"
+        >
+            <div
+                class="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+            >
+                <!-- Top Image -->
+                <div class="relative h-56 w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800">
+                    <img
+                        :src="selectedGallery.image_url || '/images/hero-poster.jpg'"
+                        :alt="selectedGallery.title"
+                        class="h-full w-full object-cover"
+                        @error="(e: any) => e.target.src = '/images/logo-kws.png'"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    <span
+                        class="absolute top-3 left-3 rounded-md border px-2.5 py-1 text-[10px] font-bold shadow-xs backdrop-blur-md"
+                        :class="getCategoryBadgeClass(selectedGallery.category)"
+                    >
+                        {{ selectedGallery.badge || selectedGallery.category_label || 'Khazanah Sukapura' }}
+                    </span>
+                    <button
+                        type="button"
+                        @click="isDetailModalOpen = false"
+                        class="absolute top-3 right-3 rounded-full bg-black/60 p-1.5 text-white hover:bg-black transition backdrop-blur-xs"
+                    >
+                        <X class="h-4 w-4" />
+                    </button>
+                    <div class="absolute bottom-3 left-3 right-3 text-white">
+                        <p class="text-[11px] font-bold text-[#F5B800]">
+                            Titimangsa: {{ selectedGallery.period || 'Sejarah Kasukapuraan' }}
+                        </p>
+                        <h3 class="text-base font-bold leading-tight drop-shadow-xs">
+                            {{ selectedGallery.title }}
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Detail Content -->
+                <div class="mt-4 space-y-3 text-xs">
+                    <div class="flex flex-wrap items-center gap-4 text-zinc-500 dark:text-zinc-400">
+                        <div class="flex items-center gap-1.5">
+                            <MapPin class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]" />
+                            <span>{{ selectedGallery.location || 'Tasikmalaya, Jawa Barat' }}</span>
+                        </div>
+                        <div v-if="selectedGallery.figure" class="flex items-center gap-1.5">
+                            <UserCheck class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]" />
+                            <span>{{ selectedGallery.figure }}</span>
+                        </div>
+                    </div>
+
+                    <div v-if="selectedGallery.summary" class="rounded-xl bg-zinc-50 p-3.5 font-medium text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
+                        {{ selectedGallery.summary }}
+                    </div>
+
+                    <div>
+                        <h4 class="font-bold text-zinc-900 dark:text-white mb-1">Catatan Sejarah:</h4>
+                        <p class="leading-relaxed text-zinc-600 dark:text-zinc-300">
+                            {{ selectedGallery.description || selectedGallery.summary || 'Belum ada catatan deskripsi mendalam untuk arsip ini.' }}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 pt-2 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 class="h-3.5 w-3.5" />
+                        <span>Arsip Terdaftar & Terverifikasi Dewan Kasepuhan KWS</span>
+                    </div>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="mt-6 flex items-center justify-between border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                    <button
+                        type="button"
+                        @click="isDetailModalOpen = false"
+                        class="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                        Tutup
+                    </button>
+                    <button
+                        type="button"
+                        @click="
+                            isDetailModalOpen = false;
+                            openEditGalleryModal(selectedGallery);
+                        "
+                        class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#123616]"
+                    >
+                        <Pencil class="h-3.5 w-3.5 text-[#F5B800]" />
+                        <span>Edit Entri Ini</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- MODAL 3: KONFIRMASI HAPUS ITEM GALERI                           -->
+        <!-- ============================================================== -->
+        <div
+            v-if="isDeleteConfirmOpen && galleryToDelete"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+            @click.self="isDeleteConfirmOpen = false"
+        >
+            <div
+                class="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+            >
+                <div class="flex items-center gap-3 text-rose-600">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/50">
+                        <Trash2 class="h-5 w-5" />
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-zinc-900 dark:text-white">
+                            Hapus Item Galeri?
+                        </h3>
+                        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                            Tindakan ini tidak dapat dibatalkan.
+                        </p>
+                    </div>
+                </div>
+
+                <p class="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    Apakah Anda yakin ingin menghapus <strong class="text-zinc-900 dark:text-white">"{{ galleryToDelete.title }}"</strong> dari arsip galeri?
+                </p>
+
+                <div class="mt-6 flex items-center justify-end gap-3">
+                    <button
+                        type="button"
+                        @click="isDeleteConfirmOpen = false"
+                        class="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="button"
+                        @click="deleteGallery"
+                        class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-700"
+                    >
+                        <Trash2 class="h-3.5 w-3.5" />
+                        <span>Ya, Hapus Sekarang</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- FLOATING TOAST NOTIFICATION                                    -->
+        <!-- ============================================================== -->
+        <transition
+            enter-active-class="transition duration-300 ease-out"
+            enter-from-class="translate-y-2 opacity-0"
+            enter-to-class="translate-y-0 opacity-100"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="translate-y-0 opacity-100"
+            leave-to-class="translate-y-2 opacity-0"
+        >
+            <div
+                v-if="toastMessage"
+                class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-zinc-900/95 px-4 py-3 text-xs font-semibold text-white shadow-2xl backdrop-blur-md dark:border-emerald-500/40 dark:bg-zinc-800"
+            >
+                <CheckCircle2 class="h-4 w-4 text-emerald-400" />
+                <span>{{ toastMessage }}</span>
+            </div>
+        </transition>
     </div>
 </template>

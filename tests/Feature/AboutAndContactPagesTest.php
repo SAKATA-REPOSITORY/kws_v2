@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AboutAndContactPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_about_page_can_be_rendered(): void
     {
         $response = $this->get('/tentang-kami');

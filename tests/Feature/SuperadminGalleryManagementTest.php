@@ -1,0 +1,111 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\GalleryItem;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SuperadminGalleryManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_superadmin_can_view_gallery_items_on_dashboard(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        GalleryItem::factory()->create([
+            'title' => 'Makam Karuhun Wiradadaha',
+            'category' => 'situs',
+        ]);
+
+        $response = $this->actingAs($superadmin)->get('/superadmin/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page
+            ->component('Superadmin/Dashboard')
+            ->has('galleryItems', 1)
+            ->where('galleryItems.0.title', 'Makam Karuhun Wiradadaha')
+        );
+    }
+
+    public function test_superadmin_can_create_a_gallery_item(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)->post('/superadmin/gallery', [
+            'title' => 'Naskah Kuno Kasukapuraan 1632',
+            'category' => 'naskah',
+            'period' => '1632 Masehi',
+            'location' => 'Bale Arsip Sukapura',
+            'summary' => 'Piagam pendirian Kadipaten Sukapura.',
+            'description' => 'Dokumen sejarah bernilai tinggi warisan karuhun.',
+            'figure' => 'R.N. Wirawangsa',
+            'image_url' => '/images/hero-poster.jpg',
+            'is_featured' => true,
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('gallery_items', [
+            'title' => 'Naskah Kuno Kasukapuraan 1632',
+            'category' => 'naskah',
+            'category_label' => 'Naskah & Piagam Kuno',
+        ]);
+    }
+
+    public function test_superadmin_can_update_a_gallery_item(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $item = GalleryItem::factory()->create([
+            'title' => 'Judul Lama',
+            'category' => 'situs',
+        ]);
+
+        $response = $this->actingAs($superadmin)->put("/superadmin/gallery/{$item->id}", [
+            'title' => 'Judul Baru Diperbarui',
+            'category' => 'pusaka',
+            'period' => '1800',
+            'location' => 'Tasikmalaya',
+            'summary' => 'Ringkasan baru.',
+            'description' => 'Deskripsi baru.',
+            'figure' => 'Tokoh Sukapura',
+            'image_url' => '/images/logo-kws.png',
+            'is_featured' => false,
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('gallery_items', [
+            'id' => $item->id,
+            'title' => 'Judul Baru Diperbarui',
+            'category' => 'pusaka',
+            'category_label' => 'Pusaka & Artefak',
+        ]);
+    }
+
+    public function test_superadmin_can_delete_a_gallery_item(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $item = GalleryItem::factory()->create([
+            'title' => 'Item Yang Akan Dihapus',
+        ]);
+
+        $response = $this->actingAs($superadmin)->delete("/superadmin/gallery/{$item->id}");
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseMissing('gallery_items', [
+            'id' => $item->id,
+        ]);
+    }
+
+    public function test_non_superadmin_cannot_manage_gallery_items(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->post('/superadmin/gallery', [
+            'title' => 'Tidak Boleh Dibuat',
+            'category' => 'situs',
+        ]);
+
+        $response->assertForbidden();
+    }
+}

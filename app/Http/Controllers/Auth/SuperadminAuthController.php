@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\SuperadminLoginRequest;
+use App\Models\GalleryItem;
 use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\JsonResponse;
@@ -56,6 +57,7 @@ class SuperadminAuthController extends Controller
             'total_users' => User::count(),
             'superadmins' => User::where('role', UserRole::Superadmin)->count(),
             'admins' => User::where('role', UserRole::Admin)->count(),
+            'total_galleries' => GalleryItem::count(),
             'laravel_version' => Application::VERSION,
             'php_version' => PHP_VERSION,
         ];
@@ -74,9 +76,14 @@ class SuperadminAuthController extends Controller
                 'is_verified' => ! is_null($user->email_verified_at),
             ]);
 
+        $galleryItems = GalleryItem::orderByDesc('is_featured')
+            ->orderByDesc('id')
+            ->get();
+
         return Inertia::render('Superadmin/Dashboard', [
             'stats' => $stats,
             'recentUsers' => $users,
+            'galleryItems' => $galleryItems,
         ]);
     }
 

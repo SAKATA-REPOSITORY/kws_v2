@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\Auth\SuperadminAuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Superadmin\GalleryController;
+use App\Models\GalleryItem;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 
 Route::get('/', function () {
@@ -37,7 +40,9 @@ Route::get('/about', function () {
 });
 
 Route::get('/galeri', function () {
-    return Inertia::render('Gallery');
+    return Inertia::render('Gallery', [
+        'databaseItems' => Schema::hasTable('gallery_items') ? GalleryItem::all() : [],
+    ]);
 })->name('gallery');
 Route::get('/gallery', function () {
     return redirect('/galeri');
@@ -162,6 +167,12 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         Route::get('/dashboard', [SuperadminAuthController::class, 'dashboard'])->name('dashboard');
         Route::get('/live-metrics', [SuperadminAuthController::class, 'liveMetrics'])->name('live.metrics');
         Route::post('/logout', [SuperadminAuthController::class, 'destroy'])->name('logout');
+
+        // Gallery Management Routes for Superadmin
+        Route::post('/gallery', [GalleryController::class, 'store'])->name('gallery.store');
+        Route::put('/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
+        Route::delete('/gallery/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
+        Route::patch('/gallery/{gallery}/toggle-featured', [GalleryController::class, 'toggleFeatured'])->name('gallery.toggle-featured');
     });
 });
 
