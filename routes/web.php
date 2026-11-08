@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\SuperadminAuthController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Superadmin Portal Routes
+Route::prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/login', [SuperadminAuthController::class, 'create'])->name('login');
+    Route::post('/login', [SuperadminAuthController::class, 'store'])->name('login.store');
+
+    Route::middleware('superadmin')->group(function () {
+        Route::get('/dashboard', [SuperadminAuthController::class, 'dashboard'])->name('dashboard');
+        Route::post('/logout', [SuperadminAuthController::class, 'destroy'])->name('logout');
+    });
 });
 
 require __DIR__.'/auth.php';

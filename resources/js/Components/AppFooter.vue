@@ -118,6 +118,14 @@ function handleTreeClick() {
                                     Laporkan Masalah
                                 </Link>
                             </li>
+                            <li>
+                                <Link
+                                    href="/superadmin/login"
+                                    class="transition hover:text-[#F5B800]"
+                                >
+                                    Portal Superadmin
+                                </Link>
+                            </li>
                         </ul>
                     </div>
 

@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\SuperadminLoginRequest;
+use App\Models\User;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SuperadminAuthController extends Controller
+{
+    /**
+     * Display the dedicated Superadmin login view.
+     */
+    public function create(Request $request): Response|RedirectResponse
+    {
+        if ($request->user()?->isSuperadmin()) {
+            return redirect()->route('superadmin.dashboard');
+        }
+
+        return Inertia::render('Auth/SuperadminLogin', [
+            'status' => session('status'),
+            'defaultCredentials' => [
+                'email' => 'superadmin@kws.id',
+                'password' => 'PasswordKWS1920!',
+            ],
+        ]);
+    }
+
+    /**
+     * Handle an incoming Superadmin authentication request.
+     */
+    public function store(SuperadminLoginRequest $request): RedirectResponse
+    {
+        $request->authenticate();
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('superadmin.dashboard', absolute: false));
+    }
+
+    /**
+     * Display the main Superadmin Dashboard.
+     */
+    public function dashboard(): Response
+    {
+        $stats = [
+            'total_users' => User::count(),
+            'superadmins' => User::where('role', UserRole::Superadmin)->count(),
+            'admins' => User::where('role', UserRole::Admin)->count(),
+            'regular_users' => User::where('role', UserRole::User)->count(),
+            'laravel_version' => Application::VERSION,
+            'php_version' => PHP_VERSION,
+        ];
+
+        $users = User::latest()
+            ->take(10)
+            ->get(['id', 'name', 'email', 'role', 'created_at', 'email_verified_at'])
+            ->map(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role->value,
+                'role_label' => $user->role->label(),
+                'role_badge' => $user->role->badgeClasses(),
+                'created_at' => $user->created_at?->translatedFormat('d M Y, H:i') ?? '-',
+                'is_verified' => ! is_null($user->email_verified_at),
+            ]);
+
+        return Inertia::render('Superadmin/Dashboard', [
+            'stats' => $stats,
+            'recentUsers' => $users,
+        ]);
+    }
+
+    /**
+     * Destroy an authenticated Superadmin session.
+     */
+    public function destroy(Request $request): RedirectResponse
+    {
+        Auth::guard('web')->logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('superadmin.login')
+            ->with('status', 'Sesi Superadmin telah berhasil diakhiri dengan aman.');
+    }
+}

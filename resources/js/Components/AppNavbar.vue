@@ -4,7 +4,7 @@ import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { useLocale } from '@/composables/useLocale';
 import { defaultMembers, type FamilyMember } from '@/data/familyData';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Menu, Search, X } from 'lucide-vue-next';
+import { Menu, Search, Shield, X } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 export type { FamilyMember };
@@ -371,13 +371,39 @@ defineExpose({
                     <!-- Language Selector Setting -->
                     <LanguageSelector :is-navbar-light="isNavbarLight" />
 
-                    <!-- Authenticated Dashboard Link (Masuk button is hidden) -->
+                    <!-- Superadmin Dashboard Link (if logged in as Superadmin) -->
                     <Link
-                        v-if="canLogin && $page.props.auth?.user"
+                        v-if="$page.props.auth?.user?.role === 'superadmin'"
+                        :href="route('superadmin.dashboard')"
+                        class="hidden items-center gap-1.5 rounded-full border border-[#F5B800]/50 bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-flex sm:px-4 sm:py-2 sm:text-sm"
+                    >
+                        <Shield class="h-3.5 w-3.5" />
+                        <span>Superadmin</span>
+                    </Link>
+
+                    <!-- Authenticated Regular Dashboard Link -->
+                    <Link
+                        v-else-if="canLogin && $page.props.auth?.user"
                         :href="route('dashboard')"
                         class="hidden rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-4 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                     >
                         Dashboard
+                    </Link>
+
+                    <!-- Guest Superadmin Login Access -->
+                    <Link
+                        v-else-if="canLogin"
+                        :href="route('superadmin.login')"
+                        class="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold shadow-xs transition-all duration-300 sm:inline-flex"
+                        :class="[
+                            isNavbarLight
+                                ? 'border-[#1B4D20]/20 bg-[#1B4D20] text-white hover:bg-[#123616]'
+                                : 'border-[#F5B800]/40 bg-[#1B4D20] text-[#F5B800] hover:bg-[#123616]',
+                        ]"
+                        title="Masuk Superadmin KWS"
+                    >
+                        <Shield class="h-3.5 w-3.5" />
+                        <span>Superadmin</span>
                     </Link>
 
                     <!-- Mobile Menu Toggle Button -->
@@ -477,7 +503,7 @@ defineExpose({
                         <LanguageSelector :is-navbar-light="isNavbarLight" />
                     </div>
 
-                    <!-- Authenticated User Dashboard (Masuk button is hidden) -->
+                    <!-- Authenticated User / Superadmin Dashboard -->
                     <div
                         v-if="canLogin && $page.props.auth?.user"
                         class="border-t pt-2"
@@ -488,10 +514,41 @@ defineExpose({
                         "
                     >
                         <Link
-                            :href="route('dashboard')"
-                            class="block w-full rounded-full border border-[#F5B800]/40 bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] shadow-md"
+                            :href="
+                                $page.props.auth.user.role === 'superadmin'
+                                    ? route('superadmin.dashboard')
+                                    : route('dashboard')
+                            "
+                            class="flex w-full items-center justify-center gap-2 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] shadow-md"
                         >
-                            Dashboard
+                            <Shield
+                                v-if="$page.props.auth.user.role === 'superadmin'"
+                                class="h-3.5 w-3.5"
+                            />
+                            <span>{{
+                                $page.props.auth.user.role === 'superadmin'
+                                    ? 'Konsol Superadmin'
+                                    : 'Dashboard'
+                            }}</span>
+                        </Link>
+                    </div>
+
+                    <!-- Guest Superadmin Login -->
+                    <div
+                        v-else-if="canLogin"
+                        class="border-t pt-2"
+                        :class="
+                            isNavbarLight
+                                ? 'border-zinc-200'
+                                : 'border-white/10'
+                        "
+                    >
+                        <Link
+                            :href="route('superadmin.login')"
+                            class="flex w-full items-center justify-center gap-2 rounded-full border border-[#1B4D20]/20 bg-[#1B4D20] py-2 text-center text-xs font-bold text-white shadow-md transition hover:bg-[#123616]"
+                        >
+                            <Shield class="h-3.5 w-3.5 text-[#F5B800]" />
+                            <span>Login Superadmin</span>
                         </Link>
                     </div>
                 </div>

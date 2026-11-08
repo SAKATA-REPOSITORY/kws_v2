@@ -2,6 +2,7 @@ export interface User {
     id: number;
     name: string;
     email: string;
+    role?: 'superadmin' | 'admin' | 'user' | string;
     email_verified_at?: string;
 }
 
