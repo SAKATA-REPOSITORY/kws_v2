@@ -35,7 +35,7 @@ interface Stats {
     php_version: string;
 }
 
-const props = defineProps<{
+defineProps<{
     stats: Stats;
     recentUsers: RecentUser[];
 }>();
