@@ -41,26 +41,10 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if the user is a Kepala Keluarga.
-     */
-    public function isKepalaKeluarga(): bool
-    {
-        return $this->role === UserRole::KepalaKeluarga;
-    }
-
-    /**
-     * Check if the user is a regular user.
-     */
-    public function isRegularUser(): bool
-    {
-        return $this->role === UserRole::User;
-    }
-
-    /**
-     * Check if the user is an Admin or Superadmin.
+     * Check if the user is an Admin.
      */
     public function isAdmin(): bool
     {
-        return in_array($this->role, [UserRole::Superadmin, UserRole::KepalaKeluarga, UserRole::Admin], true);
+        return $this->role === UserRole::Admin;
     }
 }

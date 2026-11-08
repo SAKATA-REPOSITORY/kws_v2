@@ -37,14 +37,14 @@ const showConfirmPassword = ref(false);
 const activeSlide = ref(0);
 const slides = [
     {
-        title: 'KEPALA KELUARGA SUKAPURA',
+        title: 'ADMIN PENGURUS SUKAPURA',
         description:
-            'Kelola dan verifikasi silsilah keturunan keluarga Anda secara mandiri dalam satu sistem digital terpadu Sukapura Tasikmalaya.',
+            'Kelola dan verifikasi silsilah keturunan keluarga dalam satu sistem digital terpadu Sukapura Tasikmalaya.',
     },
     {
-        title: 'VERIFIKASI WARGI BARU',
+        title: 'VERIFIKASI DATA KELUARGA',
         description:
-            'Validasi data permohonan penambahan anggota keluarga dari garis keturunan Anda sebelum dicatat resmi.',
+            'Validasi data permohonan penambahan anggota keluarga dari garis keturunan sebelum dicatat resmi.',
     },
     {
         title: 'PRESERVASI ARSIP LELUHUR',
@@ -62,7 +62,7 @@ function prevSlide() {
 }
 
 function submit() {
-    form.post(route('kepala-keluarga.register.store'), {
+    form.post(route('register'), {
         onFinish: () => {
             form.reset('password', 'password_confirmation');
         },
@@ -71,7 +71,7 @@ function submit() {
 </script>
 
 <template>
-    <Head title="Registrasi Kepala Keluarga" />
+    <Head title="Registrasi Admin Pengurus" />
 
     <!-- Full Viewport Canvas in Warm Creamy Neutral Tone #F6F3EE (Matching Reference) -->
     <div
@@ -137,7 +137,7 @@ function submit() {
                                 class="inline-flex items-center gap-1.5 rounded-full bg-[#B57A27]/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#A36B24] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                             >
                                 <MapPin class="h-3 w-3" />
-                                <span>Peran: Kepala Keluarga Sukapura</span>
+                                <span>Peran: Admin Pengurus Sukapura</span>
                             </span>
                         </div>
                         <h1
@@ -148,8 +148,8 @@ function submit() {
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-sm"
                         >
-                            Daftarkan akun Anda sebagai perwakilan kepala
-                            keluarga dalam silsilah wargi Sukapura.
+                            Daftarkan akun Anda sebagai Admin Pengurus dalam
+                            silsilah resmi Kumpulan Wargi Sukapura.
                         </p>
                     </div>
 

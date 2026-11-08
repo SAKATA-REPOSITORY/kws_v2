@@ -73,8 +73,6 @@ interface Stats {
     total_users: number;
     superadmins: number;
     admins: number;
-    kepala_keluarga?: number;
-    regular_users: number;
     laravel_version: string;
     php_version: string;
 }
@@ -686,7 +684,7 @@ const featuredHeritageItems = [
                 <!-- SECTION 1: 4 TOP STAT CARDS (Matching Reference Layout)   -->
                 <!-- ========================================================== -->
                 <div class="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-                    <!-- Card 1: Wargi Terdaftar -->
+                    <!-- Card 1: Total Pengguna Terdaftar -->
                     <div
                         class="shadow-2xs hover:shadow-xs flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 transition dark:border-zinc-800 dark:bg-zinc-900"
                     >
@@ -694,7 +692,7 @@ const featuredHeritageItems = [
                             <span
                                 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
                             >
-                                WARGI TERDAFTAR
+                                TOTAL PENGGUNA
                             </span>
                             <div class="mt-1 flex items-baseline gap-2">
                                 <span
@@ -706,7 +704,7 @@ const featuredHeritageItems = [
                             <p
                                 class="mt-1 flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400"
                             >
-                                <span>4 Total</span>
+                                <span>Akun Terdaftar</span>
                             </p>
                         </div>
                         <div
@@ -716,7 +714,7 @@ const featuredHeritageItems = [
                         </div>
                     </div>
 
-                    <!-- Card 2: Trah & Kepala Keluarga -->
+                    <!-- Card 2: Admin Pengurus -->
                     <div
                         class="shadow-2xs hover:shadow-xs flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 transition dark:border-zinc-800 dark:bg-zinc-900"
                     >
@@ -724,17 +722,17 @@ const featuredHeritageItems = [
                             <span
                                 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
                             >
-                                KEPALA KELUARGA
+                                ADMIN PENGURUS
                             </span>
                             <div class="mt-1 flex items-baseline gap-2">
                                 <span
                                     class="text-2xl font-black text-zinc-900 dark:text-white sm:text-3xl"
                                 >
-                                    {{ stats.admins || 3 }}
+                                    {{ stats.admins }}
                                 </span>
                             </div>
                             <p
-                                class="mt-1 flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"
+                                class="mt-1 flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400"
                             >
                                 <Sparkles class="h-3 w-3" />
                                 <span>Terverifikasi</span>
@@ -1277,7 +1275,7 @@ const featuredHeritageItems = [
                                 Daftar Akun Pengguna Terdaftar
                             </h2>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Menampilkan akun wargi dan pengurus beserta
+                                Menampilkan akun Superadmin dan Admin Pengurus beserta
                                 tingkatan hak akses sistem.
                             </p>
                         </div>

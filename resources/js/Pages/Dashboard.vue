@@ -21,11 +21,8 @@ const roleLabel = computed(() => {
         case 'superadmin':
             return 'Superadmin Otoritas';
         case 'admin':
-            return 'Admin Pengurus';
-        case 'kepala_keluarga':
-            return 'Kepala Keluarga';
         default:
-            return 'Wargi Terdaftar';
+            return 'Admin Pengurus';
     }
 });
 </script>

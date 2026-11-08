@@ -13,24 +13,15 @@ const roleBadgeText = computed(() => {
     if (role === 'superadmin') {
         return 'SUPERADMIN';
     }
-    if (role === 'admin') {
-        return 'ADMIN';
-    }
-    if (role === 'kepala_keluarga') {
-        return 'KEPALA KELUARGA';
-    }
-    return 'WARGI';
+    return 'ADMIN';
 });
 
 const roleSubtitle = computed(() => {
     const role = user.value?.role;
-    if (role === 'superadmin' || role === 'admin') {
+    if (role === 'superadmin') {
         return 'Konsol Otoritas Pusat';
     }
-    if (role === 'kepala_keluarga') {
-        return 'Konsol Administrasi Keluarga';
-    }
-    return 'Portal Silsilah Wargi';
+    return 'Konsol Pengurus KWS';
 });
 
 function logout() {

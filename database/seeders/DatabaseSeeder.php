@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Test User',
                 'password' => bcrypt('password'),
-                'role' => UserRole::User,
+                'role' => UserRole::Admin,
                 'email_verified_at' => now(),
             ]
         );

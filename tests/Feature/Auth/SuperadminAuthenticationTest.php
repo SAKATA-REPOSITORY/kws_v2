@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -35,13 +34,12 @@ class SuperadminAuthenticationTest extends TestCase
 
     public function test_non_superadmin_cannot_authenticate_at_superadmin_login(): void
     {
-        $regularUser = User::factory()->create([
-            'role' => UserRole::User,
+        $admin = User::factory()->admin()->create([
             'password' => bcrypt('UserPassword123!'),
         ]);
 
         $response = $this->post('/superadmin/login', [
-            'email' => $regularUser->email,
+            'email' => $admin->email,
             'password' => 'UserPassword123!',
         ]);
 
@@ -75,9 +73,9 @@ class SuperadminAuthenticationTest extends TestCase
 
     public function test_non_superadmin_is_forbidden_from_superadmin_dashboard(): void
     {
-        $regularUser = User::factory()->create(['role' => UserRole::User]);
+        $admin = User::factory()->admin()->create();
 
-        $response = $this->actingAs($regularUser)->get('/superadmin/dashboard');
+        $response = $this->actingAs($admin)->get('/superadmin/dashboard');
 
         $response->assertStatus(403);
     }

@@ -55,7 +55,7 @@ class RegisteredUserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => UserRole::KepalaKeluarga,
+            'role' => UserRole::Admin,
             'family_branch' => $validated['family_branch'] ?? 'Sukapura, Tasikmalaya',
             'phone' => $validated['phone'] ?? null,
         ]);
