@@ -67,6 +67,13 @@ class TrackPublicVisitor
             $visitors = Cache::get('kws_public_active_visitors', []);
             $now = now()->timestamp;
 
+            // Remove any legacy suffixed keys for this client
+            foreach ($visitors as $key => $v) {
+                if ($key !== $visitorId && str_starts_with($key, $visitorId.'_')) {
+                    unset($visitors[$key]);
+                }
+            }
+
             $visitors[$visitorId] = [
                 'id' => $visitorId,
                 'path' => $path,

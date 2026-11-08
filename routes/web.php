@@ -91,9 +91,7 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
     }
 
     $rawSessionId = $request->session()->getId();
-    $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
-    $tabId = (string) ($data['tab_id'] ?? $request->input('tab_id', ''));
-    $visitorId = $tabId ? $baseId.'_'.$tabId : $baseId;
+    $visitorId = $rawSessionId ?: md5($request->ip().$request->userAgent());
 
     $ua = strtolower((string) $request->userAgent());
     $device = 'desktop';
@@ -117,9 +115,11 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
 
     $visitors = Cache::get('kws_public_active_visitors', []);
 
-    // Clean up untagged session entry if upgrading with tab_id
-    if ($tabId && isset($visitors[$baseId])) {
-        unset($visitors[$baseId]);
+    // Clean up any old suffixed keys for this client
+    foreach ($visitors as $key => $v) {
+        if ($key !== $visitorId && str_starts_with($key, $visitorId.'_')) {
+            unset($visitors[$key]);
+        }
     }
 
     $visitors[$visitorId] = [
@@ -137,29 +137,15 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
 
 // Public Visitor Leave (Tab closed)
 Route::match(['get', 'post'], '/api/visitor-leave', function (Request $request) {
-    $data = $request->isJson() ? $request->json()->all() : $request->all();
-    if (empty($data)) {
-        $content = $request->getContent();
-        if ($content) {
-            $data = json_decode($content, true) ?: [];
-        }
-    }
-
     $rawSessionId = $request->session()->getId();
-    $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
-    $tabId = (string) ($data['tab_id'] ?? $request->input('tab_id', ''));
-    $visitorId = $tabId ? $baseId.'_'.$tabId : $baseId;
+    $visitorId = $rawSessionId ?: md5($request->ip().$request->userAgent());
 
     $visitors = Cache::get('kws_public_active_visitors', []);
 
-    if ($tabId) {
-        foreach ($visitors as $key => $v) {
-            if (str_ends_with($key, '_'.$tabId) || $key === $tabId) {
-                unset($visitors[$key]);
-            }
+    foreach ($visitors as $key => $v) {
+        if ($key === $visitorId || str_starts_with($key, $visitorId.'_')) {
+            unset($visitors[$key]);
         }
-    } elseif (isset($visitors[$visitorId])) {
-        unset($visitors[$visitorId]);
     }
 
     Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
