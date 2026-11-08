@@ -3,22 +3,87 @@ import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import {
     CheckCircle2,
+    ChevronDown,
     MessageCircle,
     Send,
+    Tag,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
-const categories = [
-    'Teks Terlalu Kecil / Sulit Dibaca',
-    'Kontras Warna Kurang Jelas',
-    'Navigasi Keyboard / Tombol Tidak Merespons',
-    'Kendala Pembaca Layar (Screen Reader)',
-    'Gambar / Ikon Tanpa Keterangan',
-    'Masalah Tampilan di Ponsel',
-    'Saran Fitur Baru / Lainnya',
+interface CategoryGroup {
+    group: string;
+    items: string[];
+}
+
+const categoryGroups: CategoryGroup[] = [
+    {
+        group: 'Tampilan & Keterbacaan Visual',
+        items: [
+            'Teks Terlalu Kecil / Sulit Dibaca',
+            'Kontras Warna Kurang Jelas / Teks Samar',
+            'Jenis Font Sulit Dibaca (Butuh Mode Ramah Disleksia)',
+            'Spasi Baris Terlalu Rapat / Teks Bertumpuk',
+            'Mode Gelap / Terang Terlalu Menyilaukan',
+            'Garis Panduan Membaca Kurang Nyaman',
+        ],
+    },
+    {
+        group: 'Navigasi, Tombol & Kursor',
+        items: [
+            'Navigasi Keyboard (Tab / Enter) Tidak Merespons',
+            'Indikator Fokus Keyboard Tidak Terlihat',
+            'Ukuran Tombol Terlalu Kecil / Sulit Diklik',
+            'Kursor Sulit Terlihat / Butuh Ukuran Besar',
+            'Tautan Interaktif Tidak Terlihat Jelas',
+            'Menu Navigasi Tidak Bisa Dibuka / Ditutup',
+        ],
+    },
+    {
+        group: 'Bagan Pohon Silsilah Digital',
+        items: [
+            'Bagan Silsilah Sulit Diperbesar / Diperkecil (Zoom)',
+            'Garis Hubungan Keturunan Kurang Jelas / Membingungkan',
+            'Kartu Anggota Keluarga Terpotong / Bertumpuk',
+            'Geser Bagan (Pan/Drag) Terasa Lambat / Macet',
+            'Detail Gelar & Periode Leluhur Tidak Terbaca',
+        ],
+    },
+    {
+        group: 'Alat Bantu Disabilitas & Screen Reader',
+        items: [
+            'Pembaca Layar (Screen Reader / TalkBack) Tidak Membaca Konten',
+            'Gambar / Foto Leluhur Tanpa Deskripsi Teks (Alt Text)',
+            'Ikon Tanpa Keterangan Audio untuk Tunanetra',
+            'Urutan Pembacaan Layar Meloncat-loncat',
+        ],
+    },
+    {
+        group: 'Tampilan Ponsel & Tablet (Mobile)',
+        items: [
+            'Tampilan Melebar / Terpotong di Layar HP',
+            'Jendela Dialog (Pop-up/Modal) Tidak Bisa Ditutup di Ponsel',
+            'Formulir Terhalang Keyboard Virtual Ponsel',
+            'Rotasi Layar Horizontal / Vertikal Bermasalah',
+        ],
+    },
+    {
+        group: 'Bahasa & Glosarium Tradisional',
+        items: [
+            'Terjemahan Bahasa Sunda Kurang Tepat',
+            'Terjemahan Bahasa Inggris Bermasalah',
+            'Istilah Silsilah Tradisional Sukapura Membingungkan',
+        ],
+    },
+    {
+        group: 'Saran & Lainnya',
+        items: [
+            'Saran Penambahan Fitur Aksesibilitas Baru',
+            'Kendala Aksesibilitas Lainnya',
+        ],
+    },
 ];
 
-const selectedCategory = ref(categories[0]);
+const selectedCategory = ref(categoryGroups[0].items[0]);
 const location = ref('');
 const description = ref('');
 const contactName = ref('');
@@ -56,7 +121,7 @@ function resetForm() {
     description.value = '';
     contactName.value = '';
     contactInfo.value = '';
-    selectedCategory.value = categories[0];
+    selectedCategory.value = categoryGroups[0].items[0];
 }
 </script>
 
@@ -162,29 +227,62 @@ function resetForm() {
                     class="mt-8 space-y-6"
                     @submit.prevent="handleSubmit"
                 >
-                    <!-- Category Selector -->
+                    <!-- Category Selector (Dropdown with Extended Options) -->
                     <div>
                         <label
+                            for="category"
                             class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                         >
                             1. Kategori Kendala Aksesibilitas
                             <span class="text-[#B48200] dark:text-[#F5B800]">*</span>
                         </label>
-                        <div class="mt-2.5 flex flex-wrap gap-2">
-                            <button
-                                v-for="(cat, idx) in categories"
-                                :key="idx"
-                                type="button"
-                                class="rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95"
-                                :class="[
-                                    selectedCategory === cat
-                                        ? 'border-[#1B4D20] bg-[#1B4D20] text-[#F5B800] shadow-sm dark:border-[#52c25e] dark:bg-[#1B4D20] dark:text-[#F5B800]'
-                                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-[#EEF3EE] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300',
-                                ]"
-                                @click="selectedCategory = cat"
+                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            Pilih kategori yang paling sesuai dengan kendala yang Anda temui.
+                        </p>
+
+                        <div class="relative mt-2">
+                            <div
+                                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400"
                             >
-                                {{ cat }}
-                            </button>
+                                <Tag class="h-4 w-4" />
+                            </div>
+
+                            <select
+                                id="category"
+                                v-model="selectedCategory"
+                                required
+                                class="w-full appearance-none rounded-2xl border border-zinc-200 bg-zinc-50 py-3 pl-10 pr-10 text-xs font-semibold text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
+                            >
+                                <optgroup
+                                    v-for="grp in categoryGroups"
+                                    :key="grp.group"
+                                    :label="grp.group"
+                                    class="font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                >
+                                    <option
+                                        v-for="cat in grp.items"
+                                        :key="cat"
+                                        :value="cat"
+                                        class="font-medium text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                                    >
+                                        {{ cat }}
+                                    </option>
+                                </optgroup>
+                            </select>
+
+                            <div
+                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-zinc-400"
+                            >
+                                <ChevronDown class="h-4 w-4" />
+                            </div>
+                        </div>
+
+                        <!-- Selected Category Visual Confirmation Badge -->
+                        <div class="mt-2.5 flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                            <span class="font-medium">Kategori terpilih:</span>
+                            <span class="rounded-lg bg-[#1B4D20]/10 px-2.5 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#52c25e]/15 dark:text-[#52c25e]">
+                                {{ selectedCategory }}
+                            </span>
                         </div>
                     </div>
 
