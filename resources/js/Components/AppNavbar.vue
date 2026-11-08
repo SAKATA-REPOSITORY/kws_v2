@@ -393,7 +393,7 @@ defineExpose({
                         <LanguageSelector :is-navbar-light="isNavbarLight" />
                     </div>
 
-                    <!-- Superadmin Dashboard Link (if logged in as Superadmin) -->
+                    <!-- Superadmin Dashboard Link (only if already logged in as Superadmin) -->
                     <Link
                         v-if="$page.props.auth?.user?.role === 'superadmin'"
                         :href="route('superadmin.dashboard')"
@@ -414,24 +414,6 @@ defineExpose({
                         class="hidden rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-4 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                     >
                         Dashboard
-                    </Link>
-
-                    <!-- Guest Superadmin Login Access -->
-                    <Link
-                        v-else-if="canLogin"
-                        :href="route('superadmin.login')"
-                        data-tooltip-title="Portal Superadmin KWS"
-                        data-tooltip-desc="Akses masuk khusus bagi pengurus dan administrator utama sistem silsilah KWS."
-                        class="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold shadow-xs transition-all duration-300 sm:inline-flex"
-                        :class="[
-                            isNavbarLight
-                                ? 'border-[#1B4D20]/20 bg-[#1B4D20] text-white hover:bg-[#123616]'
-                                : 'border-[#F5B800]/40 bg-[#1B4D20] text-[#F5B800] hover:bg-[#123616]',
-                        ]"
-                        title="Masuk Superadmin KWS"
-                    >
-                        <Shield class="h-3.5 w-3.5" />
-                        <span>Superadmin</span>
                     </Link>
 
                     <!-- Mobile Menu Toggle Button -->
@@ -558,25 +540,6 @@ defineExpose({
                                     ? 'Konsol Superadmin'
                                     : 'Dashboard'
                             }}</span>
-                        </Link>
-                    </div>
-
-                    <!-- Guest Superadmin Login -->
-                    <div
-                        v-else-if="canLogin"
-                        class="border-t pt-2"
-                        :class="
-                            isNavbarLight
-                                ? 'border-zinc-200'
-                                : 'border-white/10'
-                        "
-                    >
-                        <Link
-                            :href="route('superadmin.login')"
-                            class="flex w-full items-center justify-center gap-2 rounded-full border border-[#1B4D20]/20 bg-[#1B4D20] py-2 text-center text-xs font-bold text-white shadow-md transition hover:bg-[#123616]"
-                        >
-                            <Shield class="h-3.5 w-3.5 text-[#F5B800]" />
-                            <span>Login Superadmin</span>
                         </Link>
                     </div>
                 </div>
