@@ -123,26 +123,60 @@ const liveData = ref<LiveMetricsData>({
     }),
 });
 
-// Chart History Data (15 rolling time points)
-const chartLabels = ref<string[]>([]);
-const chartValues = ref<number[]>([]);
+// Chart History Data (15 rolling time points) - Plain arrays (NOT Vue refs) to prevent Vue proxy breaking Chart.js internal mutation listeners
+let chartLabels: string[] = [];
+let chartValues: number[] = [];
 
 function initChartHistory() {
     const now = new Date();
-    chartLabels.value = [];
-    chartValues.value = [];
+    chartLabels = [];
+    chartValues = [];
 
     for (let i = 14; i >= 0; i--) {
         const timePoint = new Date(now.getTime() - i * 2000);
-        chartLabels.value.push(
+        chartLabels.push(
             timePoint.toLocaleTimeString('id-ID', {
                 hour: '2-digit',
                 minute: '2-digit',
                 second: '2-digit',
             }),
         );
-        chartValues.value.push(0);
+        chartValues.push(0);
     }
+}
+
+function updateChartData(timestamp: string, onlineCount: number) {
+    if (!chartInstance) return;
+
+    const formattedTime = (
+        timestamp ||
+        new Date().toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+        })
+    ).replace(/:/g, '.');
+
+    const count = Math.max(0, Number(onlineCount) || 0);
+
+    chartLabels.push(formattedTime);
+    chartValues.push(count);
+
+    if (chartLabels.length > 15) {
+        chartLabels.shift();
+        chartValues.shift();
+    }
+
+    // Always assign new array copies so Chart.js triggers a complete re-parse and redraw of the curve
+    chartInstance.data.labels = [...chartLabels];
+    chartInstance.data.datasets[0].data = [...chartValues];
+
+    // Ensure the y-axis scales comfortably if user count goes above 3
+    if (chartInstance.options.scales?.y) {
+        chartInstance.options.scales.y.suggestedMax = Math.max(4, count + 1);
+    }
+
+    chartInstance.update();
 }
 
 function initChart() {
@@ -162,11 +196,11 @@ function initChart() {
     chartInstance = new ChartJS(chartCanvas.value, {
         type: 'line',
         data: {
-            labels: chartLabels.value,
+            labels: [...chartLabels],
             datasets: [
                 {
                     label: 'Pengguna Aktif',
-                    data: chartValues.value,
+                    data: [...chartValues],
                     borderColor: '#1B4D20',
                     borderWidth: 2.5,
                     backgroundColor: gradient,
@@ -186,7 +220,7 @@ function initChart() {
             responsive: true,
             maintainAspectRatio: false,
             animation: {
-                duration: 600,
+                duration: 400,
                 easing: 'easeOutQuart',
             },
             interaction: {
@@ -229,11 +263,13 @@ function initChart() {
                 y: {
                     beginAtZero: true,
                     suggestedMax: 4,
+                    min: 0,
                     grid: {
                         color: 'rgba(228, 228, 231, 0.4)',
                     },
                     ticks: {
                         stepSize: 1,
+                        precision: 0,
                         color: '#a1a1aa',
                         font: {
                             size: 10,
@@ -258,20 +294,11 @@ async function fetchLiveMetrics() {
 
         if (res.ok) {
             const data: LiveMetricsData = await res.json();
+            const formattedTime = (data.timestamp || '').replace(/:/g, '.');
+            data.timestamp = formattedTime || liveData.value.timestamp;
             liveData.value = data;
 
-            // Update rolling chart data
-            if (chartInstance) {
-                chartLabels.value.push(data.timestamp);
-                chartValues.value.push(data.online_users);
-
-                if (chartLabels.value.length > 15) {
-                    chartLabels.value.shift();
-                    chartValues.value.shift();
-                }
-
-                chartInstance.update('none');
-            }
+            updateChartData(data.timestamp, data.online_users);
         }
     } catch {
         // Fallback local heartbeat if network delay occurs
@@ -281,18 +308,7 @@ async function fetchLiveMetrics() {
             second: '2-digit',
         });
         liveData.value.timestamp = nowTime;
-
-        if (chartInstance) {
-            chartLabels.value.push(nowTime);
-            chartValues.value.push(liveData.value.online_users);
-
-            if (chartLabels.value.length > 15) {
-                chartLabels.value.shift();
-                chartValues.value.shift();
-            }
-
-            chartInstance.update('none');
-        }
+        updateChartData(nowTime, liveData.value.online_users);
     } finally {
         setTimeout(() => {
             isRefreshing.value = false;
@@ -322,12 +338,16 @@ function logout() {
 
 onMounted(() => {
     initChart();
+    fetchLiveMetrics();
     startLiveMonitoring();
 });
 
 onUnmounted(() => {
     if (pollTimer) clearInterval(pollTimer);
-    if (chartInstance) chartInstance.destroy();
+    if (chartInstance) {
+        chartInstance.destroy();
+        chartInstance = null;
+    }
 });
 
 // Featured Heritage Items (Khazanah Kasukapuraan) matching reference cards
