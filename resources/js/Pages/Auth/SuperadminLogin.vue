@@ -127,13 +127,13 @@ function submit() {
             <!-- LEFT ILLUSTRATION: 3D Shapes, Terrazzo Cylinder, Nodes     -->
             <!-- ---------------------------------------------------------- -->
             <div
-                class="pointer-events-none absolute left-6 top-1/2 hidden -translate-y-1/2 select-none xl:left-16 2xl:left-28 lg:block"
+                class="pointer-events-none absolute right-[calc(50%+230px)] top-1/2 hidden -translate-y-1/2 select-none lg:block lg:scale-[0.88] lg:origin-right xl:scale-100"
                 aria-hidden="true"
             >
-                <div class="relative h-[480px] w-[320px]">
+                <div class="relative h-[480px] w-[300px]">
                     <!-- Delicate Squiggle Line (Doodle vector) -->
                     <svg
-                        class="absolute -left-6 top-40 h-28 w-24 text-zinc-300/80 dark:text-zinc-700/60"
+                        class="absolute left-2 top-36 h-28 w-24 text-zinc-300/80 dark:text-zinc-700/60"
                         viewBox="0 0 100 120"
                         fill="none"
                         stroke="currentColor"
@@ -144,7 +144,7 @@ function submit() {
                     </svg>
 
                     <!-- Floating Node Icons on Left (Social / Feature Badges) -->
-                    <div class="absolute left-6 top-8 flex flex-col items-center gap-4">
+                    <div class="absolute right-14 top-6 flex flex-col items-center gap-3.5">
                         <!-- Node 1: Shield Square -->
                         <div
                             class="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-white/90 shadow-sm backdrop-blur transition hover:scale-110 dark:border-zinc-800 dark:bg-zinc-900"
@@ -174,7 +174,7 @@ function submit() {
                     </div>
 
                     <!-- Modern 3D Terrazzo Pattern Cylinder (Bottom-Left) -->
-                    <div class="absolute bottom-6 left-2">
+                    <div class="absolute bottom-6 right-24">
                         <div
                             class="relative h-44 w-28 overflow-hidden rounded-3xl border-2 border-zinc-800 bg-[#F5B800] shadow-[0_12px_30px_rgba(245,184,0,0.25)] dark:border-zinc-700"
                         >
@@ -192,16 +192,16 @@ function submit() {
                         </div>
                     </div>
 
-                    <!-- 3D Shaded Sphere (Beside the cylinder) -->
+                    <!-- 3D Shaded Sphere (Beside the cylinder, close to card) -->
                     <div
-                        class="absolute bottom-6 left-28 h-20 w-20 rounded-full border-2 border-zinc-800 bg-gradient-to-tr from-zinc-300 via-zinc-100 to-white shadow-lg dark:border-zinc-700 dark:from-zinc-800 dark:via-zinc-700 dark:to-zinc-600"
+                        class="absolute bottom-6 right-2 h-20 w-20 rounded-full border-2 border-zinc-800 bg-gradient-to-tr from-zinc-300 via-zinc-100 to-white shadow-lg dark:border-zinc-700 dark:from-zinc-800 dark:via-zinc-700 dark:to-zinc-600"
                     >
                         <!-- Sphere inner 3D highlight -->
                         <div class="absolute right-3 top-3 h-4 w-4 rounded-full bg-white/70 blur-xs" />
                     </div>
 
                     <!-- Bottom Floor Ground Line -->
-                    <div class="absolute -bottom-2 -left-10 right-0 h-px bg-zinc-300/80 dark:bg-zinc-800" />
+                    <div class="absolute -bottom-2 -left-6 right-0 h-px bg-zinc-300/80 dark:bg-zinc-800" />
                 </div>
             </div>
 
@@ -347,13 +347,13 @@ function submit() {
             <!-- RIGHT ILLUSTRATION: Character with Laptop on Cube Block   -->
             <!-- ---------------------------------------------------------- -->
             <div
-                class="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 select-none xl:right-12 2xl:right-24 lg:block"
+                class="pointer-events-none absolute left-[calc(50%+230px)] top-1/2 hidden -translate-y-1/2 select-none lg:block lg:scale-[0.88] lg:origin-left xl:scale-100"
                 aria-hidden="true"
             >
-                <div class="relative h-[480px] w-[340px]">
+                <div class="relative h-[480px] w-[320px]">
                     <!-- Floating Wireframe UI Card above Character -->
                     <div
-                        class="absolute -top-2 left-6 rounded-2xl border border-zinc-200 bg-white/90 p-3 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-zinc-900"
+                        class="absolute left-6 top-4 rounded-2xl border border-zinc-200 bg-white/90 p-3 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-zinc-900"
                     >
                         <div class="flex items-center gap-2">
                             <span class="h-2 w-2 rounded-full bg-[#1B4D20] dark:bg-[#F5B800]" />
@@ -364,7 +364,7 @@ function submit() {
 
                     <!-- Decorative Hand-Drawn Curly Squiggle (Right of character) -->
                     <svg
-                        class="absolute -right-4 top-16 h-16 w-20 text-zinc-300/80 dark:text-zinc-700/60"
+                        class="absolute right-4 top-16 h-16 w-20 text-zinc-300/80 dark:text-zinc-700/60"
                         viewBox="0 0 100 60"
                         fill="none"
                         stroke="currentColor"
@@ -376,7 +376,7 @@ function submit() {
 
                     <!-- Vector Illustration of Modern Character Working on Laptop on 3D Block -->
                     <svg
-                        class="absolute bottom-6 right-2 h-[380px] w-[290px] drop-shadow-sm"
+                        class="absolute bottom-6 left-2 h-[380px] w-[290px] drop-shadow-sm"
                         viewBox="0 0 320 400"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
