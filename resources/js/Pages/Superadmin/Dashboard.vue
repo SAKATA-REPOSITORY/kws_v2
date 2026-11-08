@@ -169,9 +169,9 @@ function updateChartData(timestamp: string, onlineCount: number) {
     chartInstance.data.labels = [...chartLabels];
     chartInstance.data.datasets[0].data = [...chartValues];
 
-    // Ensure the y-axis scales comfortably if user count goes above 3
+    // Ensure the y-axis scales comfortably (1 user occupies 50% height for an elegant prominent wave)
     if (chartInstance.options.scales?.y) {
-        chartInstance.options.scales.y.suggestedMax = Math.max(4, count + 1);
+        chartInstance.options.scales.y.suggestedMax = Math.max(2, count + 1);
     }
 
     chartInstance.update();
@@ -204,10 +204,11 @@ function initChart() {
                     backgroundColor: gradient,
                     fill: true,
                     tension: 0.35,
+                    clip: false,
                     pointBackgroundColor: '#FFFFFF',
                     pointBorderColor: '#1B4D20',
                     pointBorderWidth: 2,
-                    pointRadius: 3,
+                    pointRadius: 3.5,
                     pointHoverRadius: 6,
                     pointHoverBackgroundColor: '#F5B800',
                     pointHoverBorderColor: '#1B4D20',
@@ -217,6 +218,14 @@ function initChart() {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: {
+                padding: {
+                    top: 20,
+                    bottom: 12,
+                    left: 8,
+                    right: 14,
+                },
+            },
             animation: {
                 duration: 400,
                 easing: 'easeOutQuart',
@@ -236,6 +245,7 @@ function initChart() {
                     padding: 10,
                     cornerRadius: 8,
                     displayColors: false,
+                    caretPadding: 6,
                     callbacks: {
                         label: (context) =>
                             ` ${context.parsed.y} Pengguna Online`,
@@ -246,9 +256,11 @@ function initChart() {
                 x: {
                     grid: {
                         display: false,
+                        drawTicks: false,
                     },
                     ticks: {
                         color: '#a1a1aa',
+                        padding: 8,
                         font: {
                             size: 9,
                             family: "'Plus Jakarta Sans', sans-serif",
@@ -260,7 +272,7 @@ function initChart() {
                 },
                 y: {
                     beginAtZero: true,
-                    suggestedMax: 4,
+                    suggestedMax: 2,
                     min: 0,
                     grid: {
                         color: 'rgba(228, 228, 231, 0.4)',
@@ -268,6 +280,7 @@ function initChart() {
                     ticks: {
                         stepSize: 1,
                         precision: 0,
+                        padding: 8,
                         color: '#a1a1aa',
                         font: {
                             size: 10,
@@ -946,7 +959,7 @@ const featuredHeritageItems = [
 
                             <!-- Chart.js Container -->
                             <div
-                                class="relative h-60 w-full rounded-2xl border border-zinc-100 bg-[#FCFDFB] p-2 dark:border-zinc-800/80 dark:bg-zinc-950/40"
+                                class="relative h-64 w-full rounded-2xl border border-zinc-100 bg-[#FCFDFB] p-2 dark:border-zinc-800/80 dark:bg-zinc-950/40"
                             >
                                 <canvas
                                     ref="chartCanvas"
