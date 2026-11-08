@@ -12,18 +12,14 @@ class TrackPublicVisitor
     /**
      * Handle an incoming request.
      *
+     * Note: Per-tab visitor tracking is cleanly managed by client telemetry
+     * via /api/visitor-ping and /api/visitor-leave to prevent multi-tab collisions.
+     *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $response = $next($request);
-
-        // Only track GET requests for public web pages (exclude admin routes, API, assets)
-        if ($request->isMethod('GET') && ! $request->is('superadmin*', 'api/*', 'build/*', 'images/*', 'favicon*', 'up', '_debugbar*', 'sanctum/*')) {
-            $this->recordVisitor($request);
-        }
-
-        return $response;
+        return $next($request);
     }
 
     /**

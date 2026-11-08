@@ -98,7 +98,7 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
     $rawSessionId = $request->session()->getId();
     $tabId = $data['tab_id'] ?? $request->input('tab_id');
     $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
-    $visitorId = $tabId ? ($baseId.'_'.$tabId) : $baseId;
+    $visitorId = ! empty($tabId) ? (string) $tabId : $baseId;
 
     $ua = strtolower((string) $request->userAgent());
     $device = 'desktop';
@@ -122,9 +122,9 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
 
     $visitors = Cache::get('kws_public_active_visitors', []);
 
-    // Hapus entri generik sementara tanpa tabId jika ada
-    if ($tabId && isset($visitors[$baseId])) {
-        unset($visitors[$baseId]);
+    // Hapus entri generik sementara tanpa tabId atau format lama jika ada
+    if ($tabId) {
+        unset($visitors[$baseId], $visitors[$baseId.'_'.$tabId]);
     }
 
     $visitors[$visitorId] = [
@@ -153,12 +153,15 @@ Route::match(['get', 'post'], '/api/visitor-leave', function (Request $request) 
     $rawSessionId = $request->session()->getId();
     $tabId = $data['tab_id'] ?? $request->input('tab_id');
     $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
-    $visitorId = $tabId ? ($baseId.'_'.$tabId) : $baseId;
+    $visitorId = ! empty($tabId) ? (string) $tabId : $baseId;
 
     $visitors = Cache::get('kws_public_active_visitors', []);
 
     if (isset($visitors[$visitorId])) {
         unset($visitors[$visitorId]);
+    }
+    if ($tabId && isset($visitors[$baseId.'_'.$tabId])) {
+        unset($visitors[$baseId.'_'.$tabId]);
     }
 
     Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));

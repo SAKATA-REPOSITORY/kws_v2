@@ -93,7 +93,7 @@ class SuperadminAuthController extends Controller
     public function liveMetrics(): JsonResponse
     {
         $now = now()->timestamp;
-        $timeout = 15; // Window aktif 15 detik untuk deteksi per-tab
+        $timeout = 90; // Toleransi 90 detik untuk background tab throttling di browser (Chrome/Edge/Safari)
 
         $visitors = Cache::get('kws_public_active_visitors', []);
 

@@ -85,21 +85,16 @@ let visitorPingTimer: ReturnType<typeof setInterval> | null = null;
 let removeNavListener: (() => void) | null = null;
 
 function getTabId(): string {
-    if (typeof window === 'undefined') return 'tab_default';
-    try {
-        let tid = sessionStorage.getItem('kws_client_tab_id');
-        if (!tid) {
-            tid =
-                'tab_' +
-                Math.random().toString(36).substring(2, 9) +
-                '_' +
-                Date.now();
-            sessionStorage.setItem('kws_client_tab_id', tid);
-        }
-        return tid;
-    } catch {
-        return 'tab_' + Math.random().toString(36).substring(2, 9);
+    if (typeof window === 'undefined') return 'tab_ssr';
+    const win = window as any;
+    if (!win.__kws_client_tab_id) {
+        win.__kws_client_tab_id =
+            'tab_' +
+            Math.random().toString(36).substring(2, 9) +
+            '_' +
+            Date.now();
     }
+    return win.__kws_client_tab_id;
 }
 
 function sendVisitorPing() {
@@ -168,17 +163,18 @@ onMounted(() => {
     window.addEventListener('scroll', updateState, { passive: true });
     window.addEventListener('resize', updateState, { passive: true });
 
-    // Initial ping and heartbeat every 5 seconds
+    // Initial ping and heartbeat every 4 seconds
     sendVisitorPing();
-    visitorPingTimer = setInterval(sendVisitorPing, 5000);
+    visitorPingTimer = setInterval(sendVisitorPing, 4000);
 
     // Track SPA page navigation within Inertia
     removeNavListener = router.on('navigate', () => {
         setTimeout(sendVisitorPing, 80);
     });
 
-    // Instant tracking when switching back to tab
+    // Instant tracking when switching back to tab or focusing window
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', sendVisitorPing);
 
     // Instant leave tracking when tab closes or refreshes
     window.addEventListener('beforeunload', sendVisitorLeave);
@@ -203,6 +199,7 @@ onUnmounted(() => {
     window.removeEventListener('scroll', updateState);
     window.removeEventListener('resize', updateState);
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('focus', sendVisitorPing);
     window.removeEventListener('beforeunload', sendVisitorLeave);
     window.removeEventListener('pagehide', sendVisitorLeave);
     mutationObserver?.disconnect();
