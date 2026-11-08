@@ -1,198 +1,262 @@
 <script setup lang="ts">
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
-import Dropdown from '@/Components/Dropdown.vue';
-import DropdownLink from '@/Components/DropdownLink.vue';
-import NavLink from '@/Components/NavLink.vue';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
-import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ExternalLink, LogOut, Menu, Shield, X } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
+const page = usePage();
 const showingNavigationDropdown = ref(false);
+
+const user = computed(() => page.props.auth?.user);
+
+const roleBadgeText = computed(() => {
+    const role = user.value?.role;
+    if (role === 'superadmin') {
+        return 'SUPERADMIN';
+    }
+    if (role === 'admin') {
+        return 'ADMIN';
+    }
+    if (role === 'kepala_keluarga') {
+        return 'KEPALA KELUARGA';
+    }
+    return 'WARGI';
+});
+
+const roleSubtitle = computed(() => {
+    const role = user.value?.role;
+    if (role === 'superadmin' || role === 'admin') {
+        return 'Konsol Otoritas Pusat';
+    }
+    if (role === 'kepala_keluarga') {
+        return 'Konsol Administrasi Keluarga';
+    }
+    return 'Portal Silsilah Wargi';
+});
+
+function logout() {
+    router.post(route('logout'));
+}
 </script>
 
 <template>
-    <div>
-        <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
-            <nav
-                class="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800"
+    <div
+        class="min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"
+        style="
+            font-family:
+                'Plus Jakarta Sans',
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                sans-serif;
+        "
+    >
+        <!-- Top Navigation Header (Matching Superadmin Authority Navbar) -->
+        <header
+            class="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90"
+        >
+            <div
+                class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
             >
-                <!-- Primary Navigation Menu -->
-                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div class="flex h-16 justify-between">
-                        <div class="flex">
-                            <!-- Logo -->
-                            <div class="flex shrink-0 items-center">
-                                <Link :href="route('dashboard')">
-                                    <ApplicationLogo
-                                        class="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200"
-                                    />
-                                </Link>
-                            </div>
-
-                            <!-- Navigation Links -->
-                            <div
-                                class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex"
-                            >
-                                <NavLink
-                                    :href="route('dashboard')"
-                                    :active="route().current('dashboard')"
+                <!-- Brand Title -->
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <Link
+                        :href="route('dashboard')"
+                        class="flex items-center gap-2.5 transition-transform hover:opacity-95"
+                    >
+                        <img
+                            src="/images/logo-kws.png?v=3"
+                            alt="Logo KWS"
+                            class="h-9 w-9 object-contain drop-shadow"
+                        />
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <span
+                                    class="text-sm font-black tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-base"
                                 >
-                                    Dashboard
-                                </NavLink>
-                            </div>
-                        </div>
-
-                        <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                            <!-- Settings Dropdown -->
-                            <div class="relative ms-3">
-                                <Dropdown align="right" width="48">
-                                    <template #trigger>
-                                        <span class="inline-flex rounded-md">
-                                            <button
-                                                type="button"
-                                                class="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none dark:bg-gray-800 dark:text-gray-400 dark:hover:text-gray-300"
-                                            >
-                                                {{ $page.props.auth.user.name }}
-
-                                                <svg
-                                                    class="-me-0.5 ms-2 h-4 w-4"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 20 20"
-                                                    fill="currentColor"
-                                                >
-                                                    <path
-                                                        fill-rule="evenodd"
-                                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                        clip-rule="evenodd"
-                                                    />
-                                                </svg>
-                                            </button>
-                                        </span>
-                                    </template>
-
-                                    <template #content>
-                                        <DropdownLink
-                                            :href="route('profile.edit')"
-                                        >
-                                            Profile
-                                        </DropdownLink>
-                                        <DropdownLink
-                                            :href="route('logout')"
-                                            method="post"
-                                            as="button"
-                                        >
-                                            Log Out
-                                        </DropdownLink>
-                                    </template>
-                                </Dropdown>
-                            </div>
-                        </div>
-
-                        <!-- Hamburger -->
-                        <div class="-me-2 flex items-center sm:hidden">
-                            <button
-                                @click="
-                                    showingNavigationDropdown =
-                                        !showingNavigationDropdown
-                                "
-                                class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none dark:text-gray-500 dark:hover:bg-gray-900 dark:hover:text-gray-400 dark:focus:bg-gray-900 dark:focus:text-gray-400"
-                            >
-                                <svg
-                                    class="h-6 w-6"
-                                    stroke="currentColor"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
+                                    KWS
+                                </span>
+                                <span
+                                    class="rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-amber-800 dark:text-amber-300"
                                 >
-                                    <path
-                                        :class="{
-                                            hidden: showingNavigationDropdown,
-                                            'inline-flex':
-                                                !showingNavigationDropdown,
-                                        }"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
-                                    <path
-                                        :class="{
-                                            hidden: !showingNavigationDropdown,
-                                            'inline-flex':
-                                                showingNavigationDropdown,
-                                        }"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
-                                </svg>
-                            </button>
+                                    {{ roleBadgeText }}
+                                </span>
+                            </div>
+                            <p
+                                class="text-[10px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                {{ roleSubtitle }}
+                            </p>
                         </div>
-                    </div>
-                </div>
+                    </Link>
 
-                <!-- Responsive Navigation Menu -->
-                <div
-                    :class="{
-                        block: showingNavigationDropdown,
-                        hidden: !showingNavigationDropdown,
-                    }"
-                    class="sm:hidden"
-                >
-                    <div class="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink
+                    <!-- Desktop Navigation Links -->
+                    <nav class="hidden items-center gap-1 md:flex">
+                        <Link
                             :href="route('dashboard')"
-                            :active="route().current('dashboard')"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+                            :class="
+                                route().current('dashboard')
+                                    ? 'bg-zinc-100 font-bold text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                    : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200'
+                            "
                         >
                             Dashboard
-                        </ResponsiveNavLink>
+                        </Link>
+                        <Link
+                            :href="route('profile.edit')"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+                            :class="
+                                route().current('profile.edit')
+                                    ? 'bg-zinc-100 font-bold text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                    : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200'
+                            "
+                        >
+                            Profil
+                        </Link>
+                        <Link
+                            v-if="user?.role === 'superadmin'"
+                            :href="route('superadmin.dashboard')"
+                            class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
+                        >
+                            <Shield class="h-3.5 w-3.5" />
+                            <span>Konsol Superadmin</span>
+                        </Link>
+                    </nav>
+                </div>
+
+                <!-- Right Action Buttons -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <!-- User Identifier Info (Subtle Desktop Display) -->
+                    <div v-if="user" class="hidden text-right lg:block">
+                        <p
+                            class="text-xs font-bold leading-tight text-zinc-800 dark:text-zinc-200"
+                        >
+                            {{ user.name }}
+                        </p>
+                        <p class="text-[10px] text-zinc-500 dark:text-zinc-400">
+                            {{ user.email }}
+                        </p>
                     </div>
 
-                    <!-- Responsive Settings Options -->
-                    <div
-                        class="border-t border-gray-200 pb-1 pt-4 dark:border-gray-600"
+                    <!-- Lihat Web Publik Button -->
+                    <Link
+                        href="/"
+                        class="hidden items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:inline-flex"
                     >
-                        <div class="px-4">
-                            <div
-                                class="text-base font-medium text-gray-800 dark:text-gray-200"
-                            >
-                                {{ $page.props.auth.user.name }}
-                            </div>
-                            <div class="text-sm font-medium text-gray-500">
-                                {{ $page.props.auth.user.email }}
-                            </div>
-                        </div>
+                        <span>Lihat Web Publik</span>
+                        <ExternalLink class="h-3.5 w-3.5" />
+                    </Link>
 
-                        <div class="mt-3 space-y-1">
-                            <ResponsiveNavLink :href="route('profile.edit')">
-                                Profile
-                            </ResponsiveNavLink>
-                            <ResponsiveNavLink
-                                :href="route('logout')"
-                                method="post"
-                                as="button"
-                            >
-                                Log Out
-                            </ResponsiveNavLink>
-                        </div>
-                    </div>
+                    <!-- Keluar Sesi Button -->
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 active:scale-95 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/60"
+                        @click="logout"
+                    >
+                        <LogOut class="h-3.5 w-3.5" />
+                        <span>Keluar Sesi</span>
+                    </button>
+
+                    <!-- Mobile Hamburger Button -->
+                    <button
+                        type="button"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 md:hidden"
+                        :aria-label="
+                            showingNavigationDropdown
+                                ? 'Tutup menu'
+                                : 'Buka menu'
+                        "
+                        @click="
+                            showingNavigationDropdown =
+                                !showingNavigationDropdown
+                        "
+                    >
+                        <X v-if="showingNavigationDropdown" class="h-4 w-4" />
+                        <Menu v-else class="h-4 w-4" />
+                    </button>
                 </div>
-            </nav>
+            </div>
 
-            <!-- Page Heading -->
-            <header
-                class="bg-white shadow dark:bg-gray-800"
-                v-if="$slots.header"
+            <!-- Mobile Navigation Drawer -->
+            <div
+                v-if="showingNavigationDropdown"
+                class="border-t border-zinc-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95 md:hidden"
             >
-                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                    <slot name="header" />
+                <!-- Mobile User Info -->
+                <div
+                    v-if="user"
+                    class="mb-3 border-b border-zinc-100 pb-2 dark:border-zinc-800"
+                >
+                    <p
+                        class="text-xs font-bold text-zinc-900 dark:text-zinc-100"
+                    >
+                        {{ user.name }}
+                    </p>
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {{ user.email }}
+                    </p>
                 </div>
-            </header>
 
-            <!-- Page Content -->
-            <main>
-                <slot />
-            </main>
-        </div>
+                <div class="space-y-1">
+                    <Link
+                        :href="route('dashboard')"
+                        class="block rounded-lg px-3 py-2 text-xs font-semibold transition"
+                        :class="
+                            route().current('dashboard')
+                                ? 'bg-zinc-100 font-bold text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400'
+                        "
+                        @click="showingNavigationDropdown = false"
+                    >
+                        Dashboard
+                    </Link>
+                    <Link
+                        :href="route('profile.edit')"
+                        class="block rounded-lg px-3 py-2 text-xs font-semibold transition"
+                        :class="
+                            route().current('profile.edit')
+                                ? 'bg-zinc-100 font-bold text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400'
+                        "
+                        @click="showingNavigationDropdown = false"
+                    >
+                        Profil Saya
+                    </Link>
+                    <Link
+                        v-if="user?.role === 'superadmin'"
+                        :href="route('superadmin.dashboard')"
+                        class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
+                        @click="showingNavigationDropdown = false"
+                    >
+                        <Shield class="h-3.5 w-3.5" />
+                        <span>Konsol Superadmin</span>
+                    </Link>
+                    <Link
+                        href="/"
+                        class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400"
+                        @click="showingNavigationDropdown = false"
+                    >
+                        <ExternalLink class="h-3.5 w-3.5" />
+                        <span>Lihat Web Publik</span>
+                    </Link>
+                </div>
+            </div>
+        </header>
+
+        <!-- Optional Page Heading Slot -->
+        <header
+            v-if="$slots.header"
+            class="border-b border-zinc-200/80 bg-white/60 backdrop-blur dark:border-zinc-800/80 dark:bg-zinc-900/60"
+        >
+            <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+                <slot name="header" />
+            </div>
+        </header>
+
+        <!-- Main Content Canvas -->
+        <main>
+            <slot />
+        </main>
     </div>
 </template>

@@ -2,7 +2,9 @@ export interface User {
     id: number;
     name: string;
     email: string;
-    role?: 'superadmin' | 'admin' | 'user' | string;
+    role?: 'superadmin' | 'admin' | 'kepala_keluarga' | 'user' | string;
+    family_branch?: string | null;
+    phone?: string | null;
     email_verified_at?: string;
 }
 
