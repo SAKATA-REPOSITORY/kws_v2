@@ -93,7 +93,7 @@ class SuperadminAuthController extends Controller
     public function liveMetrics(): JsonResponse
     {
         $now = now()->timestamp;
-        $timeout = 20; // Window aktif 20 detik
+        $timeout = 15; // Window aktif 15 detik untuk deteksi per-tab
 
         $visitors = Cache::get('kws_public_active_visitors', []);
 
@@ -103,38 +103,33 @@ class SuperadminAuthController extends Controller
         $tablet = 0;
         $pageCounts = [];
 
-        // Deduplicate visitors by base client/session ID to guarantee 1 client = 1 online count
+        // Hitung setiap tab publik yang aktif sebagai 1 pengunjung terdata
         foreach ($visitors as $id => $v) {
             $lastSeen = (int) ($v['last_seen'] ?? 0);
             if (($now - $lastSeen) <= $timeout) {
                 $path = $v['path'] ?? '/';
                 // Hindari konsol superadmin agar yang terpantau murni pengunjung web
                 if (! str_starts_with($path, '/superadmin')) {
-                    // Extract base client ID (strip any legacy _tab_ suffix)
-                    $baseClientId = explode('_tab_', (string) $id)[0];
+                    $activeVisitors[$id] = $v;
 
-                    if (! isset($activeVisitors[$baseClientId])) {
-                        $activeVisitors[$baseClientId] = $v;
-
-                        $device = $v['device'] ?? 'desktop';
-                        if ($device === 'mobile') {
-                            $mobile++;
-                        } elseif ($device === 'tablet') {
-                            $tablet++;
-                        } else {
-                            $desktop++;
-                        }
-
-                        $pageName = $v['page_name'] ?? $path;
-                        if (! isset($pageCounts[$path])) {
-                            $pageCounts[$path] = [
-                                'path' => $path,
-                                'name' => $pageName,
-                                'count' => 0,
-                            ];
-                        }
-                        $pageCounts[$path]['count']++;
+                    $device = $v['device'] ?? 'desktop';
+                    if ($device === 'mobile') {
+                        $mobile++;
+                    } elseif ($device === 'tablet') {
+                        $tablet++;
+                    } else {
+                        $desktop++;
                     }
+
+                    $pageName = $v['page_name'] ?? $path;
+                    if (! isset($pageCounts[$path])) {
+                        $pageCounts[$path] = [
+                            'path' => $path,
+                            'name' => $pageName,
+                            'count' => 0,
+                        ];
+                    }
+                    $pageCounts[$path]['count']++;
                 }
             }
         }

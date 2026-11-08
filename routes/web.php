@@ -79,7 +79,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Public Visitor Live Telemetry Ping
+// Public Visitor Live Telemetry Ping (Per-Tab Tracking)
 Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
     $data = $request->isJson() ? $request->json()->all() : $request->all();
     if (empty($data)) {
@@ -96,7 +96,9 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
     }
 
     $rawSessionId = $request->session()->getId();
-    $visitorId = $rawSessionId ?: md5($request->ip().$request->userAgent());
+    $tabId = $data['tab_id'] ?? $request->input('tab_id');
+    $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
+    $visitorId = $tabId ? ($baseId.'_'.$tabId) : $baseId;
 
     $ua = strtolower((string) $request->userAgent());
     $device = 'desktop';
@@ -120,11 +122,9 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
 
     $visitors = Cache::get('kws_public_active_visitors', []);
 
-    // Clean up any old suffixed keys for this client
-    foreach ($visitors as $key => $v) {
-        if ($key !== $visitorId && str_starts_with($key, $visitorId.'_')) {
-            unset($visitors[$key]);
-        }
+    // Hapus entri generik sementara tanpa tabId jika ada
+    if ($tabId && isset($visitors[$baseId])) {
+        unset($visitors[$baseId]);
     }
 
     $visitors[$visitorId] = [
@@ -142,15 +142,23 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
 
 // Public Visitor Leave (Tab closed)
 Route::match(['get', 'post'], '/api/visitor-leave', function (Request $request) {
+    $data = $request->isJson() ? $request->json()->all() : $request->all();
+    if (empty($data)) {
+        $content = $request->getContent();
+        if ($content) {
+            $data = json_decode($content, true) ?: [];
+        }
+    }
+
     $rawSessionId = $request->session()->getId();
-    $visitorId = $rawSessionId ?: md5($request->ip().$request->userAgent());
+    $tabId = $data['tab_id'] ?? $request->input('tab_id');
+    $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
+    $visitorId = $tabId ? ($baseId.'_'.$tabId) : $baseId;
 
     $visitors = Cache::get('kws_public_active_visitors', []);
 
-    foreach ($visitors as $key => $v) {
-        if ($key === $visitorId || str_starts_with($key, $visitorId.'_')) {
-            unset($visitors[$key]);
-        }
+    if (isset($visitors[$visitorId])) {
+        unset($visitors[$visitorId]);
     }
 
     Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));

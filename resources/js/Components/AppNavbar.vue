@@ -84,6 +84,24 @@ let mutationObserver: MutationObserver | null = null;
 let visitorPingTimer: ReturnType<typeof setInterval> | null = null;
 let removeNavListener: (() => void) | null = null;
 
+function getTabId(): string {
+    if (typeof window === 'undefined') return 'tab_default';
+    try {
+        let tid = sessionStorage.getItem('kws_client_tab_id');
+        if (!tid) {
+            tid =
+                'tab_' +
+                Math.random().toString(36).substring(2, 9) +
+                '_' +
+                Date.now();
+            sessionStorage.setItem('kws_client_tab_id', tid);
+        }
+        return tid;
+    } catch {
+        return 'tab_' + Math.random().toString(36).substring(2, 9);
+    }
+}
+
 function sendVisitorPing() {
     if (typeof window === 'undefined') return;
     const currentPath = window.location.pathname || '/';
@@ -91,6 +109,7 @@ function sendVisitorPing() {
 
     const payload = JSON.stringify({
         path: currentPath,
+        tab_id: getTabId(),
     });
 
     try {
@@ -115,6 +134,7 @@ function sendVisitorLeave() {
 
     const payload = JSON.stringify({
         path: currentPath,
+        tab_id: getTabId(),
     });
 
     try {
