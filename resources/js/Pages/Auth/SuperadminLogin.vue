@@ -3,12 +3,17 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import {
     AlertCircle,
     ArrowLeft,
+    BookOpen,
     CheckCircle2,
+    Crown,
     Eye,
     EyeOff,
+    Fingerprint,
     Lock,
     Mail,
-    Shield,
+    Scroll,
+    ShieldCheck,
+    Sparkles,
     TreeDeciduous,
     Users,
 } from 'lucide-vue-next';
@@ -54,7 +59,7 @@ function submit() {
 <template>
     <Head title="Login Superadmin" />
 
-    <!-- Main Viewport Canvas (Warm Creamy Tone #F6F3ED matching reference / Dark Neutral Black #09090b) -->
+    <!-- Main Viewport Canvas (Warm Creamy Tone #F6F3ED / Dark Neutral Black #09090b) -->
     <div
         class="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#F6F3ED] text-zinc-900 antialiased transition-colors duration-500 selection:bg-[#F5B800] selection:text-[#1B4D20] dark:bg-zinc-950 dark:text-zinc-100"
         style="
@@ -68,7 +73,7 @@ function submit() {
         "
     >
         <!-- ========================================== -->
-        <!-- TOP HEADER NAVBAR (Matching reference)     -->
+        <!-- TOP HEADER NAVBAR                          -->
         <!-- ========================================== -->
         <header
             class="relative z-20 mx-auto w-full max-w-7xl px-5 pt-6 sm:px-8 sm:pt-8"
@@ -77,7 +82,7 @@ function submit() {
                 <!-- Brand on Left (Logo KWS + Name) -->
                 <Link
                     href="/"
-                    class="hover:scale-102 group flex items-center gap-3 transition-transform"
+                    class="group flex items-center gap-3 transition-transform hover:scale-[1.02]"
                 >
                     <div
                         class="relative flex h-10 w-10 items-center justify-center"
@@ -85,7 +90,7 @@ function submit() {
                         <img
                             src="/images/logo-kws.png?v=3"
                             alt="Logo KWS (1920)"
-                            class="drop-shadow-xs h-full w-full object-contain"
+                            class="h-full w-full object-contain drop-shadow-sm"
                         />
                     </div>
                     <div class="flex flex-col">
@@ -95,14 +100,14 @@ function submit() {
                             KWS
                         </span>
                         <span
-                            class="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100"
+                            class="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]"
                         >
-                            Superadmin
+                            Portal Otoritas Superadmin
                         </span>
                     </div>
                 </Link>
 
-                <!-- Right Action Navigation (Sign up / Request Demo equivalent) -->
+                <!-- Right Action Navigation -->
                 <div
                     class="flex items-center gap-3 text-xs font-semibold sm:gap-4"
                 >
@@ -116,7 +121,7 @@ function submit() {
 
                     <Link
                         href="/faq"
-                        class="shadow-xs rounded-xl bg-[#F5B800] px-4 py-2 font-bold text-zinc-950 transition hover:bg-[#e5ad00] active:scale-95"
+                        class="rounded-xl bg-[#F5B800] px-4 py-2 font-bold text-zinc-950 shadow-sm transition hover:bg-[#e5ad00] active:scale-95"
                     >
                         Bantuan Akses
                     </Link>
@@ -125,159 +130,178 @@ function submit() {
         </header>
 
         <!-- ============================================================== -->
-        <!-- CENTER STAGE: Artistic Illustrations + Floating Login Card    -->
+        <!-- CENTER STAGE: Cultural Wings + Floating Login Card             -->
         <!-- ============================================================== -->
         <div
             class="relative z-10 my-auto flex w-full items-center justify-center px-4 py-8 sm:px-6 lg:py-12"
         >
             <!-- ---------------------------------------------------------- -->
-            <!-- LEFT ILLUSTRATION: 3D Shapes, Terrazzo Cylinder, Nodes     -->
+            <!-- LEFT WING: Pilar Warisan Silsilah & Titimangsa Sukapura    -->
             <!-- ---------------------------------------------------------- -->
             <div
-                class="pointer-events-none absolute right-[calc(50%+230px)] top-1/2 hidden -translate-y-1/2 select-none lg:block lg:origin-right lg:scale-[0.88] xl:scale-100"
+                class="pointer-events-none absolute right-[calc(50%+240px)] top-1/2 hidden -translate-y-1/2 select-none lg:block lg:origin-right lg:scale-[0.88] xl:scale-100"
                 aria-hidden="true"
             >
-                <div class="relative h-[480px] w-[300px]">
-                    <!-- Delicate Squiggle Line (Doodle vector) -->
-                    <svg
-                        class="absolute left-2 top-36 h-28 w-24 text-zinc-300/80 dark:text-zinc-700/60"
-                        viewBox="0 0 100 120"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                    >
-                        <path
-                            d="M10 20 C 40 10, 60 70, 20 80 C -10 90, 50 110, 80 95"
-                        />
-                    </svg>
-
-                    <!-- Floating Node Icons on Left (Social / Feature Badges) -->
+                <div class="relative h-[500px] w-[340px]">
+                    <!-- Floating Themed Nodes (4 Pilar Otoritas KWS) -->
                     <div
-                        class="absolute right-14 top-6 flex flex-col items-center gap-3.5"
+                        class="absolute right-4 top-2 flex flex-col items-center gap-3"
                     >
-                        <!-- Node 1: Shield Square -->
+                        <!-- Node 1: Perisai Otoritas Resmi KWS (1920) -->
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-white/90 shadow-sm backdrop-blur transition hover:scale-110 dark:border-zinc-800 dark:bg-zinc-900"
+                            class="group relative flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200/90 bg-white/95 p-2 shadow-md backdrop-blur transition hover:scale-110 dark:border-zinc-800 dark:bg-zinc-900"
+                            title="Otoritas Resmi Paguyuban KWS (1920)"
                         >
-                            <Shield
-                                class="h-5 w-5 text-[#1B4D20] dark:text-[#F5B800]"
+                            <img
+                                src="/images/logo-kws.png?v=3"
+                                alt="Crest KWS"
+                                class="drop-shadow-xs h-7 w-7 object-contain"
                             />
                         </div>
 
                         <!-- Connector dash line -->
                         <div
-                            class="h-6 w-px border-l border-dashed border-zinc-300 dark:border-zinc-700"
+                            class="h-5 w-px border-l-2 border-dashed border-[#1B4D20]/40 dark:border-[#F5B800]/40"
                         />
 
-                        <!-- Node 2: Tree Diamond -->
+                        <!-- Node 2: Pohon Silsilah Trah Wiradadaha (Genealogy 1632) -->
                         <div
-                            class="flex h-12 w-12 rotate-45 items-center justify-center rounded-xl border border-zinc-200 bg-white shadow-sm transition hover:scale-110 dark:border-zinc-800 dark:bg-zinc-900"
+                            class="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-200/80 bg-emerald-50/90 shadow-md backdrop-blur transition hover:scale-110 dark:border-emerald-950/80 dark:bg-emerald-950/50"
+                            title="Titimangsa Silsilah Dinasti Wiradadaha"
                         >
                             <TreeDeciduous
-                                class="h-5 w-5 -rotate-45 text-[#1B4D20] dark:text-emerald-400"
+                                class="h-6 w-6 text-[#1B4D20] dark:text-emerald-400"
                             />
                         </div>
 
                         <!-- Connector dash line -->
                         <div
-                            class="h-6 w-px border-l border-dashed border-zinc-300 dark:border-zinc-700"
+                            class="h-5 w-px border-l-2 border-dashed border-[#1B4D20]/40 dark:border-[#F5B800]/40"
                         />
 
-                        <!-- Node 3: Users Circle -->
+                        <!-- Node 3: Khazanah Naskah & Piagam Kuno -->
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white shadow-sm transition hover:scale-110 dark:border-zinc-800 dark:bg-zinc-900"
+                            class="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200/80 bg-amber-50/90 shadow-md backdrop-blur transition hover:scale-110 dark:border-amber-950/80 dark:bg-amber-950/50"
+                            title="Naskah & Piagam Kasunanan Kuno 1632"
+                        >
+                            <Scroll
+                                class="h-6 w-6 text-[#F5B800] dark:text-[#F5B800]"
+                            />
+                        </div>
+
+                        <!-- Connector dash line -->
+                        <div
+                            class="h-5 w-px border-l-2 border-dashed border-[#1B4D20]/40 dark:border-[#F5B800]/40"
+                        />
+
+                        <!-- Node 4: Dzuriah & Trah Kasukapuraan -->
+                        <div
+                            class="flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200/90 bg-white/95 shadow-md backdrop-blur transition hover:scale-110 dark:border-zinc-800 dark:bg-zinc-900"
+                            title="Keluarga Besar Dzuriah Sukapura Lintas Generasi"
                         >
                             <Users
-                                class="h-5 w-5 text-amber-600 dark:text-amber-400"
+                                class="h-6 w-6 text-[#1B4D20] dark:text-emerald-400"
                             />
                         </div>
                     </div>
 
-                    <!-- Modern 3D Terrazzo Pattern Cylinder (Bottom-Left) -->
-                    <div class="absolute bottom-6 right-24">
+                    <!-- Monumen Titimangsa Sukapura (Menggantikan Bentuk Acak Non-Konteks) -->
+                    <div class="absolute bottom-4 left-2 right-20">
                         <div
-                            class="relative h-44 w-28 overflow-hidden rounded-3xl border-2 border-zinc-800 bg-[#F5B800] shadow-[0_12px_30px_rgba(245,184,0,0.25)] dark:border-zinc-700"
+                            class="relative overflow-hidden rounded-3xl border border-[#F5B800]/40 bg-gradient-to-br from-[#1B4D20] via-[#123616] to-zinc-950 p-5 text-white shadow-2xl"
                         >
-                            <!-- Playful Terrazzo / Confetti Geometric Dots inside Cylinder -->
-                            <svg
-                                class="h-full w-full opacity-85"
-                                viewBox="0 0 112 176"
-                                fill="currentColor"
+                            <!-- Ambient Glow -->
+                            <div
+                                class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F5B800]/20 blur-2xl"
+                            />
+
+                            <div
+                                class="inline-flex items-center gap-1.5 rounded-full border border-[#F5B800]/40 bg-[#F5B800]/15 px-2.5 py-1 text-[10px] font-bold text-[#F5B800]"
                             >
-                                <circle cx="24" cy="30" r="3" fill="#18181b" />
-                                <rect
-                                    x="65"
-                                    y="24"
-                                    width="7"
-                                    height="7"
-                                    rx="2"
-                                    fill="#18181b"
-                                />
-                                <polygon
-                                    points="35,65 42,52 49,65"
-                                    fill="#18181b"
-                                />
-                                <circle cx="80" cy="75" r="4" fill="#18181b" />
-                                <rect
-                                    x="20"
-                                    y="100"
-                                    width="8"
-                                    height="5"
-                                    rx="1.5"
-                                    transform="rotate(25 20 100)"
-                                    fill="#18181b"
-                                />
-                                <circle
-                                    cx="60"
-                                    cy="118"
-                                    r="3.5"
-                                    fill="#18181b"
-                                />
-                                <polygon
-                                    points="80,145 88,132 96,145"
-                                    fill="#18181b"
-                                />
-                                <circle cx="28" cy="150" r="3" fill="#18181b" />
-                            </svg>
+                                <Sparkles class="h-3 w-3" />
+                                <span>Titimangsa Sajarah</span>
+                            </div>
+
+                            <h3
+                                class="mt-2.5 text-base font-black tracking-tight text-white"
+                            >
+                                Kadipaten Sukapura
+                            </h3>
+
+                            <p class="mt-1 text-xs italic text-[#F5B800]">
+                                "Sukapura Ngadaun Ngora"
+                            </p>
+
+                            <div
+                                class="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-[11px] text-zinc-300"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="h-1.5 w-1.5 rounded-full bg-[#F5B800]"
+                                    />
+                                    <span
+                                        >26 Juli 1632 (9 Muharram 1042 H)</span
+                                    >
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        class="h-1.5 w-1.5 rounded-full bg-[#F5B800]"
+                                    />
+                                    <span>R.N. Wirawangsa (Dalem Sawidak)</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- 3D Shaded Sphere (Beside the cylinder, close to card) -->
+                    <!-- Stempel Segel Kasepuhan Sukapura (Menggantikan Bola Acak) -->
                     <div
-                        class="absolute bottom-6 right-2 h-20 w-20 rounded-full border-2 border-zinc-800 bg-gradient-to-tr from-zinc-300 via-zinc-100 to-white shadow-lg dark:border-zinc-700 dark:from-zinc-800 dark:via-zinc-700 dark:to-zinc-600"
+                        class="absolute bottom-2 right-4 flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-[#F5B800] bg-gradient-to-tr from-amber-600 via-[#F5B800] to-yellow-300 text-zinc-950 shadow-xl drop-shadow-md"
+                        title="Segel Resmi Paguyuban KWS (1920)"
                     >
-                        <!-- Sphere inner 3D highlight -->
-                        <div
-                            class="blur-xs absolute right-3 top-3 h-4 w-4 rounded-full bg-white/70"
-                        />
+                        <Crown class="h-6 w-6 text-zinc-950" />
+                        <span
+                            class="text-[9px] font-black uppercase tracking-wider"
+                        >
+                            KWS 1920
+                        </span>
                     </div>
 
-                    <!-- Bottom Floor Ground Line -->
+                    <!-- Floor Ground Line -->
                     <div
-                        class="absolute -bottom-2 -left-6 right-0 h-px bg-zinc-300/80 dark:bg-zinc-800"
+                        class="absolute -bottom-1 -left-4 right-0 h-px bg-zinc-300/80 dark:bg-zinc-800"
                     />
                 </div>
             </div>
 
             <!-- ---------------------------------------------------------- -->
-            <!-- CENTER CARD: The Elegant Floating Login Box (As Reference) -->
+            <!-- CENTER CARD: The Elegant Floating Login Box                -->
             <!-- ---------------------------------------------------------- -->
             <main class="relative z-10 w-full max-w-[440px]">
                 <div
                     class="overflow-hidden rounded-[2.25rem] border border-zinc-200/80 bg-white p-7 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.06)] transition-all dark:border-zinc-800 dark:bg-zinc-900/95 dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] sm:p-10"
                 >
-                    <!-- Header Title & Subtitle (Exact layout of reference) -->
+                    <!-- Header Title & Subtitle -->
                     <div class="text-center">
+                        <div
+                            class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F5B800]/30 bg-[#1B4D20]/10 p-2.5 dark:bg-[#F5B800]/10"
+                        >
+                            <img
+                                src="/images/logo-kws.png?v=3"
+                                alt="Logo KWS"
+                                class="h-full w-full object-contain"
+                            />
+                        </div>
+
                         <h1
                             class="text-2xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-3xl"
                         >
-                            Login
+                            Login Superadmin
                         </h1>
                         <p
                             class="mt-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 sm:text-sm"
                         >
-                            Hey, Enter your details to sign in to your account
+                            Portal Otoritas Resmi Silsilah Kumpulan Wargi
+                            Sukapura
                         </p>
                     </div>
 
@@ -310,7 +334,7 @@ function submit() {
                         </div>
                     </div>
 
-                    <!-- Login Form (Clean inputs matching reference, NO social buttons) -->
+                    <!-- Login Form -->
                     <form class="mt-6 space-y-4" @submit.prevent="submit">
                         <!-- Email Input Field -->
                         <div>
@@ -327,7 +351,7 @@ function submit() {
                                     required
                                     autofocus
                                     autocomplete="username"
-                                    placeholder="Enter your email here"
+                                    placeholder="Email resmi otoritas (superadmin)"
                                     class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 py-3 pl-10 pr-4 text-xs text-zinc-900 placeholder-zinc-400 transition-colors focus:border-[#F5B800] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F5B800]/25 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-white dark:placeholder-zinc-500 dark:focus:border-[#F5B800] sm:text-sm"
                                     :class="{
                                         'border-rose-500': form.errors.email,
@@ -336,7 +360,7 @@ function submit() {
                             </div>
                         </div>
 
-                        <!-- Password Input Field (with Show/Hide Eye Toggle) -->
+                        <!-- Password Input Field -->
                         <div>
                             <div class="relative">
                                 <div
@@ -350,7 +374,7 @@ function submit() {
                                     :type="showPassword ? 'text' : 'password'"
                                     required
                                     autocomplete="current-password"
-                                    placeholder="Enter your password here"
+                                    placeholder="Kata sandi otoritas"
                                     class="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 py-3 pl-10 pr-10 text-xs text-zinc-900 placeholder-zinc-400 transition-colors focus:border-[#F5B800] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F5B800]/25 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-white dark:placeholder-zinc-500 dark:focus:border-[#F5B800] sm:text-sm"
                                     :class="{
                                         'border-rose-500': form.errors.password,
@@ -358,12 +382,8 @@ function submit() {
                                 />
                                 <button
                                     type="button"
-                                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-zinc-400 transition hover:text-zinc-600 dark:hover:text-zinc-200"
-                                    :aria-label="
-                                        showPassword
-                                            ? 'Sembunyikan kata sandi'
-                                            : 'Tampilkan kata sandi'
-                                    "
+                                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                                    tabindex="-1"
                                     @click="showPassword = !showPassword"
                                 >
                                     <EyeOff
@@ -375,37 +395,38 @@ function submit() {
                             </div>
                         </div>
 
-                        <!-- Having trouble signing in? Helper Link -->
+                        <!-- Demo Credential Trigger -->
                         <div
-                            class="flex items-center justify-center pt-1 text-center"
+                            v-if="defaultCredentials"
+                            class="flex items-center justify-between pt-1 text-xs"
                         >
+                            <span class="text-zinc-500 dark:text-zinc-400">
+                                Bantuan login pengujian:
+                            </span>
                             <button
                                 type="button"
-                                class="text-xs font-medium text-zinc-600 transition hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                                class="font-bold text-[#1B4D20] underline transition hover:text-[#123616] dark:text-[#F5B800] dark:hover:text-yellow-300"
                                 @click="fillDemoCredentials"
                             >
-                                Having trouble signing in?
-                                <span
-                                    class="font-bold text-amber-700 dark:text-[#F5B800]"
-                                    >(Isi Akun Demo)</span
-                                >
+                                Isi Akun Demo
                             </button>
                         </div>
 
-                        <!-- Demo Fill Toast Feedback -->
+                        <!-- Demo Fill Success Toast -->
                         <div
                             v-if="showDemoAlert"
-                            class="rounded-lg bg-emerald-50 px-3 py-1.5 text-center text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
+                            class="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
                         >
-                            ✓ Kredensial default superadmin@kws.id telah diisi!
+                            <Sparkles class="h-4 w-4 text-[#F5B800]" />
+                            <span>Kredensial demo otomatis terisi.</span>
                         </div>
 
-                        <!-- Big Warm Yellow Login Button (As in reference) -->
+                        <!-- Submit Button -->
                         <div class="pt-2">
                             <button
                                 type="submit"
                                 :disabled="form.processing"
-                                class="shadow-xs group relative flex w-full items-center justify-center rounded-xl bg-[#F5B800] py-3.5 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-[#e5ad00] hover:shadow-md active:scale-[0.99] disabled:opacity-50"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F5B800] py-3.5 text-center text-sm font-bold text-zinc-950 shadow-md transition hover:bg-[#e5ad00] active:scale-[0.99] disabled:opacity-50"
                             >
                                 <span
                                     v-if="form.processing"
@@ -432,7 +453,12 @@ function submit() {
                                     </svg>
                                     <span>Memverifikasi...</span>
                                 </span>
-                                <span v-else>Login</span>
+                                <span v-else class="flex items-center gap-2">
+                                    <ShieldCheck
+                                        class="h-4 w-4 text-zinc-950"
+                                    />
+                                    <span>Masuk ke Portal Otoritas</span>
+                                </span>
                             </button>
                         </div>
 
@@ -441,10 +467,10 @@ function submit() {
                             <div
                                 class="text-xs font-bold text-zinc-800 dark:text-zinc-200"
                             >
-                                Single Sign On
+                                Single Sign On (SSO) Terpadu
                             </div>
                             <div
-                                class="mt-1 text-[11px] text-zinc-400 dark:text-zinc-500"
+                                class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400"
                             >
                                 Portal Otoritas Resmi • Kumpulan Wargi Sukapura
                                 (1920)
@@ -455,252 +481,154 @@ function submit() {
             </main>
 
             <!-- ---------------------------------------------------------- -->
-            <!-- RIGHT ILLUSTRATION: Character with Laptop on Cube Block   -->
+            <!-- RIGHT WING: Konsol Digital Otoritas Silsilah KWS           -->
             <!-- ---------------------------------------------------------- -->
             <div
-                class="pointer-events-none absolute left-[calc(50%+230px)] top-1/2 hidden -translate-y-1/2 select-none lg:block lg:origin-left lg:scale-[0.88] xl:scale-100"
+                class="pointer-events-none absolute left-[calc(50%+240px)] top-1/2 hidden -translate-y-1/2 select-none lg:block lg:origin-left lg:scale-[0.88] xl:scale-100"
                 aria-hidden="true"
             >
-                <div class="relative h-[480px] w-[320px]">
-                    <!-- Floating Wireframe UI Card above Character -->
+                <div class="relative h-[500px] w-[340px]">
+                    <!-- Floating Otoritas Console Widget Card -->
                     <div
-                        class="absolute left-6 top-4 rounded-2xl border border-zinc-200 bg-white/90 p-3 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-zinc-900"
+                        class="overflow-hidden rounded-3xl border border-zinc-200/90 bg-white/95 p-6 shadow-xl backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95"
                     >
-                        <div class="flex items-center gap-2">
-                            <span
-                                class="h-2 w-2 rounded-full bg-[#1B4D20] dark:bg-[#F5B800]"
-                            />
-                            <div
-                                class="h-2 w-16 rounded-full bg-zinc-200 dark:bg-zinc-700"
-                            />
-                        </div>
+                        <!-- Header Status Row -->
                         <div
-                            class="mt-2 h-1.5 w-24 rounded-full bg-zinc-100 dark:bg-zinc-800"
-                        />
+                            class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800"
+                        >
+                            <div class="flex items-center gap-2">
+                                <span class="relative flex h-2.5 w-2.5">
+                                    <span
+                                        class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                                    />
+                                    <span
+                                        class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"
+                                    />
+                                </span>
+                                <span
+                                    class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
+                                >
+                                    Otoritas Aktif
+                                </span>
+                            </div>
+
+                            <span
+                                class="rounded-lg bg-[#1B4D20]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                            >
+                                KWS 1920
+                            </span>
+                        </div>
+
+                        <!-- Title Console -->
+                        <div class="mt-4">
+                            <h3
+                                class="text-sm font-black text-zinc-900 dark:text-white"
+                            >
+                                Konsol Pusat Silsilah KWS
+                            </h3>
+                            <p
+                                class="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                Dewan Arsiparis & Kasepuhan Sukapura
+                            </p>
+                        </div>
+
+                        <!-- 3 Live Pillar Rows -->
+                        <div class="mt-5 space-y-3.5">
+                            <!-- Metric 1: 14 Generasi Silsilah -->
+                            <div
+                                class="flex items-start gap-3 rounded-2xl border border-zinc-100 bg-zinc-50/80 p-3 transition dark:border-zinc-800/80 dark:bg-zinc-800/40"
+                            >
+                                <div
+                                    class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-emerald-950/60 dark:text-emerald-400"
+                                >
+                                    <TreeDeciduous class="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h4
+                                        class="text-xs font-bold text-zinc-900 dark:text-white"
+                                    >
+                                        14 Generasi Trah Silsilah
+                                    </h4>
+                                    <p
+                                        class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                    >
+                                        Terhubung dari 1632 hingga kini
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Metric 2: Naskah Kuno & Piagam -->
+                            <div
+                                class="flex items-start gap-3 rounded-2xl border border-zinc-100 bg-zinc-50/80 p-3 transition dark:border-zinc-800/80 dark:bg-zinc-800/40"
+                            >
+                                <div
+                                    class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#F5B800]/15 text-[#F5B800]"
+                                >
+                                    <BookOpen class="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h4
+                                        class="text-xs font-bold text-zinc-900 dark:text-white"
+                                    >
+                                        Khazanah Naskah Kuno
+                                    </h4>
+                                    <p
+                                        class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                    >
+                                        Piagam Bupati & Manuskrip 1920
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Metric 3: Standar Enkripsi UU PDP -->
+                            <div
+                                class="flex items-start gap-3 rounded-2xl border border-zinc-100 bg-zinc-50/80 p-3 transition dark:border-zinc-800/80 dark:bg-zinc-800/40"
+                            >
+                                <div
+                                    class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400"
+                                >
+                                    <Fingerprint class="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h4
+                                        class="text-xs font-bold text-zinc-900 dark:text-white"
+                                    >
+                                        Enkripsi & Privasi UU PDP
+                                    </h4>
+                                    <p
+                                        class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                    >
+                                        Kerahasiaan data berkas keluarga
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cultural Seal Ribbon -->
+                        <div
+                            class="mt-5 flex items-center gap-2 rounded-2xl border border-[#F5B800]/30 bg-[#F5B800]/10 p-3 text-[11px] font-semibold text-[#1B4D20] dark:text-[#F5B800]"
+                        >
+                            <Sparkles
+                                class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
+                            />
+                            <span class="italic">
+                                "Miara Obor Silsilah Abadi — Nyegah Pareumeun
+                                Obor"
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Decorative Hand-Drawn Curly Squiggle (Right of character) -->
-                    <svg
-                        class="absolute right-4 top-16 h-16 w-20 text-zinc-300/80 dark:text-zinc-700/60"
-                        viewBox="0 0 100 60"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                    >
-                        <path
-                            d="M5 25 C 25 5, 45 45, 65 25 C 80 10, 95 30, 95 20"
-                        />
-                    </svg>
-
-                    <!-- Vector Illustration of Modern Character Working on Laptop on 3D Block -->
-                    <svg
-                        class="absolute bottom-6 left-2 h-[380px] w-[290px] drop-shadow-sm"
-                        viewBox="0 0 320 400"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <!-- 3D Pedestal Cube Block -->
-                        <g id="pedestal-cube">
-                            <!-- Front face -->
-                            <rect
-                                x="140"
-                                y="260"
-                                width="90"
-                                height="110"
-                                rx="10"
-                                class="fill-white stroke-zinc-800 dark:fill-zinc-900 dark:stroke-zinc-600"
-                                stroke-width="2.5"
-                            />
-                            <!-- Small terrazzo cylinder behind cube -->
-                            <rect
-                                x="245"
-                                y="300"
-                                width="45"
-                                height="70"
-                                rx="12"
-                                fill="#F5B800"
-                                stroke="#18181b"
-                                stroke-width="2"
-                            />
-                            <circle cx="260" cy="320" r="2.5" fill="#18181b" />
-                            <circle cx="275" cy="335" r="2" fill="#18181b" />
-                            <rect
-                                x="255"
-                                y="345"
-                                width="5"
-                                height="5"
-                                rx="1"
-                                fill="#18181b"
-                            />
-                        </g>
-
-                        <!-- Character Sitting on the Block with Laptop -->
-                        <g id="character-person">
-                            <!-- Legs & Sneakers -->
-                            <!-- Back leg -->
-                            <path
-                                d="M165 240 L165 315 L145 315"
-                                stroke="#18181b"
-                                stroke-width="12"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="stroke-white dark:stroke-zinc-200"
-                            />
-                            <path
-                                d="M165 240 L165 315 L145 315"
-                                stroke="#18181b"
-                                stroke-width="2.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            />
-                            <!-- Front leg dangling down -->
-                            <path
-                                d="M185 240 L185 305 L205 320"
-                                stroke="#18181b"
-                                stroke-width="14"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="stroke-white dark:stroke-zinc-200"
-                            />
-                            <path
-                                d="M185 240 L185 305 L205 320"
-                                stroke="#18181b"
-                                stroke-width="2.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            />
-                            <!-- Sneaker Shoes (Black & White sleek sneakers) -->
-                            <ellipse
-                                cx="140"
-                                cy="318"
-                                rx="14"
-                                ry="7"
-                                fill="#18181b"
-                            />
-                            <ellipse
-                                cx="212"
-                                cy="324"
-                                rx="15"
-                                ry="8"
-                                fill="#18181b"
-                            />
-
-                            <!-- Torso & Patterned Top -->
-                            <path
-                                d="M175 160 C160 170 155 210 160 245 L200 245 C205 210 200 170 185 160 Z"
-                                fill="#18181b"
-                                stroke="#18181b"
-                                stroke-width="2"
-                            />
-                            <!-- Playful Confetti/Speckles on shirt -->
-                            <circle cx="170" cy="190" r="1.5" fill="#ffffff" />
-                            <circle cx="185" cy="180" r="1.5" fill="#ffffff" />
-                            <circle cx="175" cy="210" r="1.5" fill="#ffffff" />
-                            <circle cx="190" cy="225" r="1.5" fill="#ffffff" />
-
-                            <!-- Arms reaching forward to laptop -->
-                            <path
-                                d="M170 175 C145 190 125 200 115 205"
-                                stroke="#18181b"
-                                stroke-width="7"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                fill="none"
-                            />
-                            <path
-                                d="M175 185 C150 200 135 208 120 210"
-                                stroke="#18181b"
-                                stroke-width="7"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                fill="none"
-                            />
-
-                            <!-- Hands -->
-                            <circle
-                                cx="112"
-                                cy="205"
-                                r="4.5"
-                                fill="#fcd34d"
-                                stroke="#18181b"
-                                stroke-width="1.5"
-                            />
-                            <circle
-                                cx="118"
-                                cy="210"
-                                r="4.5"
-                                fill="#fcd34d"
-                                stroke="#18181b"
-                                stroke-width="1.5"
-                            />
-
-                            <!-- Modern Laptop (Warm Golden accent) -->
-                            <!-- Screen base -->
-                            <line
-                                x1="90"
-                                y1="218"
-                                x2="140"
-                                y2="218"
-                                stroke="#18181b"
-                                stroke-width="3.5"
-                                stroke-linecap="round"
-                            />
-                            <!-- Screen display angled back -->
-                            <polygon
-                                points="95,216 112,175 142,175 125,216"
-                                fill="#F5B800"
-                                stroke="#18181b"
-                                stroke-width="2"
-                            />
-
-                            <!-- Head & Neck -->
-                            <path
-                                d="M175 150 L175 162"
-                                stroke="#18181b"
-                                stroke-width="6"
-                                stroke-linecap="round"
-                            />
-                            <circle
-                                cx="175"
-                                cy="140"
-                                r="14"
-                                fill="#fcd34d"
-                                stroke="#18181b"
-                                stroke-width="2"
-                            />
-
-                            <!-- Stylish Hair with Top Bun (Matching character in reference) -->
-                            <path
-                                d="M165 145 C160 128 180 125 185 132 C192 135 194 145 188 152 C185 148 180 142 165 145 Z"
-                                fill="#18181b"
-                            />
-                            <ellipse
-                                cx="180"
-                                cy="123"
-                                rx="7"
-                                ry="8"
-                                fill="#18181b"
-                            />
-                        </g>
-
-                        <!-- Ground Baseline -->
-                        <line
-                            x1="0"
-                            y1="370"
-                            x2="320"
-                            y2="370"
-                            stroke="#d4d4d8"
-                            stroke-width="1.5"
-                            class="stroke-zinc-300 dark:stroke-zinc-800"
-                        />
-                    </svg>
+                    <!-- Floor Ground Line -->
+                    <div
+                        class="absolute -bottom-1 -left-4 right-0 h-px bg-zinc-300/80 dark:bg-zinc-800"
+                    />
                 </div>
             </div>
         </div>
 
         <!-- ============================================================== -->
-        <!-- BOTTOM FOOTER (Exact copy of reference: Copyright @kws ...)    -->
+        <!-- BOTTOM FOOTER                                                  -->
         <!-- ============================================================== -->
         <footer
             class="relative z-20 pb-6 pt-2 text-center text-xs text-zinc-500 dark:text-zinc-500"
@@ -708,19 +636,24 @@ function submit() {
             <p
                 class="flex flex-wrap items-center justify-center gap-2 sm:gap-4"
             >
-                <span>Copyright @kws {{ new Date().getFullYear() }}</span>
-                <span class="text-zinc-300 dark:text-zinc-700">|</span>
-                <Link
-                    href="/"
-                    class="transition hover:text-zinc-900 dark:hover:text-zinc-300"
-                    >Privacy Policy</Link
+                <span
+                    >© {{ new Date().getFullYear() }} Kumpulan Wargi Sukapura
+                    (KWS 1920)</span
                 >
                 <span class="text-zinc-300 dark:text-zinc-700">|</span>
                 <Link
-                    href="/faq"
+                    href="/kebijakan-privasi"
                     class="transition hover:text-zinc-900 dark:hover:text-zinc-300"
-                    >Terms & Conditions</Link
                 >
+                    Kebijakan Privasi
+                </Link>
+                <span class="text-zinc-300 dark:text-zinc-700">|</span>
+                <Link
+                    href="/ketentuan-layanan"
+                    class="transition hover:text-zinc-900 dark:hover:text-zinc-300"
+                >
+                    Ketentuan Layanan
+                </Link>
             </p>
         </footer>
     </div>
