@@ -1,19 +1,26 @@
 <script setup lang="ts">
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
     Activity,
     AlertCircle,
     CheckCircle2,
+    Crown,
     Database,
     ExternalLink,
     FileText,
     LogOut,
+    Menu,
     Shield,
     ShieldAlert,
     ShieldCheck,
     UserCheck,
     Users,
+    X,
 } from 'lucide-vue-next';
+import { ref } from 'vue';
+
+const isMobileMenuOpen = ref(false);
 
 interface RecentUser {
     id: number;
@@ -60,60 +67,160 @@ function logout() {
                 sans-serif;
         "
     >
-        <!-- Top Superadmin Bar -->
+        <!-- Top Superadmin Bar (KWS Authority Prestige Header) -->
         <header
-            class="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90"
+            class="shadow-xs sticky top-0 z-40 border-b border-[#F5B800]/25 bg-white/95 backdrop-blur-md transition-colors duration-300 dark:border-[#F5B800]/20 dark:bg-zinc-950/95"
         >
+            <!-- Top Royal Accent Line -->
+            <div
+                class="h-0.5 w-full bg-gradient-to-r from-[#1B4D20] via-[#F5B800] to-[#1B4D20]"
+            />
+
             <div
                 class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
             >
-                <!-- Brand Title -->
-                <div class="flex items-center gap-3">
-                    <Link href="/" class="flex items-center gap-2.5">
-                        <img
-                            src="/images/logo-kws.png?v=3"
-                            alt="Logo KWS"
-                            class="h-9 w-9 object-contain drop-shadow"
-                        />
+                <!-- Brand Title & Authority Emblem -->
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <Link
+                        href="/"
+                        class="group flex items-center gap-3 transition-transform hover:opacity-95"
+                    >
+                        <div
+                            class="shadow-xs relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#F5B800]/40 bg-gradient-to-br from-[#1B4D20]/15 to-[#F5B800]/20 p-1 transition duration-300 group-hover:scale-105"
+                        >
+                            <img
+                                src="/images/logo-kws.png?v=3"
+                                alt="Logo KWS"
+                                class="h-full w-full object-contain drop-shadow"
+                            />
+                        </div>
                         <div>
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-2">
                                 <span
-                                    class="text-sm font-black tracking-tight sm:text-base"
-                                    >KWS</span
+                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white sm:text-lg"
                                 >
+                                    KWS
+                                </span>
                                 <span
-                                    class="rounded bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-amber-800 dark:text-amber-300"
+                                    class="shadow-2xs inline-flex items-center gap-1 rounded-full border border-[#F5B800]/50 bg-gradient-to-r from-[#F5B800]/25 to-[#e5ad00]/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]"
                                 >
-                                    Superadmin
+                                    <Crown class="h-3 w-3 text-[#F5B800]" />
+                                    <span>Superadmin</span>
                                 </span>
                             </div>
                             <p
-                                class="text-[10px] text-zinc-500 dark:text-zinc-400"
+                                class="flex items-center gap-1.5 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400"
                             >
-                                Konsol Otoritas Pusat
+                                <span
+                                    class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"
+                                />
+                                <span
+                                    >Konsol Otoritas Pusat • Silsilah Sukapura
+                                    (1920)</span
+                                >
                             </p>
                         </div>
                     </Link>
+
+                    <!-- Section Quick Nav (Desktop) -->
+                    <nav class="ml-2 hidden items-center gap-1 lg:flex">
+                        <a
+                            href="#statistik"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+                        >
+                            Statistik
+                        </a>
+                        <a
+                            href="#kelola-pengguna"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+                        >
+                            Daftar Pengguna
+                        </a>
+                        <Link
+                            href="/laporkan-masalah"
+                            class="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200"
+                        >
+                            Laporan Masalah
+                        </Link>
+                    </nav>
                 </div>
 
-                <!-- Right Action Buttons -->
-                <div class="flex items-center gap-3">
+                <!-- Right Action Buttons & Theme Toggle -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Theme Toggle -->
+                    <div class="flex items-center">
+                        <ThemeToggle />
+                    </div>
+
+                    <!-- Lihat Web Publik Button -->
                     <Link
                         href="/"
-                        class="hidden items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 sm:inline-flex"
+                        class="shadow-2xs hidden items-center gap-1.5 rounded-xl border border-zinc-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-[#1B4D20]/5 hover:text-[#1B4D20] active:scale-95 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-[#F5B800]/40 dark:hover:bg-[#F5B800]/10 dark:hover:text-[#F5B800] sm:inline-flex"
                     >
                         <span>Lihat Web Publik</span>
                         <ExternalLink class="h-3.5 w-3.5" />
                     </Link>
 
+                    <!-- Keluar Sesi Button -->
                     <button
                         type="button"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/60"
+                        class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-bold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 active:scale-95 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/70"
                         @click="logout"
                     >
                         <LogOut class="h-3.5 w-3.5" />
                         <span>Keluar Sesi</span>
                     </button>
+
+                    <!-- Mobile Menu Hamburger Button -->
+                    <button
+                        type="button"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800 lg:hidden"
+                        :aria-label="
+                            isMobileMenuOpen ? 'Tutup Menu' : 'Buka Menu'
+                        "
+                        @click="isMobileMenuOpen = !isMobileMenuOpen"
+                    >
+                        <X v-if="isMobileMenuOpen" class="h-4 w-4" />
+                        <Menu v-else class="h-4 w-4" />
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Navigation Drawer -->
+            <div
+                v-if="isMobileMenuOpen"
+                class="border-t border-zinc-200/90 bg-white/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95 lg:hidden"
+            >
+                <div class="space-y-1">
+                    <a
+                        href="#statistik"
+                        class="block rounded-lg px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                        @click="isMobileMenuOpen = false"
+                    >
+                        Statistik Sistem
+                    </a>
+                    <a
+                        href="#kelola-pengguna"
+                        class="block rounded-lg px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                        @click="isMobileMenuOpen = false"
+                    >
+                        Daftar Pengguna
+                    </a>
+                    <Link
+                        href="/laporkan-masalah"
+                        class="block rounded-lg px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                        @click="isMobileMenuOpen = false"
+                    >
+                        Laporan Masalah
+                    </Link>
+                    <Link
+                        href="/"
+                        class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
+                        @click="isMobileMenuOpen = false"
+                    >
+                        <ExternalLink class="h-3.5 w-3.5" />
+                        <span>Lihat Web Publik</span>
+                    </Link>
                 </div>
             </div>
         </header>
@@ -166,7 +273,10 @@ function logout() {
             </div>
 
             <!-- Stats Grid -->
-            <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
+            <div
+                id="statistik"
+                class="mt-8 grid scroll-mt-24 grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6"
+            >
                 <!-- Total Users -->
                 <div
                     class="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:shadow dark:border-zinc-800 dark:bg-zinc-900"
@@ -270,7 +380,8 @@ function logout() {
 
             <!-- Recent Users & Management Table -->
             <div
-                class="mt-8 rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                id="kelola-pengguna"
+                class="mt-8 scroll-mt-24 rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
             >
                 <div
                     class="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800"
