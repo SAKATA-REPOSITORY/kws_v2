@@ -110,9 +110,37 @@ html.a11y-highlight-links button[role='link']:not([data-a11y-widget] *) {
     border-radius: 4px !important;
 }
 
-/* Tooltips Enhancement */
+/* Tooltips Enhancement & Interactive A11y Outlines */
+html.a11y-tooltips a,
+html.a11y-tooltips button,
+html.a11y-tooltips input,
+html.a11y-tooltips select,
+html.a11y-tooltips textarea,
+html.a11y-tooltips [role='button'],
+html.a11y-tooltips [data-tooltip],
 html.a11y-tooltips [title] {
     cursor: help !important;
+}
+
+/* Subtle dashed indicator on interactive elements so users instantly see guidance is available */
+html.a11y-tooltips a:not([data-a11y-widget] *):not(.a11y-no-guide),
+html.a11y-tooltips button:not([data-a11y-widget] *):not(.a11y-no-guide),
+html.a11y-tooltips input:not([data-a11y-widget] *):not(.a11y-no-guide),
+html.a11y-tooltips [role='button']:not([data-a11y-widget] *):not(.a11y-no-guide) {
+    outline: 2px dashed rgba(245, 184, 0, 0.5) !important;
+    outline-offset: 3px !important;
+    transition: outline 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+}
+
+html.a11y-tooltips a:not([data-a11y-widget] *):hover,
+html.a11y-tooltips button:not([data-a11y-widget] *):hover,
+html.a11y-tooltips input:not([data-a11y-widget] *):hover,
+html.a11y-tooltips [role='button']:not([data-a11y-widget] *):hover,
+html.a11y-tooltips a:not([data-a11y-widget] *):focus-visible,
+html.a11y-tooltips button:not([data-a11y-widget] *):focus-visible,
+html.a11y-tooltips input:not([data-a11y-widget] *):focus-visible {
+    outline: 2px solid #F5B800 !important;
+    box-shadow: 0 0 16px rgba(245, 184, 0, 0.5) !important;
 }
 
 /* Large Custom High-Visibility Cursor */

@@ -226,6 +226,403 @@ function toggleBoolean(key: keyof A11ySettings) {
     }
 }
 
+// ==========================================
+// ACCESSIBLE SMART TOOLTIPS ENGINE
+// ==========================================
+const showTooltipBanner = ref(false);
+let bannerTimeout: ReturnType<typeof setTimeout> | null = null;
+
+interface TooltipState {
+    visible: boolean;
+    title: string;
+    description: string;
+    actionHint?: string;
+    x: number;
+    y: number;
+    arrowLeft: number;
+    placement: 'top' | 'bottom';
+}
+
+const activeTooltip = ref<TooltipState>({
+    visible: false,
+    title: '',
+    description: '',
+    actionHint: '',
+    x: 0,
+    y: 0,
+    arrowLeft: 20,
+    placement: 'top',
+});
+
+function toggleTooltips() {
+    settings.value.tooltips = !settings.value.tooltips;
+    if (settings.value.tooltips) {
+        showTooltipBanner.value = true;
+        if (bannerTimeout) clearTimeout(bannerTimeout);
+        bannerTimeout = setTimeout(() => {
+            showTooltipBanner.value = false;
+        }, 8000);
+    } else {
+        showTooltipBanner.value = false;
+        hideTooltip();
+    }
+}
+
+function hideTooltip() {
+    activeTooltip.value.visible = false;
+}
+
+function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?: string } | null {
+    // 1. Explicit data attributes on element or its parents
+    const explicitDesc = el.getAttribute('data-tooltip-desc') || el.getAttribute('data-tooltip');
+    const explicitTitle = el.getAttribute('data-tooltip-title') || el.getAttribute('aria-label');
+
+    if (explicitDesc) {
+        return {
+            title: explicitTitle || 'Panduan Elemen',
+            desc: explicitDesc,
+            hint: el.getAttribute('data-tooltip-hint') || undefined,
+        };
+    }
+
+    // 2. Suppress and extract native title if present
+    const nativeTitle = el.getAttribute('title') || el.getAttribute('data-a11y-title');
+    if (nativeTitle) {
+        if (!el.getAttribute('data-a11y-title')) {
+            el.setAttribute('data-a11y-title', nativeTitle);
+            el.removeAttribute('title'); // suppress browser default delayed gray tooltip
+        }
+        return {
+            title: el.getAttribute('aria-label') || 'Keterangan Elemen',
+            desc: nativeTitle,
+            hint: el.tagName === 'BUTTON' ? 'Klik untuk memilih' : el.tagName === 'A' ? 'Klik untuk membuka tautan' : undefined,
+        };
+    }
+
+    // 3. Accessibility widget options detection
+    if (el.closest('[data-a11y-opt="text-size"]')) {
+        return {
+            title: 'Perbesar Ukuran Teks',
+            desc: 'Meningkatkan ukuran huruf di seluruh halaman (hingga 140%) untuk mempermudah pembacaan.',
+            hint: 'Klik untuk berganti level ukuran (Normal -> 110% -> 120% -> 130% -> 140%)',
+        };
+    }
+    if (el.closest('[data-a11y-opt="cursor"]')) {
+        return {
+            title: 'Kursor Ukuran Besar',
+            desc: 'Mengubah kursor mouse menjadi penunjuk besar berwarna kontras tinggi agar mudah dilacak di layar.',
+            hint: 'Klik untuk mengaktifkan / menonaktifkan',
+        };
+    }
+    if (el.closest('[data-a11y-opt="tooltips"]')) {
+        return {
+            title: 'Petunjuk Info Interaktif (Tooltips)',
+            desc: 'Fitur aktif saat ini! Menampilkan kotak panduan penjelasan dan fungsi secara instan saat kursor diarahkan ke tombol, menu, atau kartu.',
+            hint: 'Arahkan kursor ke elemen manapun di website untuk melihat panduan fungsinya',
+        };
+    }
+    if (el.closest('[data-a11y-opt="hide-images"]')) {
+        return {
+            title: 'Sembunyikan Gambar',
+            desc: 'Menyembunyikan gambar latar dan visual untuk fokus penuh pada membaca arsip teks.',
+            hint: 'Klik untuk menyembunyikan / menampilkan kembali gambar',
+        };
+    }
+    if (el.closest('[data-a11y-opt="readable-font"]')) {
+        return {
+            title: 'Font Ramah Baca',
+            desc: 'Mengubah jenis huruf di seluruh situs menjadi font sans-serif standar yang jelas dan mudah dieja bagi penyandang disleksia.',
+            hint: 'Klik untuk beralih font ramah baca',
+        };
+    }
+    if (el.closest('[data-a11y-opt="invert"]')) {
+        return {
+            title: 'Inversi Warna',
+            desc: 'Membalikkan spektrum warna layar untuk menciptakan kontras tinggi dan mengurangi ketegangan mata.',
+            hint: 'Klik untuk membalik warna tampilan',
+        };
+    }
+    if (el.closest('[data-a11y-opt="brightness"]')) {
+        return {
+            title: 'Pengaturan Kecerahan Layar',
+            desc: 'Menyesuaikan tingkat terang atau redupnya layar (Normal, 120%, 140%, atau 80%).',
+            hint: 'Klik untuk mengganti tingkat kecerahan',
+        };
+    }
+    if (el.closest('[data-a11y-opt="contrast"]')) {
+        return {
+            title: 'Pengaturan Kontras Warna',
+            desc: 'Meningkatkan ketajaman perbedaan antara warna latar belakang dan teks hingga 200%.',
+            hint: 'Klik untuk mengganti rasio kontras',
+        };
+    }
+    if (el.closest('[data-a11y-opt="grayscale"]')) {
+        return {
+            title: 'Mode Skala Abu-abu (Monokrom)',
+            desc: 'Menghilangkan semua warna dan menampilkan tampilan situs dalam nuansa hitam putih murni.',
+            hint: 'Klik untuk mengaktifkan / menonaktifkan mode monokrom',
+        };
+    }
+    if (el.closest('[data-a11y-opt="saturation"]')) {
+        return {
+            title: 'Tingkat Kejenuhan Warna (Saturasi)',
+            desc: 'Mengatur kepekatan dan intensitas warna (Normal, 150%, 200%, atau 50% warna pastel).',
+            hint: 'Klik untuk mengatur saturasi warna',
+        };
+    }
+    if (el.closest('[data-a11y-opt="reading-guide"]')) {
+        return {
+            title: 'Garis Panduan Membaca',
+            desc: 'Menampilkan mistar horizontal penuntun mata yang bergerak mengikuti kursor mouse saat membaca paragraf.',
+            hint: 'Klik untuk menampilkan / menyembunyikan garis panduan',
+        };
+    }
+    if (el.closest('[data-a11y-opt="highlight-links"]')) {
+        return {
+            title: 'Sorot Tautan (Highlight Links)',
+            desc: 'Memberi penanda stabilo kuning terang dan garis bawah tebal pada setiap teks tautan yang bisa diklik.',
+            hint: 'Klik untuk menandai semua tautan di layar',
+        };
+    }
+    if (el.closest('[data-a11y-opt="reset"]')) {
+        return {
+            title: 'Atur Ulang Pengaturan',
+            desc: 'Mengembalikan seluruh pengaturan aksesibilitas ke kondisi default.',
+            hint: 'Klik untuk me-reset pengaturan',
+        };
+    }
+
+    // Interactive elements across the landing page & navbar
+    if (el.tagName === 'INPUT' && (el as HTMLInputElement).type === 'text') {
+        return {
+            title: 'Pencarian Anggota Silsilah',
+            desc: 'Ketik nama lengkap, nama panggilan, atau tempat lahir untuk menemukan posisi anggota dalam diagram silsilah keluarga.',
+            hint: 'Ketik kata kunci untuk mencari instan',
+        };
+    }
+
+    const text = el.innerText?.trim();
+    const href = el.getAttribute('href');
+
+    if (el.closest('a[href="/"]') || el.classList.contains('brand-logo')) {
+        return {
+            title: 'Beranda KWS (1920)',
+            desc: 'Klik untuk kembali ke halaman utama silsilah Kumpulan Wargi Sukapura.',
+            hint: 'Kembali ke Beranda',
+        };
+    }
+
+    if (href === '/#about-kws' || text === 'Tentang Kami' || text === 'Tentang Sukapura') {
+        return {
+            title: 'Tentang Sukapura',
+            desc: 'Menuju bagian penjelasan sejarah, falsafah leluhur, dan latar belakang Kumpulan Wargi Sukapura.',
+            hint: 'Klik untuk melihat riwayat KWS',
+        };
+    }
+
+    if (href === '/#hubungi-kami' || text === 'Kontak' || text === 'Hubungi Kami') {
+        return {
+            title: 'Hubungi Kami',
+            desc: 'Menuju bagian formulir kontak dan layanan konsultasi untuk permohonan data silsilah keluarga.',
+            hint: 'Klik untuk menghubungi pengurus',
+        };
+    }
+
+    if (href === '/faq' || text === 'FAQ' || text?.includes('Pertanyaan Umum')) {
+        return {
+            title: 'Tanya Jawab (FAQ)',
+            desc: 'Halaman kumpulan pertanyaan yang sering ditanyakan seputar arsip dan struktur silsilah keluarga.',
+            hint: 'Klik untuk membuka halaman FAQ',
+        };
+    }
+
+    if (el.closest('[data-theme-toggle]') || el.closest('#theme-toggle')) {
+        return {
+            title: 'Ganti Mode Tampilan (Tema)',
+            desc: 'Beralih antara Mode Terang (kanvas hangat #F8FAF7) dan Mode Gelap (warna hitam netral zinc-950).',
+            hint: 'Klik untuk beralih mode terang / gelap',
+        };
+    }
+
+    if (el.closest('[data-lang-selector]')) {
+        return {
+            title: 'Pilihan Bahasa Situs',
+            desc: 'Mengubah bahasa tampilan website antara Bahasa Indonesia, English (US), dan Basa Sunda.',
+            hint: 'Klik untuk memilih bahasa',
+        };
+    }
+
+    if (el.closest('a[href*="/superadmin"], button[data-superadmin]')) {
+        return {
+            title: 'Portal Otoritas Superadmin',
+            desc: 'Akses masuk khusus bagi pengurus dan administrator utama sistem silsilah KWS.',
+            hint: 'Klik untuk membuka login superadmin',
+        };
+    }
+
+    if (el.closest('#pohon-silsilah') || el.closest('.family-node') || el.closest('[data-member-id]')) {
+        return {
+            title: 'Kartu Anggota Silsilah',
+            desc: 'Klik kartu ini untuk membuka biodata lengkap, tanggal lahir, riwayat pasangan, dan anak keturunan.',
+            hint: 'Klik untuk detail lengkap anggota',
+        };
+    }
+
+    if (el.closest('[data-tree-zoom="in"]')) {
+        return {
+            title: 'Perbesar Bagan Pohon (+)',
+            desc: 'Memperbesar diagram silsilah agar nama dan garis keturunan terlihat lebih besar dan jelas.',
+            hint: 'Klik untuk memperbesar tampilan bagan',
+        };
+    }
+
+    if (el.closest('[data-tree-zoom="out"]')) {
+        return {
+            title: 'Perkecil Bagan Pohon (-)',
+            desc: 'Memperkecil diagram silsilah untuk melihat gambaran menyeluruh beberapa generasi sekaligus.',
+            hint: 'Klik untuk memperkecil tampilan bagan',
+        };
+    }
+
+    if (el.closest('[data-tree-zoom="reset"]')) {
+        return {
+            title: 'Atur Ulang Skala Perbesaran',
+            desc: 'Mengembalikan ukuran tampilan pohon silsilah ke perbesaran normal 100%.',
+            hint: 'Klik untuk mereset skala perbesaran',
+        };
+    }
+
+    if (el.closest('[data-video-toggle]')) {
+        return {
+            title: 'Kendali Pemutaran Video Latar',
+            desc: 'Jeda atau putar kembali video latar belakang gerak sinematik suasana Sukapura.',
+            hint: 'Klik untuk jeda / putar video',
+        };
+    }
+
+    // Quick access buttons
+    if (text?.includes('Pohon Silsilah')) {
+        return {
+            title: 'Jelajahi Pohon Silsilah',
+            desc: 'Lompat langsung ke diagram bagan silsilah keluarga interaktif.',
+            hint: 'Klik untuk menuju diagram pohon',
+        };
+    }
+    if (text?.includes('Cari Anggota')) {
+        return {
+            title: 'Pencarian Cepat Wargi',
+            desc: 'Membuka dan memfokuskan kursor ke kolom pencarian anggota keluarga di bagian atas.',
+            hint: 'Klik untuk mulai mencari nama',
+        };
+    }
+    if (text?.includes('Tanya Admin')) {
+        return {
+            title: 'Konsultasi Pengurus Silsilah',
+            desc: 'Kirim pesan atau konsultasikan penambahan data silsilah keluarga kepada pengurus KWS.',
+            hint: 'Klik untuk konsultasi',
+        };
+    }
+    if (text?.includes('Tentang KWS')) {
+        return {
+            title: 'Arsip Sejarah KWS',
+            desc: 'Pelajari kilas balik pendirian Kumpulan Wargi Sukapura sejak tahun 1920.',
+            hint: 'Klik untuk membaca sejarah',
+        };
+    }
+
+    // Accessibility widget trigger button itself
+    if (el.closest('button[data-a11y-trigger]') || el.getAttribute('aria-label') === t('a11y_title')) {
+        return {
+            title: 'Opsi Aksesibilitas Web',
+            desc: 'Buka menu panel pengaturan ukuran teks, kontras, warna, dan fitur pembaca ramah disabilitas.',
+            hint: 'Klik untuk membuka panel aksesibilitas',
+        };
+    }
+
+    // Generic fallback for buttons or links with aria-label or inner text
+    const aria = el.getAttribute('aria-label');
+    if (aria) {
+        return {
+            title: 'Panduan Navigasi',
+            desc: aria,
+            hint: el.tagName === 'A' ? 'Klik untuk membuka tautan' : 'Klik untuk memilih',
+        };
+    }
+
+    if (text && text.length > 2 && text.length < 50 && (el.tagName === 'BUTTON' || el.tagName === 'A')) {
+        return {
+            title: text,
+            desc: `Elemen interaktif "${text}".`,
+            hint: el.tagName === 'A' ? 'Klik untuk navigasi' : 'Klik untuk aksi',
+        };
+    }
+
+    return null;
+}
+
+function handlePointerOver(e: Event) {
+    if (!settings.value.tooltips) return;
+    const target = (e.target as HTMLElement)?.closest(
+        'button, a, input, select, textarea, [data-tooltip], [title], [aria-label], [data-a11y-opt], [role="button"]'
+    ) as HTMLElement | null;
+
+    if (!target) {
+        hideTooltip();
+        return;
+    }
+
+    const data = findTooltipData(target);
+    if (!data) {
+        hideTooltip();
+        return;
+    }
+
+    const rect = target.getBoundingClientRect();
+    const tooltipWidth = 280;
+    const tooltipHeight = 110;
+
+    let x = rect.left + rect.width / 2 - tooltipWidth / 2;
+    if (x < 16) x = 16;
+    if (typeof window !== 'undefined' && x + tooltipWidth > window.innerWidth - 16) {
+        x = window.innerWidth - tooltipWidth - 16;
+    }
+
+    let placement: 'top' | 'bottom' = 'top';
+    let y = rect.top - tooltipHeight - 12;
+
+    if (rect.top < tooltipHeight + 20) {
+        placement = 'bottom';
+        y = rect.bottom + 12;
+    }
+
+    const targetCenter = rect.left + rect.width / 2;
+    const arrowLeft = Math.max(16, Math.min(tooltipWidth - 16, targetCenter - x));
+
+    activeTooltip.value = {
+        visible: true,
+        title: data.title,
+        description: data.desc,
+        actionHint: data.hint,
+        x,
+        y,
+        arrowLeft,
+        placement,
+    };
+}
+
+function handlePointerOut(e: Event) {
+    if (!settings.value.tooltips) return;
+    const related = (e as MouseEvent).relatedTarget as HTMLElement | null;
+    if (
+        !related ||
+        !related.closest(
+            'button, a, input, select, textarea, [data-tooltip], [title], [aria-label], [data-a11y-opt], [role="button"]'
+        )
+    ) {
+        hideTooltip();
+    }
+}
+
 function cycleLanguage() {
     const order: LocaleCode[] = ['id', 'en', 'su'];
     const currentIndex = order.indexOf(currentLocale.value);
@@ -236,6 +633,8 @@ function cycleLanguage() {
 function resetSettings() {
     settings.value = { ...defaultSettings };
     applySettings(settings.value);
+    showTooltipBanner.value = false;
+    hideTooltip();
     try {
         localStorage.removeItem('kws-accessibly-settings');
     } catch {
@@ -246,6 +645,11 @@ function resetSettings() {
 onMounted(() => {
     if (typeof window !== 'undefined') {
         window.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('pointerover', handlePointerOver, { passive: true });
+        document.addEventListener('pointerout', handlePointerOut, { passive: true });
+        document.addEventListener('focusin', handlePointerOver, { passive: true });
+        document.addEventListener('focusout', handlePointerOut, { passive: true });
+        window.addEventListener('scroll', hideTooltip, { passive: true });
 
         try {
             const saved = localStorage.getItem('kws-accessibly-settings');
@@ -263,6 +667,12 @@ onMounted(() => {
 onUnmounted(() => {
     if (typeof window !== 'undefined') {
         window.removeEventListener('keydown', handleKeyDown);
+        document.removeEventListener('pointerover', handlePointerOver);
+        document.removeEventListener('pointerout', handlePointerOut);
+        document.removeEventListener('focusin', handlePointerOver);
+        document.removeEventListener('focusout', handlePointerOut);
+        window.removeEventListener('scroll', hideTooltip);
+        if (bannerTimeout) clearTimeout(bannerTimeout);
     }
 });
 </script>
@@ -270,6 +680,114 @@ onUnmounted(() => {
 <template>
     <Teleport to="body">
         <div ref="widgetRef" data-a11y-widget="true" class="select-none">
+            <!-- Mode Petunjuk Info Aktif Floating Banner Notification -->
+            <Transition
+                enter-active-class="transition duration-300 ease-out"
+                enter-from-class="-translate-y-12 opacity-0"
+                enter-to-class="translate-y-0 opacity-100"
+                leave-active-class="transition duration-200 ease-in"
+                leave-from-class="translate-y-0 opacity-100"
+                leave-to-class="-translate-y-12 opacity-0"
+            >
+                <div
+                    v-if="showTooltipBanner && settings.tooltips"
+                    class="fixed inset-x-3 top-4 z-[999999] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border-2 border-[#F5B800] bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c1b10] p-3 text-white shadow-2xl backdrop-blur-md sm:inset-x-0 sm:p-3.5"
+                >
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="flex h-9 w-9 flex-shrink-0 animate-pulse items-center justify-center rounded-xl bg-[#F5B800] text-[#123616] shadow-sm"
+                        >
+                            <Info class="h-5 w-5" />
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="text-xs font-black uppercase tracking-wider text-[#F5B800]"
+                                >
+                                    Mode Petunjuk Info Aktif
+                                </span>
+                                <span
+                                    class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"
+                                ></span>
+                            </div>
+                            <p class="text-xs leading-snug text-zinc-200">
+                                Arahkan kursor atau sentuh elemen (tombol, menu, kolom pencarian, kartu silsilah) untuk melihat panduan fungsinya!
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="flex-shrink-0 rounded-lg bg-white/20 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#F5B800] hover:text-[#123616] active:scale-95"
+                        @click="showTooltipBanner = false"
+                    >
+                        Mengerti
+                    </button>
+                </div>
+            </Transition>
+
+            <!-- High-Contrast Accessible Floating Tooltip Overlay -->
+            <Transition
+                enter-active-class="transition duration-150 ease-out"
+                enter-from-class="opacity-0 scale-95"
+                enter-to-class="opacity-100 scale-100"
+                leave-active-class="transition duration-100 ease-in"
+                leave-from-class="opacity-100 scale-100"
+                leave-to-class="opacity-0 scale-95"
+            >
+                <div
+                    v-if="settings.tooltips && activeTooltip.visible"
+                    class="pointer-events-none fixed z-[999999] w-[290px] rounded-2xl border-2 border-[#F5B800] bg-[#0c1b10]/95 p-3.5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-75"
+                    :style="{
+                        left: `${activeTooltip.x}px`,
+                        top: `${activeTooltip.y}px`,
+                    }"
+                >
+                    <!-- Pointer notch -->
+                    <div
+                        class="absolute h-3 w-3 rotate-45 border-l-2 border-t-2 border-[#F5B800] bg-[#0c1b10]"
+                        :class="[
+                            activeTooltip.placement === 'top'
+                                ? '-bottom-1.5 border-l-0 border-t-0 border-r-2 border-b-2'
+                                : '-top-1.5 border-r-0 border-b-0 border-l-2 border-t-2',
+                        ]"
+                        :style="{ left: `${activeTooltip.arrowLeft - 6}px` }"
+                    />
+
+                    <div class="flex items-start gap-2.5">
+                        <div
+                            class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-[#F5B800] text-[#123616] shadow-sm"
+                        >
+                            <Info class="h-4 w-4" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span
+                                    class="text-xs font-black tracking-tight text-[#F5B800]"
+                                >
+                                    {{ activeTooltip.title }}
+                                </span>
+                                <span
+                                    class="rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/90"
+                                >
+                                    Panduan
+                                </span>
+                            </div>
+                            <p class="mt-1 text-[11px] leading-relaxed text-zinc-100">
+                                {{ activeTooltip.description }}
+                            </p>
+                            <div
+                                v-if="activeTooltip.actionHint"
+                                class="mt-2 flex items-center gap-1 text-[10px] font-bold text-[#F5B800]/95"
+                            >
+                                <span>💡</span>
+                                <span>{{ activeTooltip.actionHint }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </Transition>
+
             <!-- Floating Reading Guide Line -->
             <div
                 v-if="settings.readingGuide"
@@ -282,6 +800,7 @@ onUnmounted(() => {
             <button
                 v-if="!isHidden"
                 type="button"
+                data-a11y-trigger="true"
                 class="fixed bottom-6 left-6 z-[9999] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#F5B800]/50 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[0_8px_30px_rgba(27,77,32,0.45)] transition-all duration-300 hover:scale-110 hover:shadow-[0_12px_36px_rgba(27,77,32,0.7)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1B4D20]/40 active:scale-95 sm:h-14 sm:w-14"
                 :aria-expanded="isOpen"
                 :aria-label="t('a11y_title')"
@@ -440,6 +959,7 @@ onUnmounted(() => {
                                 <!-- Bigger Text (Multi-step with 4 dashes) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="text-size"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.textSizeStep > 0
@@ -475,6 +995,7 @@ onUnmounted(() => {
                                 <!-- Bigger Cursor -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="cursor"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.biggerCursor
@@ -493,24 +1014,37 @@ onUnmounted(() => {
                                 <!-- Tooltips -->
                                 <button
                                     type="button"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    data-a11y-opt="tooltips"
+                                    class="relative flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.tooltips
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-md dark:border-[#F5B800] dark:bg-[#1B4D20]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
-                                    @click="toggleBoolean('tooltips')"
+                                    @click="toggleTooltips"
                                 >
-                                    <Info class="mb-1.5 h-6 w-6" />
+                                    <Info
+                                        class="mb-1.5 h-6 w-6 transition-colors"
+                                        :class="settings.tooltips ? 'text-[#F5B800]' : ''"
+                                    />
                                     <span
                                         class="text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_tooltips') }}</span
                                     >
+                                    <!-- Visual Active Pill Indicator -->
+                                    <span
+                                        v-if="settings.tooltips"
+                                        class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black uppercase text-[#123616] shadow-xs"
+                                    >
+                                        <span class="h-1.5 w-1.5 rounded-full bg-[#123616]"></span>
+                                        <span>Aktif</span>
+                                    </span>
                                 </button>
 
                                 <!-- Hide Images -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="hide-images"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.hideImages
@@ -529,6 +1063,7 @@ onUnmounted(() => {
                                 <!-- Readable Font (Aa representation) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="readable-font"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readableFont
@@ -560,6 +1095,7 @@ onUnmounted(() => {
                                 <!-- Invert Colors -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="invert"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.invertColors
@@ -578,6 +1114,7 @@ onUnmounted(() => {
                                 <!-- Brightness (3-Step Level Indicator) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="brightness"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.brightnessStep > 0
@@ -608,6 +1145,7 @@ onUnmounted(() => {
                                 <!-- Contrast (3-Step Level Indicator) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="contrast"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.contrastStep > 0
@@ -640,6 +1178,7 @@ onUnmounted(() => {
                                 <!-- Grayscale (Overlapping Circles Icon matching Image 2) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="grayscale"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.grayscale
@@ -667,6 +1206,7 @@ onUnmounted(() => {
                                 <!-- Saturation (3-Step Level Indicator) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="saturation"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.saturationStep > 0
@@ -707,6 +1247,7 @@ onUnmounted(() => {
                                 <!-- Reading Guide (Horizontal Pill/Line Icon) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="reading-guide"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readingGuide
@@ -734,6 +1275,7 @@ onUnmounted(() => {
                                 <!-- Highlight Links (Chain Link) -->
                                 <button
                                     type="button"
+                                    data-a11y-opt="highlight-links"
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.highlightLinks
@@ -754,6 +1296,7 @@ onUnmounted(() => {
                         <!-- Reset Settings Full-Width Button -->
                         <button
                             type="button"
+                            data-a11y-opt="reset"
                             class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-[#EEF3EE] py-3 text-xs font-bold text-[#1B4D20] transition hover:bg-[#dce8dc] dark:bg-[#1B4D20]/30 dark:text-[#a3e635] dark:hover:bg-[#1B4D20]/50"
                             @click="resetSettings"
                         >

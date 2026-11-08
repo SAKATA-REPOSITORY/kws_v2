@@ -161,6 +161,8 @@ defineExpose({
                 <!-- Brand Logo on Far Left (Official KWS Shield Logo) -->
                 <Link
                     href="/"
+                    data-tooltip-title="Beranda KWS (1920)"
+                    data-tooltip-desc="Klik untuk kembali ke halaman utama dan diagram silsilah keluarga Kumpulan Wargi Sukapura."
                     class="flex flex-shrink-0 items-center gap-2.5 pr-1 transition-opacity duration-300 hover:opacity-95"
                 >
                     <img
@@ -193,6 +195,8 @@ defineExpose({
                             ref="searchInputRef"
                             v-model="searchQuery"
                             type="text"
+                            data-tooltip-title="Pencarian Silsilah Keluarga"
+                            data-tooltip-desc="Ketik nama anggota, nama panggilan, atau kota kelahiran untuk menemukan posisinya di diagram silsilah."
                             :placeholder="t('nav_search_placeholder')"
                             class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:py-2 sm:text-sm"
                             :class="[
@@ -319,6 +323,8 @@ defineExpose({
                 >
                     <a
                         href="/#about-kws"
+                        data-tooltip-title="Tentang Sukapura"
+                        data-tooltip-desc="Menuju ringkasan sejarah, nilai leluhur, dan falsafah Kumpulan Wargi Sukapura (1920)."
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
                         :class="
                             isNavbarLight
@@ -330,6 +336,8 @@ defineExpose({
                     </a>
                     <a
                         href="/#hubungi-kami"
+                        data-tooltip-title="Hubungi Pengurus"
+                        data-tooltip-desc="Konsultasi penambahan nama wargi atau verifikasi silsilah keluarga Sukapura."
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
                         :class="
                             isNavbarLight
@@ -341,6 +349,8 @@ defineExpose({
                     </a>
                     <Link
                         href="/faq"
+                        data-tooltip-title="Tanya Jawab (FAQ)"
+                        data-tooltip-desc="Jawaban atas pertanyaan umum seputar silsilah, tata cara baca bagan pohon keluarga, dan arsip."
                         class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
                         translate="no"
                         :class="[
@@ -359,7 +369,13 @@ defineExpose({
                     </Link>
 
                     <!-- Theme Toggle Switch Capsule -->
-                    <ThemeToggle :is-navbar-light="isNavbarLight" />
+                    <div
+                        data-theme-toggle="true"
+                        data-tooltip-title="Ganti Mode Tampilan (Tema)"
+                        data-tooltip-desc="Beralih antara Mode Terang (kanvas hangat) dan Mode Gelap (warna hitam netral zinc-950)."
+                    >
+                        <ThemeToggle :is-navbar-light="isNavbarLight" />
+                    </div>
 
                     <!-- Vertical Divider Line | -->
                     <div
@@ -369,12 +385,20 @@ defineExpose({
                     />
 
                     <!-- Language Selector Setting -->
-                    <LanguageSelector :is-navbar-light="isNavbarLight" />
+                    <div
+                        data-lang-selector="true"
+                        data-tooltip-title="Pilihan Bahasa Situs"
+                        data-tooltip-desc="Mengubah bahasa tampilan website antara Bahasa Indonesia, English (US), dan Basa Sunda."
+                    >
+                        <LanguageSelector :is-navbar-light="isNavbarLight" />
+                    </div>
 
                     <!-- Superadmin Dashboard Link (if logged in as Superadmin) -->
                     <Link
                         v-if="$page.props.auth?.user?.role === 'superadmin'"
                         :href="route('superadmin.dashboard')"
+                        data-tooltip-title="Konsol Superadmin"
+                        data-tooltip-desc="Buka konsol manajemen otoritas pusat silsilah KWS."
                         class="hidden items-center gap-1.5 rounded-full border border-[#F5B800]/50 bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-flex sm:px-4 sm:py-2 sm:text-sm"
                     >
                         <Shield class="h-3.5 w-3.5" />
@@ -385,6 +409,8 @@ defineExpose({
                     <Link
                         v-else-if="canLogin && $page.props.auth?.user"
                         :href="route('dashboard')"
+                        data-tooltip-title="Dashboard Pengguna"
+                        data-tooltip-desc="Buka dashboard profil akun wargi terdaftar."
                         class="hidden rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-4 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
                     >
                         Dashboard
@@ -394,6 +420,8 @@ defineExpose({
                     <Link
                         v-else-if="canLogin"
                         :href="route('superadmin.login')"
+                        data-tooltip-title="Portal Superadmin KWS"
+                        data-tooltip-desc="Akses masuk khusus bagi pengurus dan administrator utama sistem silsilah KWS."
                         class="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold shadow-xs transition-all duration-300 sm:inline-flex"
                         :class="[
                             isNavbarLight

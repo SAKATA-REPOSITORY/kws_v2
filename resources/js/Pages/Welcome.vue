@@ -339,6 +339,8 @@ function resetZoom() {
                                 >
                                     <button
                                         type="button"
+                                        data-tooltip-title="Jelajahi Pohon Silsilah"
+                                        data-tooltip-desc="Lompat langsung ke bagan pohon silsilah keluarga interaktif secara vertikal."
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToTree"
                                     >
@@ -349,6 +351,8 @@ function resetZoom() {
                                     </button>
                                     <button
                                         type="button"
+                                        data-tooltip-title="Pencarian Cepat Wargi"
+                                        data-tooltip-desc="Fokus langsung ke kolom pencarian di bagian atas untuk menyaring nama keluarga."
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="focusNavbarSearch"
                                     >
@@ -359,6 +363,8 @@ function resetZoom() {
                                     </button>
                                     <button
                                         type="button"
+                                        data-tooltip-title="Konsultasi Pengurus Silsilah"
+                                        data-tooltip-desc="Kirim pesan langsung atau konsultasikan pengajuan penambahan nama wargi kepada admin."
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToFaq"
                                     >
@@ -369,6 +375,8 @@ function resetZoom() {
                                     </button>
                                     <a
                                         href="#about-kws"
+                                        data-tooltip-title="Tentang KWS (1920)"
+                                        data-tooltip-desc="Pelajari sejarah asal-usul dan peran persatuan Kumpulan Wargi Sukapura."
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                     >
                                         <span>{{ t('btn_about') }}</span>
@@ -401,6 +409,13 @@ function resetZoom() {
                                     <!-- Video Toggle Button -->
                                     <button
                                         type="button"
+                                        data-video-toggle="true"
+                                        data-tooltip-title="Kendali Video Latar"
+                                        :data-tooltip-desc="
+                                            isVideoPlaying
+                                                ? 'Klik untuk menjeda pemutaran video gerak latar belakang.'
+                                                : 'Klik untuk melanjutkan pemutaran video latar belakang.'
+                                        "
                                         class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white"
                                         :title="
                                             isVideoPlaying
@@ -737,6 +752,9 @@ function resetZoom() {
                             >
                                 <button
                                     type="button"
+                                    data-tree-zoom="out"
+                                    data-tooltip-title="Perkecil Bagan Silsilah (-)"
+                                    data-tooltip-desc="Perkecil skala tampilan bagan silsilah untuk melihat gambaran umum beberapa generasi."
                                     title="Perkecil"
                                     class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
                                     @click="zoomOut"
@@ -749,6 +767,9 @@ function resetZoom() {
                                 >
                                 <button
                                     type="button"
+                                    data-tree-zoom="in"
+                                    data-tooltip-title="Perbesar Bagan Silsilah (+)"
+                                    data-tooltip-desc="Perbesar skala diagram agar nama wargi dan garis hubungan terlihat lebih besar dan detail."
                                     title="Perbesar"
                                     class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
                                     @click="zoomIn"
@@ -757,6 +778,9 @@ function resetZoom() {
                                 </button>
                                 <button
                                     type="button"
+                                    data-tree-zoom="reset"
+                                    data-tooltip-title="Atur Ulang Zoom (100%)"
+                                    data-tooltip-desc="Kembalikan skala perbesaran pohon keluarga ke ukuran normal standar 100%."
                                     title="Reset Zoom"
                                     class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
                                     @click="resetZoom"
