@@ -203,7 +203,7 @@ function resetZoom() {
 </script>
 
 <template>
-    <Head title="Beranda" />
+    <Head :title="t('nav_home')" />
 
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
     <AppPreloader brand-text="KWS" :min-duration="2400" />

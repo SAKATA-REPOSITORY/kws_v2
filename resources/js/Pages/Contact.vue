@@ -108,7 +108,9 @@ function resetForm() {
                 <h1
                     class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                 >
-                    Hubungi Pengurus KWS
+                    <span class="notranslate" translate="no">{{
+                        t('contact_heading')
+                    }}</span>
                 </h1>
 
                 <p
@@ -116,8 +118,10 @@ function resetForm() {
                 >
                     Kami siap melayani kebutuhan konsultasi silsilah, verifikasi
                     pendaftaran anggota keluarga baru, pemutakhiran data gelar
-                    leluhur, serta informasi seputar paguyuban Kumpulan Wargi
-                    Sukapura.
+                    leluhur, serta informasi seputar paguyuban
+                    <strong class="notranslate font-semibold" translate="no"
+                        >Kumpulan Wargi Sukapura</strong
+                    >.
                 </p>
 
                 <!-- Fast Channels Bar -->

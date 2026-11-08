@@ -37,12 +37,7 @@ createInertiaApp({
             .replace(/\s*\(1920\)$/i, '')
             .trim();
 
-        if (
-            !cleanTitle ||
-            cleanTitle.toLowerCase() === 'beranda' ||
-            cleanTitle.toLowerCase() === 'home' ||
-            cleanTitle === 'Silsilah Kumpulan Wargi Sukapura'
-        ) {
+        if (!cleanTitle || cleanTitle === 'Silsilah Kumpulan Wargi Sukapura') {
             return `Beranda - ${siteSuffix}`;
         }
 
