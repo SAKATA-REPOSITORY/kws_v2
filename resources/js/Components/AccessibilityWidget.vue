@@ -12,6 +12,7 @@ import {
     Globe,
     ImageOff,
     Info,
+    Lightbulb,
     Link2,
     MessageCircle,
     MousePointer,
@@ -775,9 +776,9 @@ onUnmounted(() => {
                             </p>
                             <div
                                 v-if="activeTooltip.actionHint"
-                                class="mt-2 flex items-center gap-1 text-[10px] font-bold text-[#F5B800]/95"
+                                class="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-[#F5B800]"
                             >
-                                <span>💡</span>
+                                <Lightbulb class="h-3 w-3 flex-shrink-0 text-[#F5B800]" />
                                 <span>{{ activeTooltip.actionHint }}</span>
                             </div>
                         </div>
