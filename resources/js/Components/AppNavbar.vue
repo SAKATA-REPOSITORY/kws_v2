@@ -28,6 +28,8 @@ const emit = defineEmits<{
 const { t } = useLocale();
 const page = usePage();
 const isFaqActive = computed(() => page.url.startsWith('/faq'));
+const isAboutActive = computed(() => page.url.startsWith('/tentang-kami'));
+const isContactActive = computed(() => page.url.startsWith('/kontak'));
 const isHomeActive = computed(() => page.url === '/' || page.url.startsWith('/?') || page.url.startsWith('/#'));
 
 function onHomeClick() {
@@ -363,32 +365,40 @@ defineExpose({
                     >
                         {{ t('nav_home') }}
                     </Link>
-                    <a
-                        href="/#about-kws"
+                    <Link
+                        :href="route('about')"
                         data-tooltip-title="Tentang Sukapura"
                         data-tooltip-desc="Menuju ringkasan sejarah, nilai leluhur, dan falsafah Kumpulan Wargi Sukapura (1920)."
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-800 hover:text-black'
-                                : 'text-zinc-100 hover:text-white'
-                        "
+                        :class="[
+                            isAboutActive
+                                ? isNavbarLight
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-[#F5B800]'
+                                : isNavbarLight
+                                  ? 'text-zinc-800 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
+                        ]"
                     >
                         {{ t('nav_about') }}
-                    </a>
-                    <a
-                        href="/#hubungi-kami"
+                    </Link>
+                    <Link
+                        :href="route('contact')"
                         data-tooltip-title="Hubungi Pengurus"
                         data-tooltip-desc="Konsultasi penambahan nama wargi atau verifikasi silsilah keluarga Sukapura."
                         class="hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-800 hover:text-black'
-                                : 'text-zinc-100 hover:text-white'
-                        "
+                        :class="[
+                            isContactActive
+                                ? isNavbarLight
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-[#F5B800]'
+                                : isNavbarLight
+                                  ? 'text-zinc-800 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
+                        ]"
                     >
                         {{ t('nav_contact') }}
-                    </a>
+                    </Link>
                     <Link
                         href="/faq"
                         data-tooltip-title="Tanya Jawab (FAQ)"
@@ -505,30 +515,38 @@ defineExpose({
                     >
                         {{ t('nav_home') }}
                     </Link>
-                    <a
-                        href="/#about-kws"
+                    <Link
+                        :href="route('about')"
                         class="rounded-xl px-3 py-2 transition"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
-                        "
+                        :class="[
+                            isAboutActive
+                                ? isNavbarLight
+                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
+                                    : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
+                                : isNavbarLight
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                        ]"
                         @click="isMobileMenuOpen = false"
                     >
                         {{ t('nav_about') }}
-                    </a>
-                    <a
-                        href="/#hubungi-kami"
+                    </Link>
+                    <Link
+                        :href="route('contact')"
                         class="rounded-xl px-3 py-2 transition"
-                        :class="
-                            isNavbarLight
-                                ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
-                        "
+                        :class="[
+                            isContactActive
+                                ? isNavbarLight
+                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
+                                    : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
+                                : isNavbarLight
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                        ]"
                         @click="isMobileMenuOpen = false"
                     >
                         {{ t('nav_contact') }}
-                    </a>
+                    </Link>
                     <Link
                         href="/faq"
                         class="notranslate rounded-xl px-3 py-2 text-left transition"

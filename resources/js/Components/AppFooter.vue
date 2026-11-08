@@ -87,12 +87,20 @@ function handleTreeClick() {
                                 </button>
                             </li>
                             <li>
-                                <a
-                                    href="/#about-kws"
+                                <Link
+                                    :href="route('about')"
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     Tentang Sukapura
-                                </a>
+                                </Link>
+                            </li>
+                            <li>
+                                <Link
+                                    :href="route('contact')"
+                                    class="transition hover:text-[#F5B800]"
+                                >
+                                    Kontak Pengurus
+                                </Link>
                             </li>
                             <li>
                                 <Link

@@ -27,6 +27,14 @@ Route::get('/faq', function () {
     return Inertia::render('Faq');
 })->name('faq');
 
+Route::get('/tentang-kami', function () {
+    return Inertia::render('About');
+})->name('about');
+
+Route::get('/kontak', function () {
+    return Inertia::render('Contact');
+})->name('contact');
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
