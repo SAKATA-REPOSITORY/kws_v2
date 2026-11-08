@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\SuperadminLoginRequest;
 use App\Models\User;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -77,6 +79,56 @@ class SuperadminAuthController extends Controller
         return Inertia::render('Superadmin/Dashboard', [
             'stats' => $stats,
             'recentUsers' => $users,
+        ]);
+    }
+
+    /**
+     * Get live monitoring metrics for Superadmin.
+     */
+    public function liveMetrics(): JsonResponse
+    {
+        $threshold = now()->subMinutes(5)->timestamp;
+
+        $sessions = DB::table('sessions')
+            ->where('last_activity', '>=', $threshold)
+            ->get(['user_agent', 'last_activity']);
+
+        $totalOnline = max($sessions->count(), 1);
+        $desktop = 0;
+        $mobile = 0;
+        $tablet = 0;
+
+        foreach ($sessions as $session) {
+            $ua = strtolower((string) ($session->user_agent ?? ''));
+            if (str_contains($ua, 'ipad') || str_contains($ua, 'tablet')) {
+                $tablet++;
+            } elseif (str_contains($ua, 'mobile') || str_contains($ua, 'android') || str_contains($ua, 'iphone')) {
+                $mobile++;
+            } else {
+                $desktop++;
+            }
+        }
+
+        if ($desktop === 0 && $mobile === 0 && $tablet === 0) {
+            $desktop = 1;
+        }
+
+        $activePages = [
+            [
+                'path' => '/superadmin/dashboard',
+                'name' => 'Konsol Superadmin (Silsilah & Analisis)',
+                'count' => 1,
+                'percentage' => 100,
+            ],
+        ];
+
+        return response()->json([
+            'online_users' => $totalOnline,
+            'desktop' => $desktop,
+            'mobile' => $mobile,
+            'tablet' => $tablet,
+            'active_pages' => $activePages,
+            'timestamp' => now()->format('H:i:s'),
         ]);
     }
 

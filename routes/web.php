@@ -79,6 +79,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
 
     Route::middleware('superadmin')->group(function () {
         Route::get('/dashboard', [SuperadminAuthController::class, 'dashboard'])->name('dashboard');
+        Route::get('/live-metrics', [SuperadminAuthController::class, 'liveMetrics'])->name('live.metrics');
         Route::post('/logout', [SuperadminAuthController::class, 'destroy'])->name('logout');
     });
 });
