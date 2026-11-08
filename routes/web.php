@@ -34,11 +34,18 @@ Route::get('/about', function () {
     return redirect('/tentang-kami');
 });
 
+Route::get('/galeri', function () {
+    return Inertia::render('Gallery');
+})->name('gallery');
+Route::get('/gallery', function () {
+    return redirect('/galeri');
+});
+
 Route::get('/kontak', function () {
-    return Inertia::render('Contact');
+    return redirect('/galeri');
 })->name('contact');
 Route::get('/contact', function () {
-    return redirect('/kontak');
+    return redirect('/galeri');
 });
 
 Route::get('/kebijakan-privasi', function () {

@@ -453,6 +453,19 @@ function findTooltipData(
     }
 
     if (
+        href === '/galeri' ||
+        href === '/gallery' ||
+        text === 'Galeri' ||
+        text === 'Gallery'
+    ) {
+        return {
+            title: 'Galeri Kenangan & Khazanah Karuhun',
+            desc: 'Koleksi dokumentasi foto bersejarah, makam karuhun, naskah kuno, dan momen silaturahmi dzuriah Sukapura.',
+            hint: 'Klik untuk membuka Galeri Kenangan',
+        };
+    }
+
+    if (
         href === '/#hubungi-kami' ||
         text === 'Kontak' ||
         text === 'Hubungi Kami'

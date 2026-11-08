@@ -80,11 +80,11 @@ const currentYear = computed(() => new Date().getFullYear());
                             </li>
                             <li>
                                 <Link
-                                    href="/kontak"
+                                    href="/galeri"
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     <span class="notranslate" translate="no">{{
-                                        t('nav_contact')
+                                        t('nav_gallery')
                                     }}</span>
                                 </Link>
                             </li>

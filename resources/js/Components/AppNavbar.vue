@@ -29,7 +29,9 @@ const { t } = useLocale();
 const page = usePage();
 const isFaqActive = computed(() => page.url.startsWith('/faq'));
 const isAboutActive = computed(() => page.url.startsWith('/tentang-kami'));
-const isContactActive = computed(() => page.url.startsWith('/kontak'));
+const isGalleryActive = computed(
+    () => page.url.startsWith('/galeri') || page.url.startsWith('/gallery'),
+);
 const isHomeActive = computed(
     () =>
         page.url === '/' ||
@@ -394,13 +396,13 @@ defineExpose({
                         }}</span>
                     </Link>
                     <Link
-                        href="/kontak"
-                        data-tooltip-title="Hubungi Pengurus"
-                        data-tooltip-desc="Konsultasi penambahan nama wargi atau verifikasi silsilah keluarga Sukapura."
+                        href="/galeri"
+                        data-tooltip-title="Galeri Kenangan Sukapura"
+                        data-tooltip-desc="Jelajahi dokumentasi foto bersejarah, naskah kuno, makam karuhun, dan kenangan dzuriah Sukapura."
                         class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
                         translate="no"
                         :class="[
-                            isContactActive
+                            isGalleryActive
                                 ? isNavbarLight
                                     ? 'font-bold text-[#1B4D20]'
                                     : 'font-bold text-[#F5B800]'
@@ -410,7 +412,7 @@ defineExpose({
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
-                            t('nav_contact')
+                            t('nav_gallery')
                         }}</span>
                     </Link>
                     <Link
@@ -552,11 +554,11 @@ defineExpose({
                         }}</span>
                     </Link>
                     <Link
-                        href="/kontak"
+                        href="/galeri"
                         class="notranslate rounded-xl px-3 py-2 transition"
                         translate="no"
                         :class="[
-                            isContactActive
+                            isGalleryActive
                                 ? isNavbarLight
                                     ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
                                     : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
@@ -567,7 +569,7 @@ defineExpose({
                         @click="isMobileMenuOpen = false"
                     >
                         <span class="notranslate" translate="no">{{
-                            t('nav_contact')
+                            t('nav_gallery')
                         }}</span>
                     </Link>
                     <Link
