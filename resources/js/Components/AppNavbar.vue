@@ -48,9 +48,17 @@ const isSearchOpen = ref(false);
 const isMobileMenuOpen = ref(false);
 const searchInputRef = ref<HTMLInputElement | null>(null);
 
-const isScrolled = ref(false);
-const isPastHero = ref(false);
-const isDarkMode = ref(false);
+const isScrolled = ref(
+    typeof window !== 'undefined' ? window.scrollY > 30 : false,
+);
+const isPastHero = ref(
+    typeof window !== 'undefined' ? window.scrollY > 120 : false,
+);
+const isDarkMode = ref(
+    typeof document !== 'undefined'
+        ? document.documentElement.classList.contains('dark')
+        : false,
+);
 
 function updateState() {
     if (typeof document !== 'undefined') {
@@ -93,18 +101,20 @@ onUnmounted(() => {
 
 /**
  * Logika adaptif warna navbar:
- * - Mode Terang (Light Mode):
- *   1. Di area paling atas (Hero): PUTIH (isNavbarLight = true)
- *   2. Setelah di-scroll ke bawah melewati Hero: GELAP (isNavbarLight = false)
+ * - Pada Halaman Non-Hero (FAQ, Aksesibilitas, dsb):
+ *   1. Background Halaman Putih / Terang: Navbar tampil dalam MODE GELAP (isNavbarLight = false) agar kontras dan terbaca jelas.
+ *   2. Sebaliknya saat Mode Gelap (Background Hitam): Navbar tampil dalam MODE TERANG (isNavbarLight = true).
  *
- * - Mode Gelap (Dark Mode) - Berlawanan persis dengan Mode Terang:
- *   1. Di area paling atas (Hero): GELAP (isNavbarLight = false)
- *   2. Setelah di-scroll ke bawah melewati Hero: PUTIH (isNavbarLight = true)
+ * - Pada Halaman Beranda (dengan Hero Section):
+ *   - Mode Terang: Di area Hero hitam -> Navbar PUTIH (true). Saat scroll ke bawah ke konten putih -> Navbar GELAP (false).
+ *   - Mode Gelap: Di area Hero hitam -> Navbar GELAP (false). Saat scroll ke bawah ke konten hitam -> Navbar PUTIH (true).
  */
 const isNavbarLight = computed(() => {
     if (!props.hasHero) {
-        // Pada halaman non-hero (FAQ, Aksesibilitas, dsb), sesuaikan langsung dengan dark mode
-        return !isDarkMode.value;
+        // Pada halaman non-hero (FAQ, Aksesibilitas, dsb):
+        // Ketika background putih (light mode) -> navbar mode GELAP (isNavbarLight = false)
+        // Sebaliknya ketika background hitam (dark mode) -> navbar mode TERANG (isNavbarLight = true)
+        return isDarkMode.value;
     }
     if (isDarkMode.value) {
         // Mode Gelap: Paling atas jadi GELAP (false), saat scroll ke bawah jadi PUTIH (true)
