@@ -115,16 +115,16 @@ onUnmounted(() => {
             <!-- Custom Image Icon if provided by user -->
             <div
                 v-if="iconSrc"
-                class="relative mb-5 flex h-48 w-48 items-center justify-center transition-transform duration-500 hover:scale-105 sm:h-56 sm:w-56 md:h-64 md:w-64"
+                class="pointer-events-none relative mb-5 flex h-48 w-48 select-none items-center justify-center sm:h-56 sm:w-56 md:h-64 md:w-64"
             >
                 <div
-                    class="absolute -inset-4 animate-pulse rounded-full bg-gradient-to-tr from-[#1B4D20]/50 via-[#F5B800]/30 to-[#1B4D20]/40 opacity-80 blur-3xl"
+                    class="pointer-events-none absolute -inset-4 animate-pulse rounded-full bg-gradient-to-tr from-[#1B4D20]/50 via-[#F5B800]/30 to-[#1B4D20]/40 opacity-80 blur-3xl"
                     style="animation-duration: 3s"
                 ></div>
                 <img
                     :src="iconSrc"
                     alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
-                    class="relative h-full w-full object-contain drop-shadow-[0_12px_32px_rgba(27,77,32,0.6)]"
+                    class="pointer-events-none relative h-full w-full select-none object-contain drop-shadow-[0_12px_32px_rgba(27,77,32,0.6)]"
                 />
             </div>
 
@@ -228,16 +228,18 @@ onUnmounted(() => {
             </div>
 
             <!-- Staggered Animated KWS Brand Typography -->
-            <div class="relative flex items-center justify-center">
+            <div
+                class="pointer-events-none relative flex select-none items-center justify-center"
+            >
                 <!-- Warm Glow radiating behind typography -->
                 <div
-                    class="absolute -inset-8 animate-pulse rounded-full bg-gradient-to-r from-[#1B4D20]/30 via-[#F5B800]/25 to-[#123616]/25 opacity-70 blur-2xl"
+                    class="pointer-events-none absolute -inset-8 animate-pulse rounded-full bg-gradient-to-r from-[#1B4D20]/30 via-[#F5B800]/25 to-[#123616]/25 opacity-70 blur-2xl"
                     style="animation-duration: 2.6s"
                 ></div>
 
                 <!-- Animated Container with Staggered Entrance per Letter -->
                 <div
-                    class="kws-container relative flex items-center justify-center space-x-2 sm:space-x-3"
+                    class="kws-container pointer-events-none relative flex select-none items-center justify-center space-x-2 sm:space-x-3"
                 >
                     <!-- Letter K Wrapper (Enters 1st at 0.12s) -->
                     <div class="letter-entry letter-k">
