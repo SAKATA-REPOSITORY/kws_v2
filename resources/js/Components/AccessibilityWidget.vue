@@ -318,8 +318,12 @@ function findTooltipData(el: HTMLElement): { title: string; desc: string; hint?:
     if (el.closest('[data-a11y-opt="tooltips"]')) {
         return {
             title: 'Petunjuk Info Interaktif (Tooltips)',
-            desc: 'Fitur aktif saat ini! Menampilkan kotak panduan penjelasan dan fungsi secara instan saat kursor diarahkan ke tombol, menu, atau kartu.',
-            hint: 'Arahkan kursor ke elemen manapun di website untuk melihat panduan fungsinya',
+            desc: settings.value.tooltips
+                ? 'Mode petunjuk info sedang aktif. Menampilkan kotak panduan fungsi secara instan saat kursor diarahkan ke elemen website.'
+                : 'Mengaktifkan kotak panduan petunjuk fungsi instan saat kursor diarahkan ke tombol, menu, atau kartu.',
+            hint: settings.value.tooltips
+                ? 'Klik untuk menonaktifkan panduan'
+                : 'Klik untuk mengaktifkan panduan',
         };
     }
     if (el.closest('[data-a11y-opt="hide-images"]')) {
@@ -961,8 +965,8 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.textSizeStep > 0
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-sm dark:border-[#52c25e] dark:bg-[#1B4D20]'
-                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-sm hover:bg-[#123616] dark:border-[#52c25e] dark:bg-[#1B4D20] dark:hover:bg-[#123616]'
+                                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleTextSize"
                                 >
@@ -997,7 +1001,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.biggerCursor
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('biggerCursor')"
@@ -1016,7 +1020,7 @@ onUnmounted(() => {
                                     class="relative flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.tooltips
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-md dark:border-[#F5B800] dark:bg-[#1B4D20]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-md hover:bg-[#123616] hover:border-[#123616] dark:border-[#F5B800] dark:bg-[#1B4D20] dark:hover:bg-[#123616]'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleTooltips"
@@ -1029,14 +1033,6 @@ onUnmounted(() => {
                                         class="text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_tooltips') }}</span
                                     >
-                                    <!-- Visual Active Pill Indicator -->
-                                    <span
-                                        v-if="settings.tooltips"
-                                        class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black uppercase text-[#123616] shadow-xs"
-                                    >
-                                        <span class="h-1.5 w-1.5 rounded-full bg-[#123616]"></span>
-                                        <span>Aktif</span>
-                                    </span>
                                 </button>
 
                                 <!-- Hide Images -->
@@ -1046,7 +1042,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.hideImages
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('hideImages')"
@@ -1065,7 +1061,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readableFont
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('readableFont')"
@@ -1097,7 +1093,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.invertColors
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('invertColors')"
@@ -1116,7 +1112,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.brightnessStep > 0
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleBrightness"
@@ -1147,7 +1143,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.contrastStep > 0
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleContrast"
@@ -1180,7 +1176,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.grayscale
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('grayscale')"
@@ -1208,7 +1204,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.saturationStep > 0
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="cycleSaturation"
@@ -1249,7 +1245,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readingGuide
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('readingGuide')"
@@ -1277,7 +1273,7 @@ onUnmounted(() => {
                                     class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.highlightLinks
-                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                            ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
                                             : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-200 dark:hover:bg-zinc-800',
                                     ]"
                                     @click="toggleBoolean('highlightLinks')"
