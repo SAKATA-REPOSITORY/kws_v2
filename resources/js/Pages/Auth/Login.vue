@@ -6,11 +6,47 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { CheckCircle2, X } from 'lucide-vue-next';
+import { onMounted, ref, watch } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     canResetPassword?: boolean;
     status?: string;
 }>();
+
+const showStatusToast = ref(false);
+let statusTimer: ReturnType<typeof setTimeout> | null = null;
+
+function dismissToast() {
+    if (statusTimer) {
+        clearTimeout(statusTimer);
+    }
+    showStatusToast.value = false;
+}
+
+onMounted(() => {
+    if (props.status) {
+        showStatusToast.value = true;
+        statusTimer = setTimeout(() => {
+            showStatusToast.value = false;
+        }, 5000);
+    }
+});
+
+watch(
+    () => props.status,
+    (val) => {
+        if (val) {
+            showStatusToast.value = true;
+            if (statusTimer) {
+                clearTimeout(statusTimer);
+            }
+            statusTimer = setTimeout(() => {
+                showStatusToast.value = false;
+            }, 5000);
+        }
+    },
+);
 
 const form = useForm({
     email: '',
@@ -31,9 +67,48 @@ const submit = () => {
     <GuestLayout>
         <Head title="Masuk" />
 
-        <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
-            {{ status }}
-        </div>
+        <Teleport to="body">
+            <div
+                class="pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4 sm:top-7"
+            >
+                <Transition
+                    enter-active-class="transform ease-out duration-300 transition"
+                    enter-from-class="-translate-y-6 opacity-0 scale-95"
+                    enter-to-class="translate-y-0 opacity-100 scale-100"
+                    leave-active-class="transform ease-in duration-200 transition"
+                    leave-from-class="translate-y-0 opacity-100 scale-100"
+                    leave-to-class="-translate-y-5 opacity-0 scale-95"
+                >
+                    <div
+                        v-if="showStatusToast && status"
+                        class="pointer-events-auto flex w-full max-w-md items-start gap-3.5 rounded-2xl border border-emerald-500/30 bg-white/95 p-4 text-zinc-900 shadow-2xl backdrop-blur-md transition-all dark:border-emerald-500/40 dark:bg-zinc-900/95 dark:text-white sm:rounded-3xl"
+                        role="alert"
+                    >
+                        <div
+                            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 shadow-xs dark:bg-emerald-950/80 dark:text-emerald-300"
+                        >
+                            <CheckCircle2 class="h-5 w-5" />
+                        </div>
+                        <div class="min-w-0 flex-1 pt-0.5">
+                            <p class="text-xs font-black tracking-tight text-emerald-800 dark:text-emerald-300">
+                                Status Sesi
+                            </p>
+                            <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                                {{ status }}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-xl p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            aria-label="Tutup Notifikasi"
+                            @click="dismissToast"
+                        >
+                            <X class="h-4 w-4" />
+                        </button>
+                    </div>
+                </Transition>
+            </div>
+        </Teleport>
 
         <form @submit.prevent="submit">
             <div>

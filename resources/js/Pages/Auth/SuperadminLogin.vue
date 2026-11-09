@@ -16,8 +16,9 @@ import {
     Sparkles,
     TreeDeciduous,
     Users,
+    X,
 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{
     status?: string;
@@ -28,7 +29,64 @@ const props = defineProps<{
 }>();
 
 const showPassword = ref(false);
-const showDemoAlert = ref(false);
+
+interface FloatingToast {
+    type: 'success' | 'demo' | 'error';
+    title: string;
+    message: string;
+}
+
+const activeToast = ref<FloatingToast | null>(null);
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showFloatingToast(
+    type: 'success' | 'demo' | 'error',
+    title: string,
+    message: string,
+    duration = 5000,
+) {
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+    activeToast.value = { type, title, message };
+    if (duration > 0) {
+        toastTimer = setTimeout(() => {
+            activeToast.value = null;
+        }, duration);
+    }
+}
+
+function dismissToast() {
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+    activeToast.value = null;
+}
+
+onMounted(() => {
+    if (props.status) {
+        showFloatingToast(
+            'success',
+            'Sesi Berhasil Diakhiri',
+            props.status,
+            6000,
+        );
+    }
+});
+
+watch(
+    () => props.status,
+    (newVal) => {
+        if (newVal) {
+            showFloatingToast(
+                'success',
+                'Sesi Berhasil Diakhiri',
+                newVal,
+                6000,
+            );
+        }
+    },
+);
 
 const form = useForm({
     email: '',
@@ -40,10 +98,12 @@ function fillDemoCredentials() {
     if (props.defaultCredentials) {
         form.email = props.defaultCredentials.email;
         form.password = props.defaultCredentials.password;
-        showDemoAlert.value = true;
-        setTimeout(() => {
-            showDemoAlert.value = false;
-        }, 4000);
+        showFloatingToast(
+            'demo',
+            'Akun Demo Otomatis Terisi',
+            'Kredensial superadmin uji coba otomatis disiapkan di formulir.',
+            4000,
+        );
     }
 }
 
@@ -51,6 +111,13 @@ function submit() {
     form.post(route('superadmin.login.store'), {
         onFinish: () => {
             form.reset('password');
+        },
+        onError: (errors) => {
+            const firstError =
+                errors.email ||
+                errors.password ||
+                'Kredensial yang dimasukkan tidak cocok dengan data otoritas sistem.';
+            showFloatingToast('error', 'Gagal Masuk', firstError, 5000);
         },
     });
 }
@@ -305,35 +372,6 @@ function submit() {
                         </p>
                     </div>
 
-                    <!-- Session Status Alert -->
-                    <div
-                        v-if="status"
-                        class="mt-5 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-700/50 dark:bg-emerald-950/40 dark:text-emerald-200"
-                    >
-                        <CheckCircle2
-                            class="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400"
-                        />
-                        <span>{{ status }}</span>
-                    </div>
-
-                    <!-- Validation Error Summary -->
-                    <div
-                        v-if="form.errors.email || form.errors.password"
-                        class="mt-5 flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
-                    >
-                        <AlertCircle
-                            class="mt-0.5 h-4 w-4 flex-shrink-0 text-rose-600 dark:text-rose-400"
-                        />
-                        <div class="space-y-0.5">
-                            <div v-if="form.errors.email">
-                                {{ form.errors.email }}
-                            </div>
-                            <div v-if="form.errors.password">
-                                {{ form.errors.password }}
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Login Form -->
                     <form class="mt-6 space-y-4" @submit.prevent="submit">
                         <!-- Email Input Field -->
@@ -410,15 +448,6 @@ function submit() {
                             >
                                 Isi Akun Demo
                             </button>
-                        </div>
-
-                        <!-- Demo Fill Success Toast -->
-                        <div
-                            v-if="showDemoAlert"
-                            class="flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
-                        >
-                            <Sparkles class="h-4 w-4 text-[#F5B800]" />
-                            <span>Kredensial demo otomatis terisi.</span>
                         </div>
 
                         <!-- Submit Button -->
@@ -656,5 +685,107 @@ function submit() {
                 </Link>
             </p>
         </footer>
+
+        <!-- ============================================================== -->
+        <!-- FLOATING NOTIFICATION (TOAST MENGAMBANG)                        -->
+        <!-- Notifikasi melayang di atas layar, tidak mengganggu form      -->
+        <!-- ============================================================== -->
+        <Teleport to="body">
+            <div
+                class="pointer-events-none fixed inset-x-0 top-5 z-50 flex justify-center px-4 sm:top-7"
+            >
+                <Transition
+                    enter-active-class="transform ease-out duration-300 transition"
+                    enter-from-class="-translate-y-6 opacity-0 scale-95"
+                    enter-to-class="translate-y-0 opacity-100 scale-100"
+                    leave-active-class="transform ease-in duration-200 transition"
+                    leave-from-class="translate-y-0 opacity-100 scale-100"
+                    leave-to-class="-translate-y-5 opacity-0 scale-95"
+                >
+                    <div
+                        v-if="activeToast"
+                        class="pointer-events-auto flex w-full max-w-md items-start gap-3.5 rounded-2xl border p-4 shadow-2xl backdrop-blur-md transition-all sm:rounded-3xl"
+                        :class="[
+                            activeToast.type === 'success'
+                                ? 'border-emerald-500/30 bg-white/95 text-zinc-900 shadow-emerald-950/15 dark:border-emerald-500/40 dark:bg-zinc-900/95 dark:text-white'
+                                : activeToast.type === 'demo'
+                                ? 'border-amber-500/30 bg-white/95 text-zinc-900 shadow-amber-950/15 dark:border-amber-500/40 dark:bg-zinc-900/95 dark:text-white'
+                                : 'border-rose-500/30 bg-white/95 text-zinc-900 shadow-rose-950/15 dark:border-rose-500/40 dark:bg-zinc-900/95 dark:text-white',
+                        ]"
+                        role="alert"
+                    >
+                        <!-- Status Icon Badge -->
+                        <div
+                            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl shadow-xs"
+                            :class="[
+                                activeToast.type === 'success'
+                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
+                                    : activeToast.type === 'demo'
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-[#F5B800]'
+                                    : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300',
+                            ]"
+                        >
+                            <CheckCircle2
+                                v-if="activeToast.type === 'success'"
+                                class="h-5 w-5"
+                            />
+                            <Sparkles
+                                v-else-if="activeToast.type === 'demo'"
+                                class="h-5 w-5 text-[#F5B800]"
+                            />
+                            <AlertCircle
+                                v-else
+                                class="h-5 w-5"
+                            />
+                        </div>
+
+                        <!-- Message Body -->
+                        <div class="min-w-0 flex-1 pt-0.5">
+                            <div class="flex items-center gap-2">
+                                <p
+                                    class="text-xs font-black tracking-tight"
+                                    :class="[
+                                        activeToast.type === 'success'
+                                            ? 'text-emerald-800 dark:text-emerald-300'
+                                            : activeToast.type === 'demo'
+                                            ? 'text-amber-800 dark:text-[#F5B800]'
+                                            : 'text-rose-800 dark:text-rose-300',
+                                    ]"
+                                >
+                                    {{ activeToast.title }}
+                                </p>
+                                <span
+                                    class="inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+                                    :class="[
+                                        activeToast.type === 'success'
+                                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                                            : activeToast.type === 'demo'
+                                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400'
+                                            : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
+                                    ]"
+                                >
+                                    {{ activeToast.type === 'success' ? 'Otoritas' : activeToast.type === 'demo' ? 'Uji Coba' : 'Pemberitahuan' }}
+                                </span>
+                            </div>
+                            <p
+                                class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
+                            >
+                                {{ activeToast.message }}
+                            </p>
+                        </div>
+
+                        <!-- Dismiss Close Button -->
+                        <button
+                            type="button"
+                            class="rounded-xl p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            aria-label="Tutup Notifikasi"
+                            @click="dismissToast"
+                        >
+                            <X class="h-4 w-4" />
+                        </button>
+                    </div>
+                </Transition>
+            </div>
+        </Teleport>
     </div>
 </template>
