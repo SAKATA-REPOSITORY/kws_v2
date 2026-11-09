@@ -2235,7 +2235,10 @@ function resetZoom() {
         <!-- ============================================================== -->
         <!-- GLOBAL REUSABLE FOOTER                                         -->
         <!-- ============================================================== -->
-        <AppFooter />
+        <AppFooter
+            :customizer-overrides="customizerOverrides"
+            :is-customizer="isCustomizer"
+        />
 
         <!-- ============================================================== -->
         <!-- MEMBER DETAIL MODAL                                            -->

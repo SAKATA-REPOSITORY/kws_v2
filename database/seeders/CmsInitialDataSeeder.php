@@ -113,8 +113,20 @@ class CmsInitialDataSeeder extends Seeder
             ['key' => 'social_facebook', 'group' => 'social', 'value' => 'https://facebook.com/paguyubansukapura', 'type' => 'text', 'label' => 'Tautan Facebook Group'],
 
             // Footer & Legal
+            ['key' => 'footer_brand_title', 'group' => 'footer', 'value' => 'KWS', 'type' => 'text', 'label' => 'Judul Brand Footer'],
+            ['key' => 'footer_description', 'group' => 'footer', 'value' => 'Dokumentasi resmi garis keturunan Kumpulan Wargi Sukapura. Merawat ikatan leluhur, mempererat silaturahmi antar generasi melalui arsip silsilah digital.', 'type' => 'textarea', 'label' => 'Deskripsi Footer'],
+            ['key' => 'footer_nav_title', 'group' => 'footer', 'value' => 'Navigasi Cepat', 'type' => 'text', 'label' => 'Judul Kolom Navigasi'],
+            ['key' => 'footer_nav_home_label', 'group' => 'footer', 'value' => 'Beranda', 'type' => 'text', 'label' => 'Label Link Beranda'],
+            ['key' => 'footer_nav_about_label', 'group' => 'footer', 'value' => 'Tentang Kami', 'type' => 'text', 'label' => 'Label Link Tentang Kami'],
+            ['key' => 'footer_nav_gallery_label', 'group' => 'footer', 'value' => 'Galeri', 'type' => 'text', 'label' => 'Label Link Galeri'],
+            ['key' => 'footer_nav_faq_label', 'group' => 'footer', 'value' => 'FAQ', 'type' => 'text', 'label' => 'Label Link FAQ'],
+            ['key' => 'footer_contact_title', 'group' => 'footer', 'value' => 'Hubungi Kami', 'type' => 'text', 'label' => 'Judul Kolom Kontak'],
+            ['key' => 'footer_phone', 'group' => 'footer', 'value' => '+62 265 334 1920', 'type' => 'text', 'label' => 'Nomor Telepon Footer'],
+            ['key' => 'footer_email', 'group' => 'footer', 'value' => 'sekretariat@kws.id', 'type' => 'text', 'label' => 'Surel Resmi Footer'],
+            ['key' => 'footer_address', 'group' => 'footer', 'value' => 'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat', 'type' => 'textarea', 'label' => 'Alamat Sekretariat Footer'],
             ['key' => 'footer_copyright', 'group' => 'footer', 'value' => '© 2026 Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.', 'type' => 'text', 'label' => 'Teks Hak Cipta'],
-            ['key' => 'footer_description', 'group' => 'footer', 'value' => 'Lembaga wadah silaturahmi akbar dzuriah keluarga besar Kasukapuraan Priangan Timur, didirikan sejak 1920 untuk menjaga keaslian silsilah dan muruah leluhur.', 'type' => 'textarea', 'label' => 'Deskripsi Footer'],
+            ['key' => 'footer_privacy_label', 'group' => 'footer', 'value' => 'Kebijakan Privasi', 'type' => 'text', 'label' => 'Teks Kebijakan Privasi'],
+            ['key' => 'footer_terms_label', 'group' => 'footer', 'value' => 'Ketentuan Layanan', 'type' => 'text', 'label' => 'Teks Ketentuan Layanan'],
 
             // About Us Complex Sections (JSON)
             [

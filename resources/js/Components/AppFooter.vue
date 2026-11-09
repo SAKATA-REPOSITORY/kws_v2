@@ -1,8 +1,19 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Mail, MapPin, Phone } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { LayoutTemplate, Mail, MapPin, Pencil, Phone, X } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
+
+const props = withDefaults(
+    defineProps<{
+        customizerOverrides?: Record<string, any>;
+        isCustomizer?: boolean;
+    }>(),
+    {
+        customizerOverrides: () => ({}),
+        isCustomizer: false,
+    },
+);
 
 const { t } = useLocale();
 const page = usePage();
@@ -12,27 +23,171 @@ const siteSettings = computed(
     () => (page.props.siteSettings as Record<string, any>) || {},
 );
 
-const footerAddress = computed(
-    () =>
-        siteSettings.value.contact_address ||
-        'Sukapura, Tasikmalaya, Jawa Barat, Indonesia',
-);
-const footerPhone = computed(
-    () => siteSettings.value.contact_phone || '+62 812-3456-7890',
-);
-const footerEmail = computed(
-    () => siteSettings.value.contact_email || 'info@kwsilsilah.com',
-);
-const footerDescription = computed(
-    () =>
-        siteSettings.value.site_description ||
-        'Dokumentasi resmi garis keturunan Kumpulan Wargi Sukapura. Merawat ikatan leluhur, mempererat silaturahmi antar generasi melalui arsip silsilah digital.',
-);
-const footerCopyright = computed(
-    () =>
-        siteSettings.value.footer_copyright ||
-        `© ${currentYear.value} Kumpulan Wargi Sukapura (KWS). Seluruh hak cipta dilindungi.`,
-);
+const isCustomizerMode = computed(() => {
+    if (props.isCustomizer) return true;
+    if (typeof window !== 'undefined') {
+        return new URLSearchParams(window.location.search).has('live_customizer');
+    }
+    return false;
+});
+
+const localOverrides = ref<Record<string, any>>({});
+
+onMounted(() => {
+    if (typeof window !== 'undefined') {
+        window.addEventListener('message', (event) => {
+            if (
+                event.data?.type === 'KWS_CMS_SETTINGS_UPDATE' &&
+                event.data.settings
+            ) {
+                localOverrides.value = {
+                    ...localOverrides.value,
+                    ...event.data.settings,
+                };
+            }
+        });
+    }
+});
+
+function getSetting(key: string, fallback = ''): string {
+    if (
+        localOverrides.value[key] !== undefined &&
+        localOverrides.value[key] !== null &&
+        localOverrides.value[key] !== ''
+    ) {
+        return localOverrides.value[key];
+    }
+    if (
+        props.customizerOverrides &&
+        props.customizerOverrides[key] !== undefined &&
+        props.customizerOverrides[key] !== null &&
+        props.customizerOverrides[key] !== ''
+    ) {
+        return props.customizerOverrides[key];
+    }
+    if (
+        siteSettings.value[key] !== undefined &&
+        siteSettings.value[key] !== null &&
+        siteSettings.value[key] !== ''
+    ) {
+        return siteSettings.value[key];
+    }
+    return fallback;
+}
+
+// ==========================================
+// FOOTER QUICK EDIT IN BUILDER
+// ==========================================
+const showFooterQuickEdit = ref(false);
+const footerQuickTab = ref<'brand' | 'nav' | 'contact' | 'legal'>('brand');
+const footerQuickForm = ref({
+    footer_brand_title: '',
+    footer_description: '',
+    footer_nav_title: '',
+    footer_nav_home_label: '',
+    footer_nav_about_label: '',
+    footer_nav_gallery_label: '',
+    footer_nav_faq_label: '',
+    footer_contact_title: '',
+    footer_phone: '',
+    footer_email: '',
+    footer_address: '',
+    footer_copyright: '',
+    footer_privacy_label: '',
+    footer_terms_label: '',
+});
+
+function openFooterQuickEdit(
+    tab: 'brand' | 'nav' | 'contact' | 'legal' = 'brand',
+    targetKey?: string,
+) {
+    footerQuickTab.value = tab;
+    footerQuickForm.value = {
+        footer_brand_title: getSetting('footer_brand_title', 'KWS'),
+        footer_description: getSetting(
+            'footer_description',
+            'Dokumentasi resmi garis keturunan Kumpulan Wargi Sukapura. Merawat ikatan leluhur, mempererat silaturahmi antar generasi melalui arsip silsilah digital.',
+        ),
+        footer_nav_title: getSetting('footer_nav_title', 'Navigasi Cepat'),
+        footer_nav_home_label: getSetting('footer_nav_home_label', 'Beranda'),
+        footer_nav_about_label: getSetting(
+            'footer_nav_about_label',
+            'Tentang Kami',
+        ),
+        footer_nav_gallery_label: getSetting(
+            'footer_nav_gallery_label',
+            'Galeri',
+        ),
+        footer_nav_faq_label: getSetting('footer_nav_faq_label', 'FAQ'),
+        footer_contact_title: getSetting(
+            'footer_contact_title',
+            'Hubungi Kami',
+        ),
+        footer_phone: getSetting(
+            'footer_phone',
+            siteSettings.value.contact_phone || '+62 265 334 1920',
+        ),
+        footer_email: getSetting(
+            'footer_email',
+            siteSettings.value.contact_email || 'sekretariat@kws.id',
+        ),
+        footer_address: getSetting(
+            'footer_address',
+            siteSettings.value.contact_address ||
+                'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
+        ),
+        footer_copyright: getSetting(
+            'footer_copyright',
+            `© ${currentYear.value} Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.`,
+        ),
+        footer_privacy_label: getSetting(
+            'footer_privacy_label',
+            'Kebijakan Privasi',
+        ),
+        footer_terms_label: getSetting(
+            'footer_terms_label',
+            'Ketentuan Layanan',
+        ),
+    };
+    showFooterQuickEdit.value = true;
+    notifyCustomizer(targetKey || 'footer_brand_title');
+}
+
+function updateFooterQuickForm() {
+    localOverrides.value = {
+        ...localOverrides.value,
+        ...footerQuickForm.value,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { ...footerQuickForm.value },
+            },
+            '*',
+        );
+    }
+}
+
+function notifyCustomizer(key: string) {
+    if (
+        isCustomizerMode.value &&
+        typeof window !== 'undefined' &&
+        window.parent
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_ELEMENT_CLICKED',
+                key,
+            },
+            '*',
+        );
+    }
+}
 </script>
 
 <template>
@@ -42,40 +197,102 @@ const footerCopyright = computed(
     <!-- ============================================================== -->
     <div
         class="relative mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 2xl:max-w-[1680px] 2xl:px-10"
+        :class="isCustomizerMode ? 'group/footer-container' : ''"
     >
+        <!-- Floating Edit Badge when in Customizer Mode -->
+        <button
+            v-if="isCustomizerMode"
+            type="button"
+            class="absolute top-2 right-8 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/80 bg-black/90 px-3.5 py-1.5 text-xs font-bold text-[#F5B800] shadow-xl backdrop-blur-md transition hover:scale-105 hover:bg-black"
+            @click.stop="openFooterQuickEdit('brand', 'footer')"
+        >
+            <Pencil class="h-3.5 w-3.5" />
+            <span>Edit Footer (Live)</span>
+        </button>
+
         <footer
-            class="mt-8 overflow-hidden rounded-t-[2.5rem] border-t border-[#F5B800]/30 bg-[#1B4D20] text-zinc-100 shadow-2xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 sm:mt-12"
+            class="relative mt-8 overflow-hidden rounded-t-[2.5rem] border-t border-[#F5B800]/30 bg-[#1B4D20] text-zinc-100 shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 sm:mt-12"
+            :class="
+                isCustomizerMode
+                    ? 'border-dashed hover:ring-2 hover:ring-[#F5B800]/60'
+                    : ''
+            "
         >
             <div class="px-6 py-12 sm:px-10 sm:py-16">
                 <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
                     <!-- Brand Column (Official KWS Shield Logo) -->
-                    <div class="lg:col-span-5">
+                    <div
+                        class="rounded-2xl transition lg:col-span-5"
+                        :class="
+                            isCustomizerMode
+                                ? 'cursor-pointer p-2 hover:bg-white/5'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openFooterQuickEdit(
+                                      'brand',
+                                      'footer_brand_title',
+                                  )
+                                : null
+                        "
+                    >
                         <Link href="/" class="flex items-center gap-2.5">
                             <img
-                                src="/images/logo-kws.png?v=3"
+                                :src="
+                                    getSetting(
+                                        'site_logo_url',
+                                        '/images/logo-kws.png?v=3',
+                                    )
+                                "
                                 alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
                                 class="h-9 w-9 object-contain drop-shadow sm:h-10 sm:w-10"
                             />
                             <span
                                 class="text-xl font-black tracking-tight text-white sm:text-2xl"
                             >
-                                KWS
+                                {{
+                                    getSetting(
+                                        'footer_brand_title',
+                                        siteSettings.site_name || 'KWS',
+                                    )
+                                }}
                             </span>
                         </Link>
                         <p
                             class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-200/90 sm:text-sm"
                         >
-                            {{ footerDescription }}
+                            {{
+                                getSetting(
+                                    'footer_description',
+                                    'Dokumentasi resmi garis keturunan Kumpulan Wargi Sukapura. Merawat ikatan leluhur, mempererat silaturahmi antar generasi melalui arsip silsilah digital.',
+                                )
+                            }}
                         </p>
                     </div>
 
                     <!-- Site Map Links (100% Synced with Navbar) -->
-                    <div class="lg:col-span-3">
+                    <div
+                        class="rounded-2xl transition lg:col-span-3"
+                        :class="
+                            isCustomizerMode
+                                ? 'cursor-pointer p-2 hover:bg-white/5'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openFooterQuickEdit('nav', 'footer_nav_title')
+                                : null
+                        "
+                    >
                         <div
                             class="text-xs font-bold uppercase tracking-wider text-[#F5B800]"
                         >
                             <span class="notranslate" translate="no">{{
-                                t('nav_quick')
+                                getSetting(
+                                    'footer_nav_title',
+                                    t('nav_quick') || 'Navigasi Cepat',
+                                )
                             }}</span>
                         </div>
                         <ul
@@ -87,7 +304,10 @@ const footerCopyright = computed(
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     <span class="notranslate" translate="no">{{
-                                        t('nav_home')
+                                        getSetting(
+                                            'footer_nav_home_label',
+                                            t('nav_home') || 'Beranda',
+                                        )
                                     }}</span>
                                 </Link>
                             </li>
@@ -97,7 +317,10 @@ const footerCopyright = computed(
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     <span class="notranslate" translate="no">{{
-                                        t('nav_about')
+                                        getSetting(
+                                            'footer_nav_about_label',
+                                            t('nav_about') || 'Tentang Kami',
+                                        )
                                     }}</span>
                                 </Link>
                             </li>
@@ -107,7 +330,10 @@ const footerCopyright = computed(
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     <span class="notranslate" translate="no">{{
-                                        t('nav_gallery')
+                                        getSetting(
+                                            'footer_nav_gallery_label',
+                                            t('nav_gallery') || 'Galeri',
+                                        )
                                     }}</span>
                                 </Link>
                             </li>
@@ -117,7 +343,10 @@ const footerCopyright = computed(
                                     class="transition hover:text-[#F5B800]"
                                 >
                                     <span class="notranslate" translate="no">{{
-                                        t('nav_faq')
+                                        getSetting(
+                                            'footer_nav_faq_label',
+                                            t('nav_faq') || 'FAQ',
+                                        )
                                     }}</span>
                                 </Link>
                             </li>
@@ -125,11 +354,31 @@ const footerCopyright = computed(
                     </div>
 
                     <!-- Contact Column -->
-                    <div class="lg:col-span-4">
+                    <div
+                        class="rounded-2xl transition lg:col-span-4"
+                        :class="
+                            isCustomizerMode
+                                ? 'cursor-pointer p-2 hover:bg-white/5'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openFooterQuickEdit(
+                                      'contact',
+                                      'footer_contact_title',
+                                  )
+                                : null
+                        "
+                    >
                         <div
                             class="text-xs font-bold uppercase tracking-wider text-[#F5B800]"
                         >
-                            Hubungi Kami
+                            {{
+                                getSetting(
+                                    'footer_contact_title',
+                                    'Hubungi Kami',
+                                )
+                            }}
                         </div>
                         <ul
                             class="mt-4 space-y-2.5 text-xs text-zinc-200 sm:text-sm"
@@ -138,19 +387,37 @@ const footerCopyright = computed(
                                 <Phone
                                     class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
                                 />
-                                <span>{{ footerPhone }}</span>
+                                <span>{{
+                                    getSetting(
+                                        'footer_phone',
+                                        siteSettings.contact_phone ||
+                                            '+62 265 334 1920',
+                                    )
+                                }}</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <Mail
                                     class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
                                 />
-                                <span>{{ footerEmail }}</span>
+                                <span>{{
+                                    getSetting(
+                                        'footer_email',
+                                        siteSettings.contact_email ||
+                                            'sekretariat@kws.id',
+                                    )
+                                }}</span>
                             </li>
-                            <li class="flex items-center gap-2">
+                            <li class="flex items-start gap-2">
                                 <MapPin
-                                    class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
+                                    class="mt-0.5 h-4 w-4 flex-shrink-0 text-[#F5B800]"
                                 />
-                                <span>{{ footerAddress }}</span>
+                                <span class="leading-relaxed">{{
+                                    getSetting(
+                                        'footer_address',
+                                        siteSettings.contact_address ||
+                                            'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
+                                    )
+                                }}</span>
                             </li>
                         </ul>
                     </div>
@@ -158,10 +425,25 @@ const footerCopyright = computed(
 
                 <!-- Bottom Copyright Bar -->
                 <div
-                    class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#123616] pt-6 text-xs text-zinc-300 dark:border-white/10 dark:text-zinc-400 sm:flex-row"
+                    class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#123616] pt-6 text-xs text-zinc-300 transition dark:border-white/10 dark:text-zinc-400 sm:flex-row"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer rounded-xl p-2 hover:bg-white/5'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? openFooterQuickEdit('legal', 'footer_copyright')
+                            : null
+                    "
                 >
                     <p class="notranslate" translate="no">
-                        {{ footerCopyright }}
+                        {{
+                            getSetting(
+                                'footer_copyright',
+                                `© ${currentYear} Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.`,
+                            )
+                        }}
                     </p>
                     <div class="flex items-center gap-4">
                         <Link
@@ -169,7 +451,10 @@ const footerCopyright = computed(
                             class="transition hover:text-[#F5B800]"
                         >
                             <span class="notranslate" translate="no">{{
-                                t('nav_privacy')
+                                getSetting(
+                                    'footer_privacy_label',
+                                    t('nav_privacy') || 'Kebijakan Privasi',
+                                )
                             }}</span>
                         </Link>
                         <span>•</span>
@@ -178,7 +463,10 @@ const footerCopyright = computed(
                             class="transition hover:text-[#F5B800]"
                         >
                             <span class="notranslate" translate="no">{{
-                                t('nav_terms')
+                                getSetting(
+                                    'footer_terms_label',
+                                    t('nav_terms') || 'Ketentuan Layanan',
+                                )
                             }}</span>
                         </Link>
                     </div>
@@ -188,5 +476,345 @@ const footerCopyright = computed(
             <!-- Bottom Kuning Emas Vibrant Accent Stripe (10% Accent) -->
             <div class="h-2.5 w-full bg-[#F5B800]"></div>
         </footer>
+
+        <!-- ============================================================== -->
+        <!-- QUICK EDIT MODAL FOR FOOTER (LIVE BUILDER)                     -->
+        <!-- ============================================================== -->
+        <div
+            v-if="isCustomizerMode && showFooterQuickEdit"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            @click.self="showFooterQuickEdit = false"
+        >
+            <div
+                class="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white text-zinc-900 shadow-2xl transition dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+            >
+                <!-- Modal Header -->
+                <div
+                    class="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800"
+                >
+                    <div class="flex items-center gap-2.5">
+                        <div
+                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                        >
+                            <LayoutTemplate class="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h3
+                                class="text-sm font-black text-zinc-900 dark:text-white"
+                            >
+                                Edit Langsung: Bagian Footer
+                            </h3>
+                            <p
+                                class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                Perubahan langsung tersinkronisasi ke web builder
+                                dan tampilan publik.
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                        @click="showFooterQuickEdit = false"
+                    >
+                        <X class="h-5 w-5" />
+                    </button>
+                </div>
+
+                <!-- Tabs Switcher -->
+                <div
+                    class="flex border-b border-zinc-200 bg-zinc-50 px-6 pt-3 dark:border-zinc-800 dark:bg-zinc-950/60"
+                >
+                    <button
+                        type="button"
+                        class="border-b-2 px-3 py-2 text-xs font-bold transition"
+                        :class="
+                            footerQuickTab === 'brand'
+                                ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        "
+                        @click="footerQuickTab = 'brand'"
+                    >
+                        Brand & Profil
+                    </button>
+                    <button
+                        type="button"
+                        class="border-b-2 px-3 py-2 text-xs font-bold transition"
+                        :class="
+                            footerQuickTab === 'nav'
+                                ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        "
+                        @click="footerQuickTab = 'nav'"
+                    >
+                        Navigasi
+                    </button>
+                    <button
+                        type="button"
+                        class="border-b-2 px-3 py-2 text-xs font-bold transition"
+                        :class="
+                            footerQuickTab === 'contact'
+                                ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        "
+                        @click="footerQuickTab = 'contact'"
+                    >
+                        Kontak & Alamat
+                    </button>
+                    <button
+                        type="button"
+                        class="border-b-2 px-3 py-2 text-xs font-bold transition"
+                        :class="
+                            footerQuickTab === 'legal'
+                                ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        "
+                        @click="footerQuickTab = 'legal'"
+                    >
+                        Hak Cipta
+                    </button>
+                </div>
+
+                <!-- Modal Body (Scrollable) -->
+                <div class="flex-1 space-y-4 overflow-y-auto p-6">
+                    <!-- Tab 1: Brand & Profil -->
+                    <div v-show="footerQuickTab === 'brand'" class="space-y-4">
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                Judul Brand Footer
+                            </label>
+                            <input
+                                v-model="footerQuickForm.footer_brand_title"
+                                type="text"
+                                placeholder="Contoh: KWS"
+                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                @input="updateFooterQuickForm"
+                            />
+                        </div>
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                Deskripsi Profil Lembaga
+                            </label>
+                            <textarea
+                                v-model="footerQuickForm.footer_description"
+                                rows="3"
+                                placeholder="Tuliskan deskripsi ringkas lembaga..."
+                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                @input="updateFooterQuickForm"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Navigasi Cepat -->
+                    <div v-show="footerQuickTab === 'nav'" class="space-y-4">
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                Judul Kolom Navigasi
+                            </label>
+                            <input
+                                v-model="footerQuickForm.footer_nav_title"
+                                type="text"
+                                placeholder="Contoh: Navigasi Cepat"
+                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                @input="updateFooterQuickForm"
+                            />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Link 1: Beranda
+                                </label>
+                                <input
+                                    v-model="
+                                        footerQuickForm.footer_nav_home_label
+                                    "
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Link 2: Tentang Kami
+                                </label>
+                                <input
+                                    v-model="
+                                        footerQuickForm.footer_nav_about_label
+                                    "
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Link 3: Galeri
+                                </label>
+                                <input
+                                    v-model="
+                                        footerQuickForm.footer_nav_gallery_label
+                                    "
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Link 4: FAQ
+                                </label>
+                                <input
+                                    v-model="
+                                        footerQuickForm.footer_nav_faq_label
+                                    "
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Kontak & Alamat -->
+                    <div
+                        v-show="footerQuickTab === 'contact'"
+                        class="space-y-4"
+                    >
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                Judul Kolom Kontak
+                            </label>
+                            <input
+                                v-model="footerQuickForm.footer_contact_title"
+                                type="text"
+                                placeholder="Contoh: Hubungi Kami"
+                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                @input="updateFooterQuickForm"
+                            />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Telepon
+                                </label>
+                                <input
+                                    v-model="footerQuickForm.footer_phone"
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Surel Resmi
+                                </label>
+                                <input
+                                    v-model="footerQuickForm.footer_email"
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                Alamat Sekretariat
+                            </label>
+                            <textarea
+                                v-model="footerQuickForm.footer_address"
+                                rows="2"
+                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                @input="updateFooterQuickForm"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Hak Cipta & Legalitas -->
+                    <div v-show="footerQuickTab === 'legal'" class="space-y-4">
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                Teks Hak Cipta
+                            </label>
+                            <input
+                                v-model="footerQuickForm.footer_copyright"
+                                type="text"
+                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                @input="updateFooterQuickForm"
+                            />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Link Kebijakan Privasi
+                                </label>
+                                <input
+                                    v-model="
+                                        footerQuickForm.footer_privacy_label
+                                    "
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Link Ketentuan Layanan
+                                </label>
+                                <input
+                                    v-model="footerQuickForm.footer_terms_label"
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    @input="updateFooterQuickForm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div
+                    class="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+                >
+                    <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        Perubahan langsung tersimpan di pratinjau.
+                    </span>
+                    <button
+                        type="button"
+                        class="rounded-xl bg-[#1B4D20] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click="showFooterQuickEdit = false"
+                    >
+                        Terapkan Perubahan
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>

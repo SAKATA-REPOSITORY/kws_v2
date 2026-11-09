@@ -375,12 +375,33 @@ const form = useForm({
             'https://facebook.com/paguyubansukapura',
 
         // 11. Footer & Hak Cipta
+        footer_brand_title: props.settings.footer_brand_title || 'KWS',
+        footer_description:
+            props.settings.footer_description ||
+            'Dokumentasi resmi garis keturunan Kumpulan Wargi Sukapura. Merawat ikatan leluhur, mempererat silaturahmi antar generasi melalui arsip silsilah digital.',
+        footer_nav_title: props.settings.footer_nav_title || 'Navigasi Cepat',
+        footer_nav_home_label: props.settings.footer_nav_home_label || 'Beranda',
+        footer_nav_about_label: props.settings.footer_nav_about_label || 'Tentang Kami',
+        footer_nav_gallery_label: props.settings.footer_nav_gallery_label || 'Galeri',
+        footer_nav_faq_label: props.settings.footer_nav_faq_label || 'FAQ',
+        footer_contact_title: props.settings.footer_contact_title || 'Hubungi Kami',
+        footer_phone:
+            props.settings.footer_phone ||
+            props.settings.contact_phone ||
+            '+62 265 334 1920',
+        footer_email:
+            props.settings.footer_email ||
+            props.settings.contact_email ||
+            'sekretariat@kws.id',
+        footer_address:
+            props.settings.footer_address ||
+            props.settings.contact_address ||
+            'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
         footer_copyright:
             props.settings.footer_copyright ||
             '© 2026 Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.',
-        footer_description:
-            props.settings.footer_description ||
-            'Lembaga wadah silaturahmi akbar dzuriah keluarga besar Kasukapuraan Priangan Timur, didirikan sejak 1920 untuk menjaga keaslian silsilah dan muruah leluhur.',
+        footer_privacy_label: props.settings.footer_privacy_label || 'Kebijakan Privasi',
+        footer_terms_label: props.settings.footer_terms_label || 'Ketentuan Layanan',
     },
 });
 
@@ -532,7 +553,7 @@ function handleMessageEvent(e: MessageEvent) {
         else if (key.startsWith('dalem_')) target = 'dalem';
         else if (key.startsWith('contact_')) target = 'contact';
         else if (key.startsWith('social_')) target = 'social';
-        else if (key.startsWith('footer_')) target = 'footer';
+        else if (key === 'footer' || key.startsWith('footer_')) target = 'footer';
         else target = 'general';
 
         activeAccordion.value = target;
@@ -562,6 +583,7 @@ function handleMessageEvent(e: MessageEvent) {
                 else if (key === 'faq_cta_btn1') inputEl = document.getElementById('input-faq_cta_btn1_text');
                 else if (key === 'faq_cta_btn2') inputEl = document.getElementById('input-faq_cta_btn2_text');
                 else if (key === 'faq_cta_note') inputEl = document.getElementById('input-faq_cta_note');
+                else if (key === 'footer') inputEl = document.getElementById('input-footer_brand_title');
             }
             if (inputEl) {
                 if ('focus' in inputEl && typeof inputEl.focus === 'function') {
@@ -2355,27 +2377,169 @@ function submit() {
                                 </button>
                                 <div
                                     v-show="activeAccordion === 'footer'"
-                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    class="space-y-4 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
                                 >
-                                    <div>
-                                        <label class="mb-1 block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
-                                            Deskripsi Lembaga di Footer (TipTap)
-                                        </label>
-                                        <div id="input-footer_description">
-                                            <TipTapRichEditor
-                                                v-model="form.settings.footer_description"
-                                                placeholder="Tuliskan deskripsi lembaga di footer..."
+                                    <!-- Bagian 1: Brand & Deskripsi -->
+                                    <div class="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                        <div class="text-[11px] font-bold text-[#1B4D20] dark:text-[#F5B800]">
+                                            Kolom 1: Brand & Profil Lembaga
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Judul Brand Footer</label>
+                                            <input
+                                                id="input-footer_brand_title"
+                                                v-model="form.settings.footer_brand_title"
+                                                type="text"
+                                                placeholder="Contoh: KWS"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
                                         </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Deskripsi Ringkas Footer</label>
+                                            <div id="input-footer_description" class="mt-1">
+                                                <TipTapRichEditor
+                                                    v-model="form.settings.footer_description"
+                                                    placeholder="Tuliskan deskripsi lembaga di footer..."
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Teks Hak Cipta</label>
-                                        <input
-                                            id="input-footer_copyright"
-                                            v-model="form.settings.footer_copyright"
-                                            type="text"
-                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
+
+                                    <!-- Bagian 2: Navigasi Cepat -->
+                                    <div class="space-y-2.5 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                        <div class="text-[11px] font-bold text-[#1B4D20] dark:text-[#F5B800]">
+                                            Kolom 2: Navigasi Cepat
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Judul Kolom</label>
+                                            <input
+                                                id="input-footer_nav_title"
+                                                v-model="form.settings.footer_nav_title"
+                                                type="text"
+                                                placeholder="Navigasi Cepat"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link 1 (Beranda)</label>
+                                                <input
+                                                    id="input-footer_nav_home_label"
+                                                    v-model="form.settings.footer_nav_home_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link 2 (Tentang Kami)</label>
+                                                <input
+                                                    id="input-footer_nav_about_label"
+                                                    v-model="form.settings.footer_nav_about_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link 3 (Galeri)</label>
+                                                <input
+                                                    id="input-footer_nav_gallery_label"
+                                                    v-model="form.settings.footer_nav_gallery_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link 4 (FAQ)</label>
+                                                <input
+                                                    id="input-footer_nav_faq_label"
+                                                    v-model="form.settings.footer_nav_faq_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 3: Hubungi Kami -->
+                                    <div class="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                        <div class="text-[11px] font-bold text-[#1B4D20] dark:text-[#F5B800]">
+                                            Kolom 3: Hubungi Kami & Alamat
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Judul Kolom</label>
+                                            <input
+                                                id="input-footer_contact_title"
+                                                v-model="form.settings.footer_contact_title"
+                                                type="text"
+                                                placeholder="Hubungi Kami"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Telepon</label>
+                                                <input
+                                                    id="input-footer_phone"
+                                                    v-model="form.settings.footer_phone"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Surel Resmi</label>
+                                                <input
+                                                    id="input-footer_email"
+                                                    v-model="form.settings.footer_email"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Alamat Sekretariat</label>
+                                            <textarea
+                                                id="input-footer_address"
+                                                v-model="form.settings.footer_address"
+                                                rows="2"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            ></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 4: Hak Cipta & Legalitas -->
+                                    <div class="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                        <div class="text-[11px] font-bold text-[#1B4D20] dark:text-[#F5B800]">
+                                            Bilah Bawah: Hak Cipta & Legalitas
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Teks Hak Cipta</label>
+                                            <input
+                                                id="input-footer_copyright"
+                                                v-model="form.settings.footer_copyright"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link Kebijakan Privasi</label>
+                                                <input
+                                                    id="input-footer_privacy_label"
+                                                    v-model="form.settings.footer_privacy_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link Ketentuan Layanan</label>
+                                                <input
+                                                    id="input-footer_terms_label"
+                                                    v-model="form.settings.footer_terms_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -3560,13 +3724,108 @@ function submit() {
                             <div v-else-if="activeTab === 'footer'" class="space-y-5">
                                 <h3 class="text-base font-black text-zinc-900 dark:text-white">Footer & Hak Cipta</h3>
                                 <div class="space-y-4">
-                                    <div>
-                                        <label class="mb-1.5 block text-xs font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Lembaga di Bagian Footer (TipTap)</label>
-                                        <TipTapRichEditor
-                                            v-model="form.settings.footer_description"
-                                            placeholder="Tuliskan deskripsi lembaga di footer..."
-                                        />
+                                    <div class="grid gap-4 sm:grid-cols-2">
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Brand Footer</label>
+                                            <input
+                                                v-model="form.settings.footer_brand_title"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="mb-1.5 block text-xs font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Lembaga di Bagian Footer (TipTap)</label>
+                                            <TipTapRichEditor
+                                                v-model="form.settings.footer_description"
+                                                placeholder="Tuliskan deskripsi lembaga di footer..."
+                                            />
+                                        </div>
                                     </div>
+
+                                    <div class="rounded-2xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]">Kolom Navigasi Cepat</h4>
+                                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                            <div class="sm:col-span-2">
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Kolom</label>
+                                                <input
+                                                    v-model="form.settings.footer_nav_title"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Link Beranda</label>
+                                                <input
+                                                    v-model="form.settings.footer_nav_home_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Link Tentang Kami</label>
+                                                <input
+                                                    v-model="form.settings.footer_nav_about_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Link Galeri</label>
+                                                <input
+                                                    v-model="form.settings.footer_nav_gallery_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Link FAQ</label>
+                                                <input
+                                                    v-model="form.settings.footer_nav_faq_label"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="rounded-2xl border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]">Kolom Hubungi Kami</h4>
+                                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                                            <div class="sm:col-span-2">
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Kolom</label>
+                                                <input
+                                                    v-model="form.settings.footer_contact_title"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Telepon</label>
+                                                <input
+                                                    v-model="form.settings.footer_phone"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Surel Resmi</label>
+                                                <input
+                                                    v-model="form.settings.footer_email"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div class="sm:col-span-2">
+                                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Alamat</label>
+                                                <textarea
+                                                    v-model="form.settings.footer_address"
+                                                    rows="2"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                ></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div>
                                         <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Teks Hak Cipta (Footer Copyright)</label>
                                         <input
@@ -3574,6 +3833,24 @@ function submit() {
                                             type="text"
                                             class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         />
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Teks Kebijakan Privasi</label>
+                                            <input
+                                                v-model="form.settings.footer_privacy_label"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Teks Ketentuan Layanan</label>
+                                            <input
+                                                v-model="form.settings.footer_terms_label"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
