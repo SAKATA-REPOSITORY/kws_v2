@@ -600,7 +600,8 @@ function resetZoom() {
                                     {{ getSetting('hero_title') }}
                                     <span
                                         v-if="getSetting('hero_title_accent')"
-                                        class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800]/80 decoration-wavy"
+                                        class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.18em]"
+                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.18em;"
                                     >
                                         {{ getSetting('hero_title_accent') }}
                                     </span>
@@ -611,7 +612,8 @@ function resetZoom() {
                                         t('hero_title_2')
                                     }}</span>
                                     <span
-                                        class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800]/80 decoration-wavy"
+                                        class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.18em]"
+                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.18em;"
                                         >{{ t('hero_title_accent') }}</span
                                     >
                                 </template>

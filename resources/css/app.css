@@ -40,6 +40,13 @@ html.a11y-high-contrast {
     filter: contrast(150%) !important;
 }
 
+/* Continuous Underline (Prevent gaps on letters with descenders like 'g', 'p', 'q', 'y') */
+.decoration-continuous {
+    text-decoration-skip-ink: none !important;
+    -webkit-text-decoration-skip: none !important;
+    text-underline-offset: 0.18em;
+}
+
 /* Grayscale / Monochrome Mode */
 html.a11y-grayscale {
     filter: grayscale(100%) !important;
