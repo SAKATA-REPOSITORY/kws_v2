@@ -58,77 +58,29 @@ const siteSettings = computed(
 const { t } = useLocale();
 
 // ==========================================
-// SUPERADMIN IN-PAGE LIVE BUILDER STATE
+// LIVE CUSTOMIZER / SITE BUILDER INTEGRATION
 // ==========================================
-const isSuperadmin = computed(() => {
-    return (page.props.auth as any)?.user?.role === 'superadmin';
-});
+const isCustomizer = ref(false);
+const customizerOverrides = ref<Record<string, any>>({});
 
-const isLiveEditMode = ref(false);
-const liveForm = ref<Record<string, any>>({});
-const isLiveModalOpen = ref(false);
-const isSavingLive = ref(false);
-const liveToastMessage = ref('');
-
-interface LiveEditTarget {
-    key: string;
-    label: string;
-    type: 'input' | 'textarea';
-    rows?: number;
-    hint?: string;
-}
-
-const activeLiveTarget = ref<LiveEditTarget | null>(null);
-
-watch(
-    siteSettings,
-    (val) => {
-        liveForm.value = { ...val };
-    },
-    { immediate: true },
-);
-
-const hasLiveChanges = computed(() => {
-    for (const k of Object.keys(liveForm.value)) {
-        if (liveForm.value[k] !== siteSettings.value[k]) {
-            return true;
-        }
-    }
-    return false;
-});
-
-function triggerLiveEdit(target: LiveEditTarget) {
-    if (!isLiveEditMode.value) return;
-    activeLiveTarget.value = target;
-    isLiveModalOpen.value = true;
-}
-
-function closeLiveModal() {
-    isLiveModalOpen.value = false;
-    activeLiveTarget.value = null;
-}
-
-function saveLiveChanges() {
-    isSavingLive.value = true;
-    router.put(
-        route('superadmin.cms.update'),
-        { settings: liveForm.value },
-        {
-            preserveScroll: true,
-            onSuccess: () => {
-                isSavingLive.value = false;
-                isLiveModalOpen.value = false;
-                liveToastMessage.value =
-                    'Perubahan teks live berhasil disimpan ke database!';
-                setTimeout(() => {
-                    liveToastMessage.value = '';
-                }, 3500);
-            },
-            onError: () => {
-                isSavingLive.value = false;
-            },
-        },
+function getSetting(key: string, fallback: string = ''): string {
+    return (
+        customizerOverrides.value[key] ??
+        siteSettings.value[key] ??
+        fallback
     );
+}
+
+function notifyCustomizer(key: string) {
+    if (isCustomizer.value && typeof window !== 'undefined' && window.parent) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_ELEMENT_CLICKED',
+                key,
+            },
+            '*',
+        );
+    }
 }
 
 // ==========================================
@@ -164,6 +116,18 @@ const allMembers = computed(() => flattenMembers(demoTree));
 onMounted(() => {
     if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
+        isCustomizer.value =
+            params.get('live_customizer') === '1' || window.self !== window.top;
+
+        window.addEventListener('message', (event) => {
+            if (
+                event.data?.type === 'KWS_CMS_PREVIEW_SYNC' &&
+                event.data.settings
+            ) {
+                customizerOverrides.value = { ...event.data.settings };
+            }
+        });
+
         const memberParam = params.get('member');
         if (memberParam) {
             const id = parseInt(memberParam, 10);
@@ -308,7 +272,7 @@ function resetZoom() {
     <Head :title="t('nav_home')" />
 
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
-    <AppPreloader brand-text="KWS" :min-duration="2400" />
+    <AppPreloader brand-text="KWS" :min-duration="isCustomizer ? 0 : 2400" />
 
     <!-- Global Floating & Sticky Capsule Navbar (Follows on Scroll & Reusable) -->
     <AppNavbar
@@ -317,68 +281,6 @@ function resetZoom() {
         :members="allMembers"
         @select-member="openMemberDetail"
     />
-
-    <!-- Superadmin In-Page Live Web Builder Floating Bar -->
-    <div
-        v-if="isSuperadmin"
-        class="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 border-b border-[#F5B800]/40 bg-zinc-950/95 px-4 py-2 text-xs text-white shadow-xl backdrop-blur-md"
-    >
-        <div class="flex items-center gap-3">
-            <span class="flex items-center gap-1.5 font-black text-[#F5B800]">
-                <Crown class="h-4 w-4" />
-                Live Web Builder
-            </span>
-            <button
-                type="button"
-                class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition"
-                :class="
-                    isLiveEditMode
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'bg-zinc-800 text-zinc-300 hover:text-white'
-                "
-                @click="isLiveEditMode = !isLiveEditMode"
-            >
-                <Pencil class="h-3 w-3" />
-                <span>{{
-                    isLiveEditMode
-                        ? 'Mode Edit Visual: AKTIF (Klik teks apa saja untuk edit)'
-                        : 'Aktifkan Mode Edit Langsung'
-                }}</span>
-            </button>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <span
-                v-if="liveToastMessage"
-                class="text-[11px] font-bold text-emerald-400"
-            >
-                ✓ {{ liveToastMessage }}
-            </span>
-            <button
-                v-if="hasLiveChanges"
-                type="button"
-                :disabled="isSavingLive"
-                class="inline-flex items-center gap-1.5 rounded-xl bg-[#F5B800] px-3.5 py-1.5 text-xs font-black text-[#1B4D20] shadow-xs hover:bg-[#e5ad00] active:scale-95 disabled:opacity-50"
-                @click="saveLiveChanges"
-            >
-                <RefreshCw
-                    v-if="isSavingLive"
-                    class="h-3.5 w-3.5 animate-spin"
-                />
-                <Save v-else class="h-3.5 w-3.5" />
-                <span>{{
-                    isSavingLive ? 'Menyimpan...' : 'Simpan ke Database'
-                }}</span>
-            </button>
-            <Link
-                :href="route('superadmin.cms.index')"
-                class="inline-flex items-center gap-1 rounded-xl bg-zinc-800 px-3 py-1.5 font-bold text-zinc-300 hover:bg-zinc-700"
-            >
-                <Sliders class="h-3.5 w-3.5" />
-                <span>Buka Panel CMS</span>
-            </Link>
-        </div>
-    </div>
 
     <!-- Main Outer Wrapper: Dual Theme (Light Mode warm canvas #F8FAF7 / Dark Mode pure dark black zinc-950) -->
     <div
@@ -442,22 +344,14 @@ function resetZoom() {
                         <div
                             class="relative"
                             :class="[
-                                isLiveEditMode
-                                    ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] p-2 transition hover:bg-[#F5B800]/10'
+                                isCustomizer
+                                    ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/70 p-2 transition hover:bg-[#F5B800]/10'
                                     : '',
                             ]"
-                            @click="
-                                triggerLiveEdit({
-                                    key: 'hero_title',
-                                    label: 'Judul Utama Hero Beranda',
-                                    type: 'textarea',
-                                    rows: 2,
-                                    hint: 'Teks headline utama beranda publik.',
-                                })
-                            "
+                            @click="notifyCustomizer('hero_title')"
                         >
                             <span
-                                v-if="isLiveEditMode"
+                                v-if="isCustomizer"
                                 class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
@@ -467,13 +361,13 @@ function resetZoom() {
                             <h1
                                 class="text-3xl font-black leading-[1.14] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
                             >
-                                <template v-if="liveForm.hero_title">
-                                    {{ liveForm.hero_title }}
+                                <template v-if="getSetting('hero_title')">
+                                    {{ getSetting('hero_title') }}
                                     <span
-                                        v-if="liveForm.hero_title_accent"
+                                        v-if="getSetting('hero_title_accent')"
                                         class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800]/80 decoration-wavy"
                                     >
-                                        {{ liveForm.hero_title_accent }}
+                                        {{ getSetting('hero_title_accent') }}
                                     </span>
                                 </template>
                                 <template v-else>
@@ -522,36 +416,26 @@ function resetZoom() {
                             <div
                                 class="relative inline-block"
                                 :class="[
-                                    isLiveEditMode
-                                        ? 'group cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] p-2 transition hover:bg-[#F5B800]/10'
+                                    isCustomizer
+                                        ? 'group cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800]/70 p-2 transition hover:bg-[#F5B800]/10'
                                         : '',
                                 ]"
-                                @click="
-                                    triggerLiveEdit({
-                                        key: 'hero_description',
-                                        label: 'Deskripsi Hero Beranda',
-                                        type: 'textarea',
-                                        rows: 3,
-                                        hint: 'Paragraf pengantar di bawah judul hero.',
-                                    })
-                                "
+                                @click="notifyCustomizer('hero_description')"
                             >
                                 <span
-                                    v-if="isLiveEditMode"
+                                    v-if="isCustomizer"
                                     class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Deskripsi
                                 </span>
-                                <p
-                                    class="max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base"
-                                >
-                                    {{
-                                        liveForm.hero_description ||
-                                        liveForm.hero_desc ||
+                                <div
+                                    class="max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base prose prose-sm prose-invert"
+                                    v-html="
+                                        getSetting('hero_description') ||
                                         t('hero_desc')
-                                    }}
-                                </p>
+                                    "
+                                />
                             </div>
 
                             <!-- Akses Cepat (Quick Access Buttons matching reference) -->
@@ -1567,100 +1451,6 @@ function resetZoom() {
 
         <!-- Floating Accessibility Mode Button (Bottom-Left) -->
         <AccessibilityWidget />
-
-        <!-- Live In-Page Quick-Edit Modal for Superadmin -->
-        <Transition
-            enter-active-class="transition duration-300 ease-out"
-            enter-from-class="opacity-0 scale-95"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition duration-200 ease-in"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95"
-        >
-            <div
-                v-if="isLiveModalOpen && activeLiveTarget"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-                @click.self="closeLiveModal"
-            >
-                <div
-                    class="w-full max-w-lg overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl transition-all dark:border-zinc-700 dark:bg-zinc-900"
-                >
-                    <div
-                        class="flex items-center justify-between border-b border-zinc-100 px-6 py-4 dark:border-zinc-800"
-                    >
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F5B800]/20 text-[#B48200] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                            >
-                                <Pencil class="h-4 w-4" />
-                            </div>
-                            <h3
-                                class="text-sm font-black text-zinc-900 dark:text-white"
-                            >
-                                {{ activeLiveTarget.label }}
-                            </h3>
-                        </div>
-                        <button
-                            type="button"
-                            class="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                            @click="closeLiveModal"
-                        >
-                            <X class="h-4 w-4" />
-                        </button>
-                    </div>
-                    <div class="p-6 space-y-3">
-                        <label
-                            class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                        >
-                            Ubah Teks di Bawah:
-                        </label>
-                        <textarea
-                            v-if="activeLiveTarget.type === 'textarea'"
-                            v-model="liveForm[activeLiveTarget.key]"
-                            :rows="activeLiveTarget.rows || 3"
-                            class="w-full rounded-2xl border border-zinc-300 bg-zinc-50 p-3.5 text-sm font-medium text-zinc-900 shadow-inner focus:border-[#1B4D20] focus:bg-white focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
-                        />
-                        <input
-                            v-else
-                            v-model="liveForm[activeLiveTarget.key]"
-                            type="text"
-                            class="w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-900 shadow-inner focus:border-[#1B4D20] focus:bg-white focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
-                        />
-                        <p
-                            class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5"
-                        >
-                            <Sparkles class="h-3 w-3" />
-                            <span
-                                >Teks pada halaman di belakang langsung berubah
-                                seketika saat Anda mengetik.</span
-                            >
-                        </p>
-                    </div>
-                    <div
-                        class="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/80 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-900/60"
-                    >
-                        <button
-                            type="button"
-                            class="rounded-xl px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                            @click="closeLiveModal"
-                        >
-                            Selesai Mengedit
-                        </button>
-                        <button
-                            type="button"
-                            :disabled="isSavingLive"
-                            class="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-black text-white hover:bg-[#123616] active:scale-95 disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950"
-                            @click="saveLiveChanges"
-                        >
-                            <Save class="h-3.5 w-3.5" />
-                            <span>{{
-                                isSavingLive ? 'Menyimpan...' : 'Simpan ke Database'
-                            }}</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </Transition>
     </div>
 </template>
 
