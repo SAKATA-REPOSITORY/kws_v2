@@ -467,33 +467,73 @@ async function uploadFile(event: Event, targetKey: keyof typeof form.settings) {
 }
 
 function handleMessageEvent(e: MessageEvent) {
+    if (e.data?.type === 'KWS_CMS_SETTINGS_UPDATE' && e.data.settings) {
+        Object.assign(form.settings, e.data.settings);
+        return;
+    }
+
     if (e.data?.type === 'KWS_CMS_ELEMENT_CLICKED' && e.data.key) {
         const key = e.data.key as string;
-        if (key === 'hero_video') activeAccordion.value = 'hero_video';
+        let target = 'general';
+        if (key === 'hero_video') target = 'hero_video';
         else if (
             key === 'hero_badge' ||
             key === 'hero_title' ||
             key === 'hero_description'
         )
-            activeAccordion.value = 'hero';
+            target = 'hero';
         else if (key === 'hero_quick_access')
-            activeAccordion.value = 'quick_access';
-        else if (key === 'hero_card') activeAccordion.value = 'card';
+            target = 'quick_access';
+        else if (key === 'hero_card') target = 'card';
         else if (
             key === 'hero_scroll' ||
             key === 'hero_stats' ||
             key.startsWith('stat_')
         )
-            activeAccordion.value = 'stats';
+            target = 'stats';
         else if (key === 'intro' || key.startsWith('intro_'))
-            activeAccordion.value = 'intro';
+            target = 'intro';
         else if (key === 'tree' || key.startsWith('tree_'))
-            activeAccordion.value = 'tree';
-        else if (key.startsWith('dalem_')) activeAccordion.value = 'dalem';
-        else if (key.startsWith('contact_')) activeAccordion.value = 'contact';
-        else if (key.startsWith('social_')) activeAccordion.value = 'social';
-        else if (key.startsWith('footer_')) activeAccordion.value = 'footer';
-        else activeAccordion.value = 'general';
+            target = 'tree';
+        else if (key.startsWith('dalem_')) target = 'dalem';
+        else if (key.startsWith('contact_')) target = 'contact';
+        else if (key.startsWith('social_')) target = 'social';
+        else if (key.startsWith('footer_')) target = 'footer';
+        else target = 'general';
+
+        activeAccordion.value = target;
+
+        setTimeout(() => {
+            const accordionEl = document.getElementById(`accordion-${target}`);
+            if (accordionEl) {
+                accordionEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            let inputEl = document.getElementById(`input-${key}`) as HTMLElement | null;
+            if (!inputEl) {
+                if (key === 'hero_card') inputEl = document.getElementById('input-hero_card_title');
+                else if (key === 'hero_quick_access') inputEl = document.getElementById('input-hero_quick_access_label');
+                else if (key === 'hero_scroll') inputEl = document.getElementById('input-hero_scroll_text');
+                else if (key === 'hero_stats') inputEl = document.getElementById('input-stat_verified_wargi');
+                else if (key === 'intro_desc') inputEl = document.getElementById('input-intro_description');
+                else if (key === 'intro_card1') inputEl = document.getElementById('input-intro_card1_title');
+                else if (key === 'intro_card2') inputEl = document.getElementById('input-intro_card2_title');
+                else if (key === 'intro_card3') inputEl = document.getElementById('input-intro_card3_title');
+                else if (key === 'tree_header') inputEl = document.getElementById('input-tree_title');
+                else if (key === 'tree_guide' || key === 'tree_nodes') inputEl = document.getElementById('input-tree_title');
+            }
+            if (inputEl) {
+                if ('focus' in inputEl && typeof inputEl.focus === 'function') {
+                    inputEl.focus();
+                }
+                if ('select' in inputEl && typeof (inputEl as HTMLInputElement).select === 'function') {
+                    (inputEl as HTMLInputElement).select();
+                }
+                inputEl.classList.add('ring-2', 'ring-[#1B4D20]', 'dark:ring-[#F5B800]');
+                setTimeout(() => {
+                    inputEl?.classList.remove('ring-2', 'ring-[#1B4D20]', 'dark:ring-[#F5B800]');
+                }, 1800);
+            }
+        }, 120);
     }
 }
 
@@ -816,6 +856,7 @@ function submit() {
                         <div class="flex-1 space-y-2 overflow-y-auto p-3">
                             <!-- Accordion 0: Video Latar Belakang & Media File -->
                             <div
+                                id="accordion-hero_video"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'hero_video' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -844,6 +885,7 @@ function submit() {
                                         </label>
                                         <div class="mt-1 flex items-center gap-2">
                                             <input
+                                                id="input-hero_video_url"
                                                 v-model="form.settings.hero_video_url"
                                                 type="text"
                                                 placeholder="Contoh: /videos/hero-bg.mp4"
@@ -873,6 +915,7 @@ function submit() {
                                         </label>
                                         <div class="mt-1 flex items-center gap-2">
                                             <input
+                                                id="input-hero_video_poster"
                                                 v-model="form.settings.hero_video_poster"
                                                 type="text"
                                                 placeholder="Contoh: /videos/hero-poster.jpg"
@@ -902,6 +945,7 @@ function submit() {
                                             <span class="font-mono text-[#1B4D20] dark:text-[#F5B800]">{{ form.settings.hero_overlay_opacity }}%</span>
                                         </div>
                                         <input
+                                            id="input-hero_overlay_opacity"
                                             v-model="form.settings.hero_overlay_opacity"
                                             type="range"
                                             min="20"
@@ -914,6 +958,7 @@ function submit() {
 
                             <!-- Accordion 1: Hero Banner & Headline -->
                             <div
+                                id="accordion-hero"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'hero' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -938,6 +983,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Badge Atas Hero</label>
                                         <input
+                                            id="input-hero_badge"
                                             v-model="form.settings.hero_badge"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
@@ -946,6 +992,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Judul Headline Utama</label>
                                         <input
+                                            id="input-hero_title"
                                             v-model="form.settings.hero_title"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
@@ -954,6 +1001,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Aksen Judul Emas (Wavy Underline)</label>
                                         <input
+                                            id="input-hero_title_accent"
                                             v-model="form.settings.hero_title_accent"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
@@ -970,16 +1018,19 @@ function submit() {
                                                 Bisa Bold, Italic & List
                                             </span>
                                         </div>
-                                        <TipTapRichEditor
-                                            v-model="form.settings.hero_description"
-                                            placeholder="Tuliskan kalimat pengantar hero..."
-                                        />
+                                        <div id="input-hero_description">
+                                            <TipTapRichEditor
+                                                v-model="form.settings.hero_description"
+                                                placeholder="Tuliskan kalimat pengantar hero..."
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Accordion 2: Tombol Akses Cepat -->
                             <div
+                                id="accordion-quick_access"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'quick_access' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1004,6 +1055,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Label Akses Cepat</label>
                                         <input
+                                            id="input-hero_quick_access_label"
                                             v-model="form.settings.hero_quick_access_label"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1013,6 +1065,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 1 Teks</label>
                                             <input
+                                                id="input-hero_btn1_text"
                                                 v-model="form.settings.hero_btn1_text"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1021,6 +1074,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 2 Teks</label>
                                             <input
+                                                id="input-hero_btn2_text"
                                                 v-model="form.settings.hero_btn2_text"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1031,6 +1085,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 3 Teks</label>
                                             <input
+                                                id="input-hero_btn3_text"
                                                 v-model="form.settings.hero_btn3_text"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1039,6 +1094,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 4 Teks</label>
                                             <input
+                                                id="input-hero_btn4_text"
                                                 v-model="form.settings.hero_btn4_text"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1048,6 +1104,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tautan Tombol 4</label>
                                         <input
+                                            id="input-hero_btn4_url"
                                             v-model="form.settings.hero_btn4_url"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1058,6 +1115,7 @@ function submit() {
 
                             <!-- Accordion 3: Kartu Bintang & Pengalaman -->
                             <div
+                                id="accordion-card"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'card' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1083,6 +1141,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Jumlah Bintang (1 - 5)</label>
                                             <input
+                                                id="input-hero_card_stars"
                                                 v-model="form.settings.hero_card_stars"
                                                 type="number"
                                                 min="1"
@@ -1093,6 +1152,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Judul Kartu</label>
                                             <input
+                                                id="input-hero_card_title"
                                                 v-model="form.settings.hero_card_title"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1102,6 +1162,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Subjudul Emas</label>
                                         <input
+                                            id="input-hero_card_subtitle"
                                             v-model="form.settings.hero_card_subtitle"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1110,6 +1171,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Ringkas</label>
                                         <textarea
+                                            id="input-hero_card_desc"
                                             v-model="form.settings.hero_card_desc"
                                             rows="2"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1120,6 +1182,7 @@ function submit() {
 
                             <!-- Accordion 4: 4 Bagan Statistik & Indikator Scroll -->
                             <div
+                                id="accordion-stats"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'stats' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1144,6 +1207,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Teks Indikator Scroll</label>
                                         <input
+                                            id="input-hero_scroll_text"
                                             v-model="form.settings.hero_scroll_text"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1153,6 +1217,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 1 Nilai</label>
                                             <input
+                                                id="input-stat_verified_wargi"
                                                 v-model="form.settings.stat_verified_wargi"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1161,6 +1226,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 1 Label</label>
                                             <input
+                                                id="input-stat_members_label"
                                                 v-model="form.settings.stat_members_label"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1171,6 +1237,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 2 Nilai</label>
                                             <input
+                                                id="input-stat_records_percent"
                                                 v-model="form.settings.stat_records_percent"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1179,6 +1246,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 2 Label</label>
                                             <input
+                                                id="input-stat_records_label"
                                                 v-model="form.settings.stat_records_label"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1189,6 +1257,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 3 Nilai</label>
                                             <input
+                                                id="input-stat_generations_count"
                                                 v-model="form.settings.stat_generations_count"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1197,6 +1266,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 3 Label</label>
                                             <input
+                                                id="input-stat_generations_label"
                                                 v-model="form.settings.stat_generations_label"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1207,6 +1277,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 4 Nilai</label>
                                             <input
+                                                id="input-stat_branches_count"
                                                 v-model="form.settings.stat_branches_count"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1215,6 +1286,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 4 Label</label>
                                             <input
+                                                id="input-stat_branches_label"
                                                 v-model="form.settings.stat_branches_label"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1226,6 +1298,7 @@ function submit() {
 
                             <!-- Accordion 4b: Pilar & Visi Editorial (Section Merawat Ikatan) -->
                             <div
+                                id="accordion-intro"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'intro' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1254,6 +1327,7 @@ function submit() {
                                                 Judul Baris 1
                                             </label>
                                             <input
+                                                id="input-intro_title"
                                                 v-model="form.settings.intro_title"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1264,6 +1338,7 @@ function submit() {
                                                 Judul Baris 2
                                             </label>
                                             <input
+                                                id="input-intro_title_sub"
                                                 v-model="form.settings.intro_title_sub"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1274,6 +1349,7 @@ function submit() {
                                                 Aksen Emas
                                             </label>
                                             <input
+                                                id="input-intro_title_accent"
                                                 v-model="form.settings.intro_title_accent"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-[#b88a00] focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-[#F5B800]"
@@ -1286,10 +1362,12 @@ function submit() {
                                         <label class="mb-1 block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
                                             Deskripsi Editorial (TipTap Rich Editor)
                                         </label>
-                                        <TipTapRichEditor
-                                            v-model="form.settings.intro_description"
-                                            placeholder="Tuliskan narasi visi..."
-                                        />
+                                        <div id="input-intro_description">
+                                            <TipTapRichEditor
+                                                v-model="form.settings.intro_description"
+                                                placeholder="Tuliskan narasi visi..."
+                                            />
+                                        </div>
                                     </div>
 
                                     <!-- Divider: 3 Kartu Pilar -->
@@ -1314,12 +1392,14 @@ function submit() {
                                         </div>
                                         <div class="space-y-1.5">
                                             <input
+                                                id="input-intro_card1_title"
                                                 v-model="form.settings.intro_card1_title"
                                                 type="text"
                                                 placeholder="Judul Kartu 1"
                                                 class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
                                             <textarea
+                                                id="input-intro_card1_desc"
                                                 v-model="form.settings.intro_card1_desc"
                                                 rows="2"
                                                 placeholder="Deskripsi Kartu 1"
@@ -1343,12 +1423,14 @@ function submit() {
                                         </div>
                                         <div class="space-y-1.5">
                                             <input
+                                                id="input-intro_card2_title"
                                                 v-model="form.settings.intro_card2_title"
                                                 type="text"
                                                 placeholder="Judul Kartu 2"
                                                 class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
                                             <textarea
+                                                id="input-intro_card2_desc"
                                                 v-model="form.settings.intro_card2_desc"
                                                 rows="2"
                                                 placeholder="Deskripsi Kartu 2"
@@ -1372,12 +1454,14 @@ function submit() {
                                         </div>
                                         <div class="space-y-1.5">
                                             <input
+                                                id="input-intro_card3_title"
                                                 v-model="form.settings.intro_card3_title"
                                                 type="text"
                                                 placeholder="Judul Kartu 3"
                                                 class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
                                             <textarea
+                                                id="input-intro_card3_desc"
                                                 v-model="form.settings.intro_card3_desc"
                                                 rows="2"
                                                 placeholder="Deskripsi Kartu 3"
@@ -1390,6 +1474,7 @@ function submit() {
 
                             <!-- Accordion 4c: Pohon Silsilah (Diagram & Panduan) -->
                             <div
+                                id="accordion-tree"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'tree' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1439,6 +1524,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Label Badge Kategori</label>
                                         <input
+                                            id="input-tree_badge"
                                             v-model="form.settings.tree_badge"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1448,6 +1534,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Judul Utama Diagram</label>
                                         <input
+                                            id="input-tree_title"
                                             v-model="form.settings.tree_title"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1457,6 +1544,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Keterangan Subjudul</label>
                                         <textarea
+                                            id="input-tree_subtitle"
                                             v-model="form.settings.tree_subtitle"
                                             rows="2"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1765,6 +1853,7 @@ function submit() {
 
                             <!-- Accordion 5: Identitas & Slogan -->
                             <div
+                                id="accordion-general"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'general' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1789,6 +1878,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Nama Situs Resmi</label>
                                         <input
+                                            id="input-site_name"
                                             v-model="form.settings.site_name"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1797,6 +1887,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Tagline Portal</label>
                                         <input
+                                            id="input-site_tagline"
                                             v-model="form.settings.site_tagline"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1805,6 +1896,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Slogan Kasepuhan (Sunda)</label>
                                         <input
+                                            id="input-site_slogan"
                                             v-model="form.settings.site_slogan"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1814,6 +1906,7 @@ function submit() {
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Gambar Logo Resmi KWS</label>
                                         <div class="mt-1 flex items-center gap-2">
                                             <input
+                                                id="input-site_logo_url"
                                                 v-model="form.settings.site_logo_url"
                                                 type="text"
                                                 class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1839,6 +1932,7 @@ function submit() {
 
                             <!-- Accordion 6: Kutipan Karuhun Dalem Sawidak -->
                             <div
+                                id="accordion-dalem"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'dalem' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1863,6 +1957,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Kutipan Bahasa Sunda</label>
                                         <textarea
+                                            id="input-dalem_quote_sunda"
                                             v-model="form.settings.dalem_quote_sunda"
                                             rows="2"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1872,15 +1967,18 @@ function submit() {
                                         <label class="mb-1 block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
                                             Makna & Terjemahan Bahasa Indonesia (TipTap)
                                         </label>
-                                        <TipTapRichEditor
-                                            v-model="form.settings.dalem_quote_indo"
-                                            placeholder="Tuliskan pemaknaan wejangan karuhun..."
-                                        />
+                                        <div id="input-dalem_quote_indo">
+                                            <TipTapRichEditor
+                                                v-model="form.settings.dalem_quote_indo"
+                                                placeholder="Tuliskan pemaknaan wejangan karuhun..."
+                                            />
+                                        </div>
                                     </div>
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Nama Tokoh Karuhun</label>
                                             <input
+                                                id="input-dalem_figure_name"
                                                 v-model="form.settings.dalem_figure_name"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1889,6 +1987,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Gelar Tokoh</label>
                                             <input
+                                                id="input-dalem_figure_title"
                                                 v-model="form.settings.dalem_figure_title"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1900,6 +1999,7 @@ function submit() {
 
                             <!-- Accordion 7: Kontak & Sekretariat -->
                             <div
+                                id="accordion-contact"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'contact' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1924,6 +2024,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Alamat Bale Kasepuhan</label>
                                         <textarea
+                                            id="input-contact_address"
                                             v-model="form.settings.contact_address"
                                             rows="2"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1933,6 +2034,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">WhatsApp Resmi</label>
                                             <input
+                                                id="input-contact_whatsapp"
                                                 v-model="form.settings.contact_whatsapp"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1941,6 +2043,7 @@ function submit() {
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Email Resmi</label>
                                             <input
+                                                id="input-contact_email"
                                                 v-model="form.settings.contact_email"
                                                 type="email"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1952,6 +2055,7 @@ function submit() {
 
                             <!-- Accordion 8: Media Sosial -->
                             <div
+                                id="accordion-social"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'social' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -1976,6 +2080,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Instagram</label>
                                         <input
+                                            id="input-social_instagram"
                                             v-model="form.settings.social_instagram"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1984,6 +2089,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">YouTube Channel</label>
                                         <input
+                                            id="input-social_youtube"
                                             v-model="form.settings.social_youtube"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -1992,6 +2098,7 @@ function submit() {
                                     <div>
                                         <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Facebook Page</label>
                                         <input
+                                            id="input-social_facebook"
                                             v-model="form.settings.social_facebook"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -2002,6 +2109,7 @@ function submit() {
 
                             <!-- Accordion 9: Footer & Hak Cipta -->
                             <div
+                                id="accordion-footer"
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
                                 :class="activeAccordion === 'footer' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
@@ -2027,14 +2135,17 @@ function submit() {
                                         <label class="mb-1 block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
                                             Deskripsi Lembaga di Footer (TipTap)
                                         </label>
-                                        <TipTapRichEditor
-                                            v-model="form.settings.footer_description"
-                                            placeholder="Tuliskan deskripsi lembaga di footer..."
-                                        />
+                                        <div id="input-footer_description">
+                                            <TipTapRichEditor
+                                                v-model="form.settings.footer_description"
+                                                placeholder="Tuliskan deskripsi lembaga di footer..."
+                                            />
+                                        </div>
                                     </div>
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Teks Hak Cipta</label>
                                         <input
+                                            id="input-footer_copyright"
                                             v-model="form.settings.footer_copyright"
                                             type="text"
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"

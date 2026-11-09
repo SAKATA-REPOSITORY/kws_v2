@@ -87,6 +87,49 @@ function notifyCustomizer(key: string) {
 }
 
 // ==========================================
+// 4 BAGAN STATISTIK QUICK EDIT IN BUILDER
+// ==========================================
+const showStatsQuickEdit = ref(false);
+const statsQuickForm = ref({
+    stat_verified_wargi: '',
+    stat_members_label: '',
+    stat_records_percent: '',
+    stat_records_label: '',
+    stat_generations_count: '',
+    stat_generations_label: '',
+    stat_branches_count: '',
+    stat_branches_label: '',
+});
+
+function openStatsQuickEdit(targetCol?: string) {
+    statsQuickForm.value = {
+        stat_verified_wargi: getSetting('stat_verified_wargi', '1.240+'),
+        stat_members_label: getSetting('stat_members_label', t('stats_members') || 'Anggota Keluarga'),
+        stat_records_percent: getSetting('stat_records_percent', '98%'),
+        stat_records_label: getSetting('stat_records_label', t('stats_verified_records') || 'Data Terverifikasi'),
+        stat_generations_count: getSetting('stat_generations_count', '14'),
+        stat_generations_label: getSetting('stat_generations_label', t('stats_generations') || 'Tingkat Generasi'),
+        stat_branches_count: getSetting('stat_branches_count', '14'),
+        stat_branches_label: getSetting('stat_branches_label', t('stats_heritage_years') || 'Tahun Warisan Sejarah'),
+    };
+    showStatsQuickEdit.value = true;
+    notifyCustomizer(targetCol || 'hero_stats');
+}
+
+function updateStatsQuickForm() {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        ...statsQuickForm.value,
+    };
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+        window.parent.postMessage({
+            type: 'KWS_CMS_SETTINGS_UPDATE',
+            settings: { ...statsQuickForm.value },
+        }, '*');
+    }
+}
+
+// ==========================================
 // EDITORIAL INTRO HELPERS & ICON MAPPING
 // ==========================================
 const defaultIntroDesc =
@@ -751,21 +794,41 @@ function resetZoom() {
             <!-- 4 BAGAN / KARTU STATISTIK RINGKASAN DI BAWAH HERO (DIKEMBALIKAN) -->
             <!-- ============================================================== -->
             <div
-                class="mt-3 flex-shrink-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl sm:mt-3.5"
-                :class="isCustomizer ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800]/70' : ''"
-                @click="notifyCustomizer('hero_stats')"
+                class="relative mt-3 flex-shrink-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl sm:mt-3.5"
+                :class="isCustomizer ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800] p-0.5' : ''"
+                @click="openStatsQuickEdit('hero_stats')"
             >
+                <!-- Floating Master Edit Pill Badge -->
+                <button
+                    v-if="isCustomizer"
+                    type="button"
+                    class="absolute -top-3.5 right-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[10px] font-black text-white shadow-lg transition hover:scale-105 hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                    @click.stop="openStatsQuickEdit('hero_stats')"
+                >
+                    <Pencil class="h-3 w-3" />
+                    <span>Edit 4 Bagan Statistik</span>
+                </button>
+
                 <div
                     class="grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0"
                 >
                     <!-- Bagan 1: Anggota Keluarga -->
                     <div
-                        class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        :class="isCustomizer ? 'group/col1 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                        @click.stop="openStatsQuickEdit('stat_verified_wargi')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col1:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        >
+                            <Pencil class="h-2 w-2" />
+                            Edit Bagan 1
+                        </span>
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
-                            {{ getSetting('stat_verified_wargi', '200+') }}
+                            {{ getSetting('stat_verified_wargi', '1.240+') }}
                         </div>
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
@@ -776,8 +839,17 @@ function resetZoom() {
 
                     <!-- Bagan 2: Data Terverifikasi -->
                     <div
-                        class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        :class="isCustomizer ? 'group/col2 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                        @click.stop="openStatsQuickEdit('stat_records_percent')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col2:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        >
+                            <Pencil class="h-2 w-2" />
+                            Edit Bagan 2
+                        </span>
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
@@ -792,12 +864,21 @@ function resetZoom() {
 
                     <!-- Bagan 3: Tingkat Generasi -->
                     <div
-                        class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        :class="isCustomizer ? 'group/col3 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                        @click.stop="openStatsQuickEdit('stat_generations_count')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col3:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        >
+                            <Pencil class="h-2 w-2" />
+                            Edit Bagan 3
+                        </span>
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
-                            {{ getSetting('stat_generations_count', '4') }}
+                            {{ getSetting('stat_generations_count', '14') }}
                         </div>
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
@@ -808,18 +889,188 @@ function resetZoom() {
 
                     <!-- Bagan 4: Tahun Warisan Sejarah -->
                     <div
-                        class="p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                        :class="isCustomizer ? 'group/col4 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                        @click.stop="openStatsQuickEdit('stat_branches_count')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col4:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        >
+                            <Pencil class="h-2 w-2" />
+                            Edit Bagan 4
+                        </span>
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
-                            {{ getSetting('stat_branches_count', '50+') }}
+                            {{ getSetting('stat_branches_count', '14') }}
                         </div>
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
                             {{ getSetting('stat_branches_label', t('stats_heritage_years')) }}
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Edit Modal for 4 Bagan Statistik in Live Customizer -->
+            <div
+                v-if="isCustomizer && showStatsQuickEdit"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                @click.self="showStatsQuickEdit = false"
+            >
+                <div
+                    class="w-full max-w-xl overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl transition dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800"
+                    >
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                            >
+                                <Users class="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3
+                                    class="text-sm font-black text-zinc-900 dark:text-white"
+                                >
+                                    Edit Langsung: 4 Bagan Statistik Hero
+                                </h3>
+                                <p
+                                    class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                >
+                                    Perubahan langsung tersinkronisasi ke web builder dan situs publik.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            @click="showStatsQuickEdit = false"
+                        >
+                            <X class="h-5 w-5" />
+                        </button>
+                    </div>
+
+                    <div class="space-y-4 p-6">
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Bagan 1 -->
+                            <div
+                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                            >
+                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 1 (Anggota)</span>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Angka</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_verified_wargi"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_members_label"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Bagan 2 -->
+                            <div
+                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                            >
+                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 2 (Terverifikasi)</span>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Persentase</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_records_percent"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_records_label"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Bagan 3 -->
+                            <div
+                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                            >
+                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 3 (Generasi)</span>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Angka</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_generations_count"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_generations_label"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                            </div>
+
+                            <!-- Bagan 4 -->
+                            <div
+                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                            >
+                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 4 (Tahun/Cabang)</span>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Angka</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_branches_count"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <input
+                                        v-model="statsQuickForm.stat_branches_label"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        @input="updateStatsQuickForm"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex items-center justify-between border-t border-zinc-200 bg-zinc-50/60 px-6 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/60"
+                    >
+                        <span class="text-[11px] font-medium text-zinc-500">
+                            Perubahan langsung tersimpan di pratinjau.
+                        </span>
+                        <button
+                            type="button"
+                            class="rounded-xl bg-[#1B4D20] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="showStatsQuickEdit = false"
+                        >
+                            Terapkan Perubahan
+                        </button>
                     </div>
                 </div>
             </div>
