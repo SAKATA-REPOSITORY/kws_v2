@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import AdminFooter from '@/Components/AdminFooter.vue';
 import AdminSidebar from '@/Components/AdminSidebar.vue';
-import LanguageSelector from '@/Components/LanguageSelector.vue';
-import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
     CategoryScale,
@@ -633,51 +631,12 @@ function deleteGallery() {
         <!-- MAIN CONTENT WORKSPACE (Offset by lg:pl-64 for fixed sidebar)  -->
         <!-- ============================================================== -->
         <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
-            <!-- Top Workspace Header -->
-            <header
-                class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 sm:px-6 lg:px-8"
-            >
-                <div class="flex items-center gap-3">
-                    <!-- Mobile Hamburger -->
-                    <button
-                        type="button"
-                        class="rounded-lg p-2 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 lg:hidden"
-                        @click="isMobileSidebarOpen = true"
-                    >
-                        <Menu class="h-5 w-5" />
-                    </button>
-
-                    <div>
-                        <h1
-                            class="text-base font-black tracking-tight text-zinc-900 dark:text-white sm:text-lg"
-                        >
-                            Ringkasan & Analisis Website
-                        </h1>
-                        <p
-                            class="hidden text-xs text-zinc-500 dark:text-zinc-400 sm:block"
-                        >
-                            Pantauan performa silsilah, arsip, dan monitoring
-                            pengunjung real-time.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Right Header Actions -->
-                <div class="flex items-center gap-2.5 sm:gap-3">
-                    <LanguageSelector variant="dashboard" />
-
-                    <ThemeToggle />
-
-                    <Link
-                        href="/"
-                        target="_blank"
-                        class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                    >
-                        <span>Lihat Website Publik</span>
-                        <ExternalLink class="h-3.5 w-3.5 text-zinc-400" />
-                    </Link>
-                </div>
-            </header>
+            <!-- Global Admin Navbar / Workspace Header -->
+            <AdminNavbar
+                title="Ringkasan & Analisis Website"
+                subtitle="Pantauan performa silsilah, arsip, dan monitoring pengunjung real-time."
+                @toggle-sidebar="isMobileSidebarOpen = true"
+            />
 
             <!-- Workspace Scrollable Body -->
             <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">

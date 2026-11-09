@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import AdminFooter from '@/Components/AdminFooter.vue';
 import AdminSidebar from '@/Components/AdminSidebar.vue';
-import LanguageSelector from '@/Components/LanguageSelector.vue';
-import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     Calendar,
@@ -10,9 +8,7 @@ import {
     Crown,
     ExternalLink,
     Landmark,
-    Menu,
     Shield,
-    ShieldCheck,
     Sparkles,
     User,
 } from 'lucide-vue-next';
@@ -94,59 +90,16 @@ const joinedDate = computed(() => {
         <!-- MAIN CONTENT WORKSPACE (Offset by lg:pl-64 for fixed sidebar)  -->
         <!-- ============================================================== -->
         <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
-            <!-- Top Workspace Header -->
-            <header
-                class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 sm:px-6 lg:px-8"
-            >
-                <div class="flex items-center gap-3">
-                    <!-- Mobile Hamburger -->
-                    <button
-                        type="button"
-                        class="rounded-lg p-2 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 lg:hidden"
-                        aria-label="Buka Menu Navigasi"
-                        @click="isMobileSidebarOpen = true"
-                    >
-                        <Menu class="h-5 w-5" />
-                    </button>
-
-                    <div>
-                        <!-- Breadcrumb -->
-                        <div
-                            class="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-400 dark:text-zinc-500"
-                        >
-                            <Link
-                                :href="route('superadmin.dashboard')"
-                                class="transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
-                            >
-                                Dashboard
-                            </Link>
-                            <span>/</span>
-                            <span class="text-zinc-700 dark:text-zinc-300">
-                                Profil & Keamanan
-                            </span>
-                        </div>
-                        <h1
-                            class="text-base font-black tracking-tight text-zinc-900 dark:text-white sm:text-lg"
-                        >
-                            Manajemen Profil & Akun
-                        </h1>
-                    </div>
-                </div>
-
-                <!-- Right Header Actions: Verification Badge, Language, Theme Toggle -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Status Badge -->
-                    <span
-                        class="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300 sm:inline-flex"
-                    >
-                        <ShieldCheck class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Sesi Terotentikasi</span>
-                    </span>
-
-                    <LanguageSelector />
-                    <ThemeToggle />
-                </div>
-            </header>
+            <!-- Global Admin Navbar / Workspace Header -->
+            <AdminNavbar
+                title="Manajemen Profil & Akun"
+                :breadcrumbs="[
+                    { label: 'Dashboard', href: route('dashboard') },
+                    { label: 'Profil & Keamanan' },
+                ]"
+                :subtitle="''"
+                @toggle-sidebar="isMobileSidebarOpen = true"
+            />
 
             <!-- Main Scrollable Content Body -->
             <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
