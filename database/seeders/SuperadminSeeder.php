@@ -25,13 +25,13 @@ class SuperadminSeeder extends Seeder
             ]
         );
 
-        // 2. Akun Admin Pengurus (Sebagai pembanding hak akses)
+        // 2. Akun Administrator Pengurus (Superadmin)
         User::updateOrCreate(
             ['email' => 'admin@kws.id'],
             [
                 'name' => 'Admin Pengurus KWS',
                 'password' => Hash::make('PasswordKWS1920!'),
-                'role' => UserRole::Admin,
+                'role' => UserRole::Superadmin,
                 'email_verified_at' => now(),
             ]
         );

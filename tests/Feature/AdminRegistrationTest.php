@@ -35,9 +35,8 @@ class AdminRegistrationTest extends TestCase
 
         $user = User::where('email', 'ahmad.pengurus@kws.id')->first();
         $this->assertNotNull($user);
-        $this->assertSame(UserRole::Admin, $user->role);
-        $this->assertTrue($user->isAdmin());
-        $this->assertFalse($user->isSuperadmin());
+        $this->assertSame(UserRole::Superadmin, $user->role);
+        $this->assertTrue($user->isSuperadmin());
         $this->assertSame('Cabang Tasikmalaya', $user->family_branch);
         $this->assertSame('081234567890', $user->phone);
     }
@@ -56,5 +55,15 @@ class AdminRegistrationTest extends TestCase
         $this->assertTrue($superadmin->isSuperadmin());
         $this->assertFalse($superadmin->isAdmin());
         $this->assertSame('Superadmin', $superadmin->role->label());
+    }
+
+    public function test_dashboard_route_renders_superadmin_dashboard_with_sidebar(): void
+    {
+        $user = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page->component('Superadmin/Dashboard'));
     }
 }

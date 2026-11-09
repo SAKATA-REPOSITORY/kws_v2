@@ -560,27 +560,16 @@ defineExpose({
                         <LanguageSelector :is-navbar-light="isNavbarLight" />
                     </div>
 
-                    <!-- Superadmin Dashboard Link (only if already logged in as Superadmin) -->
+                    <!-- Authenticated Dashboard Link (Unified) -->
                     <Link
-                        v-if="$page.props.auth?.user?.role === 'superadmin'"
-                        :href="route('superadmin.dashboard')"
-                        data-tooltip-title="Konsol Superadmin"
-                        data-tooltip-desc="Buka konsol manajemen otoritas pusat silsilah KWS."
+                        v-if="canLogin && $page.props.auth?.user"
+                        :href="route('dashboard')"
+                        data-tooltip-title="Konsol Admin & Silsilah"
+                        data-tooltip-desc="Buka konsol dashboard manajemen silsilah KWS."
                         class="hidden items-center gap-1.5 rounded-full border border-[#F5B800]/50 bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-flex sm:px-4 sm:py-2 sm:text-sm"
                     >
                         <Shield class="h-3.5 w-3.5" />
-                        <span>Superadmin</span>
-                    </Link>
-
-                    <!-- Authenticated Regular Dashboard Link -->
-                    <Link
-                        v-else-if="canLogin && $page.props.auth?.user"
-                        :href="route('dashboard')"
-                        data-tooltip-title="Dashboard Pengguna"
-                        data-tooltip-desc="Buka dashboard profil akun wargi terdaftar."
-                        class="hidden rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-4 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-block sm:px-5 sm:py-2 sm:text-sm"
-                    >
-                        Dashboard
+                        <span>Konsol Admin</span>
                     </Link>
 
                     <!-- Mobile Menu Toggle Button -->
@@ -713,7 +702,7 @@ defineExpose({
                         <LanguageSelector :is-navbar-light="isNavbarLight" />
                     </div>
 
-                    <!-- Authenticated User / Superadmin Dashboard -->
+                    <!-- Authenticated Dashboard Link (Unified) -->
                     <div
                         v-if="canLogin && $page.props.auth?.user"
                         class="border-t pt-2"
@@ -724,24 +713,11 @@ defineExpose({
                         "
                     >
                         <Link
-                            :href="
-                                $page.props.auth.user.role === 'superadmin'
-                                    ? route('superadmin.dashboard')
-                                    : route('dashboard')
-                            "
+                            :href="route('dashboard')"
                             class="flex w-full items-center justify-center gap-2 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] shadow-md"
                         >
-                            <Shield
-                                v-if="
-                                    $page.props.auth.user.role === 'superadmin'
-                                "
-                                class="h-3.5 w-3.5"
-                            />
-                            <span>{{
-                                $page.props.auth.user.role === 'superadmin'
-                                    ? 'Konsol Superadmin'
-                                    : 'Dashboard'
-                            }}</span>
+                            <Shield class="h-3.5 w-3.5" />
+                            <span>Konsol Admin</span>
                         </Link>
                     </div>
                 </div>

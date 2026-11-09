@@ -165,6 +165,33 @@ function isCurrent(routeName?: string, path?: string): boolean {
         if (routeName && props.activeItem === routeName) return true;
         if (path && props.activeItem === path) return true;
     }
+    // Match both /dashboard and /superadmin/dashboard interchangeably
+    if (
+        routeName === 'superadmin.dashboard' ||
+        routeName === 'dashboard' ||
+        path === '/superadmin/dashboard' ||
+        path === '/dashboard'
+    ) {
+        try {
+            if (
+                typeof route === 'function' &&
+                (route().current('dashboard') ||
+                    route().current('superadmin.dashboard'))
+            ) {
+                return true;
+            }
+        } catch {
+            // ignore
+        }
+        if (
+            page.url === '/dashboard' ||
+            page.url.startsWith('/dashboard') ||
+            page.url === '/superadmin/dashboard' ||
+            page.url.startsWith('/superadmin/dashboard')
+        ) {
+            return true;
+        }
+    }
     if (routeName) {
         try {
             if (typeof route === 'function' && route().current(routeName)) {
@@ -267,7 +294,7 @@ function logout() {
             <!-- Group 1: Dashboard Primary -->
             <div class="space-y-1">
                 <Link
-                    :href="route('superadmin.dashboard')"
+                    :href="route('dashboard')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition"
                     :class="[
                         isCurrent('superadmin.dashboard', '/superadmin/dashboard')

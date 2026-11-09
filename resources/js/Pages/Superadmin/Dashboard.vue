@@ -693,7 +693,7 @@ function deleteGallery() {
                         </div>
                     </div>
 
-                    <!-- Card 2: Admin Pengurus -->
+                    <!-- Card 2: Superadmin Otoritas -->
                     <div
                         class="shadow-2xs hover:shadow-xs flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 transition dark:border-zinc-800 dark:bg-zinc-900"
                     >
@@ -701,26 +701,26 @@ function deleteGallery() {
                             <span
                                 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
                             >
-                                ADMIN PENGURUS
+                                SUPERADMIN OTORITAS
                             </span>
                             <div class="mt-1 flex items-baseline gap-2">
                                 <span
                                     class="text-2xl font-black text-zinc-900 dark:text-white sm:text-3xl"
                                 >
-                                    {{ stats.admins }}
+                                    {{ stats.superadmins }}
                                 </span>
                             </div>
                             <p
                                 class="mt-1 flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400"
                             >
                                 <Sparkles class="h-3 w-3" />
-                                <span>Terverifikasi</span>
+                                <span>Akses Penuh Konsol</span>
                             </p>
                         </div>
                         <div
                             class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
                         >
-                            <Sparkles class="h-5 w-5" />
+                            <Crown class="h-5 w-5" />
                         </div>
                     </div>
 
@@ -1435,8 +1435,8 @@ function deleteGallery() {
                                 Daftar Akun Pengguna Terdaftar
                             </h2>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Menampilkan akun Superadmin dan Admin Pengurus beserta
-                                tingkatan hak akses sistem.
+                                Menampilkan akun administrator dan pengelola sistem dengan
+                                tingkatan hak akses konsol penuh.
                             </p>
                         </div>
 
