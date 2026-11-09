@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useIntersectionObserver } from '@vueuse/core';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 const props = withDefaults(
     defineProps<{
@@ -8,12 +8,14 @@ const props = withDefaults(
         fallbackSrc?: string;
         poster?: string;
         isPlaying?: boolean;
+        overlayOpacity?: string | number;
     }>(),
     {
         src: '/videos/hero-bg.mp4',
         fallbackSrc: 'https://www.w3schools.com/howto/rain.mp4',
         poster: '/videos/hero-poster.jpg',
         isPlaying: true,
+        overlayOpacity: 75,
     },
 );
 
@@ -38,6 +40,19 @@ function onVideoLoaded() {
 function onVideoError() {
     hasError.value = true;
 }
+
+watch(
+    () => props.src,
+    (newSrc) => {
+        if (videoRef.value && newSrc) {
+            videoRef.value.src = newSrc;
+            videoRef.value.load();
+            if (props.isPlaying) {
+                videoRef.value.play().catch(() => {});
+            }
+        }
+    },
+);
 
 // Pause video when scrolled out of view to save GPU/CPU cycles and battery life
 useIntersectionObserver(containerRef, ([entry]) => {
@@ -97,6 +112,7 @@ defineExpose({
             playsinline
             preload="auto"
             :poster="poster"
+            :src="src"
             class="h-full w-full object-cover object-center brightness-[1.12] contrast-[1.05] transition-opacity duration-1000"
             :class="isLoaded && !hasError ? 'opacity-100' : 'opacity-0'"
             @canplay="onVideoLoaded"
@@ -107,9 +123,10 @@ defineExpose({
             <source v-if="fallbackSrc" :src="fallbackSrc" type="video/mp4" />
         </video>
 
-        <!-- Dark Atmospheric Scrim (Deep neutral black shadow overlay) -->
+        <!-- Dark Atmospheric Scrim (Deep neutral black shadow overlay with dynamic opacity) -->
         <div
-            class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/55 to-black/85"
+            class="absolute inset-0 bg-gradient-to-b from-black/85 via-black/60 to-black/90 transition-opacity duration-500"
+            :style="{ opacity: Number(overlayOpacity || 75) / 100 }"
         ></div>
 
         <!-- Soft Radial Vignette for Cinematic Dark Shadow -->

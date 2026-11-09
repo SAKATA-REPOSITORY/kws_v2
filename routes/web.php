@@ -222,6 +222,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         // 2. CMS Web Builder (WordPress-like Live Web Content Customizer)
         Route::get('/cms', [CmsWebBuilderController::class, 'index'])->name('cms.index');
         Route::put('/cms', [CmsWebBuilderController::class, 'update'])->name('cms.update');
+        Route::post('/cms/upload-media', [CmsWebBuilderController::class, 'uploadMedia'])->name('cms.uploadMedia');
 
         // 3. Silsilah & Pohon Keluarga
         Route::get('/silsilah', [SilsilahManagementController::class, 'index'])->name('silsilah.index');

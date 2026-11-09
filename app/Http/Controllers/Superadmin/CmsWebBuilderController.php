@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -59,5 +60,34 @@ class CmsWebBuilderController extends Controller
         }
 
         return back()->with('success', 'Konfigurasi Web Builder berhasil diperbarui dan diterapkan ke situs publik!');
+    }
+
+    /**
+     * Upload a media file (video or image) for the website builder.
+     */
+    public function uploadMedia(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:mp4,webm,ogg,mov,jpg,jpeg,png,webp,svg,gif', 'max:51200'],
+        ]);
+
+        $file = $request->file('file');
+        $targetDir = public_path('uploads/cms');
+        if (! file_exists($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $extension = $file->getClientOriginalExtension() ?: 'bin';
+        $safeName = time().'_'.bin2hex(random_bytes(4)).'.'.$extension;
+        $file->move($targetDir, $safeName);
+
+        $url = '/uploads/cms/'.$safeName;
+
+        return response()->json([
+            'success' => true,
+            'url' => $url,
+            'filename' => $safeName,
+            'message' => 'Berkas media berhasil diunggah!',
+        ]);
     }
 }

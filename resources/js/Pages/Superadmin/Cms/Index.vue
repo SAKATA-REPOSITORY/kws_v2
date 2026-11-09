@@ -11,6 +11,7 @@ import {
     CheckCircle2,
     ChevronDown,
     ChevronRight,
+    Compass,
     Crown,
     ExternalLink,
     Eye,
@@ -24,6 +25,7 @@ import {
     Mail,
     MapPin,
     Monitor,
+    MousePointer,
     Phone,
     RefreshCw,
     RotateCcw,
@@ -37,7 +39,9 @@ import {
     Tablet,
     TreeDeciduous,
     Undo2,
+    Upload,
     Users,
+    Video,
     X,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -60,31 +64,39 @@ const previewReloadKey = ref(1);
 const iframeRef = ref<HTMLIFrameElement | null>(null);
 
 // Active Accordion Group in Inspector
-const activeAccordion = ref<string>('hero');
-const searchFilter = ref('');
+const activeAccordion = ref<string>('hero_video');
+const isUploading = ref<string | null>(null);
+const uploadError = ref('');
 
 // Classic Form Active Tab
 const activeTab = ref<
-    'general' | 'hero' | 'dalem' | 'stats' | 'contact' | 'social' | 'footer'
->('general');
+    | 'video'
+    | 'hero'
+    | 'quick_access'
+    | 'card'
+    | 'stats'
+    | 'general'
+    | 'dalem'
+    | 'contact'
+    | 'social'
+    | 'footer'
+>('video');
 
 const showSuccessToast = ref(false);
 const toastMessage = ref('Seluruh konfigurasi web builder berhasil disimpan!');
 
-// Main Form State
+// Main Form State with Comprehensive Dynamic Fields
 const form = useForm({
     settings: {
-        site_name: props.settings.site_name || 'Kumpulan Wargi Sukapura (KWS)',
-        site_tagline:
-            props.settings.site_tagline ||
-            'Portal Otoritas Resmi Silsilah Kumpulan Wargi Sukapura',
-        site_slogan:
-            props.settings.site_slogan ||
-            'Miara Obor Silsilah Abadi — Nyegah Pareumeun Obor',
-        site_established_year: props.settings.site_established_year || '1920',
-        site_logo_url:
-            props.settings.site_logo_url || '/images/logo-kws.png?v=3',
+        // 1. Hero Video Background & Visuals
+        hero_video_url:
+            props.settings.hero_video_url || '/videos/hero-bg.mp4',
+        hero_video_poster:
+            props.settings.hero_video_poster || '/videos/hero-poster.jpg',
+        hero_overlay_opacity:
+            props.settings.hero_overlay_opacity || '75',
 
+        // 2. Grand Hero Headline & Badge
         hero_badge:
             props.settings.hero_badge || 'KUMPULAN WARGI SUKAPURA (1920)',
         hero_title:
@@ -95,15 +107,71 @@ const form = useForm({
         hero_description:
             props.settings.hero_description ||
             'Dokumentasi digital pohon silsilah keluarga, ikatan trah darah, piagam kuno, dan khazanah sejarah agung leluhur Sukapura dari masa ke masa.',
-        hero_cta_primary_text:
-            props.settings.hero_cta_primary_text || 'Jelajahi Pohon Silsilah',
-        hero_cta_primary_url:
-            props.settings.hero_cta_primary_url || '/#silsilah',
-        hero_cta_secondary_text:
-            props.settings.hero_cta_secondary_text || 'Buka Galeri Kenangan',
-        hero_cta_secondary_url:
-            props.settings.hero_cta_secondary_url || '/galeri',
 
+        // 3. Quick Access Buttons
+        hero_quick_access_label:
+            props.settings.hero_quick_access_label || 'Akses Cepat',
+        hero_btn1_text:
+            props.settings.hero_btn1_text || 'Pohon Silsilah',
+        hero_btn1_url:
+            props.settings.hero_btn1_url || '#pohon-keluarga',
+        hero_btn2_text:
+            props.settings.hero_btn2_text || 'Cari Anggota',
+        hero_btn3_text:
+            props.settings.hero_btn3_text || 'Tanya Admin',
+        hero_btn4_text:
+            props.settings.hero_btn4_text || 'Tentang KWS',
+        hero_btn4_url:
+            props.settings.hero_btn4_url || '/tentang-kami',
+
+        // 4. Star Rating & Experience Card (Right Column)
+        hero_card_stars:
+            props.settings.hero_card_stars || '5',
+        hero_card_title:
+            props.settings.hero_card_title || '4+ Generasi',
+        hero_card_subtitle:
+            props.settings.hero_card_subtitle || 'TERDATA & TERVERIFIKASI',
+        hero_card_desc:
+            props.settings.hero_card_desc ||
+            'Dari perintis awal Sukapura hingga generasi muda masa kini, terhubung dalam satu rantai silsilah yang utuh.',
+
+        // 5. Scroll Indicator
+        hero_scroll_text:
+            props.settings.hero_scroll_text || 'SCROLL',
+
+        // 6. 4 Bagan Statistik di Bawah Hero
+        stat_verified_wargi:
+            props.settings.stat_verified_wargi || '200+',
+        stat_members_label:
+            props.settings.stat_members_label || 'Anggota Keluarga',
+        stat_records_percent:
+            props.settings.stat_records_percent || '98%',
+        stat_records_label:
+            props.settings.stat_records_label || 'Data Terverifikasi',
+        stat_generations_count:
+            props.settings.stat_generations_count || '4',
+        stat_generations_label:
+            props.settings.stat_generations_label || 'Tingkat Generasi',
+        stat_branches_count:
+            props.settings.stat_branches_count || '50+',
+        stat_branches_label:
+            props.settings.stat_branches_label || 'Tahun Warisan Sejarah',
+
+        // 7. Identitas & Slogan
+        site_name:
+            props.settings.site_name || 'Kumpulan Wargi Sukapura (KWS)',
+        site_tagline:
+            props.settings.site_tagline ||
+            'Portal Otoritas Resmi Silsilah Kumpulan Wargi Sukapura',
+        site_slogan:
+            props.settings.site_slogan ||
+            'Miara Obor Silsilah Abadi — Nyegah Pareumeun Obor',
+        site_established_year:
+            props.settings.site_established_year || '1920',
+        site_logo_url:
+            props.settings.site_logo_url || '/images/logo-kws.png?v=3',
+
+        // 8. Kutipan Dalem Sawidak
         dalem_quote_sunda:
             props.settings.dalem_quote_sunda ||
             'Miara obor silsilah karuhun, raketkeun tali silaturahmi sakumna wargi dzuriah Sukapura sangkan teu pareumeun obor.',
@@ -117,21 +185,21 @@ const form = useForm({
             props.settings.dalem_figure_title ||
             'Bupati Sukapura I (Muharram 1042 H / 1632 M)',
 
-        stat_branches_count: props.settings.stat_branches_count || '14',
-        stat_generations_count: props.settings.stat_generations_count || '14',
-        stat_manuscripts_count: props.settings.stat_manuscripts_count || '8',
-        stat_verified_wargi: props.settings.stat_verified_wargi || '1.240+',
-
+        // 9. Kontak & Sekretariat
         contact_address:
             props.settings.contact_address ||
             'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
-        contact_phone: props.settings.contact_phone || '+62 265 334 1920',
-        contact_whatsapp: props.settings.contact_whatsapp || '+62 812 1920 1632',
-        contact_email: props.settings.contact_email || 'sekretariat@kws.id',
+        contact_phone:
+            props.settings.contact_phone || '+62 265 334 1920',
+        contact_whatsapp:
+            props.settings.contact_whatsapp || '+62 812 1920 1632',
+        contact_email:
+            props.settings.contact_email || 'sekretariat@kws.id',
         contact_working_hours:
             props.settings.contact_working_hours ||
             'Senin - Sabtu: 08.00 - 16.00 WIB',
 
+        // 10. Media Sosial
         social_instagram:
             props.settings.social_instagram ||
             'https://instagram.com/wargisukapura',
@@ -142,6 +210,7 @@ const form = useForm({
             props.settings.social_facebook ||
             'https://facebook.com/paguyubansukapura',
 
+        // 11. Footer & Hak Cipta
         footer_copyright:
             props.settings.footer_copyright ||
             '© 2026 Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.',
@@ -219,12 +288,72 @@ function toggleAccordion(id: string) {
     activeAccordion.value = activeAccordion.value === id ? '' : id;
 }
 
+// Upload Media File (Video, Poster, Logo) via Asynchronous Endpoint
+async function uploadFile(event: Event, targetKey: keyof typeof form.settings) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    isUploading.value = targetKey as string;
+    uploadError.value = '';
+
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+
+        const res = await fetch(route('superadmin.cms.uploadMedia'), {
+            method: 'POST',
+            body: formData,
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        const data = await res.json();
+        if (data.success && data.url) {
+            (form.settings as any)[targetKey] = data.url;
+            syncPreview();
+            toastMessage.value = `Berkas "${file.name}" berhasil diunggah!`;
+            showSuccessToast.value = true;
+            setTimeout(() => {
+                showSuccessToast.value = false;
+            }, 3500);
+        } else {
+            uploadError.value = data.message || 'Gagal mengunggah berkas.';
+        }
+    } catch (err: any) {
+        uploadError.value = 'Terjadi kesalahan saat mengunggah berkas media.';
+    } finally {
+        isUploading.value = null;
+        input.value = '';
+    }
+}
+
 function handleMessageEvent(e: MessageEvent) {
     if (e.data?.type === 'KWS_CMS_ELEMENT_CLICKED' && e.data.key) {
         const key = e.data.key as string;
-        if (key.startsWith('hero_')) activeAccordion.value = 'hero';
+        if (key === 'hero_video') activeAccordion.value = 'hero_video';
+        else if (
+            key === 'hero_badge' ||
+            key === 'hero_title' ||
+            key === 'hero_description'
+        )
+            activeAccordion.value = 'hero';
+        else if (key === 'hero_quick_access')
+            activeAccordion.value = 'quick_access';
+        else if (key === 'hero_card') activeAccordion.value = 'card';
+        else if (
+            key === 'hero_scroll' ||
+            key === 'hero_stats' ||
+            key.startsWith('stat_')
+        )
+            activeAccordion.value = 'stats';
         else if (key.startsWith('dalem_')) activeAccordion.value = 'dalem';
-        else if (key.startsWith('stat_')) activeAccordion.value = 'stats';
         else if (key.startsWith('contact_')) activeAccordion.value = 'contact';
         else if (key.startsWith('social_')) activeAccordion.value = 'social';
         else if (key.startsWith('footer_')) activeAccordion.value = 'footer';
@@ -297,7 +426,7 @@ function submit() {
             <!-- Global Admin Navbar -->
             <AdminNavbar
                 title="Live Web Builder & CMS"
-                subtitle="WordPress-Style Live Site Customizer — Pratinjau langsung web publik, edit teks dengan TipTap Rich Editor seketika."
+                subtitle="WordPress-Style Live Site Customizer — Pratinjau langsung web publik, edit video, teks, tombol, kartu, dan statistik seketika."
                 @toggle-sidebar="isMobileSidebarOpen = true"
             />
 
@@ -353,7 +482,7 @@ function submit() {
                             <span class="text-[11px] font-bold text-zinc-500">Halaman:</span>
                             <select
                                 v-model="activePreviewPage"
-                                class="border-0 bg-transparent py-0.5 pl-1 pr-6 text-xs font-black text-zinc-900 focus:ring-0 dark:text-white cursor-pointer"
+                                class="cursor-pointer border-0 bg-transparent py-0.5 pl-1 pr-6 text-xs font-black text-zinc-900 focus:ring-0 dark:text-white"
                             >
                                 <option value="/">🏠 Beranda (Home)</option>
                                 <option value="/tentang-kami">📜 Tentang Kami</option>
@@ -416,7 +545,7 @@ function submit() {
                             v-if="unsavedChangesCount > 0"
                             class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
                         >
-                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-ping" />
+                            <span class="h-1.5 w-1.5 animate-ping rounded-full bg-amber-500" />
                             {{ unsavedChangesCount }} Belum Disimpan
                         </span>
 
@@ -471,7 +600,7 @@ function submit() {
                                 form.processing ? 'Menyimpan...' : 'Terbitkan / Simpan'
                             }}</span>
                             <kbd
-                                class="hidden rounded bg-black/20 px-1 py-0.2 text-[9px] font-mono sm:inline"
+                                class="hidden rounded bg-black/20 px-1 py-0.2 font-mono text-[9px] sm:inline"
                                 >Ctrl+S</kbd
                             >
                         </button>
@@ -530,84 +659,114 @@ function submit() {
                                 </h2>
                             </div>
                             <span class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                                ● Sinkron Otomatis
+                                ● Klik Elemen di Kanan
                             </span>
                         </div>
 
                         <!-- Accordion List with Scroll -->
                         <div class="flex-1 space-y-2 overflow-y-auto p-3">
-                            <!-- Accordion 1: Identitas & Slogan -->
+                            <!-- Accordion 0: Video Latar Belakang & Media File -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
-                                :class="activeAccordion === 'general' ? 'bg-zinc-50/70 dark:bg-zinc-800/50' : 'bg-white dark:bg-zinc-900'"
+                                :class="activeAccordion === 'hero_video' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
                                 <button
                                     type="button"
                                     class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
-                                    @click="toggleAccordion('general')"
+                                    @click="toggleAccordion('hero_video')"
                                 >
                                     <div class="flex items-center gap-2.5">
-                                        <Globe class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">1. Identitas & Slogan Situs</span>
+                                        <Video class="h-4 w-4 text-rose-500" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">0. Video & Poster Latar Hero</span>
                                     </div>
                                     <ChevronDown
                                         class="h-4 w-4 text-zinc-400 transition-transform duration-200"
-                                        :class="activeAccordion === 'general' ? 'rotate-180' : ''"
+                                        :class="activeAccordion === 'hero_video' ? 'rotate-180' : ''"
                                     />
                                 </button>
                                 <div
-                                    v-show="activeAccordion === 'general'"
-                                    class="space-y-3 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    v-show="activeAccordion === 'hero_video'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
                                 >
+                                    <!-- Video File Upload / URL -->
                                     <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Nama Situs Resmi</label>
-                                        <input
-                                            v-model="form.settings.site_name"
-                                            type="text"
-                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Tagline Portal</label>
-                                        <input
-                                            v-model="form.settings.site_tagline"
-                                            type="text"
-                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Slogan Kasepuhan (Sunda)</label>
-                                        <input
-                                            v-model="form.settings.site_slogan"
-                                            type="text"
-                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
-                                        />
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-2">
-                                        <div>
-                                            <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Tahun Berdiri</label>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                                            Berkas Video Latar (.mp4 / .webm)
+                                        </label>
+                                        <div class="mt-1 flex items-center gap-2">
                                             <input
-                                                v-model="form.settings.site_established_year"
+                                                v-model="form.settings.hero_video_url"
                                                 type="text"
-                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
+                                                placeholder="Contoh: /videos/hero-bg.mp4"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
                                             />
+                                            <label
+                                                class="inline-flex cursor-pointer flex-shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <Upload class="h-3.5 w-3.5" />
+                                                <span v-if="isUploading === 'hero_video_url'">...</span>
+                                                <span v-else class="hidden sm:inline">Upload Video</span>
+                                                <input
+                                                    type="file"
+                                                    accept="video/mp4,video/webm"
+                                                    class="hidden"
+                                                    :disabled="isUploading !== null"
+                                                    @change="(e) => uploadFile(e, 'hero_video_url')"
+                                                />
+                                            </label>
                                         </div>
-                                        <div>
-                                            <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">URL Logo KWS</label>
+                                    </div>
+
+                                    <!-- Video Poster Image Upload / URL -->
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                                            Gambar Poster / Cadangan (Sebelum Video Muat)
+                                        </label>
+                                        <div class="mt-1 flex items-center gap-2">
                                             <input
-                                                v-model="form.settings.site_logo_url"
+                                                v-model="form.settings.hero_video_poster"
                                                 type="text"
-                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
+                                                placeholder="Contoh: /videos/hero-poster.jpg"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
                                             />
+                                            <label
+                                                class="inline-flex cursor-pointer flex-shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <Upload class="h-3.5 w-3.5" />
+                                                <span v-if="isUploading === 'hero_video_poster'">...</span>
+                                                <span v-else class="hidden sm:inline">Upload Gambar</span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    class="hidden"
+                                                    :disabled="isUploading !== null"
+                                                    @change="(e) => uploadFile(e, 'hero_video_poster')"
+                                                />
+                                            </label>
                                         </div>
+                                    </div>
+
+                                    <!-- Overlay Darkness Slider -->
+                                    <div>
+                                        <div class="flex items-center justify-between text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                                            <span>Tingkat Kegelapan Lapisan Hitam (Overlay)</span>
+                                            <span class="font-mono text-[#1B4D20] dark:text-[#F5B800]">{{ form.settings.hero_overlay_opacity }}%</span>
+                                        </div>
+                                        <input
+                                            v-model="form.settings.hero_overlay_opacity"
+                                            type="range"
+                                            min="20"
+                                            max="95"
+                                            class="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-[#1B4D20] dark:bg-zinc-700 dark:accent-[#F5B800]"
+                                        />
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Accordion 2: Hero Section (TipTap Rich Editor Enabled) -->
+                            <!-- Accordion 1: Hero Banner & Headline -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
-                                :class="activeAccordion === 'hero' ? 'bg-zinc-50/70 dark:bg-zinc-800/50 ring-1 ring-[#1B4D20]/30 dark:ring-[#F5B800]/30' : 'bg-white dark:bg-zinc-900'"
+                                :class="activeAccordion === 'hero' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
                                 <button
                                     type="button"
@@ -616,7 +775,7 @@ function submit() {
                                 >
                                     <div class="flex items-center gap-2.5">
                                         <Sparkles class="h-4 w-4 text-[#F5B800]" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">2. Hero Banner & TipTap Editor</span>
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">1. Judul & Deskripsi Hero</span>
                                     </div>
                                     <ChevronDown
                                         class="h-4 w-4 text-zinc-400 transition-transform duration-200"
@@ -664,23 +823,56 @@ function submit() {
                                         </div>
                                         <TipTapRichEditor
                                             v-model="form.settings.hero_description"
-                                            placeholder="Tuliskan kalimat pembuka hero beranda..."
+                                            placeholder="Tuliskan kalimat pengantar hero..."
                                         />
                                     </div>
+                                </div>
+                            </div>
 
-                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                            <!-- Accordion 2: Tombol Akses Cepat -->
+                            <div
+                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                :class="activeAccordion === 'quick_access' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                    @click="toggleAccordion('quick_access')"
+                                >
+                                    <div class="flex items-center gap-2.5">
+                                        <Compass class="h-4 w-4 text-emerald-600" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">2. Tombol Akses Cepat</span>
+                                    </div>
+                                    <ChevronDown
+                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                        :class="activeAccordion === 'quick_access' ? 'rotate-180' : ''"
+                                    />
+                                </button>
+                                <div
+                                    v-show="activeAccordion === 'quick_access'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                >
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Label Akses Cepat</label>
+                                        <input
+                                            v-model="form.settings.hero_quick_access_label"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Teks Tombol Utama</label>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 1 Teks</label>
                                             <input
-                                                v-model="form.settings.hero_cta_primary_text"
+                                                v-model="form.settings.hero_btn1_text"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link Tombol Utama</label>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 2 Teks</label>
                                             <input
-                                                v-model="form.settings.hero_cta_primary_url"
+                                                v-model="form.settings.hero_btn2_text"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
@@ -688,17 +880,193 @@ function submit() {
                                     </div>
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Teks Tombol Sekunder</label>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 3 Teks</label>
                                             <input
-                                                v-model="form.settings.hero_cta_secondary_text"
+                                                v-model="form.settings.hero_btn3_text"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Link Tombol Sekunder</label>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol 4 Teks</label>
                                             <input
-                                                v-model="form.settings.hero_cta_secondary_url"
+                                                v-model="form.settings.hero_btn4_text"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tautan Tombol 4</label>
+                                        <input
+                                            v-model="form.settings.hero_btn4_url"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Accordion 3: Kartu Bintang & Pengalaman -->
+                            <div
+                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                :class="activeAccordion === 'card' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                    @click="toggleAccordion('card')"
+                                >
+                                    <div class="flex items-center gap-2.5">
+                                        <Star class="h-4 w-4 text-amber-500" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">3. Kartu Generasi (Kanan Bawah)</span>
+                                    </div>
+                                    <ChevronDown
+                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                        :class="activeAccordion === 'card' ? 'rotate-180' : ''"
+                                    />
+                                </button>
+                                <div
+                                    v-show="activeAccordion === 'card'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                >
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Jumlah Bintang (1 - 5)</label>
+                                            <input
+                                                v-model="form.settings.hero_card_stars"
+                                                type="number"
+                                                min="1"
+                                                max="5"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Judul Kartu</label>
+                                            <input
+                                                v-model="form.settings.hero_card_title"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Subjudul Emas</label>
+                                        <input
+                                            v-model="form.settings.hero_card_subtitle"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Ringkas</label>
+                                        <textarea
+                                            v-model="form.settings.hero_card_desc"
+                                            rows="2"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Accordion 4: 4 Bagan Statistik & Indikator Scroll -->
+                            <div
+                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                :class="activeAccordion === 'stats' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                    @click="toggleAccordion('stats')"
+                                >
+                                    <div class="flex items-center gap-2.5">
+                                        <Users class="h-4 w-4 text-emerald-600" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">4. 4 Bagan Statistik & Scroll</span>
+                                    </div>
+                                    <ChevronDown
+                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                        :class="activeAccordion === 'stats' ? 'rotate-180' : ''"
+                                    />
+                                </button>
+                                <div
+                                    v-show="activeAccordion === 'stats'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                >
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Teks Indikator Scroll</label>
+                                        <input
+                                            v-model="form.settings.hero_scroll_text"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 1 Nilai</label>
+                                            <input
+                                                v-model="form.settings.stat_verified_wargi"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 1 Label</label>
+                                            <input
+                                                v-model="form.settings.stat_members_label"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 2 Nilai</label>
+                                            <input
+                                                v-model="form.settings.stat_records_percent"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 2 Label</label>
+                                            <input
+                                                v-model="form.settings.stat_records_label"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 3 Nilai</label>
+                                            <input
+                                                v-model="form.settings.stat_generations_count"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 3 Label</label>
+                                            <input
+                                                v-model="form.settings.stat_generations_label"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 4 Nilai</label>
+                                            <input
+                                                v-model="form.settings.stat_branches_count"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Bagan 4 Label</label>
+                                            <input
+                                                v-model="form.settings.stat_branches_label"
                                                 type="text"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
@@ -707,10 +1075,84 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Accordion 3: Kutipan Leluhur Dalem Sawidak -->
+                            <!-- Accordion 5: Identitas & Slogan -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
-                                :class="activeAccordion === 'dalem' ? 'bg-zinc-50/70 dark:bg-zinc-800/50' : 'bg-white dark:bg-zinc-900'"
+                                :class="activeAccordion === 'general' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                    @click="toggleAccordion('general')"
+                                >
+                                    <div class="flex items-center gap-2.5">
+                                        <Globe class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">5. Identitas & Logo Situs</span>
+                                    </div>
+                                    <ChevronDown
+                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                        :class="activeAccordion === 'general' ? 'rotate-180' : ''"
+                                    />
+                                </button>
+                                <div
+                                    v-show="activeAccordion === 'general'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                >
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Nama Situs Resmi</label>
+                                        <input
+                                            v-model="form.settings.site_name"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Tagline Portal</label>
+                                        <input
+                                            v-model="form.settings.site_tagline"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Slogan Kasepuhan (Sunda)</label>
+                                        <input
+                                            v-model="form.settings.site_slogan"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Gambar Logo Resmi KWS</label>
+                                        <div class="mt-1 flex items-center gap-2">
+                                            <input
+                                                v-model="form.settings.site_logo_url"
+                                                type="text"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <label
+                                                class="inline-flex cursor-pointer flex-shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <Upload class="h-3.5 w-3.5" />
+                                                <span v-if="isUploading === 'site_logo_url'">...</span>
+                                                <span v-else class="hidden sm:inline">Upload</span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    class="hidden"
+                                                    :disabled="isUploading !== null"
+                                                    @change="(e) => uploadFile(e, 'site_logo_url')"
+                                                />
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Accordion 6: Kutipan Karuhun Dalem Sawidak -->
+                            <div
+                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                :class="activeAccordion === 'dalem' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
                                 <button
                                     type="button"
@@ -719,7 +1161,7 @@ function submit() {
                                 >
                                     <div class="flex items-center gap-2.5">
                                         <Crown class="h-4 w-4 text-amber-500" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">3. Kutipan Dalem Sawidak</span>
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">6. Kutipan Dalem Sawidak</span>
                                     </div>
                                     <ChevronDown
                                         class="h-4 w-4 text-zinc-400 transition-transform duration-200"
@@ -738,18 +1180,15 @@ function submit() {
                                             class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         />
                                     </div>
-
-                                    <!-- TipTap Rich Editor for Indonesian Translation -->
                                     <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                                        <label class="mb-1 block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
                                             Makna & Terjemahan Bahasa Indonesia (TipTap)
                                         </label>
                                         <TipTapRichEditor
                                             v-model="form.settings.dalem_quote_indo"
-                                            placeholder="Tuliskan terjemahan atau makna wejangan karuhun..."
+                                            placeholder="Tuliskan pemaknaan wejangan karuhun..."
                                         />
                                     </div>
-
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Nama Tokoh Karuhun</label>
@@ -760,7 +1199,7 @@ function submit() {
                                             />
                                         </div>
                                         <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Gelar Tokoh / Jabatan</label>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Gelar Tokoh</label>
                                             <input
                                                 v-model="form.settings.dalem_figure_title"
                                                 type="text"
@@ -771,74 +1210,10 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Accordion 4: Statistik Silsilah -->
+                            <!-- Accordion 7: Kontak & Sekretariat -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
-                                :class="activeAccordion === 'stats' ? 'bg-zinc-50/70 dark:bg-zinc-800/50' : 'bg-white dark:bg-zinc-900'"
-                            >
-                                <button
-                                    type="button"
-                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
-                                    @click="toggleAccordion('stats')"
-                                >
-                                    <div class="flex items-center gap-2.5">
-                                        <Users class="h-4 w-4 text-emerald-600" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">4. 4 Bagan Statistik KWS</span>
-                                    </div>
-                                    <ChevronDown
-                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
-                                        :class="activeAccordion === 'stats' ? 'rotate-180' : ''"
-                                    />
-                                </button>
-                                <div
-                                    v-show="activeAccordion === 'stats'"
-                                    class="space-y-3 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
-                                >
-                                    <div class="grid grid-cols-2 gap-2.5">
-                                        <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Wargi Terdata (Bagan 1)</label>
-                                            <input
-                                                v-model="form.settings.stat_verified_wargi"
-                                                type="text"
-                                                placeholder="Contoh: 1.240+"
-                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Naskah Kuno (Bagan 2)</label>
-                                            <input
-                                                v-model="form.settings.stat_manuscripts_count"
-                                                type="text"
-                                                placeholder="Contoh: 8"
-                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Generasi Terdata (Bagan 3)</label>
-                                            <input
-                                                v-model="form.settings.stat_generations_count"
-                                                type="text"
-                                                placeholder="Contoh: 14"
-                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Trah Cabang (Bagan 4)</label>
-                                            <input
-                                                v-model="form.settings.stat_branches_count"
-                                                type="text"
-                                                placeholder="Contoh: 14"
-                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Accordion 5: Kontak & Sekretariat -->
-                            <div
-                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
-                                :class="activeAccordion === 'contact' ? 'bg-zinc-50/70 dark:bg-zinc-800/50' : 'bg-white dark:bg-zinc-900'"
+                                :class="activeAccordion === 'contact' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
                                 <button
                                     type="button"
@@ -847,7 +1222,7 @@ function submit() {
                                 >
                                     <div class="flex items-center gap-2.5">
                                         <Phone class="h-4 w-4 text-blue-500" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">5. Kontak & Sekretariat</span>
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">7. Kontak & Sekretariat</span>
                                     </div>
                                     <ChevronDown
                                         class="h-4 w-4 text-zinc-400 transition-transform duration-200"
@@ -856,7 +1231,7 @@ function submit() {
                                 </button>
                                 <div
                                     v-show="activeAccordion === 'contact'"
-                                    class="space-y-3 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
                                 >
                                     <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Alamat Bale Kasepuhan</label>
@@ -884,21 +1259,13 @@ function submit() {
                                             />
                                         </div>
                                     </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Jam Operasional Pelayanan</label>
-                                        <input
-                                            v-model="form.settings.contact_working_hours"
-                                            type="text"
-                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Accordion 6: Media Sosial -->
+                            <!-- Accordion 8: Media Sosial -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
-                                :class="activeAccordion === 'social' ? 'bg-zinc-50/70 dark:bg-zinc-800/50' : 'bg-white dark:bg-zinc-900'"
+                                :class="activeAccordion === 'social' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
                                 <button
                                     type="button"
@@ -907,7 +1274,7 @@ function submit() {
                                 >
                                     <div class="flex items-center gap-2.5">
                                         <Share2 class="h-4 w-4 text-purple-500" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">6. Tautan Media Sosial</span>
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">8. Media Sosial</span>
                                     </div>
                                     <ChevronDown
                                         class="h-4 w-4 text-zinc-400 transition-transform duration-200"
@@ -916,10 +1283,10 @@ function submit() {
                                 </button>
                                 <div
                                     v-show="activeAccordion === 'social'"
-                                    class="space-y-3 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
                                 >
                                     <div>
-                                        <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Instagram URL</label>
+                                        <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Instagram</label>
                                         <input
                                             v-model="form.settings.social_instagram"
                                             type="text"
@@ -945,10 +1312,10 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Accordion 7: Footer & Hak Cipta (TipTap Rich Editor) -->
+                            <!-- Accordion 9: Footer & Hak Cipta -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
-                                :class="activeAccordion === 'footer' ? 'bg-zinc-50/70 dark:bg-zinc-800/50' : 'bg-white dark:bg-zinc-900'"
+                                :class="activeAccordion === 'footer' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
                             >
                                 <button
                                     type="button"
@@ -957,7 +1324,7 @@ function submit() {
                                 >
                                     <div class="flex items-center gap-2.5">
                                         <LayoutTemplate class="h-4 w-4 text-teal-500" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">7. Footer & Hak Cipta</span>
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">9. Footer & Hak Cipta</span>
                                     </div>
                                     <ChevronDown
                                         class="h-4 w-4 text-zinc-400 transition-transform duration-200"
@@ -969,16 +1336,16 @@ function submit() {
                                     class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
                                 >
                                     <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1">
+                                        <label class="mb-1 block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
                                             Deskripsi Lembaga di Footer (TipTap)
                                         </label>
                                         <TipTapRichEditor
                                             v-model="form.settings.footer_description"
-                                            placeholder="Tuliskan penjelasan singkat lembaga di bagian footer..."
+                                            placeholder="Tuliskan deskripsi lembaga di footer..."
                                         />
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Teks Hak Cipta (Copyright)</label>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Teks Hak Cipta</label>
                                         <input
                                             v-model="form.settings.footer_copyright"
                                             type="text"
@@ -1071,10 +1438,10 @@ function submit() {
                                         ? 'w-full rounded-2xl'
                                         : '',
                                     activeViewport === 'tablet'
-                                        ? 'w-[768px] max-h-[920px] rounded-[2.5rem] border-[10px] border-zinc-800'
+                                        ? 'max-h-[920px] w-[768px] rounded-[2.5rem] border-[10px] border-zinc-800'
                                         : '',
                                     activeViewport === 'mobile'
-                                        ? 'w-[390px] max-h-[820px] rounded-[3rem] border-[12px] border-zinc-800'
+                                        ? 'max-h-[820px] w-[390px] rounded-[3rem] border-[12px] border-zinc-800'
                                         : '',
                                 ]"
                             >
@@ -1118,14 +1485,14 @@ function submit() {
                                 type="button"
                                 class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
                                 :class="[
-                                    activeTab === 'general'
+                                    activeTab === 'video'
                                         ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
                                         : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                                 ]"
-                                @click="activeTab = 'general'"
+                                @click="activeTab = 'video'"
                             >
-                                <LayoutTemplate class="h-4 w-4" />
-                                <span>1. Identitas & Slogan</span>
+                                <Video class="h-4 w-4" />
+                                <span>1. Video & Media Latar</span>
                             </button>
 
                             <button
@@ -1146,14 +1513,28 @@ function submit() {
                                 type="button"
                                 class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
                                 :class="[
-                                    activeTab === 'dalem'
+                                    activeTab === 'quick_access'
                                         ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
                                         : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                                 ]"
-                                @click="activeTab = 'dalem'"
+                                @click="activeTab = 'quick_access'"
                             >
-                                <Crown class="h-4 w-4" />
-                                <span>3. Kutipan Dalem Sawidak</span>
+                                <Compass class="h-4 w-4" />
+                                <span>3. Tombol Akses Cepat</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
+                                :class="[
+                                    activeTab === 'card'
+                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                                ]"
+                                @click="activeTab = 'card'"
+                            >
+                                <Star class="h-4 w-4" />
+                                <span>4. Kartu Generasi & Rating</span>
                             </button>
 
                             <button
@@ -1167,7 +1548,35 @@ function submit() {
                                 @click="activeTab = 'stats'"
                             >
                                 <Users class="h-4 w-4" />
-                                <span>4. Statistik Silsilah</span>
+                                <span>5. Statistik Silsilah & Scroll</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
+                                :class="[
+                                    activeTab === 'general'
+                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                                ]"
+                                @click="activeTab = 'general'"
+                            >
+                                <LayoutTemplate class="h-4 w-4" />
+                                <span>6. Identitas & Slogan</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
+                                :class="[
+                                    activeTab === 'dalem'
+                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                                ]"
+                                @click="activeTab = 'dalem'"
+                            >
+                                <Crown class="h-4 w-4" />
+                                <span>7. Kutipan Dalem Sawidak</span>
                             </button>
 
                             <button
@@ -1181,7 +1590,7 @@ function submit() {
                                 @click="activeTab = 'contact'"
                             >
                                 <Phone class="h-4 w-4" />
-                                <span>5. Kontak & Sekretariat</span>
+                                <span>8. Kontak & Sekretariat</span>
                             </button>
 
                             <button
@@ -1195,7 +1604,7 @@ function submit() {
                                 @click="activeTab = 'social'"
                             >
                                 <Share2 class="h-4 w-4" />
-                                <span>6. Media Sosial</span>
+                                <span>9. Media Sosial</span>
                             </button>
 
                             <button
@@ -1209,7 +1618,7 @@ function submit() {
                                 @click="activeTab = 'footer'"
                             >
                                 <LayoutTemplate class="h-4 w-4" />
-                                <span>7. Footer & Hak Cipta</span>
+                                <span>10. Footer & Hak Cipta</span>
                             </button>
                         </div>
                     </div>
@@ -1219,9 +1628,267 @@ function submit() {
                         <div
                             class="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
                         >
-                            <!-- Tab 1: General -->
-                            <div v-if="activeTab === 'general'" class="space-y-5">
-                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Identitas & Slogan Situs</h3>
+                            <!-- Tab 1: Video -->
+                            <div v-if="activeTab === 'video'" class="space-y-5">
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Video & Media Latar Hero</h3>
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Berkas Video Latar (.mp4 / .webm)</label>
+                                        <div class="mt-1.5 flex items-center gap-2">
+                                            <input
+                                                v-model="form.settings.hero_video_url"
+                                                type="text"
+                                                class="w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                <Upload class="h-4 w-4" />
+                                                <span>Upload</span>
+                                                <input
+                                                    type="file"
+                                                    accept="video/*"
+                                                    class="hidden"
+                                                    @change="(e) => uploadFile(e, 'hero_video_url')"
+                                                />
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Gambar Poster / Fallback</label>
+                                        <div class="mt-1.5 flex items-center gap-2">
+                                            <input
+                                                v-model="form.settings.hero_video_poster"
+                                                type="text"
+                                                class="w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                <Upload class="h-4 w-4" />
+                                                <span>Upload</span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    class="hidden"
+                                                    @change="(e) => uploadFile(e, 'hero_video_poster')"
+                                                />
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tingkat Kegelapan Lapisan Hitam (Overlay): {{ form.settings.hero_overlay_opacity }}%</label>
+                                        <input
+                                            v-model="form.settings.hero_overlay_opacity"
+                                            type="range"
+                                            min="20"
+                                            max="95"
+                                            class="mt-2 h-2.5 w-full cursor-pointer appearance-none rounded-lg bg-zinc-200 accent-[#1B4D20] dark:bg-zinc-700 dark:accent-[#F5B800]"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: Hero -->
+                            <div v-else-if="activeTab === 'hero'" class="space-y-5">
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Hero Banner & Headline</h3>
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Badge Atas</label>
+                                        <input
+                                            v-model="form.settings.hero_badge"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Headline</label>
+                                        <input
+                                            v-model="form.settings.hero_title"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Aksen Emas Wavy</label>
+                                        <input
+                                            v-model="form.settings.hero_title_accent"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="mb-1.5 block text-xs font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Hero (TipTap Rich Editor)</label>
+                                        <TipTapRichEditor
+                                            v-model="form.settings.hero_description"
+                                            placeholder="Tuliskan deskripsi..."
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 3: Quick Access -->
+                            <div v-else-if="activeTab === 'quick_access'" class="space-y-5">
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Tombol Akses Cepat</h3>
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Label Badge</label>
+                                        <input
+                                            v-model="form.settings.hero_quick_access_label"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tombol 1 (Pohon Silsilah)</label>
+                                        <input
+                                            v-model="form.settings.hero_btn1_text"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tombol 2 (Cari Anggota)</label>
+                                        <input
+                                            v-model="form.settings.hero_btn2_text"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tombol 3 (Tanya Admin)</label>
+                                        <input
+                                            v-model="form.settings.hero_btn3_text"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tombol 4 (Tentang KWS)</label>
+                                        <input
+                                            v-model="form.settings.hero_btn4_text"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 4: Card -->
+                            <div v-else-if="activeTab === 'card'" class="space-y-5">
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Kartu Generasi & Rating (Kanan Bawah)</h3>
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Bintang (1 - 5)</label>
+                                        <input
+                                            v-model="form.settings.hero_card_stars"
+                                            type="number"
+                                            min="1"
+                                            max="5"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Kartu</label>
+                                        <input
+                                            v-model="form.settings.hero_card_title"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Subjudul Emas</label>
+                                        <input
+                                            v-model="form.settings.hero_card_subtitle"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Ringkas</label>
+                                        <textarea
+                                            v-model="form.settings.hero_card_desc"
+                                            rows="2"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 p-3.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 5: Stats -->
+                            <div v-else-if="activeTab === 'stats'" class="space-y-5">
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Statistik Silsilah & Scroll</h3>
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Teks Indikator Scroll</label>
+                                        <input
+                                            v-model="form.settings.hero_scroll_text"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Bagan 1 (Nilai & Label)</label>
+                                        <div class="grid grid-cols-2 gap-2 mt-1.5">
+                                            <input
+                                                v-model="form.settings.stat_verified_wargi"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <input
+                                                v-model="form.settings.stat_members_label"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Bagan 2 (Nilai & Label)</label>
+                                        <div class="grid grid-cols-2 gap-2 mt-1.5">
+                                            <input
+                                                v-model="form.settings.stat_records_percent"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <input
+                                                v-model="form.settings.stat_records_label"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Bagan 3 (Nilai & Label)</label>
+                                        <div class="grid grid-cols-2 gap-2 mt-1.5">
+                                            <input
+                                                v-model="form.settings.stat_generations_count"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <input
+                                                v-model="form.settings.stat_generations_label"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Bagan 4 (Nilai & Label)</label>
+                                        <div class="grid grid-cols-2 gap-2 mt-1.5">
+                                            <input
+                                                v-model="form.settings.stat_branches_count"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <input
+                                                v-model="form.settings.stat_branches_label"
+                                                type="text"
+                                                class="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 6: General -->
+                            <div v-else-if="activeTab === 'general'" class="space-y-5">
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Identitas & Logo Situs</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">
                                     <div class="sm:col-span-2">
                                         <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Nama Situs Resmi</label>
@@ -1247,98 +1914,32 @@ function submit() {
                                             class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         />
                                     </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tahun Berdiri Paguyuban</label>
-                                        <input
-                                            v-model="form.settings.site_established_year"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
+                                    <div class="sm:col-span-2">
                                         <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">URL Gambar Logo KWS</label>
-                                        <input
-                                            v-model="form.settings.site_logo_url"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
+                                        <div class="mt-1.5 flex items-center gap-2">
+                                            <input
+                                                v-model="form.settings.site_logo_url"
+                                                type="text"
+                                                class="w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                <Upload class="h-4 w-4" />
+                                                <span>Upload</span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/*"
+                                                    class="hidden"
+                                                    @change="(e) => uploadFile(e, 'site_logo_url')"
+                                                />
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- Tab 2: Hero -->
-                            <div v-else-if="activeTab === 'hero'" class="space-y-5">
-                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Hero Banner & TipTap Editor</h3>
-                                <div class="grid gap-4 sm:grid-cols-2">
-                                    <div class="sm:col-span-2">
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Badge Atas</label>
-                                        <input
-                                            v-model="form.settings.hero_badge"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Utama Hero</label>
-                                        <input
-                                            v-model="form.settings.hero_title"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Aksen Judul Emas (Wavy Underline)</label>
-                                        <input
-                                            v-model="form.settings.hero_title_accent"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div class="sm:col-span-2">
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Deskripsi Hero (TipTap Rich Editor)</label>
-                                        <TipTapRichEditor
-                                            v-model="form.settings.hero_description"
-                                            placeholder="Tuliskan deskripsi hero..."
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Teks Tombol CTA Utama</label>
-                                        <input
-                                            v-model="form.settings.hero_cta_primary_text"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">URL Tombol CTA Utama</label>
-                                        <input
-                                            v-model="form.settings.hero_cta_primary_url"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Teks Tombol Sekunder</label>
-                                        <input
-                                            v-model="form.settings.hero_cta_secondary_text"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">URL Tombol Sekunder</label>
-                                        <input
-                                            v-model="form.settings.hero_cta_secondary_url"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Tab 3: Dalem Sawidak -->
+                            <!-- Tab 7: Dalem Sawidak -->
                             <div v-else-if="activeTab === 'dalem'" class="space-y-5">
-                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Kutipan Leluhur Dalem Sawidak</h3>
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Kutipan Dalem Sawidak</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">
                                     <div class="sm:col-span-2">
                                         <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Kutipan Bahasa Sunda</label>
@@ -1349,7 +1950,7 @@ function submit() {
                                         />
                                     </div>
                                     <div class="sm:col-span-2">
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Terjemahan Bahasa Indonesia (TipTap)</label>
+                                        <label class="mb-1.5 block text-xs font-bold text-zinc-700 dark:text-zinc-300">Terjemahan Bahasa Indonesia (TipTap)</label>
                                         <TipTapRichEditor
                                             v-model="form.settings.dalem_quote_indo"
                                             placeholder="Tulis terjemahan..."
@@ -1374,46 +1975,7 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Tab 4: Stats -->
-                            <div v-else-if="activeTab === 'stats'" class="space-y-5">
-                                <h3 class="text-base font-black text-zinc-900 dark:text-white">4 Bagan Statistik KWS</h3>
-                                <div class="grid gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Wargi Terdata (Bagan 1)</label>
-                                        <input
-                                            v-model="form.settings.stat_verified_wargi"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Naskah Kuno (Bagan 2)</label>
-                                        <input
-                                            v-model="form.settings.stat_manuscripts_count"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Generasi Terdata (Bagan 3)</label>
-                                        <input
-                                            v-model="form.settings.stat_generations_count"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Trah Cabang (Bagan 4)</label>
-                                        <input
-                                            v-model="form.settings.stat_branches_count"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Tab 5: Contact -->
+                            <!-- Tab 8: Contact -->
                             <div v-else-if="activeTab === 'contact'" class="space-y-5">
                                 <h3 class="text-base font-black text-zinc-900 dark:text-white">Kontak & Sekretariat</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">
@@ -1452,7 +2014,7 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Tab 6: Social -->
+                            <!-- Tab 9: Social -->
                             <div v-else-if="activeTab === 'social'" class="space-y-5">
                                 <h3 class="text-base font-black text-zinc-900 dark:text-white">Media Sosial Paguyuban</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">
@@ -1483,12 +2045,12 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Tab 7: Footer -->
+                            <!-- Tab 10: Footer -->
                             <div v-else-if="activeTab === 'footer'" class="space-y-5">
                                 <h3 class="text-base font-black text-zinc-900 dark:text-white">Footer & Hak Cipta</h3>
                                 <div class="space-y-4">
                                     <div>
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">Deskripsi Lembaga di Bagian Footer (TipTap)</label>
+                                        <label class="mb-1.5 block text-xs font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Lembaga di Bagian Footer (TipTap)</label>
                                         <TipTapRichEditor
                                             v-model="form.settings.footer_description"
                                             placeholder="Tuliskan deskripsi lembaga di footer..."

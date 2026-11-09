@@ -29,6 +29,7 @@ import {
     Star,
     TreeDeciduous,
     Users,
+    Video,
     X,
     ZoomIn,
     ZoomOut,
@@ -63,7 +64,7 @@ const { t } = useLocale();
 const isCustomizer = ref(false);
 const customizerOverrides = ref<Record<string, any>>({});
 
-function getSetting(key: string, fallback: string = ''): string {
+function getSetting(key: string, fallback: any = ''): any {
     return (
         customizerOverrides.value[key] ??
         siteSettings.value[key] ??
@@ -317,7 +318,21 @@ function resetZoom() {
                 <HeroVideoBackground
                     ref="heroVideoBgRef"
                     v-model:is-playing="isVideoPlaying"
+                    :src="getSetting('hero_video_url', '/videos/hero-bg.mp4')"
+                    :poster="getSetting('hero_video_poster', '/videos/hero-poster.jpg')"
+                    :overlay-opacity="getSetting('hero_overlay_opacity', '75')"
                 />
+
+                <!-- In Customizer Mode: Hotspot Button for Editing Background Video -->
+                <button
+                    v-if="isCustomizer"
+                    type="button"
+                    class="absolute top-24 right-5 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/80 px-3 py-1.5 text-xs font-bold text-amber-300 shadow-xl backdrop-blur-md transition hover:bg-black hover:text-white"
+                    @click.stop="notifyCustomizer('hero_video')"
+                >
+                    <Video class="h-3.5 w-3.5" />
+                    <span>Ubah Video / Latar</span>
+                </button>
 
                 <!-- 1. TOP SECTION: HEADLINE (Dinaikkan ke atas, tepat di bawah navbar) -->
                 <div
@@ -326,6 +341,17 @@ function resetZoom() {
                     <div
                         class="relative mx-auto max-w-3xl text-center sm:max-w-4xl lg:max-w-5xl"
                     >
+                        <!-- Top Badge above headline -->
+                        <div
+                            v-if="getSetting('hero_badge')"
+                            class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#F5B800] backdrop-blur-md transition"
+                            :class="isCustomizer ? 'cursor-pointer hover:border-amber-400 hover:bg-black/70' : ''"
+                            @click="notifyCustomizer('hero_badge')"
+                        >
+                            <span class="h-1.5 w-1.5 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]" />
+                            <span>{{ getSetting('hero_badge') }}</span>
+                        </div>
+
                         <!-- Decorative Star Vector (KWS Kuning Emas Accent) -->
                         <div
                             class="absolute -left-3 top-0 text-[#F5B800] sm:-left-8 sm:top-0 lg:-left-12 lg:top-0.5"
@@ -438,15 +464,30 @@ function resetZoom() {
                                 />
                             </div>
 
-                            <!-- Akses Cepat (Quick Access Buttons matching reference) -->
-                            <div class="mt-3.5 sm:mt-4">
+                            <!-- Akses Cepat (Quick Access Buttons with Customizer Hotspot) -->
+                            <div
+                                class="mt-3.5 sm:mt-4"
+                                :class="[
+                                    isCustomizer
+                                        ? 'group/qa cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/60 p-2.5 transition hover:bg-[#F5B800]/10'
+                                        : '',
+                                ]"
+                                @click="notifyCustomizer('hero_quick_access')"
+                            >
+                                <span
+                                    v-if="isCustomizer"
+                                    class="mb-1 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/qa:inline-flex"
+                                >
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    Edit Tombol Akses Cepat
+                                </span>
                                 <div
                                     class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-300 drop-shadow sm:text-xs"
                                 >
                                     <span
                                         class="h-1.5 w-1.5 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]"
                                     ></span>
-                                    <span>{{ t('quick_access') }}</span>
+                                    <span>{{ getSetting('hero_quick_access_label', t('quick_access')) }}</span>
                                 </div>
                                 <div
                                     class="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5"
@@ -458,7 +499,7 @@ function resetZoom() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToTree"
                                     >
-                                        <span>{{ t('btn_tree') }}</span>
+                                        <span>{{ getSetting('hero_btn1_text', t('btn_tree')) }}</span>
                                         <ArrowUpRight
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
@@ -470,7 +511,7 @@ function resetZoom() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="focusNavbarSearch"
                                     >
-                                        <span>{{ t('btn_search') }}</span>
+                                        <span>{{ getSetting('hero_btn2_text', t('btn_search')) }}</span>
                                         <Search
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
@@ -482,18 +523,18 @@ function resetZoom() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToFaq"
                                     >
-                                        <span>{{ t('btn_ask_admin') }}</span>
+                                        <span>{{ getSetting('hero_btn3_text', t('btn_ask_admin')) }}</span>
                                         <MessageCircle
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
                                     </button>
                                     <Link
-                                        href="/tentang-kami"
+                                        :href="getSetting('hero_btn4_url', '/tentang-kami')"
                                         data-tooltip-title="Tentang KWS (1920)"
                                         data-tooltip-desc="Pelajari sejarah asal-usul dan peran persatuan Kumpulan Wargi Sukapura."
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                     >
-                                        <span>{{ t('btn_about') }}</span>
+                                        <span>{{ getSetting('hero_btn4_text', t('btn_about')) }}</span>
                                         <ArrowUpRight
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
@@ -508,13 +549,26 @@ function resetZoom() {
                         >
                             <div
                                 class="relative w-full max-w-sm rounded-2xl border border-white/20 bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
+                                :class="[
+                                    isCustomizer
+                                        ? 'group/rc cursor-pointer border-2 border-dashed border-[#F5B800]/70'
+                                        : '',
+                                ]"
+                                @click="notifyCustomizer('hero_card')"
                             >
+                                <span
+                                    v-if="isCustomizer"
+                                    class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/rc:inline-flex"
+                                >
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    Edit Kartu Rating
+                                </span>
                                 <div class="flex items-center justify-between">
                                     <div
                                         class="flex items-center gap-1 text-[#F5B800]"
                                     >
                                         <Star
-                                            v-for="i in 5"
+                                            v-for="i in Number(getSetting('hero_card_stars', '5') || 5)"
                                             :key="i"
                                             class="h-4 w-4 fill-current text-[#F5B800] drop-shadow-[0_0_6px_rgba(245,184,0,0.6)]"
                                         />
@@ -536,7 +590,7 @@ function resetZoom() {
                                                 ? 'Jeda Video Latar'
                                                 : 'Putar Video Latar'
                                         "
-                                        @click="toggleVideoPlayback"
+                                        @click.stop="toggleVideoPlayback"
                                     >
                                         <Pause
                                             v-if="isVideoPlaying"
@@ -552,18 +606,18 @@ function resetZoom() {
                                 <div
                                     class="mt-2 text-2xl font-black tracking-tight text-white drop-shadow sm:text-3xl"
                                 >
-                                    {{ t('stat_gen_title') }}
+                                    {{ getSetting('hero_card_title', t('stat_gen_title')) }}
                                 </div>
                                 <div
                                     class="text-[10px] font-bold uppercase tracking-wider text-[#F5B800]"
                                 >
-                                    {{ t('stat_gen_sub') }}
+                                    {{ getSetting('hero_card_subtitle', t('stat_gen_sub')) }}
                                 </div>
 
                                 <p
                                     class="mt-2 text-xs leading-relaxed text-zinc-300 drop-shadow"
                                 >
-                                    {{ t('stat_gen_desc') }}
+                                    {{ getSetting('hero_card_desc', t('stat_gen_desc')) }}
                                 </p>
                             </div>
                         </div>
@@ -572,6 +626,8 @@ function resetZoom() {
                     <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Enlarged + Realistic Wheel Scroll Animation) -->
                     <div
                         class="mt-3 flex flex-col items-center justify-center text-center sm:mt-4"
+                        :class="isCustomizer ? 'cursor-pointer hover:opacity-80' : ''"
+                        @click="notifyCustomizer('hero_scroll')"
                     >
                         <a
                             href="#pohon-keluarga"
@@ -582,7 +638,7 @@ function resetZoom() {
                             <span
                                 class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
                             >
-                                SCROLL
+                                {{ getSetting('hero_scroll_text', 'SCROLL') }}
                             </span>
 
                             <!-- Realistic Mouse Body (Enlarged) -->
@@ -609,6 +665,8 @@ function resetZoom() {
             <!-- ============================================================== -->
             <div
                 class="mt-3 flex-shrink-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl sm:mt-3.5"
+                :class="isCustomizer ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800]/70' : ''"
+                @click="notifyCustomizer('hero_stats')"
             >
                 <div
                     class="grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0"
@@ -620,12 +678,12 @@ function resetZoom() {
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
-                            200+
+                            {{ getSetting('stat_verified_wargi', '200+') }}
                         </div>
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            {{ t('stats_members') }}
+                            {{ getSetting('stat_members_label', t('stats_members')) }}
                         </div>
                     </div>
 
@@ -636,12 +694,12 @@ function resetZoom() {
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
-                            98%
+                            {{ getSetting('stat_records_percent', '98%') }}
                         </div>
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            {{ t('stats_verified_records') }}
+                            {{ getSetting('stat_records_label', t('stats_verified_records')) }}
                         </div>
                     </div>
 
@@ -652,12 +710,12 @@ function resetZoom() {
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
-                            4
+                            {{ getSetting('stat_generations_count', '4') }}
                         </div>
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            {{ t('stats_generations') }}
+                            {{ getSetting('stat_generations_label', t('stats_generations')) }}
                         </div>
                     </div>
 
@@ -668,12 +726,12 @@ function resetZoom() {
                         <div
                             class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                         >
-                            50+
+                            {{ getSetting('stat_branches_count', '50+') }}
                         </div>
                         <div
                             class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                         >
-                            {{ t('stats_heritage_years') }}
+                            {{ getSetting('stat_branches_label', t('stats_heritage_years')) }}
                         </div>
                     </div>
                 </div>

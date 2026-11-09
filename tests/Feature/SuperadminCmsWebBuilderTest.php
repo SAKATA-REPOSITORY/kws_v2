@@ -7,6 +7,7 @@ use App\Models\SiteSetting;
 use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class SuperadminCmsWebBuilderTest extends TestCase
@@ -173,5 +174,31 @@ class SuperadminCmsWebBuilderTest extends TestCase
             ->has('testimonials', 1)
             ->has('homeFaqs', 1)
         );
+    }
+
+    public function test_superadmin_can_upload_media_file(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $file = UploadedFile::fake()->create('hero-test.mp4', 1024, 'video/mp4');
+
+        $response = $this->actingAs($superadmin)->postJson(route('superadmin.cms.uploadMedia'), [
+            'file' => $file,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonStructure([
+            'success',
+            'url',
+            'filename',
+            'message',
+        ]);
+        $this->assertTrue($response->json('success'));
+
+        $filename = $response->json('filename');
+        $uploadedPath = public_path('uploads/cms/'.$filename);
+        if (file_exists($uploadedPath)) {
+            @unlink($uploadedPath);
+        }
     }
 }
