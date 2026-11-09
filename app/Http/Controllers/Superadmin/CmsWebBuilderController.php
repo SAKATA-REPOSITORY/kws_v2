@@ -36,6 +36,7 @@ class CmsWebBuilderController extends Controller
             $group = match (true) {
                 str_starts_with($key, 'hero_') => 'hero',
                 str_starts_with($key, 'dalem_') => 'dalem',
+                str_starts_with($key, 'quote_') => 'quote',
                 str_starts_with($key, 'stat_') => 'stats',
                 str_starts_with($key, 'contact_') => 'contact',
                 str_starts_with($key, 'social_') => 'social',
@@ -47,6 +48,14 @@ class CmsWebBuilderController extends Controller
             $type = is_array($value) ? 'json' : (is_numeric($value) ? 'number' : 'text');
 
             SiteSetting::set($key, $value, $group, $type);
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Konfigurasi Web Builder berhasil diperbarui dan langsung aktif di situs publik!',
+                'settings' => SiteSetting::allKeyed(),
+            ]);
         }
 
         return back()->with('success', 'Konfigurasi Web Builder berhasil diperbarui dan diterapkan ke situs publik!');

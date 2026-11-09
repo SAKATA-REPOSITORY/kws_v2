@@ -167,3 +167,4 @@ const isMobileSidebarOpen = ref(false);
         </div>
     </div>
 </template>
+
