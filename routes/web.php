@@ -33,7 +33,7 @@ Route::get('/', function () {
         : [];
 
     $testimonials = Schema::hasTable('testimonials')
-        ? Testimonial::where('status', 'approved')->orderBy('order')->take(6)->get()
+        ? Testimonial::where('status', 'approved')->orderByDesc('is_featured')->orderByDesc('id')->take(6)->get()
         : [];
 
     return Inertia::render('Welcome', [

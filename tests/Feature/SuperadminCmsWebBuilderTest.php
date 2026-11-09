@@ -145,4 +145,33 @@ class SuperadminCmsWebBuilderTest extends TestCase
             'generation' => 1,
         ]);
     }
+
+    public function test_public_home_renders_successfully_with_approved_testimonials(): void
+    {
+        Testimonial::create([
+            'author_name' => 'Raden H. Asep',
+            'author_role' => 'Sesepuh Sukapura',
+            'content' => 'Alhamdulillah silsilah wargi katingal jelas.',
+            'rating' => 5,
+            'status' => 'approved',
+            'is_featured' => true,
+        ]);
+
+        Faq::create([
+            'category' => 'Tentang Silsilah',
+            'question' => 'Saha bae wargi Sukapura?',
+            'answer' => 'Sakumna dzuriah turunan Dalem Sawidak.',
+            'order' => 1,
+            'is_published' => true,
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page
+            ->component('Welcome')
+            ->has('testimonials', 1)
+            ->has('homeFaqs', 1)
+        );
+    }
 }
