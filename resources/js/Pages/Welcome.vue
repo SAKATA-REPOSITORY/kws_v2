@@ -14,6 +14,7 @@ import {
     CheckCircle2,
     ChevronDown,
     Crown,
+    HeartHandshake,
     Info,
     Mail,
     MessageCircle,
@@ -24,6 +25,7 @@ import {
     RotateCcw,
     Save,
     Search,
+    Shield,
     Sliders,
     Sparkles,
     Star,
@@ -81,6 +83,39 @@ function notifyCustomizer(key: string) {
             },
             '*',
         );
+    }
+}
+
+// ==========================================
+// EDITORIAL INTRO HELPERS & ICON MAPPING
+// ==========================================
+const defaultIntroDesc =
+    'Di <strong>Kumpulan Wargi Sukapura (KWS)</strong>, kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.';
+
+function formatIntroDescription(desc: string): string {
+    if (!desc) return defaultIntroDesc;
+    return desc.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+}
+
+function getIntroIcon(icon: string) {
+    switch (icon) {
+        case 'book':
+            return BookOpen;
+        case 'users':
+            return Users;
+        case 'shield':
+            return Shield;
+        case 'crown':
+            return Crown;
+        case 'heart':
+            return HeartHandshake;
+        case 'sparkles':
+            return Sparkles;
+        case 'star':
+            return Star;
+        case 'tree':
+        default:
+            return TreeDeciduous;
     }
 }
 
@@ -749,96 +784,165 @@ function resetZoom() {
             <!-- ============================================================== -->
             <section id="about-kws" class="py-16 sm:py-20 lg:py-24">
                 <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
-                    <div class="lg:col-span-5">
+                    <div
+                        class="lg:col-span-5"
+                        :class="[
+                            isCustomizer
+                                ? 'group/intro-title cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/70 p-2.5 transition hover:bg-[#F5B800]/10'
+                                : '',
+                        ]"
+                        @click="notifyCustomizer('intro_title')"
+                    >
+                        <span
+                            v-if="isCustomizer"
+                            class="mb-1 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/intro-title:inline-flex"
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            Edit Judul & Aksen
+                        </span>
                         <h2
                             class="text-2xl font-extrabold leading-tight tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
-                            Merawat Ikatan<br />
-                            Menjadi
-                            <span class="text-[#B48200] dark:text-[#F5B800]"
-                                >Abadi!</span
-                            >
+                            {{ getSetting('intro_title', 'Merawat Ikatan') }}<br />
+                            {{ getSetting('intro_title_sub', 'Menjadi') }}
+                            <span class="text-[#B48200] dark:text-[#F5B800]">
+                                {{ getSetting('intro_title_accent', 'Abadi!') }}
+                            </span>
                         </h2>
                     </div>
-                    <div class="lg:col-span-7">
-                        <p
-                            class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm lg:text-base"
+                    <div
+                        class="lg:col-span-7"
+                        :class="[
+                            isCustomizer
+                                ? 'group/intro-desc cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/70 p-2.5 transition hover:bg-[#F5B800]/10'
+                                : '',
+                        ]"
+                        @click="notifyCustomizer('intro_desc')"
+                    >
+                        <span
+                            v-if="isCustomizer"
+                            class="mb-1 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/intro-desc:inline-flex"
                         >
-                            Di
-                            <strong class="text-zinc-900 dark:text-white"
-                                >Kumpulan Wargi Sukapura (KWS)</strong
-                            >, kami tidak sekadar mencatat nama: kami
-                            mendengarkan cerita para sesepuh, merangkum sejarah
-                            setiap garis keluarga, dan menyatukannya dalam
-                            sistem pohon digital. Setiap anggota keluarga
-                            memiliki tempat, setiap generasi mewarisi
-                            kebanggaan.
-                        </p>
+                            <Pencil class="h-2.5 w-2.5" />
+                            Edit Deskripsi Editorial
+                        </span>
+                        <div
+                            class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm lg:text-base prose dark:prose-invert max-w-none"
+                            v-html="formatIntroDescription(getSetting('intro_description', defaultIntroDesc))"
+                        />
                     </div>
                 </div>
 
                 <!-- 3 Feature Highlight Cards (Dual Theme Responsive Cards - 1080p Standard) -->
                 <div class="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
+                    <!-- Kartu 1: Struktur Silsilah -->
                     <div
                         class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#1B4D20]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        :class="[
+                            isCustomizer
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800]/60 hover:bg-[#F5B800]/10'
+                                : '',
+                        ]"
+                        @click="notifyCustomizer('intro_card1')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="mb-1.5 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            Edit Kartu 1
+                        </span>
                         <div
                             class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
-                            <TreeDeciduous class="h-5 w-5" />
+                            <component
+                                :is="getIntroIcon(getSetting('intro_card1_icon', 'tree'))"
+                                class="h-5 w-5"
+                            />
                         </div>
                         <h3
                             class="mt-3.5 text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
                         >
-                            Struktur Silsilah Terorganisir
+                            {{ getSetting('intro_card1_title', 'Struktur Silsilah Terorganisir') }}
                         </h3>
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            Navigasi vertikal memudahkan melihat jalur keturunan
-                            dari kakek-nenek buyut hingga cicit.
+                            {{ getSetting('intro_card1_desc', 'Navigasi vertikal memudahkan melihat jalur keturunan dari kakek-nenek buyut hingga cicit.') }}
                         </p>
                     </div>
 
+                    <!-- Kartu 2: Arsip Kisah & Riwayat -->
                     <div
                         class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#F5B800]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        :class="[
+                            isCustomizer
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800]/60 hover:bg-[#F5B800]/10'
+                                : '',
+                        ]"
+                        @click="notifyCustomizer('intro_card2')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="mb-1.5 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            Edit Kartu 2
+                        </span>
                         <div
                             class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5B800]/15 text-[#b88a00] transition-transform duration-300 group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                         >
-                            <BookOpen class="h-5 w-5" />
+                            <component
+                                :is="getIntroIcon(getSetting('intro_card2_icon', 'book'))"
+                                class="h-5 w-5"
+                            />
                         </div>
                         <h3
                             class="mt-3.5 text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
                         >
-                            Arsip Kisah & Riwayat
+                            {{ getSetting('intro_card2_title', 'Arsip Kisah & Riwayat') }}
                         </h3>
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            Simpan memori, tempat/tanggal lahir, serta catatan
-                            perjuangan keluarga besar Sukapura.
+                            {{ getSetting('intro_card2_desc', 'Simpan memori, tempat/tanggal lahir, serta catatan perjuangan keluarga besar Sukapura.') }}
                         </p>
                     </div>
 
+                    <!-- Kartu 3: Ruang Silaturahmi Digital -->
                     <div
                         class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#1B4D20]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        :class="[
+                            isCustomizer
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800]/60 hover:bg-[#F5B800]/10'
+                                : '',
+                        ]"
+                        @click="notifyCustomizer('intro_card3')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="mb-1.5 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            Edit Kartu 3
+                        </span>
                         <div
                             class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
-                            <Users class="h-5 w-5" />
+                            <component
+                                :is="getIntroIcon(getSetting('intro_card3_icon', 'users'))"
+                                class="h-5 w-5"
+                            />
                         </div>
                         <h3
                             class="mt-3.5 text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
                         >
-                            Ruang Silaturahmi Digital
+                            {{ getSetting('intro_card3_title', 'Ruang Silaturahmi Digital') }}
                         </h3>
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            Memudahkan anggota keluarga yang merantau untuk
-                            tetap saling mengenal saudara satu garis keturunan.
+                            {{ getSetting('intro_card3_desc', 'Memudahkan anggota keluarga yang merantau untuk tetap saling mengenal saudara satu garis keturunan.') }}
                         </p>
                     </div>
                 </div>

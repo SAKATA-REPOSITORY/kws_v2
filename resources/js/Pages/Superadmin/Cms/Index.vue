@@ -7,6 +7,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import {
     ArrowRight,
     ArrowUpRight,
+    BookOpen,
     Check,
     CheckCircle2,
     ChevronDown,
@@ -16,6 +17,7 @@ import {
     ExternalLink,
     Eye,
     Globe,
+    HeartHandshake,
     HelpCircle,
     Info,
     Laptop,
@@ -32,6 +34,7 @@ import {
     Save,
     Search,
     Share2,
+    Shield,
     Sliders,
     Smartphone,
     Sparkles,
@@ -75,12 +78,24 @@ const activeTab = ref<
     | 'quick_access'
     | 'card'
     | 'stats'
+    | 'intro'
     | 'general'
     | 'dalem'
     | 'contact'
     | 'social'
     | 'footer'
 >('video');
+
+const introIconOptions = [
+    { value: 'tree', label: 'Pohon Silsilah' },
+    { value: 'book', label: 'Arsip & Naskah' },
+    { value: 'users', label: 'Ruang Wargi / Silaturahmi' },
+    { value: 'shield', label: 'Keamanan / Enkripsi' },
+    { value: 'crown', label: 'Kasepuhan / Adipati' },
+    { value: 'heart', label: 'Ikatan Kekerabatan' },
+    { value: 'sparkles', label: 'Khazanah Luhur' },
+    { value: 'star', label: 'Bintang Kehormatan' },
+];
 
 const showSuccessToast = ref(false);
 const toastMessage = ref('Seluruh konfigurasi web builder berhasil disimpan!');
@@ -156,6 +171,41 @@ const form = useForm({
             props.settings.stat_branches_count || '50+',
         stat_branches_label:
             props.settings.stat_branches_label || 'Tahun Warisan Sejarah',
+
+        // 6b. Pilar & Visi Editorial (Section Merawat Ikatan)
+        intro_title:
+            props.settings.intro_title || 'Merawat Ikatan',
+        intro_title_sub:
+            props.settings.intro_title_sub || 'Menjadi',
+        intro_title_accent:
+            props.settings.intro_title_accent || 'Abadi!',
+        intro_description:
+            props.settings.intro_description ||
+            'Di Kumpulan Wargi Sukapura (KWS), kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.',
+
+        intro_card1_icon:
+            props.settings.intro_card1_icon || 'tree',
+        intro_card1_title:
+            props.settings.intro_card1_title || 'Struktur Silsilah Terorganisir',
+        intro_card1_desc:
+            props.settings.intro_card1_desc ||
+            'Navigasi vertikal memudahkan melihat jalur keturunan dari kakek-nenek buyut hingga cicit.',
+
+        intro_card2_icon:
+            props.settings.intro_card2_icon || 'book',
+        intro_card2_title:
+            props.settings.intro_card2_title || 'Arsip Kisah & Riwayat',
+        intro_card2_desc:
+            props.settings.intro_card2_desc ||
+            'Simpan memori, tempat/tanggal lahir, serta catatan perjuangan keluarga besar Sukapura.',
+
+        intro_card3_icon:
+            props.settings.intro_card3_icon || 'users',
+        intro_card3_title:
+            props.settings.intro_card3_title || 'Ruang Silaturahmi Digital',
+        intro_card3_desc:
+            props.settings.intro_card3_desc ||
+            'Memudahkan anggota keluarga yang merantau untuk tetap saling mengenal saudara satu garis keturunan.',
 
         // 7. Identitas & Slogan
         site_name:
@@ -353,6 +403,8 @@ function handleMessageEvent(e: MessageEvent) {
             key.startsWith('stat_')
         )
             activeAccordion.value = 'stats';
+        else if (key === 'intro' || key.startsWith('intro_'))
+            activeAccordion.value = 'intro';
         else if (key.startsWith('dalem_')) activeAccordion.value = 'dalem';
         else if (key.startsWith('contact_')) activeAccordion.value = 'contact';
         else if (key.startsWith('social_')) activeAccordion.value = 'social';
@@ -1075,6 +1127,170 @@ function submit() {
                                 </div>
                             </div>
 
+                            <!-- Accordion 4b: Pilar & Visi Editorial (Section Merawat Ikatan) -->
+                            <div
+                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                :class="activeAccordion === 'intro' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                    @click="toggleAccordion('intro')"
+                                >
+                                    <div class="flex items-center gap-2.5">
+                                        <Layers class="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">4b. Pilar & Visi (Merawat Ikatan)</span>
+                                    </div>
+                                    <ChevronDown
+                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                        :class="activeAccordion === 'intro' ? 'rotate-180' : ''"
+                                    />
+                                </button>
+                                <div
+                                    v-show="activeAccordion === 'intro'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                >
+                                    <!-- Judul Utama & Aksen -->
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div class="col-span-2">
+                                            <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                                                Judul Baris 1
+                                            </label>
+                                            <input
+                                                v-model="form.settings.intro_title"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                                                Judul Baris 2
+                                            </label>
+                                            <input
+                                                v-model="form.settings.intro_title_sub"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                                                Aksen Emas
+                                            </label>
+                                            <input
+                                                v-model="form.settings.intro_title_accent"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-[#b88a00] focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-[#F5B800]"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Deskripsi Editorial -->
+                                    <div>
+                                        <label class="mb-1 block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+                                            Deskripsi Editorial (TipTap Rich Editor)
+                                        </label>
+                                        <TipTapRichEditor
+                                            v-model="form.settings.intro_description"
+                                            placeholder="Tuliskan narasi visi..."
+                                        />
+                                    </div>
+
+                                    <!-- Divider: 3 Kartu Pilar -->
+                                    <div class="border-t border-zinc-200/80 pt-2 dark:border-zinc-700">
+                                        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                            3 Kartu Sorotan Pilar
+                                        </div>
+                                    </div>
+
+                                    <!-- Kartu 1 -->
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <span class="text-[11px] font-bold text-zinc-900 dark:text-white">Kartu 1</span>
+                                            <select
+                                                v-model="form.settings.intro_card1_icon"
+                                                class="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <option v-for="opt in introIconOptions" :key="opt.value" :value="opt.value">
+                                                    {{ opt.label }}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <input
+                                                v-model="form.settings.intro_card1_title"
+                                                type="text"
+                                                placeholder="Judul Kartu 1"
+                                                class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.intro_card1_desc"
+                                                rows="2"
+                                                placeholder="Deskripsi Kartu 1"
+                                                class="w-full rounded-lg border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Kartu 2 -->
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <span class="text-[11px] font-bold text-zinc-900 dark:text-white">Kartu 2</span>
+                                            <select
+                                                v-model="form.settings.intro_card2_icon"
+                                                class="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <option v-for="opt in introIconOptions" :key="opt.value" :value="opt.value">
+                                                    {{ opt.label }}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <input
+                                                v-model="form.settings.intro_card2_title"
+                                                type="text"
+                                                placeholder="Judul Kartu 2"
+                                                class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.intro_card2_desc"
+                                                rows="2"
+                                                placeholder="Deskripsi Kartu 2"
+                                                class="w-full rounded-lg border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Kartu 3 -->
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                        <div class="mb-2 flex items-center justify-between">
+                                            <span class="text-[11px] font-bold text-zinc-900 dark:text-white">Kartu 3</span>
+                                            <select
+                                                v-model="form.settings.intro_card3_icon"
+                                                class="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <option v-for="opt in introIconOptions" :key="opt.value" :value="opt.value">
+                                                    {{ opt.label }}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-1.5">
+                                            <input
+                                                v-model="form.settings.intro_card3_title"
+                                                type="text"
+                                                placeholder="Judul Kartu 3"
+                                                class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.intro_card3_desc"
+                                                rows="2"
+                                                placeholder="Deskripsi Kartu 3"
+                                                class="w-full rounded-lg border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Accordion 5: Identitas & Slogan -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -1555,6 +1771,20 @@ function submit() {
                                 type="button"
                                 class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
                                 :class="[
+                                    activeTab === 'intro'
+                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                                ]"
+                                @click="activeTab = 'intro'"
+                            >
+                                <Layers class="h-4 w-4" />
+                                <span>6. Pilar & Visi Editorial</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
+                                :class="[
                                     activeTab === 'general'
                                         ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
                                         : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
@@ -1562,7 +1792,7 @@ function submit() {
                                 @click="activeTab = 'general'"
                             >
                                 <LayoutTemplate class="h-4 w-4" />
-                                <span>6. Identitas & Slogan</span>
+                                <span>7. Identitas & Slogan</span>
                             </button>
 
                             <button
@@ -1576,7 +1806,7 @@ function submit() {
                                 @click="activeTab = 'dalem'"
                             >
                                 <Crown class="h-4 w-4" />
-                                <span>7. Kutipan Dalem Sawidak</span>
+                                <span>8. Kutipan Dalem Sawidak</span>
                             </button>
 
                             <button
@@ -1590,7 +1820,7 @@ function submit() {
                                 @click="activeTab = 'contact'"
                             >
                                 <Phone class="h-4 w-4" />
-                                <span>8. Kontak & Sekretariat</span>
+                                <span>9. Kontak & Sekretariat</span>
                             </button>
 
                             <button
@@ -1604,7 +1834,7 @@ function submit() {
                                 @click="activeTab = 'social'"
                             >
                                 <Share2 class="h-4 w-4" />
-                                <span>9. Media Sosial</span>
+                                <span>10. Media Sosial</span>
                             </button>
 
                             <button
@@ -1618,7 +1848,7 @@ function submit() {
                                 @click="activeTab = 'footer'"
                             >
                                 <LayoutTemplate class="h-4 w-4" />
-                                <span>10. Footer & Hak Cipta</span>
+                                <span>11. Footer & Hak Cipta</span>
                             </button>
                         </div>
                     </div>
@@ -1886,7 +2116,132 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Tab 6: General -->
+                            <!-- Tab 6: Intro (Pilar & Visi Editorial) -->
+                            <div v-else-if="activeTab === 'intro'" class="space-y-5">
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Pilar & Visi Editorial (Section Merawat Ikatan)</h3>
+                                <div class="grid gap-4 sm:grid-cols-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Baris 1</label>
+                                        <input
+                                            v-model="form.settings.intro_title"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Baris 2</label>
+                                        <input
+                                            v-model="form.settings.intro_title_sub"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Aksen Warna Emas</label>
+                                        <input
+                                            v-model="form.settings.intro_title_accent"
+                                            type="text"
+                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-[#b88a00] focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-[#F5B800]"
+                                        />
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label class="mb-1.5 block text-xs font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Editorial (TipTap Rich Editor)</label>
+                                        <TipTapRichEditor
+                                            v-model="form.settings.intro_description"
+                                            placeholder="Tuliskan deskripsi visi dan misi..."
+                                        />
+                                    </div>
+
+                                    <!-- Kartu 1 -->
+                                    <div class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-800/50">
+                                        <div class="mb-3 flex items-center justify-between">
+                                            <span class="text-xs font-bold text-zinc-900 dark:text-white">Kartu 1</span>
+                                            <select
+                                                v-model="form.settings.intro_card1_icon"
+                                                class="rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <option v-for="opt in introIconOptions" :key="opt.value" :value="opt.value">
+                                                    {{ opt.label }}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <input
+                                                v-model="form.settings.intro_card1_title"
+                                                type="text"
+                                                placeholder="Judul Kartu 1"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.intro_card1_desc"
+                                                rows="3"
+                                                placeholder="Deskripsi Kartu 1"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Kartu 2 -->
+                                    <div class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-800/50">
+                                        <div class="mb-3 flex items-center justify-between">
+                                            <span class="text-xs font-bold text-zinc-900 dark:text-white">Kartu 2</span>
+                                            <select
+                                                v-model="form.settings.intro_card2_icon"
+                                                class="rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <option v-for="opt in introIconOptions" :key="opt.value" :value="opt.value">
+                                                    {{ opt.label }}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <input
+                                                v-model="form.settings.intro_card2_title"
+                                                type="text"
+                                                placeholder="Judul Kartu 2"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.intro_card2_desc"
+                                                rows="3"
+                                                placeholder="Deskripsi Kartu 2"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Kartu 3 -->
+                                    <div class="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-800/50">
+                                        <div class="mb-3 flex items-center justify-between">
+                                            <span class="text-xs font-bold text-zinc-900 dark:text-white">Kartu 3</span>
+                                            <select
+                                                v-model="form.settings.intro_card3_icon"
+                                                class="rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            >
+                                                <option v-for="opt in introIconOptions" :key="opt.value" :value="opt.value">
+                                                    {{ opt.label }}
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <input
+                                                v-model="form.settings.intro_card3_title"
+                                                type="text"
+                                                placeholder="Judul Kartu 3"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.intro_card3_desc"
+                                                rows="3"
+                                                placeholder="Deskripsi Kartu 3"
+                                                class="w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 7: General -->
                             <div v-else-if="activeTab === 'general'" class="space-y-5">
                                 <h3 class="text-base font-black text-zinc-900 dark:text-white">Identitas & Logo Situs</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">

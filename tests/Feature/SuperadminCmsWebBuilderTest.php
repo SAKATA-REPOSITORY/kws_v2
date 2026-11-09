@@ -50,6 +50,29 @@ class SuperadminCmsWebBuilderTest extends TestCase
         $this->assertEquals('Dalem Sawidak', SiteSetting::get('quote_source'));
     }
 
+    public function test_superadmin_can_update_intro_and_pillar_cards_settings(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)->put(route('superadmin.cms.update'), [
+            'settings' => [
+                'intro_title' => 'Menjaga Marwah',
+                'intro_title_sub' => 'Menjadi',
+                'intro_title_accent' => 'Lestari!',
+                'intro_description' => 'Narasi pelestarian silsilah agung keluarga Sukapura.',
+                'intro_card1_icon' => 'tree',
+                'intro_card1_title' => 'Pohon Digital Terpadu',
+                'intro_card1_desc' => 'Menelusuri garis trah secara presisi.',
+            ],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('Menjaga Marwah', SiteSetting::get('intro_title'));
+        $this->assertEquals('Lestari!', SiteSetting::get('intro_title_accent'));
+        $this->assertEquals('Pohon Digital Terpadu', SiteSetting::get('intro_card1_title'));
+        $this->assertEquals('intro', SiteSetting::where('key', 'intro_title')->value('group'));
+    }
+
     public function test_superadmin_can_manage_faqs(): void
     {
         $superadmin = User::factory()->superadmin()->create();

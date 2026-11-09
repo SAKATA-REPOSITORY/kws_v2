@@ -36,6 +36,7 @@ class CmsWebBuilderController extends Controller
         foreach ($data['settings'] as $key => $value) {
             $group = match (true) {
                 str_starts_with($key, 'hero_') => 'hero',
+                str_starts_with($key, 'intro_') => 'intro',
                 str_starts_with($key, 'dalem_') => 'dalem',
                 str_starts_with($key, 'quote_') => 'quote',
                 str_starts_with($key, 'stat_') => 'stats',
