@@ -85,6 +85,18 @@ const userInitial = computed(() => {
     return (userDisplayName.value.charAt(0) || 'S').toUpperCase();
 });
 
+const pendingTestimonialsCount = computed(() => {
+    return (
+        (page.props.cmsCounts as any)?.pendingTestimonials ??
+        props.pendingTestimonials ??
+        0
+    );
+});
+
+const openIssuesCount = computed(() => {
+    return (page.props.cmsCounts as any)?.openIssues ?? 0;
+});
+
 // Profile Management Modal State
 const isProfileModalOpen = ref(false);
 const activeProfileTab = ref<'info' | 'security'>('info');
@@ -237,7 +249,7 @@ function isCurrent(routeName?: string, path?: string): boolean {
             // ignore
         }
     }
-    if (path && page.url === path) {
+    if (path && (page.url === path || page.url.startsWith(path))) {
         return true;
     }
     return false;
@@ -384,21 +396,45 @@ function executeLogout() {
                     Silsilah & Trah
                 </p>
                 <Link
-                    href="/#silsilah"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    :href="route('superadmin.silsilah.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent('superadmin.silsilah.index', '/superadmin/silsilah')
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
                     @click="handleLinkClick"
                 >
-                    <TreeDeciduous class="h-4 w-4 text-emerald-600" />
+                    <TreeDeciduous
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.silsilah.index', '/superadmin/silsilah')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-emerald-600',
+                        ]"
+                    />
                     <span>Pohon Silsilah</span>
                 </Link>
-                <a
-                    href="#kelola-pengguna"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                <Link
+                    :href="route('superadmin.trah.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent('superadmin.trah.index', '/superadmin/trah')
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
                     @click="handleLinkClick"
                 >
-                    <Users class="h-4 w-4 text-[#F5B800]" />
+                    <Users
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.trah.index', '/superadmin/trah')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-[#F5B800]',
+                        ]"
+                    />
                     <span>Daftar Trah Wargi</span>
-                </a>
+                </Link>
             </div>
 
             <!-- Group 3: Manajemen Konten -->
@@ -409,58 +445,91 @@ function executeLogout() {
                     Manajemen Konten
                 </p>
                 <Link
-                    :href="route('gallery')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    :href="route('superadmin.gallery.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('gallery', '/galeri')
+                        isCurrent('superadmin.gallery.index', '/superadmin/galeri')
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : '',
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
                     @click="handleLinkClick"
                 >
-                    <ImageIcon class="h-4 w-4 text-blue-500" />
+                    <ImageIcon
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.gallery.index', '/superadmin/galeri')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-blue-500',
+                        ]"
+                    />
                     <span>Galeri Kenangan</span>
                 </Link>
-                <a
-                    href="#testimoni"
-                    class="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                <Link
+                    :href="route('superadmin.testimonials.index')"
+                    class="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent('superadmin.testimonials.index', '/superadmin/testimoni')
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
                     @click="handleLinkClick"
                 >
                     <div class="flex items-center gap-3">
-                        <MessageSquareQuote class="h-4 w-4 text-amber-500" />
+                        <MessageSquareQuote
+                            class="h-4 w-4"
+                            :class="[
+                                isCurrent('superadmin.testimonials.index', '/superadmin/testimoni')
+                                    ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                    : 'text-amber-500',
+                            ]"
+                        />
                         <span>Ulasan Testimoni</span>
                     </div>
                     <span
-                        v-if="pendingTestimonials > 0"
+                        v-if="pendingTestimonialsCount > 0"
                         class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
                     >
-                        {{ pendingTestimonials }}
+                        {{ pendingTestimonialsCount }}
                     </span>
-                </a>
+                </Link>
                 <Link
-                    :href="route('faq')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    :href="route('superadmin.faq.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('faq', '/tanya-jawab')
+                        isCurrent('superadmin.faq.index', '/superadmin/faq')
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : '',
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
                     @click="handleLinkClick"
                 >
-                    <HelpCircle class="h-4 w-4 text-purple-500" />
+                    <HelpCircle
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.faq.index', '/superadmin/faq')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-purple-500',
+                        ]"
+                    />
                     <span>Tanya Jawab (FAQ)</span>
                 </Link>
                 <Link
-                    :href="route('about')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    :href="route('superadmin.about.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('about', '/tentang-kami')
+                        isCurrent('superadmin.about.index', '/superadmin/tentang-kami')
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : '',
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
                     @click="handleLinkClick"
                 >
-                    <Info class="h-4 w-4 text-teal-500" />
+                    <Info
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.about.index', '/superadmin/tentang-kami')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-teal-500',
+                        ]"
+                    />
                     <span>Tentang Kami</span>
                 </Link>
             </div>
@@ -472,33 +541,64 @@ function executeLogout() {
                 >
                     Pengaturan
                 </p>
-                <a
-                    href="#kelola-pengguna"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                    @click="handleLinkClick"
-                >
-                    <Layers class="h-4 w-4 text-indigo-500" />
-                    <span>Kategori & Trah Cabang</span>
-                </a>
                 <Link
-                    :href="route('gallery')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                    @click="handleLinkClick"
-                >
-                    <Scroll class="h-4 w-4 text-rose-500" />
-                    <span>Naskah & Piagam</span>
-                </Link>
-                <Link
-                    :href="route('contact')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    :href="route('superadmin.categories.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('contact', '/kontak')
+                        isCurrent('superadmin.categories.index', '/superadmin/kategori')
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : '',
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
                     @click="handleLinkClick"
                 >
-                    <PhoneCall class="h-4 w-4 text-emerald-500" />
+                    <Layers
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.categories.index', '/superadmin/kategori')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-indigo-500',
+                        ]"
+                    />
+                    <span>Kategori & Trah Cabang</span>
+                </Link>
+                <Link
+                    :href="route('superadmin.manuscripts.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent('superadmin.manuscripts.index', '/superadmin/naskah')
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
+                    @click="handleLinkClick"
+                >
+                    <Scroll
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.manuscripts.index', '/superadmin/naskah')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-rose-500',
+                        ]"
+                    />
+                    <span>Naskah & Piagam</span>
+                </Link>
+                <Link
+                    :href="route('superadmin.cms.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent('superadmin.cms.index', '/superadmin/cms')
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
+                    @click="handleLinkClick"
+                >
+                    <PhoneCall
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.cms.index', '/superadmin/cms')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-emerald-500',
+                        ]"
+                    />
                     <span>Kontak & CMS</span>
                 </Link>
             </div>
@@ -519,12 +619,32 @@ function executeLogout() {
                     <span>Profil & Akun</span>
                 </button>
                 <Link
-                    href="/laporkan-masalah"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    :href="route('superadmin.reports.index')"
+                    class="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent('superadmin.reports.index', '/superadmin/laporan')
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
                     @click="handleLinkClick"
                 >
-                    <AlertCircle class="h-4 w-4 text-rose-500" />
-                    <span>Log Aktivitas & Masalah</span>
+                    <div class="flex items-center gap-3">
+                        <AlertCircle
+                            class="h-4 w-4"
+                            :class="[
+                                isCurrent('superadmin.reports.index', '/superadmin/laporan')
+                                    ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                    : 'text-rose-500',
+                            ]"
+                        />
+                        <span>Log Aktivitas & Masalah</span>
+                    </div>
+                    <span
+                        v-if="openIssuesCount > 0"
+                        class="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300"
+                    >
+                        {{ openIssuesCount }}
+                    </span>
                 </Link>
             </div>
         </div>

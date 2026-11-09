@@ -1,12 +1,38 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { Mail, MapPin, Phone } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const { t } = useLocale();
+const page = usePage();
 
 const currentYear = computed(() => new Date().getFullYear());
+const siteSettings = computed(
+    () => (page.props.siteSettings as Record<string, any>) || {},
+);
+
+const footerAddress = computed(
+    () =>
+        siteSettings.value.contact_address ||
+        'Sukapura, Tasikmalaya, Jawa Barat, Indonesia',
+);
+const footerPhone = computed(
+    () => siteSettings.value.contact_phone || '+62 812-3456-7890',
+);
+const footerEmail = computed(
+    () => siteSettings.value.contact_email || 'info@kwsilsilah.com',
+);
+const footerDescription = computed(
+    () =>
+        siteSettings.value.site_description ||
+        'Dokumentasi resmi garis keturunan Kumpulan Wargi Sukapura. Merawat ikatan leluhur, mempererat silaturahmi antar generasi melalui arsip silsilah digital.',
+);
+const footerCopyright = computed(
+    () =>
+        siteSettings.value.footer_copyright ||
+        `© ${currentYear.value} Kumpulan Wargi Sukapura (KWS). Seluruh hak cipta dilindungi.`,
+);
 </script>
 
 <template>
@@ -39,10 +65,7 @@ const currentYear = computed(() => new Date().getFullYear());
                         <p
                             class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-200/90 sm:text-sm"
                         >
-                            Dokumentasi resmi garis keturunan Kumpulan Wargi
-                            Sukapura. Merawat ikatan leluhur, mempererat
-                            silaturahmi antar generasi melalui arsip silsilah
-                            digital.
+                            {{ footerDescription }}
                         </p>
                     </div>
 
@@ -115,22 +138,19 @@ const currentYear = computed(() => new Date().getFullYear());
                                 <Phone
                                     class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
                                 />
-                                <span>+62 812-3456-7890</span>
+                                <span>{{ footerPhone }}</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <Mail
                                     class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
                                 />
-                                <span>info@kwsilsilah.com</span>
+                                <span>{{ footerEmail }}</span>
                             </li>
                             <li class="flex items-center gap-2">
                                 <MapPin
                                     class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
                                 />
-                                <span
-                                    >Sukapura, Tasikmalaya, Jawa Barat,
-                                    Indonesia</span
-                                >
+                                <span>{{ footerAddress }}</span>
                             </li>
                         </ul>
                     </div>
@@ -141,8 +161,7 @@ const currentYear = computed(() => new Date().getFullYear());
                     class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#123616] pt-6 text-xs text-zinc-300 dark:border-white/10 dark:text-zinc-400 sm:flex-row"
                 >
                     <p class="notranslate" translate="no">
-                        © {{ currentYear }} Kumpulan Wargi Sukapura (KWS).
-                        Seluruh hak cipta dilindungi.
+                        {{ footerCopyright }}
                     </p>
                     <div class="flex items-center gap-4">
                         <Link

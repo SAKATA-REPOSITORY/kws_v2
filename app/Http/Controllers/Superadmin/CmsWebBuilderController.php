@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers\Superadmin;
+
+use App\Http\Controllers\Controller;
+use App\Models\SiteSetting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class CmsWebBuilderController extends Controller
+{
+    /**
+     * Display the Web Builder / CMS Content Management screen.
+     */
+    public function index(): Response
+    {
+        $settings = SiteSetting::allKeyed();
+
+        return Inertia::render('Superadmin/Cms/Index', [
+            'settings' => $settings,
+        ]);
+    }
+
+    /**
+     * Update dynamic website builder settings.
+     */
+    public function update(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'settings' => ['required', 'array'],
+        ]);
+
+        foreach ($data['settings'] as $key => $value) {
+            $group = match (true) {
+                str_starts_with($key, 'hero_') => 'hero',
+                str_starts_with($key, 'dalem_') => 'dalem',
+                str_starts_with($key, 'stat_') => 'stats',
+                str_starts_with($key, 'contact_') => 'contact',
+                str_starts_with($key, 'social_') => 'social',
+                str_starts_with($key, 'footer_') => 'footer',
+                str_starts_with($key, 'about_') => 'about',
+                default => 'general',
+            };
+
+            $type = is_array($value) ? 'json' : (is_numeric($value) ? 'number' : 'text');
+
+            SiteSetting::set($key, $value, $group, $type);
+        }
+
+        return back()->with('success', 'Konfigurasi Web Builder berhasil diperbarui dan diterapkan ke situs publik!');
+    }
+}

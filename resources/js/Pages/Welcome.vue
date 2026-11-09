@@ -6,7 +6,7 @@ import AppPreloader from '@/Components/AppPreloader.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { useLocale } from '@/composables/useLocale';
 import { demoTree, flattenMembers, type FamilyMember } from '@/data/familyData';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowRight,
     ArrowUpRight,
@@ -29,10 +29,25 @@ import {
 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
-defineProps<{
-    canLogin?: boolean;
-    canRegister?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        canLogin?: boolean;
+        canRegister?: boolean;
+        homeFaqs?: Array<{ q: string; a: string }>;
+        testimonials?: Array<any>;
+    }>(),
+    {
+        canLogin: false,
+        canRegister: false,
+        homeFaqs: () => [],
+        testimonials: () => [],
+    },
+);
+
+const page = usePage();
+const siteSettings = computed(
+    () => (page.props.siteSettings as Record<string, any>) || {},
+);
 
 const { t } = useLocale();
 
@@ -88,7 +103,7 @@ onMounted(() => {
 });
 
 // FAQ Items (5 Pilihan Utama di Beranda)
-const faqs = [
+const defaultFaqs = [
     {
         q: 'Apa itu Silsilah Keluarga KWS?',
         a: 'Silsilah Keluarga KWS (Kumpulan Wargi Sukapura) adalah platform digital resmi yang mendokumentasikan garis keturunan, ikatan kekerabatan, dan riwayat sejarah leluhur wargi Sukapura dari generasi ke generasi.',
@@ -110,6 +125,13 @@ const faqs = [
         a: 'Silakan gunakan tombol "Chat Admin" di formulir kontak untuk mengajukan penambahan data atau pembaruan anggota keluarga kepada pengurus silsilah.',
     },
 ];
+
+const faqs = computed(() => {
+    if (props.homeFaqs && props.homeFaqs.length > 0) {
+        return props.homeFaqs;
+    }
+    return defaultFaqs;
+});
 
 function toggleFaq(index: number) {
     openFaqIndex.value = openFaqIndex.value === index ? null : index;
@@ -1127,7 +1149,13 @@ function resetZoom() {
                             <!-- Quick Form / Action Trigger -->
                             <div class="mt-6 space-y-3">
                                 <a
-                                    href="https://wa.me/"
+                                    :href="
+                                        'https://wa.me/' +
+                                        (
+                                            siteSettings.contact_phone ||
+                                            '6281234567890'
+                                        ).replace(/[^0-9]/g, '')
+                                    "
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4D20] py-3 text-xs font-bold text-[#F5B800] shadow-lg shadow-[#1B4D20]/25 transition hover:bg-[#123616] active:scale-95 sm:text-sm"
@@ -1137,7 +1165,11 @@ function resetZoom() {
                                 </a>
 
                                 <a
-                                    href="mailto:info@kwsilsilah.com"
+                                    :href="
+                                        'mailto:' +
+                                        (siteSettings.contact_email ||
+                                            'info@kwsilsilah.com')
+                                    "
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 py-3 text-xs font-bold text-zinc-800 transition hover:bg-[#EEF3EE] hover:text-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm"
                                 >
                                     <Mail

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     Award,
     BookOpen,
@@ -22,11 +22,16 @@ import {
     TreeDeciduous,
     Users,
 } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 const { t } = useLocale();
+const page = usePage();
+const siteSettings = computed(
+    () => (page.props.siteSettings as Record<string, any>) || {},
+);
 
 // 6 Tonggak Sejarah Sukapura & KWS
-const milestones = [
+const defaultMilestones = [
     {
         year: '26 Juli 1632',
         title: 'Pengukuhan Kadipaten Sukapura',
@@ -65,8 +70,21 @@ const milestones = [
     },
 ];
 
+const milestones = computed(() => {
+    const raw = siteSettings.value.about_history_timeline;
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map((m: any) => ({
+            year: m.year || '',
+            title: m.title || '',
+            era: m.era || 'Era Sukapura',
+            desc: m.desc || '',
+        }));
+    }
+    return defaultMilestones;
+});
+
 // Situs Makam Leluhur & Cagar Budaya (Kabuyutan)
-const heritageSites = [
+const defaultHeritageSites = [
     {
         name: 'Kompleks Makam Pasir Baganjing (Sukaraja)',
         title: 'Peristirahatan Dalem Sukapura Periode Perintis',
@@ -97,8 +115,22 @@ const heritageSites = [
     },
 ];
 
+const heritageSites = computed(() => {
+    const raw = siteSettings.value.about_karuhun_sites;
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map((s: any, idx: number) => ({
+            name: s.title || s.name || '',
+            title: s.location || 'Situs Bersejarah Karuhun Sukapura',
+            desc: s.desc || '',
+            location: s.location || 'Tasikmalaya, Jawa Barat',
+            icon: idx % 2 === 0 ? Landmark : Building2,
+        }));
+    }
+    return defaultHeritageSites;
+});
+
 // 4 Pilar Falsafah Hidup Luhur Kasukapuraan
-const philosophies = [
+const defaultPhilosophies = [
     {
         title: 'Inget Ka Purwadaksi',
         tagline: '"Ulah Melanggar Torek, Ulah Melanggar Titah"',
@@ -124,6 +156,19 @@ const philosophies = [
         icon: Award,
     },
 ];
+
+const philosophies = computed(() => {
+    const raw = siteSettings.value.about_cultural_values;
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map((p: any, idx: number) => ({
+            title: p.title || '',
+            tagline: p.tagline || 'Falsafah Luhur Kasukapuraan',
+            desc: p.desc || '',
+            icon: [Flame, Landmark, HeartHandshake, Award][idx % 4] || Award,
+        }));
+    }
+    return defaultPhilosophies;
+});
 
 // 6 Pilar Program & Kegiatan Nyata KWS
 const programs = [

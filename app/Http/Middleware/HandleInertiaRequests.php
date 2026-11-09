@@ -2,7 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\IssueReport;
+use App\Models\SiteSetting;
+use App\Models\Testimonial;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -33,6 +37,11 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
+            ],
+            'siteSettings' => Schema::hasTable('site_settings') ? SiteSetting::allKeyed() : [],
+            'cmsCounts' => [
+                'pendingTestimonials' => Schema::hasTable('testimonials') ? Testimonial::where('status', 'pending')->count() : 0,
+                'openIssues' => Schema::hasTable('issue_reports') ? IssueReport::where('status', 'baru')->count() : 0,
             ],
         ];
     }

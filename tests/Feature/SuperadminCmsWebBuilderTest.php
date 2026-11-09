@@ -1,0 +1,148 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Faq;
+use App\Models\SiteSetting;
+use App\Models\Testimonial;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SuperadminCmsWebBuilderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_superadmin_can_access_web_builder_cms(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)->get(route('superadmin.cms.index'));
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page
+            ->component('Superadmin/Cms/Index')
+            ->has('settings')
+        );
+    }
+
+    public function test_superadmin_can_update_cms_site_settings(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)->put(route('superadmin.cms.update'), [
+            'settings' => [
+                'hero_badge' => 'Warisan Karuhun Sukapura 1632',
+                'hero_title_1' => 'Pusat Silsilah Abadi',
+                'hero_title_accent' => 'Wargi Sukapura',
+                'quote_content' => 'Miara obor silsilah, nyegah pareumeun obor.',
+                'quote_source' => 'Dalem Sawidak',
+                'contact_phone' => '+62 811-2233-4455',
+            ],
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->assertEquals('Warisan Karuhun Sukapura 1632', SiteSetting::get('hero_badge'));
+        $this->assertEquals('Pusat Silsilah Abadi', SiteSetting::get('hero_title_1'));
+        $this->assertEquals('Dalem Sawidak', SiteSetting::get('quote_source'));
+    }
+
+    public function test_superadmin_can_manage_faqs(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        // 1. Create FAQ
+        $response = $this->actingAs($superadmin)->post(route('superadmin.faq.store'), [
+            'category' => 'Tentang Silsilah',
+            'question' => 'Bagaimana cara menambahkan nama saya ke silsilah?',
+            'answer' => 'Silakan hubungi admin atau gunakan fitur chat di portal resmi.',
+            'order' => 1,
+            'is_published' => true,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('faqs', [
+            'question' => 'Bagaimana cara menambahkan nama saya ke silsilah?',
+            'is_published' => true,
+        ]);
+
+        // 2. Public /faq displays this question
+        $publicResponse = $this->get('/faq');
+        $publicResponse->assertStatus(200);
+        $publicResponse->assertInertia(fn ($page) => $page
+            ->component('Faq')
+            ->has('dbFaqs', 1)
+            ->where('dbFaqs.0.q', 'Bagaimana cara menambahkan nama saya ke silsilah?')
+        );
+    }
+
+    public function test_superadmin_can_manage_testimonials(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $testimonial = Testimonial::create([
+            'author_name' => 'Raden H. Asep Sukapura',
+            'author_branch' => 'Trah Sukakerta Cabang Tasikmalaya',
+            'content' => 'Sistem silsilah ini sangat membantu generasi muda mengenal para karuhun.',
+            'rating' => 5,
+            'status' => 'pending',
+        ]);
+
+        // Update status to approved
+        $response = $this->actingAs($superadmin)->patch(
+            route('superadmin.testimonials.update-status', $testimonial->id),
+            ['status' => 'approved']
+        );
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('testimonials', [
+            'id' => $testimonial->id,
+            'status' => 'approved',
+        ]);
+    }
+
+    public function test_superadmin_can_manage_trah_branches(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)->post(route('superadmin.trah.store'), [
+            'name' => 'Trah Manonjaya',
+            'founder' => 'R.T. Danuningrat (Dalem Wiradadaha VIII)',
+            'location' => 'Manonjaya, Priangan Timur',
+            'description' => 'Cabang trah keadipatian Sukapura era perpindahan ibukota ke Manonjaya 1832.',
+            'descendant_count' => 840,
+            'status' => 'aktif',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('trah_branches', [
+            'name' => 'Trah Manonjaya',
+            'location' => 'Manonjaya, Priangan Timur',
+            'status' => 'aktif',
+        ]);
+    }
+
+    public function test_superadmin_can_manage_silsilah_nodes(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)->post(route('superadmin.silsilah.store'), [
+            'name' => 'Raden Ngabehi Wirawangsa',
+            'title' => 'Raden Tumenggung Wiradadaha I (Dalem Sawidak)',
+            'generation' => 1,
+            'era' => '1632 - 1674 Masehi',
+            'birth_year' => '1590',
+            'death_year' => '1674',
+            'tomb_location' => 'Makam Pasir Baganjing, Sukaraja',
+            'bio' => 'Bupati pertama Sukapura pendiri dinasti Wiradadaha.',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('silsilah_nodes', [
+            'name' => 'Raden Ngabehi Wirawangsa',
+            'generation' => 1,
+        ]);
+    }
+}

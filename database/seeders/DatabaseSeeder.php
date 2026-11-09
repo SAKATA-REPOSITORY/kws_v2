@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SuperadminSeeder::class,
             GalleryItemSeeder::class,
+            CmsInitialDataSeeder::class,
         ]);
     }
 }

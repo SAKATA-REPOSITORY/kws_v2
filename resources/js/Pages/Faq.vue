@@ -29,7 +29,16 @@ const categories = [
     'Layanan & Foto',
 ];
 
-const faqs: FaqItem[] = [
+const props = withDefaults(
+    defineProps<{
+        dbFaqs?: FaqItem[];
+    }>(),
+    {
+        dbFaqs: () => [],
+    },
+);
+
+const defaultFaqs: FaqItem[] = [
     // Kategori 1: Tentang Silsilah & Leluhur (1 - 4)
     {
         id: 1,
@@ -170,7 +179,8 @@ function toggleFaq(id: number) {
 }
 
 const filteredFaqs = computed(() => {
-    let result = faqs;
+    let result =
+        props.dbFaqs && props.dbFaqs.length > 0 ? props.dbFaqs : defaultFaqs;
 
     if (selectedCategory.value !== 'Semua') {
         result = result.filter((f) => f.category === selectedCategory.value);

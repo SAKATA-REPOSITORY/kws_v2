@@ -6,9 +6,25 @@ use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class GalleryController extends Controller
 {
+    /**
+     * Display the gallery items list in the Superadmin CMS.
+     */
+    public function index(): Response
+    {
+        $galleryItems = GalleryItem::orderByDesc('is_featured')
+            ->orderByDesc('id')
+            ->get();
+
+        return Inertia::render('Superadmin/Gallery/Index', [
+            'galleryItems' => $galleryItems,
+        ]);
+    }
+
     /**
      * Store a newly created gallery item.
      */

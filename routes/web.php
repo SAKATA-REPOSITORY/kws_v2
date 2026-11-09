@@ -2,8 +2,19 @@
 
 use App\Http\Controllers\Auth\SuperadminAuthController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Superadmin\AboutManagementController;
+use App\Http\Controllers\Superadmin\CategoriesManagementController;
+use App\Http\Controllers\Superadmin\CmsWebBuilderController;
+use App\Http\Controllers\Superadmin\FaqManagementController;
 use App\Http\Controllers\Superadmin\GalleryController;
+use App\Http\Controllers\Superadmin\IssueReportManagementController;
+use App\Http\Controllers\Superadmin\ManuscriptManagementController;
+use App\Http\Controllers\Superadmin\SilsilahManagementController;
+use App\Http\Controllers\Superadmin\TestimonialManagementController;
+use App\Http\Controllers\Superadmin\TrahManagementController;
+use App\Models\Faq;
 use App\Models\GalleryItem;
+use App\Models\Testimonial;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -12,11 +23,26 @@ use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 
 Route::get('/', function () {
+    $homeFaqs = Schema::hasTable('faqs')
+        ? Faq::where('is_published', true)->orderBy('order')->take(5)->get()->map(function ($item) {
+            return [
+                'q' => $item->question,
+                'a' => $item->answer,
+            ];
+        })
+        : [];
+
+    $testimonials = Schema::hasTable('testimonials')
+        ? Testimonial::where('status', 'approved')->orderBy('order')->take(6)->get()
+        : [];
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'homeFaqs' => $homeFaqs,
+        'testimonials' => $testimonials,
     ]);
 });
 
@@ -29,7 +55,20 @@ Route::get('/laporkan-masalah', function () {
 })->name('accessibility.report');
 
 Route::get('/faq', function () {
-    return Inertia::render('Faq');
+    $dbFaqs = Schema::hasTable('faqs')
+        ? Faq::where('is_published', true)->orderBy('order')->get()->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'category' => $item->category,
+                'q' => $item->question,
+                'a' => $item->answer,
+            ];
+        })
+        : [];
+
+    return Inertia::render('Faq', [
+        'dbFaqs' => $dbFaqs,
+    ]);
 })->name('faq');
 
 Route::get('/tentang-kami', function () {
@@ -175,15 +214,61 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
     Route::post('/login', [SuperadminAuthController::class, 'store'])->name('login.store');
 
     Route::middleware('superadmin')->group(function () {
+        // 1. Dashboard & Analisis Website
         Route::get('/dashboard', [SuperadminAuthController::class, 'dashboard'])->name('dashboard');
         Route::get('/live-metrics', [SuperadminAuthController::class, 'liveMetrics'])->name('live.metrics');
         Route::post('/logout', [SuperadminAuthController::class, 'destroy'])->name('logout');
 
-        // Gallery Management Routes for Superadmin
+        // 2. CMS Web Builder (WordPress-like Live Web Content Customizer)
+        Route::get('/cms', [CmsWebBuilderController::class, 'index'])->name('cms.index');
+        Route::put('/cms', [CmsWebBuilderController::class, 'update'])->name('cms.update');
+
+        // 3. Silsilah & Pohon Keluarga
+        Route::get('/silsilah', [SilsilahManagementController::class, 'index'])->name('silsilah.index');
+        Route::post('/silsilah', [SilsilahManagementController::class, 'store'])->name('silsilah.store');
+        Route::put('/silsilah/{node}', [SilsilahManagementController::class, 'update'])->name('silsilah.update');
+        Route::delete('/silsilah/{node}', [SilsilahManagementController::class, 'destroy'])->name('silsilah.destroy');
+
+        // 4. Daftar Trah Wargi
+        Route::get('/trah', [TrahManagementController::class, 'index'])->name('trah.index');
+        Route::post('/trah', [TrahManagementController::class, 'store'])->name('trah.store');
+        Route::put('/trah/{branch}', [TrahManagementController::class, 'update'])->name('trah.update');
+        Route::delete('/trah/{branch}', [TrahManagementController::class, 'destroy'])->name('trah.destroy');
+
+        // 5. Galeri Kenangan
+        Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::post('/gallery', [GalleryController::class, 'store'])->name('gallery.store');
         Route::put('/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
         Route::delete('/gallery/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
         Route::patch('/gallery/{gallery}/toggle-featured', [GalleryController::class, 'toggleFeatured'])->name('gallery.toggle-featured');
+
+        // 6. Ulasan Testimoni
+        Route::get('/testimonials', [TestimonialManagementController::class, 'index'])->name('testimonials.index');
+        Route::post('/testimonials', [TestimonialManagementController::class, 'store'])->name('testimonials.store');
+        Route::put('/testimonials/{testimonial}', [TestimonialManagementController::class, 'update'])->name('testimonials.update');
+        Route::patch('/testimonials/{testimonial}/status', [TestimonialManagementController::class, 'updateStatus'])->name('testimonials.update-status');
+        Route::delete('/testimonials/{testimonial}', [TestimonialManagementController::class, 'destroy'])->name('testimonials.destroy');
+
+        // 7. Tanya Jawab (FAQ)
+        Route::get('/faq', [FaqManagementController::class, 'index'])->name('faq.index');
+        Route::post('/faq', [FaqManagementController::class, 'store'])->name('faq.store');
+        Route::put('/faq/{faq}', [FaqManagementController::class, 'update'])->name('faq.update');
+        Route::delete('/faq/{faq}', [FaqManagementController::class, 'destroy'])->name('faq.destroy');
+
+        // 8. Tentang Kami
+        Route::get('/about', [AboutManagementController::class, 'index'])->name('about.index');
+        Route::put('/about', [AboutManagementController::class, 'update'])->name('about.update');
+
+        // 9. Kategori & Trah Cabang
+        Route::get('/categories', [CategoriesManagementController::class, 'index'])->name('categories.index');
+
+        // 10. Naskah & Piagam
+        Route::get('/manuscripts', [ManuscriptManagementController::class, 'index'])->name('manuscripts.index');
+
+        // 11. Log Aktivitas & Masalah
+        Route::get('/reports', [IssueReportManagementController::class, 'index'])->name('reports.index');
+        Route::put('/reports/{report}', [IssueReportManagementController::class, 'update'])->name('reports.update');
+        Route::delete('/reports/{report}', [IssueReportManagementController::class, 'destroy'])->name('reports.destroy');
     });
 });
 
