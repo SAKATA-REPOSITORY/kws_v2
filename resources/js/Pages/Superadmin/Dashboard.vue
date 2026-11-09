@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminFooter from '@/Components/AdminFooter.vue';
 import AdminSidebar from '@/Components/AdminSidebar.vue';
 import LanguageSelector from '@/Components/LanguageSelector.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
@@ -1537,6 +1538,11 @@ function deleteGallery() {
                         </table>
                     </div>
                 </div>
+
+                <!-- ========================================================== -->
+                <!-- DASHBOARD FOOTER COPYRIGHT (Centered in Content Area)      -->
+                <!-- ========================================================== -->
+                <AdminFooter />
             </main>
         </div>
 

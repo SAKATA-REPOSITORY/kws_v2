@@ -9,6 +9,7 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { i18nVue } from 'laravel-vue-i18n';
 import { createApp, DefineComponent, h } from 'vue';
+import AdminFooter from './Components/AdminFooter.vue';
 import AdminSidebar from './Components/AdminSidebar.vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
@@ -53,6 +54,7 @@ createInertiaApp({
         const app = createApp({ render: () => h(App, props) });
         app.component('AdminSidebar', AdminSidebar);
         app.component('SuperadminSidebar', AdminSidebar);
+        app.component('AdminFooter', AdminFooter);
         app.use(plugin)
             .use(ZiggyVue)
             .use(i18nVue, {
