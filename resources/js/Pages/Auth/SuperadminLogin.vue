@@ -261,7 +261,7 @@ function submit() {
                             class="h-5 w-px border-l-2 border-dashed border-[#1B4D20]/40 dark:border-[#F5B800]/40"
                         />
 
-                        <!-- Node 4: Dzuriah & Trah Kasukapuraan -->
+                        <!-- Node 4: Dzuriah & Keturunan Kasukapuraan -->
                         <div
                             class="flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-200/90 bg-white/95 shadow-md backdrop-blur transition hover:scale-110 dark:border-zinc-800 dark:bg-zinc-900"
                             title="Keluarga Besar Dzuriah Sukapura Lintas Generasi"
@@ -577,7 +577,7 @@ function submit() {
                                     <h4
                                         class="text-xs font-bold text-zinc-900 dark:text-white"
                                     >
-                                        14 Generasi Trah Silsilah
+                                        14 Generasi Garis Silsilah
                                     </h4>
                                     <p
                                         class="text-[11px] text-zinc-500 dark:text-zinc-400"

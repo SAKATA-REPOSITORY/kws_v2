@@ -209,7 +209,7 @@ const keyPrinciples = [
     {
         number: '1',
         title: 'Satu Titik Temu Seluruh Dzuriah',
-        desc: 'Menjadi wadah berhimpun resmi bagi seluruh keturunan darah trah Sukapura tanpa membedakan status sosial, ekonomi, maupun wilayah domisili tinggal.',
+        desc: 'Menjadi wadah berhimpun resmi bagi seluruh keturunan keluarga besar Sukapura tanpa membedakan status sosial, ekonomi, maupun wilayah domisili tinggal.',
     },
     {
         number: '2',
@@ -268,7 +268,7 @@ const keyPrinciples = [
                 <p
                     class="mt-2 text-sm font-semibold text-[#A36B24] dark:text-[#F5B800] sm:text-base"
                 >
-                    Paguyuban Dzuriah & Trah Wiradadaha — Cikal Bakal Sejarah
+                    Paguyuban Dzuriah & Keluarga Besar Wiradadaha — Cikal Bakal Sejarah
                     Sukapura & Tasikmalaya Sejak 1632
                 </p>
 
@@ -809,7 +809,7 @@ const keyPrinciples = [
                                 Seluruh arsip fisik, catatan silsilah resmi, dan
                                 koordinasi kekeluargaan dihimpun langsung di
                                 sekretariat pusat Sukapura untuk menjaga
-                                keotentikan sejarah trah Wiradadaha.
+                                keotentikan sejarah garis keturunan Wiradadaha.
                             </p>
                             <div
                                 class="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300"

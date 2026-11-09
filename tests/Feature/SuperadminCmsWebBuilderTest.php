@@ -62,7 +62,7 @@ class SuperadminCmsWebBuilderTest extends TestCase
                 'intro_description' => 'Narasi pelestarian silsilah agung keluarga Sukapura.',
                 'intro_card1_icon' => 'tree',
                 'intro_card1_title' => 'Pohon Digital Terpadu',
-                'intro_card1_desc' => 'Menelusuri garis trah secara presisi.',
+                'intro_card1_desc' => 'Menelusuri garis silsilah secara presisi.',
             ],
         ]);
 

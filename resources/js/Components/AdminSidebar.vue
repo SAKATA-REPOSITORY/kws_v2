@@ -388,12 +388,12 @@ function executeLogout() {
                 </Link>
             </div>
 
-            <!-- Group 2: Silsilah & Trah -->
+            <!-- Group 2: Silsilah & Keturunan -->
             <div class="space-y-1">
                 <p
                     class="px-3 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
                 >
-                    Silsilah & Trah
+                    Silsilah & Keturunan
                 </p>
                 <Link
                     :href="route('superadmin.silsilah.index')"
@@ -433,7 +433,7 @@ function executeLogout() {
                                 : 'text-[#F5B800]',
                         ]"
                     />
-                    <span>Daftar Trah Wargi</span>
+                    <span>Daftar Cabang Silsilah</span>
                 </Link>
             </div>
 
@@ -559,7 +559,7 @@ function executeLogout() {
                                 : 'text-indigo-500',
                         ]"
                     />
-                    <span>Kategori & Trah Cabang</span>
+                    <span>Kategori & Cabang Silsilah</span>
                 </Link>
                 <Link
                     :href="route('superadmin.manuscripts.index')"

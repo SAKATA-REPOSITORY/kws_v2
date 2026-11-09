@@ -30,8 +30,8 @@ class CmsInitialDataSeeder extends Seeder
 
             // Hero Section Builder
             ['key' => 'hero_badge', 'group' => 'hero', 'value' => 'KUMPULAN WARGI SUKAPURA (1920)', 'type' => 'text', 'label' => 'Teks Badge Atas Hero'],
-            ['key' => 'hero_title', 'group' => 'hero', 'value' => 'Menelusuri Jejak Luhur Trah Sukapura Lintas Generasi', 'type' => 'text', 'label' => 'Judul Utama Hero'],
-            ['key' => 'hero_description', 'group' => 'hero', 'value' => 'Dokumentasi digital pohon silsilah keluarga, ikatan trah darah, piagam kuno, dan khazanah sejarah agung leluhur Sukapura dari masa ke masa.', 'type' => 'textarea', 'label' => 'Deskripsi Penjelas Hero'],
+            ['key' => 'hero_title', 'group' => 'hero', 'value' => 'Menelusuri Jejak Luhur Silsilah Sukapura Lintas Generasi', 'type' => 'text', 'label' => 'Judul Utama Hero'],
+            ['key' => 'hero_description', 'group' => 'hero', 'value' => 'Dokumentasi digital pohon silsilah keluarga, ikatan garis keturunan, piagam kuno, dan khazanah sejarah agung leluhur Sukapura dari masa ke masa.', 'type' => 'textarea', 'label' => 'Deskripsi Penjelas Hero'],
             ['key' => 'hero_cta_primary_text', 'group' => 'hero', 'value' => 'Jelajahi Pohon Silsilah', 'type' => 'text', 'label' => 'Teks Tombol Aksi Utama'],
             ['key' => 'hero_cta_primary_url', 'group' => 'hero', 'value' => '/#silsilah', 'type' => 'text', 'label' => 'URL Tombol Aksi Utama'],
             ['key' => 'hero_cta_secondary_text', 'group' => 'hero', 'value' => 'Buka Galeri Kenangan', 'type' => 'text', 'label' => 'Teks Tombol Aksi Kedua'],
@@ -63,7 +63,7 @@ class CmsInitialDataSeeder extends Seeder
 
             // Footer & Legal
             ['key' => 'footer_copyright', 'group' => 'footer', 'value' => '© 2026 Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.', 'type' => 'text', 'label' => 'Teks Hak Cipta'],
-            ['key' => 'footer_description', 'group' => 'footer', 'value' => 'Lembaga wadah silaturahmi akbar dzuriah trah Kasukapuraan Priangan Timur, didirikan sejak 1920 untuk menjaga keaslian silsilah dan muruah leluhur.', 'type' => 'textarea', 'label' => 'Deskripsi Footer'],
+            ['key' => 'footer_description', 'group' => 'footer', 'value' => 'Lembaga wadah silaturahmi akbar dzuriah keluarga besar Kasukapuraan Priangan Timur, didirikan sejak 1920 untuk menjaga keaslian silsilah dan muruah leluhur.', 'type' => 'textarea', 'label' => 'Deskripsi Footer'],
 
             // About Us Complex Sections (JSON)
             [
@@ -76,7 +76,7 @@ class CmsInitialDataSeeder extends Seeder
                     ['year' => '1674 - 1715 M', 'title' => 'Pemerintahan Sukaraja & Leuwiloa', 'desc' => 'Pusat pemerintahan berkembang menaungi wilayah luas dari Tasikmalaya hingga pesisir selatan Jawa Barat.'],
                     ['year' => '1832 M', 'title' => 'Era Keemasan Ibukota Manonjaya', 'desc' => 'Perpindahan pusat kadipaten ke Manonjaya dipimpin oleh R.T. Danuningrat, ditandai pembangunan Masjid Agung Manonjaya.'],
                     ['year' => '1901 M', 'title' => 'Transisi Menuju Tasikmalaya', 'desc' => 'Pusat pemerintahan dialihkan ke Kota Tasikmalaya modern dan berganti nama resmi menjadi Kabupaten Tasikmalaya.'],
-                    ['year' => '1920 M', 'title' => 'Pendirian Resmi Paguyuban KWS', 'desc' => 'Para sepuh dan dzuriah Sukapura bersepakat mendirikan Kumpulan Wargi Sukapura untuk merawat keaslian trah darah.'],
+                    ['year' => '1920 M', 'title' => 'Pendirian Resmi Paguyuban KWS', 'desc' => 'Para sepuh dan dzuriah Sukapura bersepakat mendirikan Kumpulan Wargi Sukapura untuk merawat keaslian garis keturunan.'],
                     ['year' => '2026 M', 'title' => 'Silsilah Digital Terpadu KWS', 'desc' => 'Transformasi digital platform silsilah interaktif modern guna menghubungkan ribuan dzuriah di seluruh Nusantara.'],
                 ], JSON_UNESCAPED_UNICODE),
             ],
@@ -121,7 +121,7 @@ class CmsInitialDataSeeder extends Seeder
             [
                 'category' => 'Tentang Silsilah',
                 'question' => 'Siapa saja yang tergolong sebagai Wargi Sukapura?',
-                'answer' => 'Wargi Sukapura adalah seluruh keturunan garis darah dari para leluhur perintis dan trah keadipatian Sukapura, baik yang berdomisili di Tasikmalaya, Priangan, maupun yang telah merantau ke berbagai penjuru Nusantara dan mancanegara.',
+                'answer' => 'Wargi Sukapura adalah seluruh keturunan garis darah dari para leluhur perintis dan keluarga besar keadipatian Sukapura, baik yang berdomisili di Tasikmalaya, Priangan, maupun yang telah merantau ke berbagai penjuru Nusantara dan mancanegara.',
                 'order' => 2,
             ],
             [
@@ -168,7 +168,7 @@ class CmsInitialDataSeeder extends Seeder
         $testimonials = [
             [
                 'author_name' => 'Drs. H. Raden Agus Wirakusuma',
-                'author_role' => 'Dzuriah Trah Manonjaya (Generasi ke-11)',
+                'author_role' => 'Dzuriah Cabang Manonjaya (Generasi ke-11)',
                 'content' => 'Alhamdulillah, hadirnya portal digital KWS membuat anak cucu kami di perantauan Jakarta dapat dengan mudah mengetahui asal-usul keluarga dan makam para leluhur Sukapura.',
                 'rating' => 5,
                 'status' => 'approved',
@@ -176,7 +176,7 @@ class CmsInitialDataSeeder extends Seeder
             ],
             [
                 'author_name' => 'R. Siti Nurjanah Sukapura',
-                'author_role' => 'Wargi Trah Sukaraja (Generasi ke-12)',
+                'author_role' => 'Wargi Cabang Sukaraja (Generasi ke-12)',
                 'content' => 'Sangat bangga dan bersyukur. Pohon silsilah interaktifnya sangat jelas dan naskah piagam kuno tersimpan rapi dalam resolusi tinggi.',
                 'rating' => 5,
                 'status' => 'approved',

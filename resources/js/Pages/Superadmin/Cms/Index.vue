@@ -116,12 +116,12 @@ const form = useForm({
             props.settings.hero_badge || 'KUMPULAN WARGI SUKAPURA (1920)',
         hero_title:
             props.settings.hero_title ||
-            'Menelusuri Jejak Luhur Trah Sukapura Lintas Generasi',
+            'Menelusuri Jejak Luhur Silsilah Sukapura Lintas Generasi',
         hero_title_accent:
             props.settings.hero_title_accent || 'Keluarga Besar Kita',
         hero_description:
             props.settings.hero_description ||
-            'Dokumentasi digital pohon silsilah keluarga, ikatan trah darah, piagam kuno, dan khazanah sejarah agung leluhur Sukapura dari masa ke masa.',
+            'Dokumentasi digital pohon silsilah keluarga, ikatan garis keturunan, piagam kuno, dan khazanah sejarah agung leluhur Sukapura dari masa ke masa.',
 
         // 3. Quick Access Buttons
         hero_quick_access_label:
@@ -266,7 +266,7 @@ const form = useForm({
             '© 2026 Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.',
         footer_description:
             props.settings.footer_description ||
-            'Lembaga wadah silaturahmi akbar dzuriah trah Kasukapuraan Priangan Timur, didirikan sejak 1920 untuk menjaga keaslian silsilah dan muruah leluhur.',
+            'Lembaga wadah silaturahmi akbar dzuriah keluarga besar Kasukapuraan Priangan Timur, didirikan sejak 1920 untuk menjaga keaslian silsilah dan muruah leluhur.',
     },
 });
 
