@@ -27,7 +27,7 @@ class CmsWebBuilderController extends Controller
     /**
      * Update dynamic website builder settings.
      */
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'settings' => ['required', 'array'],
@@ -37,6 +37,7 @@ class CmsWebBuilderController extends Controller
             $group = match (true) {
                 str_starts_with($key, 'hero_') => 'hero',
                 str_starts_with($key, 'intro_') => 'intro',
+                str_starts_with($key, 'tree_') => 'tree',
                 str_starts_with($key, 'dalem_') => 'dalem',
                 str_starts_with($key, 'quote_') => 'quote',
                 str_starts_with($key, 'stat_') => 'stats',

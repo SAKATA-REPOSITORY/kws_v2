@@ -79,6 +79,7 @@ const activeTab = ref<
     | 'card'
     | 'stats'
     | 'intro'
+    | 'tree'
     | 'general'
     | 'dalem'
     | 'contact'
@@ -206,6 +207,87 @@ const form = useForm({
         intro_card3_desc:
             props.settings.intro_card3_desc ||
             'Memudahkan anggota keluarga yang merantau untuk tetap saling mengenal saudara satu garis keturunan.',
+
+        // 6c. Pohon Silsilah & Panduan Diagram
+        tree_badge:
+            props.settings.tree_badge || 'Diagram Silsilah',
+        tree_title:
+            props.settings.tree_title || 'Pohon Silsilah Keluarga',
+        tree_subtitle:
+            props.settings.tree_subtitle ||
+            'Klik pada salah satu kotak anggota keluarga untuk melihat rincian biodata lengkap',
+        tree_tab_interactive:
+            props.settings.tree_tab_interactive || 'Diagram Interaktif',
+        tree_tab_empty:
+            props.settings.tree_tab_empty || 'Status Kosong',
+        tree_empty_title:
+            props.settings.tree_empty_title ||
+            'Belum ada data anggota keluarga yang aktif.',
+        tree_empty_subtitle:
+            props.settings.tree_empty_subtitle ||
+            'Silakan beralih ke tab "Diagram Interaktif" untuk melihat contoh silsilah.',
+
+        tree_guide_title:
+            props.settings.tree_guide_title || 'Panduan Membaca Diagram',
+        tree_step1_label:
+            props.settings.tree_step1_label || '1. Arah Vertikal:',
+        tree_step1_desc:
+            props.settings.tree_step1_desc ||
+            'Generasi pendiri di paling atas, garis anak menurun ke bawah.',
+        tree_step2_label:
+            props.settings.tree_step2_label || '2. Garis Keturunan:',
+        tree_step2_desc:
+            props.settings.tree_step2_desc ||
+            'Menghubungkan orang tua dengan anak kandungnya.',
+        tree_step3_label:
+            props.settings.tree_step3_label || '3. Tingkat Generasi:',
+        tree_step3_desc:
+            props.settings.tree_step3_desc ||
+            'Setiap baris mengelompokkan generasi keturunan yang setara.',
+        tree_step4_label:
+            props.settings.tree_step4_label || '4. Klik Kartu:',
+        tree_step4_desc:
+            props.settings.tree_step4_desc ||
+            'Klik kotak nama untuk membuka rincian riwayat lengkap.',
+
+        tree_root_badge:
+            props.settings.tree_root_badge || 'Generasi 1 • Akar',
+        tree_root_name:
+            props.settings.tree_root_name || 'Mbah Sukapura',
+        tree_root_alias:
+            props.settings.tree_root_alias || 'Generasi Pertama (Pendiri)',
+        tree_root_spouse:
+            props.settings.tree_root_spouse || 'Ny. Sukapura',
+
+        tree_gen2_c1_name:
+            props.settings.tree_gen2_c1_name || 'H. Ahmad Sukapura',
+        tree_gen2_c1_alias:
+            props.settings.tree_gen2_c1_alias || 'Putra Sulung',
+        tree_gen2_c2_name:
+            props.settings.tree_gen2_c2_name || 'Hj. Fatimah',
+        tree_gen2_c2_alias:
+            props.settings.tree_gen2_c2_alias || 'Putri Kedua',
+        tree_gen2_c3_name:
+            props.settings.tree_gen2_c3_name || 'Drs. Bambang',
+        tree_gen2_c3_alias:
+            props.settings.tree_gen2_c3_alias || 'Putra Bungsu',
+
+        tree_gen3_c1_name:
+            props.settings.tree_gen3_c1_name || 'Fikri Haikal',
+        tree_gen3_c1_alias:
+            props.settings.tree_gen3_c1_alias || 'Cucu Pertama',
+        tree_gen3_c2_name:
+            props.settings.tree_gen3_c2_name || 'Aisyah Putri',
+        tree_gen3_c2_alias:
+            props.settings.tree_gen3_c2_alias || 'Cucu Kedua',
+        tree_gen3_c3_name:
+            props.settings.tree_gen3_c3_name || 'Rizky Ramadhan',
+        tree_gen3_c3_alias:
+            props.settings.tree_gen3_c3_alias || 'Cucu Ketiga',
+        tree_gen3_c4_name:
+            props.settings.tree_gen3_c4_name || 'Dimas Kurnia',
+        tree_gen3_c4_alias:
+            props.settings.tree_gen3_c4_alias || 'Cucu Keempat',
 
         // 7. Identitas & Slogan
         site_name:
@@ -405,6 +487,8 @@ function handleMessageEvent(e: MessageEvent) {
             activeAccordion.value = 'stats';
         else if (key === 'intro' || key.startsWith('intro_'))
             activeAccordion.value = 'intro';
+        else if (key === 'tree' || key.startsWith('tree_'))
+            activeAccordion.value = 'tree';
         else if (key.startsWith('dalem_')) activeAccordion.value = 'dalem';
         else if (key.startsWith('contact_')) activeAccordion.value = 'contact';
         else if (key.startsWith('social_')) activeAccordion.value = 'social';
@@ -1304,6 +1388,381 @@ function submit() {
                                 </div>
                             </div>
 
+                            <!-- Accordion 4c: Pohon Silsilah (Diagram & Panduan) -->
+                            <div
+                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                :class="activeAccordion === 'tree' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                    @click="toggleAccordion('tree')"
+                                >
+                                    <div class="flex items-center gap-2.5">
+                                        <TreeDeciduous class="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">4c. Pohon Silsilah (Diagram & Panduan)</span>
+                                    </div>
+                                    <ChevronDown
+                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                        :class="activeAccordion === 'tree' ? 'rotate-180' : ''"
+                                    />
+                                </button>
+                                <div
+                                    v-show="activeAccordion === 'tree'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                >
+                                    <!-- Banner Akses Cepat ke Master Silsilah -->
+                                    <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/40">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="text-[11px] text-zinc-700 dark:text-zinc-300">
+                                                <strong class="font-bold text-[#1B4D20] dark:text-[#52c25e]">Master Silsilah Lengkap:</strong>
+                                                Kelola database pohon keluarga secara menyeluruh (tambah anggota, era, riwayat & cabang) di modul data silsilah.
+                                            </div>
+                                            <a
+                                                :href="route('superadmin.silsilah.index')"
+                                                target="_blank"
+                                                class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1B4D20] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            >
+                                                <span>Buka Master</span>
+                                                <ExternalLink class="h-3 w-3" />
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 1: Header Section & Tab -->
+                                    <div class="border-b border-zinc-200/80 pb-2 dark:border-zinc-700">
+                                        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                            Header & Kontrol Diagram
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Label Badge Kategori</label>
+                                        <input
+                                            v-model="form.settings.tree_badge"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Judul Utama Diagram</label>
+                                        <input
+                                            v-model="form.settings.tree_title"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Keterangan Subjudul</label>
+                                        <textarea
+                                            v-model="form.settings.tree_subtitle"
+                                            rows="2"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol Tab Interaktif</label>
+                                            <input
+                                                v-model="form.settings.tree_tab_interactive"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tombol Tab Kosong</label>
+                                            <input
+                                                v-model="form.settings.tree_tab_empty"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div class="col-span-2">
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Judul Status Kosong</label>
+                                            <input
+                                                v-model="form.settings.tree_empty_title"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div class="col-span-2">
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Keterangan Status Kosong</label>
+                                            <textarea
+                                                v-model="form.settings.tree_empty_subtitle"
+                                                rows="1"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 2: Panduan Membaca Diagram (4 Langkah) -->
+                                    <div class="border-t border-zinc-200/80 pt-3 dark:border-zinc-700">
+                                        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                            Kotak Panduan Membaca (4 Langkah)
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Judul Kotak Panduan</label>
+                                        <input
+                                            v-model="form.settings.tree_guide_title"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <!-- Langkah 1 & 2 -->
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-2 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                        <div class="text-[10px] font-bold text-zinc-800 dark:text-zinc-200">Langkah 1 & 2</div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Label 1</label>
+                                                <input
+                                                    v-model="form.settings.tree_step1_label"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Label 2</label>
+                                                <input
+                                                    v-model="form.settings.tree_step2_label"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[9px] font-bold text-zinc-500">Penjelasan Langkah 1</label>
+                                            <textarea
+                                                v-model="form.settings.tree_step1_desc"
+                                                rows="1"
+                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white p-1.5 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[9px] font-bold text-zinc-500">Penjelasan Langkah 2</label>
+                                            <textarea
+                                                v-model="form.settings.tree_step2_desc"
+                                                rows="1"
+                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white p-1.5 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Langkah 3 & 4 -->
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-2 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                        <div class="text-[10px] font-bold text-zinc-800 dark:text-zinc-200">Langkah 3 & 4</div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Label 3</label>
+                                                <input
+                                                    v-model="form.settings.tree_step3_label"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Label 4</label>
+                                                <input
+                                                    v-model="form.settings.tree_step4_label"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[9px] font-bold text-zinc-500">Penjelasan Langkah 3</label>
+                                            <textarea
+                                                v-model="form.settings.tree_step3_desc"
+                                                rows="1"
+                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white p-1.5 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[9px] font-bold text-zinc-500">Penjelasan Langkah 4</label>
+                                            <textarea
+                                                v-model="form.settings.tree_step4_desc"
+                                                rows="1"
+                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white p-1.5 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Bagian 3: Node Silsilah Utama di Beranda -->
+                                    <div class="border-t border-zinc-200/80 pt-3 dark:border-zinc-700">
+                                        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                            Node Silsilah Utama (Pratinjau Beranda)
+                                        </div>
+                                    </div>
+
+                                    <!-- Gen 1 (Akar) -->
+                                    <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5 space-y-2 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[11px] font-black text-[#1B4D20] dark:text-[#52c25e]">Generasi 1 (Akar)</span>
+                                            <input
+                                                v-model="form.settings.tree_root_badge"
+                                                type="text"
+                                                placeholder="Badge Generasi"
+                                                class="w-32 rounded-lg border border-zinc-300 bg-white px-2 py-0.5 text-[10px] font-bold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            />
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-600 dark:text-zinc-400">Nama Tokoh</label>
+                                                <input
+                                                    v-model="form.settings.tree_root_name"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-600 dark:text-zinc-400">Pasangan</label>
+                                                <input
+                                                    v-model="form.settings.tree_root_spouse"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Gen 2 (Anak 1, 2, 3) -->
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-2 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                        <div class="text-[11px] font-black text-zinc-800 dark:text-zinc-200">Generasi 2 (3 Anak)</div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 1</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c1_name"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 1</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c1_alias"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 2</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c2_name"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 2</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c2_alias"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 3</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c3_name"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 3</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c3_alias"
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Gen 3 (Cucu 1, 2, 3, 4) -->
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-2 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                        <div class="text-[11px] font-black text-zinc-800 dark:text-zinc-200">Generasi 3 (4 Cucu)</div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 1 (Nama & Alias)</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c1_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c1_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 2 (Nama & Alias)</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c2_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c2_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 3 (Nama & Alias)</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c3_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c3_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 4 (Nama & Alias)</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c4_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c4_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Accordion 5: Identitas & Slogan -->
                             <div
                                 class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -1810,6 +2269,20 @@ function submit() {
                                 type="button"
                                 class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
                                 :class="[
+                                    activeTab === 'tree'
+                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                                ]"
+                                @click="activeTab = 'tree'"
+                            >
+                                <TreeDeciduous class="h-4 w-4" />
+                                <span>7. Pohon Silsilah & Panduan</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold transition"
+                                :class="[
                                     activeTab === 'general'
                                         ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
                                         : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
@@ -1817,7 +2290,7 @@ function submit() {
                                 @click="activeTab = 'general'"
                             >
                                 <LayoutTemplate class="h-4 w-4" />
-                                <span>7. Identitas & Slogan</span>
+                                <span>8. Identitas & Slogan</span>
                             </button>
 
                             <button
@@ -1831,7 +2304,7 @@ function submit() {
                                 @click="activeTab = 'dalem'"
                             >
                                 <Crown class="h-4 w-4" />
-                                <span>8. Kutipan Dalem Sawidak</span>
+                                <span>9. Kutipan Dalem Sawidak</span>
                             </button>
 
                             <button
@@ -1845,7 +2318,7 @@ function submit() {
                                 @click="activeTab = 'contact'"
                             >
                                 <Phone class="h-4 w-4" />
-                                <span>9. Kontak & Sekretariat</span>
+                                <span>10. Kontak & Sekretariat</span>
                             </button>
 
                             <button
@@ -1859,7 +2332,7 @@ function submit() {
                                 @click="activeTab = 'social'"
                             >
                                 <Share2 class="h-4 w-4" />
-                                <span>10. Media Sosial</span>
+                                <span>11. Media Sosial</span>
                             </button>
 
                             <button
@@ -1873,7 +2346,7 @@ function submit() {
                                 @click="activeTab = 'footer'"
                             >
                                 <LayoutTemplate class="h-4 w-4" />
-                                <span>11. Footer & Hak Cipta</span>
+                                <span>12. Footer & Hak Cipta</span>
                             </button>
                         </div>
                     </div>
@@ -2266,7 +2739,336 @@ function submit() {
                                 </div>
                             </div>
 
-                            <!-- Tab 7: General -->
+                            <!-- Tab 7: Pohon Silsilah & Panduan Diagram -->
+                            <div v-else-if="activeTab === 'tree'" class="space-y-6">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-base font-black text-zinc-900 dark:text-white">Pohon Silsilah (Diagram & Panduan)</h3>
+                                    <a
+                                        :href="route('superadmin.silsilah.index')"
+                                        target="_blank"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    >
+                                        <span>Buka Master Data Silsilah</span>
+                                        <ExternalLink class="h-3.5 w-3.5" />
+                                    </a>
+                                </div>
+
+                                <!-- Banner Callout -->
+                                <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                                    <div class="flex items-start gap-3">
+                                        <Info class="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                                        <div class="text-xs text-zinc-700 dark:text-zinc-300">
+                                            <p class="font-bold text-[#1B4D20] dark:text-[#52c25e]">Sistem Pengaturan Silsilah Beranda:</p>
+                                            <p class="mt-0.5">
+                                                Formulir ini mengatur judul, label, instruksi 4 langkah panduan membaca, teks tab, serta nama tokoh-tokoh utama yang tampil di bagan interaktif Beranda (Welcome). Untuk menambah/mengubah ratusan entri pohon keluarga lengkap di database, gunakan tombol "Buka Master Data Silsilah" di kanan atas.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sub-bagian A: Header & Tab Controls -->
+                                <div class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4.5 space-y-4 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                    <h4 class="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">1. Header & Tab Diagram</h4>
+                                    <div class="grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Label Badge Kategori</label>
+                                            <input
+                                                v-model="form.settings.tree_badge"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Utama Diagram</label>
+                                            <input
+                                                v-model="form.settings.tree_title"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Keterangan Subjudul</label>
+                                            <textarea
+                                                v-model="form.settings.tree_subtitle"
+                                                rows="2"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-white p-3 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tombol Tab Interaktif</label>
+                                            <input
+                                                v-model="form.settings.tree_tab_interactive"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Tombol Tab Kosong</label>
+                                            <input
+                                                v-model="form.settings.tree_tab_empty"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Status Kosong</label>
+                                            <input
+                                                v-model="form.settings.tree_empty_title"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Keterangan Status Kosong</label>
+                                            <input
+                                                v-model="form.settings.tree_empty_subtitle"
+                                                type="text"
+                                                class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sub-bagian B: Panduan Membaca Diagram -->
+                                <div class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4.5 space-y-4 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">2. Kotak Panduan Membaca (4 Langkah)</h4>
+                                        <input
+                                            v-model="form.settings.tree_guide_title"
+                                            type="text"
+                                            placeholder="Judul Panduan"
+                                            class="w-64 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+                                    <div class="grid gap-3 sm:grid-cols-2">
+                                        <div class="rounded-xl border border-zinc-200 bg-white p-3 space-y-1.5 dark:border-zinc-700 dark:bg-zinc-800">
+                                            <label class="block text-[11px] font-bold text-zinc-800 dark:text-zinc-200">Langkah 1</label>
+                                            <input
+                                                v-model="form.settings.tree_step1_label"
+                                                type="text"
+                                                placeholder="Label 1"
+                                                class="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-bold text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.tree_step1_desc"
+                                                rows="2"
+                                                placeholder="Deskripsi langkah 1..."
+                                                class="w-full rounded-lg border border-zinc-300 p-2 text-xs text-zinc-700 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200"
+                                            />
+                                        </div>
+                                        <div class="rounded-xl border border-zinc-200 bg-white p-3 space-y-1.5 dark:border-zinc-700 dark:bg-zinc-800">
+                                            <label class="block text-[11px] font-bold text-zinc-800 dark:text-zinc-200">Langkah 2</label>
+                                            <input
+                                                v-model="form.settings.tree_step2_label"
+                                                type="text"
+                                                placeholder="Label 2"
+                                                class="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-bold text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.tree_step2_desc"
+                                                rows="2"
+                                                placeholder="Deskripsi langkah 2..."
+                                                class="w-full rounded-lg border border-zinc-300 p-2 text-xs text-zinc-700 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200"
+                                            />
+                                        </div>
+                                        <div class="rounded-xl border border-zinc-200 bg-white p-3 space-y-1.5 dark:border-zinc-700 dark:bg-zinc-800">
+                                            <label class="block text-[11px] font-bold text-zinc-800 dark:text-zinc-200">Langkah 3</label>
+                                            <input
+                                                v-model="form.settings.tree_step3_label"
+                                                type="text"
+                                                placeholder="Label 3"
+                                                class="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-bold text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.tree_step3_desc"
+                                                rows="2"
+                                                placeholder="Deskripsi langkah 3..."
+                                                class="w-full rounded-lg border border-zinc-300 p-2 text-xs text-zinc-700 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200"
+                                            />
+                                        </div>
+                                        <div class="rounded-xl border border-zinc-200 bg-white p-3 space-y-1.5 dark:border-zinc-700 dark:bg-zinc-800">
+                                            <label class="block text-[11px] font-bold text-zinc-800 dark:text-zinc-200">Langkah 4</label>
+                                            <input
+                                                v-model="form.settings.tree_step4_label"
+                                                type="text"
+                                                placeholder="Label 4"
+                                                class="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-bold text-zinc-900 dark:border-zinc-600 dark:bg-zinc-700 dark:text-white"
+                                            />
+                                            <textarea
+                                                v-model="form.settings.tree_step4_desc"
+                                                rows="2"
+                                                placeholder="Deskripsi langkah 4..."
+                                                class="w-full rounded-lg border border-zinc-300 p-2 text-xs text-zinc-700 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sub-bagian C: Node Silsilah Utama -->
+                                <div class="rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4.5 space-y-4 dark:border-zinc-800 dark:bg-zinc-800/40">
+                                    <h4 class="text-xs font-black uppercase tracking-wider text-zinc-700 dark:text-zinc-300">3. Node Tokoh Utama Silsilah (Pratinjau Beranda)</h4>
+                                    
+                                    <!-- Gen 1 Akar -->
+                                    <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-3 dark:border-emerald-900 dark:bg-emerald-950/20">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-black text-[#1B4D20] dark:text-[#52c25e]">Generasi 1 • Akar</span>
+                                            <input
+                                                v-model="form.settings.tree_root_badge"
+                                                type="text"
+                                                placeholder="Badge Generasi"
+                                                class="w-36 rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            />
+                                        </div>
+                                        <div class="grid gap-3 sm:grid-cols-3">
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Nama Tokoh</label>
+                                                <input
+                                                    v-model="form.settings.tree_root_name"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Gelar / Alias</label>
+                                                <input
+                                                    v-model="form.settings.tree_root_alias"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Pasangan</label>
+                                                <input
+                                                    v-model="form.settings.tree_root_spouse"
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Gen 2 Anak -->
+                                    <div class="rounded-xl border border-zinc-200 bg-white p-3.5 space-y-3 dark:border-zinc-700 dark:bg-zinc-800">
+                                        <span class="text-xs font-black text-zinc-900 dark:text-white">Generasi 2 (3 Anak)</span>
+                                        <div class="grid gap-3 sm:grid-cols-3">
+                                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 space-y-1 dark:border-zinc-700 dark:bg-zinc-900/50">
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Anak 1 (Nama & Alias)</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c1_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c1_alias"
+                                                    type="text"
+                                                    placeholder="Gelar"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 space-y-1 dark:border-zinc-700 dark:bg-zinc-900/50">
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Anak 2 (Nama & Alias)</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c2_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c2_alias"
+                                                    type="text"
+                                                    placeholder="Gelar"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5 space-y-1 dark:border-zinc-700 dark:bg-zinc-900/50">
+                                                <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Anak 3 (Nama & Alias)</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c3_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen2_c3_alias"
+                                                    type="text"
+                                                    placeholder="Gelar"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Gen 3 Cucu -->
+                                    <div class="rounded-xl border border-zinc-200 bg-white p-3.5 space-y-3 dark:border-zinc-700 dark:bg-zinc-800">
+                                        <span class="text-xs font-black text-zinc-900 dark:text-white">Generasi 3 (4 Cucu)</span>
+                                        <div class="grid gap-3 sm:grid-cols-4">
+                                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-2 space-y-1 dark:border-zinc-700 dark:bg-zinc-900/50">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 1</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c1_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c1_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-2 space-y-1 dark:border-zinc-700 dark:bg-zinc-900/50">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 2</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c2_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c2_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-2 space-y-1 dark:border-zinc-700 dark:bg-zinc-900/50">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 3</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c3_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c3_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                            <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-2 space-y-1 dark:border-zinc-700 dark:bg-zinc-900/50">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 4</label>
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c4_name"
+                                                    type="text"
+                                                    placeholder="Nama"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="form.settings.tree_gen3_c4_alias"
+                                                    type="text"
+                                                    placeholder="Alias"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 8: General -->
                             <div v-else-if="activeTab === 'general'" class="space-y-5">
                                 <h3 class="text-base font-black text-zinc-900 dark:text-white">Identitas & Logo Situs</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">

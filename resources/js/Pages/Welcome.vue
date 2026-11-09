@@ -147,7 +147,59 @@ const openFaqIndex = ref<number | null>(null);
 const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
 
-const allMembers = computed(() => flattenMembers(demoTree));
+const displayTree = computed<FamilyMember>(() => {
+    return {
+        ...demoTree,
+        name: getSetting('tree_root_name', demoTree.name),
+        alias: getSetting('tree_root_alias', demoTree.alias),
+        spouse: getSetting('tree_root_spouse', demoTree.spouse),
+        children: [
+            {
+                ...demoTree.children![0],
+                name: getSetting('tree_gen2_c1_name', demoTree.children![0].name),
+                alias: getSetting('tree_gen2_c1_alias', demoTree.children![0].alias),
+                children: [
+                    {
+                        ...demoTree.children![0].children![0],
+                        name: getSetting('tree_gen3_c1_name', demoTree.children![0].children![0].name),
+                        alias: getSetting('tree_gen3_c1_alias', demoTree.children![0].children![0].alias),
+                    },
+                    {
+                        ...demoTree.children![0].children![1],
+                        name: getSetting('tree_gen3_c2_name', demoTree.children![0].children![1].name),
+                        alias: getSetting('tree_gen3_c2_alias', demoTree.children![0].children![1].alias),
+                    },
+                ],
+            },
+            {
+                ...demoTree.children![1],
+                name: getSetting('tree_gen2_c2_name', demoTree.children![1].name),
+                alias: getSetting('tree_gen2_c2_alias', demoTree.children![1].alias),
+                children: [
+                    {
+                        ...demoTree.children![1].children![0],
+                        name: getSetting('tree_gen3_c3_name', demoTree.children![1].children![0].name),
+                        alias: getSetting('tree_gen3_c3_alias', demoTree.children![1].children![0].alias),
+                    },
+                ],
+            },
+            {
+                ...demoTree.children![2],
+                name: getSetting('tree_gen2_c3_name', demoTree.children![2].name),
+                alias: getSetting('tree_gen2_c3_alias', demoTree.children![2].alias),
+                children: [
+                    {
+                        ...demoTree.children![2].children![0],
+                        name: getSetting('tree_gen3_c4_name', demoTree.children![2].children![0].name),
+                        alias: getSetting('tree_gen3_c4_alias', demoTree.children![2].children![0].alias),
+                    },
+                ],
+            },
+        ],
+    };
+});
+
+const allMembers = computed(() => flattenMembers(displayTree.value));
 
 onMounted(() => {
     if (typeof window !== 'undefined') {
@@ -977,21 +1029,34 @@ function resetZoom() {
                     <div
                         class="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-5 dark:border-zinc-800 sm:flex-row sm:items-end sm:pb-6"
                     >
-                        <div>
+                        <div
+                            :class="[
+                                isCustomizer
+                                    ? 'group relative cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20]/50 p-2.5 transition hover:border-[#1B4D20] hover:bg-[#1B4D20]/5 dark:border-[#52c25e]/50 dark:hover:bg-[#52c25e]/10'
+                                    : '',
+                            ]"
+                            @click="notifyCustomizer('tree_header')"
+                        >
+                            <span
+                                v-if="isCustomizer"
+                                class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-black text-white shadow-md group-hover:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            >
+                                <Pencil class="h-2.5 w-2.5" />
+                                Edit Header Silsilah
+                            </span>
                             <span
                                 class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
-                                >Diagram Silsilah</span
+                                >{{ getSetting('tree_badge', 'Diagram Silsilah') }}</span
                             >
                             <h2
                                 class="text-2xl font-extrabold tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                             >
-                                Pohon Silsilah Keluarga
+                                {{ getSetting('tree_title', 'Pohon Silsilah Keluarga') }}
                             </h2>
                             <p
                                 class="mt-1 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm"
                             >
-                                Klik pada salah satu kotak anggota keluarga
-                                untuk melihat rincian biodata lengkap
+                                {{ getSetting('tree_subtitle', 'Klik pada salah satu kotak anggota keluarga untuk melihat rincian biodata lengkap') }}
                             </p>
                         </div>
 
@@ -1010,7 +1075,7 @@ function resetZoom() {
                                     "
                                     @click="activeTab = 'preview'"
                                 >
-                                    Diagram Interaktif
+                                    {{ getSetting('tree_tab_interactive', 'Diagram Interaktif') }}
                                 </button>
                                 <button
                                     type="button"
@@ -1022,7 +1087,7 @@ function resetZoom() {
                                     "
                                     @click="activeTab = 'empty'"
                                 >
-                                    Status Kosong
+                                    {{ getSetting('tree_tab_empty', 'Status Kosong') }}
                                 </button>
                             </div>
 
@@ -1074,12 +1139,25 @@ function resetZoom() {
                     <!-- Guide Instructions Card -->
                     <div
                         class="mt-5 rounded-2xl border border-[#1B4D20]/20 bg-[#EEF3EE]/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/70 sm:p-5"
+                        :class="[
+                            isCustomizer
+                                ? 'group relative cursor-pointer border-2 border-dashed border-[#1B4D20]/60 transition hover:bg-[#EEF3EE] dark:border-[#52c25e]/60'
+                                : '',
+                        ]"
+                        @click="notifyCustomizer('tree_guide')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="absolute -top-3 right-4 z-20 hidden items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-black text-white shadow-md group-hover:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            Edit Panduan Diagram
+                        </span>
                         <div
                             class="flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#52c25e] sm:text-sm"
                         >
                             <Info class="h-4 w-4 text-[#F5B800]" />
-                            <span>Panduan Membaca Diagram</span>
+                            <span>{{ getSetting('tree_guide_title', 'Panduan Membaca Diagram') }}</span>
                         </div>
                         <div
                             class="mt-3 grid gap-3 text-xs sm:grid-cols-4 sm:gap-4"
@@ -1088,52 +1166,48 @@ function resetZoom() {
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
                                 <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >1. Arah Vertikal:</strong
+                                    >{{ getSetting('tree_step1_label', '1. Arah Vertikal:') }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    Generasi pendiri di paling atas, garis anak
-                                    menurun ke bawah.
+                                    {{ getSetting('tree_step1_desc', 'Generasi pendiri di paling atas, garis anak menurun ke bawah.') }}
                                 </p>
                             </div>
                             <div
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
                                 <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >2. Garis Keturunan:</strong
+                                    >{{ getSetting('tree_step2_label', '2. Garis Keturunan:') }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    Menghubungkan orang tua dengan anak
-                                    kandungnya.
+                                    {{ getSetting('tree_step2_desc', 'Menghubungkan orang tua dengan anak kandungnya.') }}
                                 </p>
                             </div>
                             <div
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
                                 <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >3. Tingkat Generasi:</strong
+                                    >{{ getSetting('tree_step3_label', '3. Tingkat Generasi:') }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    Setiap baris mengelompokkan generasi
-                                    keturunan yang setara.
+                                    {{ getSetting('tree_step3_desc', 'Setiap baris mengelompokkan generasi keturunan yang setara.') }}
                                 </p>
                             </div>
                             <div
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
                                 <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >4. Klik Kartu:</strong
+                                    >{{ getSetting('tree_step4_label', '4. Klik Kartu:') }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    Klik kotak nama untuk membuka rincian
-                                    riwayat lengkap.
+                                    {{ getSetting('tree_step4_desc', 'Klik kotak nama untuk membuka rincian riwayat lengkap.') }}
                                 </p>
                             </div>
                         </div>
@@ -1143,7 +1217,21 @@ function resetZoom() {
                     <div
                         v-if="activeTab === 'preview'"
                         class="relative my-8 overflow-x-auto rounded-3xl border border-zinc-200 bg-zinc-50/70 p-6 dark:border-zinc-800 dark:bg-zinc-900/40 sm:p-10"
+                        :class="[
+                            isCustomizer
+                                ? 'group border-2 border-dashed border-[#1B4D20]/40'
+                                : '',
+                        ]"
                     >
+                        <div
+                            v-if="isCustomizer"
+                            class="absolute top-3 right-3 z-30 flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[10px] font-bold text-white shadow-md hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="notifyCustomizer('tree_nodes')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Node Silsilah</span>
+                        </div>
+
                         <div
                             class="flex min-w-[760px] flex-col items-center transition-transform duration-200"
                             :style="{
@@ -1154,23 +1242,26 @@ function resetZoom() {
                             <!-- Gen 1 Root Node -->
                             <div class="flex flex-col items-center">
                                 <div
-                                    class="group w-60 cursor-pointer rounded-2xl border-2 border-[#1B4D20] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:border-[#F5B800] hover:shadow-xl dark:border-[#52c25e] dark:bg-zinc-900"
-                                    @click="openMemberDetail(demoTree)"
+                                    class="group/node w-60 cursor-pointer rounded-2xl border-2 border-[#1B4D20] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:border-[#F5B800] hover:shadow-xl dark:border-[#52c25e] dark:bg-zinc-900"
+                                    @click="
+                                        if (isCustomizer) notifyCustomizer('tree_nodes');
+                                        openMemberDetail(displayTree);
+                                    "
                                 >
                                     <span
                                         class="inline-block rounded-full bg-[#1B4D20] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F5B800]"
                                     >
-                                        Generasi 1 • Akar
+                                        {{ getSetting('tree_root_badge', 'Generasi 1 • Akar') }}
                                     </span>
                                     <div
-                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
+                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover/node:text-[#1B4D20] dark:text-white dark:group-hover/node:text-[#F5B800]"
                                     >
-                                        {{ demoTree.name }}
+                                        {{ displayTree.name }}
                                     </div>
                                     <div
                                         class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
                                     >
-                                        Pasangan: {{ demoTree.spouse }}
+                                        Pasangan: {{ displayTree.spouse }}
                                     </div>
                                 </div>
                                 <!-- Connector -->
@@ -1185,7 +1276,7 @@ function resetZoom() {
                             <!-- Gen 2 Children Nodes -->
                             <div class="mt-0 flex w-[640px] justify-between">
                                 <div
-                                    v-for="child in demoTree.children"
+                                    v-for="child in displayTree.children"
                                     :key="child.id"
                                     class="flex flex-col items-center"
                                 >
@@ -1193,8 +1284,11 @@ function resetZoom() {
                                         class="h-6 w-0.5 bg-[#1B4D20]/60 dark:bg-[#52c25e]/60"
                                     ></div>
                                     <div
-                                        class="group w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#1B4D20] hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
-                                        @click="openMemberDetail(child)"
+                                        class="group/cnode w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#1B4D20] hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
+                                        @click="
+                                            if (isCustomizer) notifyCustomizer('tree_nodes');
+                                            openMemberDetail(child);
+                                        "
                                     >
                                         <span
                                             class="rounded-full bg-zinc-100 px-2 py-0.5 text-[9px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
@@ -1202,7 +1296,7 @@ function resetZoom() {
                                             Generasi 2
                                         </span>
                                         <div
-                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
+                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover/cnode:text-[#1B4D20] dark:text-white dark:group-hover/cnode:text-[#F5B800]"
                                         >
                                             {{ child.name }}
                                         </div>
@@ -1228,8 +1322,11 @@ function resetZoom() {
                                             <div
                                                 v-for="gc in child.children"
                                                 :key="gc.id"
-                                                class="shadow-xs group w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#1B4D20] dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
-                                                @click="openMemberDetail(gc)"
+                                                class="shadow-xs group/gcnode w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#1B4D20] dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
+                                                @click="
+                                                    if (isCustomizer) notifyCustomizer('tree_nodes');
+                                                    openMemberDetail(gc);
+                                                "
                                             >
                                                 <span
                                                     class="rounded-full bg-[#EEF3EE] px-1.5 py-0.5 text-[8px] font-bold text-[#1B4D20] dark:bg-[#1B4D20]/40 dark:text-[#52c25e]"
@@ -1237,7 +1334,7 @@ function resetZoom() {
                                                     Gen 3
                                                 </span>
                                                 <div
-                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
+                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover/gcnode:text-[#1B4D20] dark:text-white dark:group-hover/gcnode:text-[#F5B800]"
                                                 >
                                                     {{ gc.name }}
                                                 </div>
@@ -1267,13 +1364,12 @@ function resetZoom() {
                         <h3
                             class="mt-4 text-base font-bold text-zinc-800 dark:text-zinc-200"
                         >
-                            Belum ada data anggota keluarga yang aktif.
+                            {{ getSetting('tree_empty_title', 'Belum ada data anggota keluarga yang aktif.') }}
                         </h3>
                         <p
                             class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"
                         >
-                            Silakan beralih ke tab "Diagram Interaktif" untuk
-                            melihat contoh silsilah.
+                            {{ getSetting('tree_empty_subtitle', 'Silakan beralih ke tab "Diagram Interaktif" untuk melihat contoh silsilah.') }}
                         </p>
                     </div>
                 </div>

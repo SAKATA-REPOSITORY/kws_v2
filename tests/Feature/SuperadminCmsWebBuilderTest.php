@@ -73,6 +73,34 @@ class SuperadminCmsWebBuilderTest extends TestCase
         $this->assertEquals('intro', SiteSetting::where('key', 'intro_title')->value('group'));
     }
 
+    public function test_superadmin_can_update_tree_diagram_and_guide_settings(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)->put(route('superadmin.cms.update'), [
+            'settings' => [
+                'tree_badge' => 'Bagan Silsilah Karuhun',
+                'tree_title' => 'Pohon Keluarga Sukapura Pusaka',
+                'tree_subtitle' => 'Pilih kotak tokoh untuk membaca catatan lengkap.',
+                'tree_tab_interactive' => 'Bagan Interaktif',
+                'tree_guide_title' => 'Petunjuk Membaca Silsilah',
+                'tree_step1_label' => '1. Arah Garis:',
+                'tree_step1_desc' => 'Dari leluhur pendiri menurun ke generasi cucu dan cicit.',
+                'tree_root_name' => 'Kanjeng Dalem Sawidak',
+                'tree_root_spouse' => 'Nyai Mas Raden',
+                'tree_gen2_c1_name' => 'R. Tumenggung Wiradadaha II',
+                'tree_gen2_c1_alias' => 'Putra Mahkota',
+            ],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('Bagan Silsilah Karuhun', SiteSetting::get('tree_badge'));
+        $this->assertEquals('Pohon Keluarga Sukapura Pusaka', SiteSetting::get('tree_title'));
+        $this->assertEquals('Kanjeng Dalem Sawidak', SiteSetting::get('tree_root_name'));
+        $this->assertEquals('tree', SiteSetting::where('key', 'tree_badge')->value('group'));
+        $this->assertEquals('tree', SiteSetting::where('key', 'tree_root_name')->value('group'));
+    }
+
     public function test_superadmin_can_manage_faqs(): void
     {
         $superadmin = User::factory()->superadmin()->create();
