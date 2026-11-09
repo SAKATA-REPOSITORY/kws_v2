@@ -124,7 +124,23 @@ export function applyDynamicTranslation(code: LocaleCode) {
     const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
     if (combo) {
         combo.value = code === 'id' ? '' : code;
-        combo.dispatchEvent(new Event('change'));
+        combo.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (code === 'id') {
+        try {
+            const bannerFrame = document.querySelector<HTMLIFrameElement>('.goog-te-banner-frame');
+            if (bannerFrame && bannerFrame.contentDocument) {
+                const restoreBtn =
+                    bannerFrame.contentDocument.querySelector<HTMLElement>('button[id*="restore"]') ||
+                    bannerFrame.contentDocument.querySelector<HTMLElement>('.goog-te-button button');
+                if (restoreBtn) {
+                    restoreBtn.click();
+                }
+            }
+        } catch {
+            // cross-origin safety
+        }
     }
 }
 

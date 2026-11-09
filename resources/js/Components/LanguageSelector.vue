@@ -33,12 +33,8 @@ function toggleDropdown() {
 }
 
 function selectLanguage(code: LocaleCode) {
-    const prev = currentLocale.value;
     setLocale(code);
     isOpen.value = false;
-    if (code === 'id' && prev !== 'id') {
-        window.location.reload();
-    }
 }
 
 const displayCode = computed(() => {
