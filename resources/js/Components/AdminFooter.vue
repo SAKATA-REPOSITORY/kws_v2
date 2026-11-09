@@ -74,3 +74,4 @@ const currentYear = computed(() => new Date().getFullYear());
         </div>
     </footer>
 </template>
+
