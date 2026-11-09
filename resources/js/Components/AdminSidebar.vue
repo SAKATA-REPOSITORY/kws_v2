@@ -28,7 +28,7 @@ import {
     Users,
     X,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 interface UserData {
     id?: number;
@@ -152,6 +152,30 @@ function close() {
     emit('update:modelValue', false);
     emit('close');
 }
+
+// Lock body scrolling when profile modal is open
+watch(isProfileModalOpen, (isOpen) => {
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
+});
+
+function handleEscapeKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && isProfileModalOpen.value) {
+        isProfileModalOpen.value = false;
+    }
+}
+
+onMounted(() => {
+    window.addEventListener('keydown', handleEscapeKey);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleEscapeKey);
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
+    }
+});
 
 function handleLinkClick() {
     // Auto-close on mobile upon navigation
@@ -522,25 +546,44 @@ function logout() {
     <!-- Teleported to body for unconstrained full-screen centered view -->
     <!-- ============================================================== -->
     <Teleport to="body">
-        <Transition
-            enter-active-class="transition duration-200 ease-out"
-            enter-from-class="opacity-0 scale-95"
-            enter-to-class="opacity-100 scale-100"
-            leave-active-class="transition duration-150 ease-in"
-            leave-from-class="opacity-100 scale-100"
-            leave-to-class="opacity-0 scale-95"
+        <div
+            v-show="isProfileModalOpen"
+            class="fixed inset-0 z-50 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-profile-title"
         >
-            <div
-                v-if="isProfileModalOpen"
-                class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="modal-profile-title"
-                @click.self="isProfileModalOpen = false"
+            <!-- Backdrop: Pure Opacity Transition (Never scaled, no visible box borders) -->
+            <Transition
+                enter-active-class="ease-out duration-300"
+                enter-from-class="opacity-0"
+                enter-to-class="opacity-100"
+                leave-active-class="ease-in duration-200"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
             >
                 <div
-                    class="relative my-8 w-full max-w-lg overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
+                    v-show="isProfileModalOpen"
+                    class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                    aria-hidden="true"
+                    @click="isProfileModalOpen = false"
+                />
+            </Transition>
+
+            <!-- Centered Modal Dialog Card Wrapper -->
+            <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+                <Transition
+                    enter-active-class="ease-out duration-300"
+                    enter-from-class="opacity-0 translate-y-4 scale-95"
+                    enter-to-class="opacity-100 translate-y-0 scale-100"
+                    leave-active-class="ease-in duration-200"
+                    leave-from-class="opacity-100 translate-y-0 scale-100"
+                    leave-to-class="opacity-0 translate-y-4 scale-95"
                 >
+                    <div
+                        v-show="isProfileModalOpen"
+                        class="relative my-8 w-full max-w-lg transform overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
+                    >
                     <!-- Modal Header -->
                     <div
                         class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-800/40"
@@ -889,9 +932,10 @@ function logout() {
                             Tutup
                         </button>
                     </div>
-                </div>
+                    </div>
+                </Transition>
             </div>
-        </Transition>
+        </div>
     </Teleport>
 </template>
 

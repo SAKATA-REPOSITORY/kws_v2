@@ -53,7 +53,7 @@ import {
     Users,
     X,
 } from 'lucide-vue-next';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 // Register Chart.js modules
 ChartJS.register(
@@ -380,6 +380,7 @@ onMounted(() => {
     initChart();
     fetchLiveMetrics();
     startLiveMonitoring();
+    window.addEventListener('keydown', handleEscapeKey);
 });
 
 onUnmounted(() => {
@@ -387,6 +388,10 @@ onUnmounted(() => {
     if (chartInstance) {
         chartInstance.destroy();
         chartInstance = null;
+    }
+    window.removeEventListener('keydown', handleEscapeKey);
+    if (typeof document !== 'undefined') {
+        document.body.style.overflow = '';
     }
 });
 
@@ -404,6 +409,23 @@ const toastMessage = ref<string | null>(null);
 
 const selectedGallery = ref<GalleryItem | null>(null);
 const galleryToDelete = ref<GalleryItem | null>(null);
+
+watch(
+    () => isGalleryModalOpen.value || isDetailModalOpen.value || isDeleteConfirmOpen.value,
+    (isOpen) => {
+        if (typeof document !== 'undefined') {
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        }
+    }
+);
+
+function handleEscapeKey(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+        if (isGalleryModalOpen.value) isGalleryModalOpen.value = false;
+        if (isDetailModalOpen.value) isDetailModalOpen.value = false;
+        if (isDeleteConfirmOpen.value) isDeleteConfirmOpen.value = false;
+    }
+}
 
 const defaultGalleryForm = () => ({
     id: 0,
@@ -1536,14 +1558,44 @@ function deleteGallery() {
         <!-- ============================================================== -->
         <!-- MODAL 1: FORM TAMBAH / EDIT ITEM GALERI                        -->
         <!-- ============================================================== -->
-        <div
-            v-if="isGalleryModalOpen"
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-            @click.self="isGalleryModalOpen = false"
-        >
+        <Teleport to="body">
             <div
-                class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900 sm:p-7"
+                v-show="isGalleryModalOpen"
+                class="fixed inset-0 z-50 overflow-y-auto"
+                role="dialog"
+                aria-modal="true"
             >
+                <!-- Backdrop: Pure Opacity Transition -->
+                <Transition
+                    enter-active-class="ease-out duration-300"
+                    enter-from-class="opacity-0"
+                    enter-to-class="opacity-100"
+                    leave-active-class="ease-in duration-200"
+                    leave-from-class="opacity-100"
+                    leave-to-class="opacity-0"
+                >
+                    <div
+                        v-show="isGalleryModalOpen"
+                        class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                        aria-hidden="true"
+                        @click="isGalleryModalOpen = false"
+                    />
+                </Transition>
+
+                <!-- Centered Modal Card Wrapper -->
+                <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+                    <Transition
+                        enter-active-class="ease-out duration-300"
+                        enter-from-class="opacity-0 translate-y-4 scale-95"
+                        enter-to-class="opacity-100 translate-y-0 scale-100"
+                        leave-active-class="ease-in duration-200"
+                        leave-from-class="opacity-100 translate-y-0 scale-100"
+                        leave-to-class="opacity-0 translate-y-4 scale-95"
+                    >
+                        <div
+                            v-show="isGalleryModalOpen"
+                            class="relative max-h-[90vh] w-full max-w-2xl transform overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900 sm:p-7"
+                        >
                 <!-- Modal Header -->
                 <div class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800">
                     <div class="flex items-center gap-3">
@@ -1735,20 +1787,53 @@ function deleteGallery() {
                         </button>
                     </div>
                 </form>
+                        </div>
+                    </Transition>
+                </div>
             </div>
-        </div>
+        </Teleport>
 
         <!-- ============================================================== -->
         <!-- MODAL 2: DETAIL PREVIEW ITEM GALERI (LIGHTBOX)                 -->
         <!-- ============================================================== -->
-        <div
-            v-if="isDetailModalOpen && selectedGallery"
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
-            @click.self="isDetailModalOpen = false"
-        >
+        <Teleport to="body">
             <div
-                class="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                v-show="isDetailModalOpen && selectedGallery"
+                class="fixed inset-0 z-50 overflow-y-auto"
+                role="dialog"
+                aria-modal="true"
             >
+                <!-- Backdrop: Pure Opacity Transition -->
+                <Transition
+                    enter-active-class="ease-out duration-300"
+                    enter-from-class="opacity-0"
+                    enter-to-class="opacity-100"
+                    leave-active-class="ease-in duration-200"
+                    leave-from-class="opacity-100"
+                    leave-to-class="opacity-0"
+                >
+                    <div
+                        v-show="isDetailModalOpen && selectedGallery"
+                        class="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
+                        aria-hidden="true"
+                        @click="isDetailModalOpen = false"
+                    />
+                </Transition>
+
+                <!-- Centered Modal Card Wrapper -->
+                <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+                    <Transition
+                        enter-active-class="ease-out duration-300"
+                        enter-from-class="opacity-0 translate-y-4 scale-95"
+                        enter-to-class="opacity-100 translate-y-0 scale-100"
+                        leave-active-class="ease-in duration-200"
+                        leave-from-class="opacity-100 translate-y-0 scale-100"
+                        leave-to-class="opacity-0 translate-y-4 scale-95"
+                    >
+                        <div
+                            v-if="selectedGallery"
+                            class="relative max-h-[90vh] w-full max-w-xl transform overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                        >
                 <!-- Top Image -->
                 <div class="relative h-56 w-full overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-800">
                     <img
@@ -1832,20 +1917,53 @@ function deleteGallery() {
                         <span>Edit Entri Ini</span>
                     </button>
                 </div>
+                        </div>
+                    </Transition>
+                </div>
             </div>
-        </div>
+        </Teleport>
 
         <!-- ============================================================== -->
         <!-- MODAL 3: KONFIRMASI HAPUS ITEM GALERI                           -->
         <!-- ============================================================== -->
-        <div
-            v-if="isDeleteConfirmOpen && galleryToDelete"
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-            @click.self="isDeleteConfirmOpen = false"
-        >
+        <Teleport to="body">
             <div
-                class="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                v-show="isDeleteConfirmOpen && galleryToDelete"
+                class="fixed inset-0 z-50 overflow-y-auto"
+                role="dialog"
+                aria-modal="true"
             >
+                <!-- Backdrop: Pure Opacity Transition -->
+                <Transition
+                    enter-active-class="ease-out duration-300"
+                    enter-from-class="opacity-0"
+                    enter-to-class="opacity-100"
+                    leave-active-class="ease-in duration-200"
+                    leave-from-class="opacity-100"
+                    leave-to-class="opacity-0"
+                >
+                    <div
+                        v-show="isDeleteConfirmOpen && galleryToDelete"
+                        class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                        aria-hidden="true"
+                        @click="isDeleteConfirmOpen = false"
+                    />
+                </Transition>
+
+                <!-- Centered Modal Card Wrapper -->
+                <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+                    <Transition
+                        enter-active-class="ease-out duration-300"
+                        enter-from-class="opacity-0 translate-y-4 scale-95"
+                        enter-to-class="opacity-100 translate-y-0 scale-100"
+                        leave-active-class="ease-in duration-200"
+                        leave-from-class="opacity-100 translate-y-0 scale-100"
+                        leave-to-class="opacity-0 translate-y-4 scale-95"
+                    >
+                        <div
+                            v-if="galleryToDelete"
+                            class="relative w-full max-w-md transform overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
+                        >
                 <div class="flex items-center gap-3 text-rose-600">
                     <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/50">
                         <Trash2 class="h-5 w-5" />
@@ -1882,7 +2000,10 @@ function deleteGallery() {
                     </button>
                 </div>
             </div>
-        </div>
+        </Transition>
+    </div>
+</div>
+</Teleport>
 
         <!-- ============================================================== -->
         <!-- FLOATING TOAST NOTIFICATION                                    -->
