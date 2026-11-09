@@ -9,6 +9,7 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { i18nVue } from 'laravel-vue-i18n';
 import { createApp, DefineComponent, h } from 'vue';
+import AdminSidebar from './Components/AdminSidebar.vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Kumpulan Wargi Sukapura';
@@ -49,8 +50,10 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(App, props) })
-            .use(plugin)
+        const app = createApp({ render: () => h(App, props) });
+        app.component('AdminSidebar', AdminSidebar);
+        app.component('SuperadminSidebar', AdminSidebar);
+        app.use(plugin)
             .use(ZiggyVue)
             .use(i18nVue, {
                 lang: initialLang,
