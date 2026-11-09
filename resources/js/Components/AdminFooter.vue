@@ -6,7 +6,7 @@ const currentYear = computed(() => new Date().getFullYear());
 
 <template>
     <footer
-        class="mt-12 border-t border-zinc-200/80 py-6 text-center dark:border-zinc-800/80"
+        class="mt-auto border-t border-zinc-200/80 pt-8 pb-6 text-center dark:border-zinc-800/80"
         aria-label="Footer Copyright"
     >
         <p class="text-xs text-zinc-500 dark:text-zinc-400">

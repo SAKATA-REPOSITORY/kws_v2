@@ -632,7 +632,7 @@ function deleteGallery() {
         <!-- ============================================================== -->
         <!-- MAIN CONTENT WORKSPACE (Offset by lg:pl-64 for fixed sidebar)  -->
         <!-- ============================================================== -->
-        <div class="flex flex-1 flex-col min-w-0 overflow-x-hidden lg:pl-64">
+        <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
             <!-- Top Workspace Header -->
             <header
                 class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 sm:px-6 lg:px-8"
@@ -680,9 +680,11 @@ function deleteGallery() {
             </header>
 
             <!-- Workspace Scrollable Body -->
-            <main class="flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-                <!-- ========================================================== -->
-                <!-- SECTION 1: 4 TOP STAT CARDS (Matching Reference Layout)   -->
+            <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
+                <!-- Content Section Wrapper (Pushes sticky footer down) -->
+                <div class="flex-1 space-y-6">
+                    <!-- ========================================================== -->
+                    <!-- SECTION 1: 4 TOP STAT CARDS (Matching Reference Layout)   -->
                 <!-- ========================================================== -->
                 <div class="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
                     <!-- Card 1: Total Pengguna Terdaftar -->
@@ -1547,12 +1549,13 @@ function deleteGallery() {
                         </table>
                     </div>
                 </div>
+            </div>
 
-                <!-- ========================================================== -->
-                <!-- DASHBOARD FOOTER COPYRIGHT (Centered in Content Area)      -->
-                <!-- ========================================================== -->
-                <AdminFooter />
-            </main>
+            <!-- ========================================================== -->
+            <!-- DASHBOARD FOOTER COPYRIGHT (Centered in Content Area)      -->
+            <!-- ========================================================== -->
+            <AdminFooter />
+        </main>
         </div>
 
         <!-- ============================================================== -->

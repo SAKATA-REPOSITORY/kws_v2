@@ -74,7 +74,7 @@ const joinedDate = computed(() => {
     <Head title="Manajemen Profil & Akun - Superadmin KWS" />
 
     <div
-        class="min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"
+        class="flex min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"
         style="
             font-family:
                 'Plus Jakarta Sans',
@@ -93,7 +93,7 @@ const joinedDate = computed(() => {
         <!-- ============================================================== -->
         <!-- MAIN CONTENT WORKSPACE (Offset by lg:pl-64 for fixed sidebar)  -->
         <!-- ============================================================== -->
-        <div class="flex min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
+        <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
             <!-- Top Workspace Header -->
             <header
                 class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 sm:px-6 lg:px-8"
@@ -149,10 +149,12 @@ const joinedDate = computed(() => {
             </header>
 
             <!-- Main Scrollable Content Body -->
-            <main class="flex-1 space-y-8 p-4 sm:p-6 lg:p-8">
-                <!-- ========================================================== -->
-                <!-- HERO PROFILE IDENTITY CARD                                 -->
-                <!-- ========================================================== -->
+            <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
+                <!-- Content Section Wrapper (Pushes sticky footer down) -->
+                <div class="flex-1 space-y-8">
+                    <!-- ========================================================== -->
+                    <!-- HERO PROFILE IDENTITY CARD                                 -->
+                    <!-- ========================================================== -->
                 <div
                     class="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-8"
                 >
@@ -297,12 +299,13 @@ const joinedDate = computed(() => {
                 >
                     <DeleteUserForm />
                 </div>
+            </div>
 
-                <!-- ========================================================== -->
-                <!-- FOOTER COPYRIGHT                                           -->
-                <!-- ========================================================== -->
-                <AdminFooter />
-            </main>
+            <!-- ========================================================== -->
+            <!-- FOOTER COPYRIGHT (Centered at bottom)                      -->
+            <!-- ========================================================== -->
+            <AdminFooter />
+        </main>
         </div>
     </div>
 </template>
