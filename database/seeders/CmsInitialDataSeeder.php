@@ -29,7 +29,7 @@ class CmsInitialDataSeeder extends Seeder
             ['key' => 'site_logo_url', 'group' => 'general', 'value' => '/images/logo-kws.png?v=3', 'type' => 'image', 'label' => 'URL Logo KWS'],
 
             // Hero Section Builder
-            ['key' => 'hero_badge', 'group' => 'hero', 'value' => 'KUMPULAN WARGI SUKAPURA (1920)', 'type' => 'text', 'label' => 'Teks Badge Atas Hero'],
+            ['key' => 'hero_badge', 'group' => 'hero', 'value' => '', 'type' => 'text', 'label' => 'Teks Badge Atas Hero'],
             ['key' => 'hero_title', 'group' => 'hero', 'value' => 'Menelusuri Jejak Luhur Silsilah Sukapura Lintas Generasi', 'type' => 'text', 'label' => 'Judul Utama Hero'],
             ['key' => 'hero_description', 'group' => 'hero', 'value' => 'Dokumentasi digital pohon silsilah keluarga, ikatan garis keturunan, piagam kuno, dan khazanah sejarah agung leluhur Sukapura dari masa ke masa.', 'type' => 'textarea', 'label' => 'Deskripsi Penjelas Hero'],
             ['key' => 'hero_cta_primary_text', 'group' => 'hero', 'value' => 'Jelajahi Pohon Silsilah', 'type' => 'text', 'label' => 'Teks Tombol Aksi Utama'],

@@ -1023,15 +1023,6 @@ function submit() {
                                     class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
                                 >
                                     <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Badge Atas Hero</label>
-                                        <input
-                                            id="input-hero_badge"
-                                            v-model="form.settings.hero_badge"
-                                            type="text"
-                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
-                                        />
-                                    </div>
-                                    <div>
                                         <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Judul Headline Utama</label>
                                         <input
                                             id="input-hero_title"
@@ -2764,14 +2755,6 @@ function submit() {
                                 <h3 class="text-base font-black text-zinc-900 dark:text-white">Hero Banner & Headline</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">
                                     <div class="sm:col-span-2">
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Badge Atas</label>
-                                        <input
-                                            v-model="form.settings.hero_badge"
-                                            type="text"
-                                            class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                        />
-                                    </div>
-                                    <div>
                                         <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Judul Headline</label>
                                         <input
                                             v-model="form.settings.hero_title"

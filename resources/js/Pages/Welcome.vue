@@ -561,17 +561,6 @@ function resetZoom() {
                     <div
                         class="relative mx-auto max-w-3xl text-center sm:max-w-4xl lg:max-w-5xl"
                     >
-                        <!-- Top Badge above headline -->
-                        <div
-                            v-if="getSetting('hero_badge')"
-                            class="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#F5B800] backdrop-blur-md transition"
-                            :class="isCustomizer ? 'cursor-pointer hover:border-amber-400 hover:bg-black/70' : ''"
-                            @click="notifyCustomizer('hero_badge')"
-                        >
-                            <span class="h-1.5 w-1.5 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]" />
-                            <span>{{ getSetting('hero_badge') }}</span>
-                        </div>
-
                         <!-- Decorative Star Vector (KWS Kuning Emas Accent) -->
                         <div
                             class="absolute -left-3 top-0 text-[#F5B800] sm:-left-8 sm:top-0 lg:-left-12 lg:top-0.5"
