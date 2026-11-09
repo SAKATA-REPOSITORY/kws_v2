@@ -1098,26 +1098,13 @@ function deleteGallery() {
                             class="flex flex-col justify-between gap-4 border-b border-zinc-100 pb-4 dark:border-zinc-800 sm:flex-row sm:items-center"
                         >
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span
-                                        class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-                                    >
-                                        <ImageIcon class="h-3 w-3" />
-                                        <span>KHAZANAH SUKAPURA</span>
-                                    </span>
-                                    <span
-                                        class="text-[11px] text-zinc-400 dark:text-zinc-500"
-                                    >
-                                        {{ allGalleries.length }} Arsip Terdata
-                                    </span>
-                                </div>
                                 <h3
-                                    class="mt-1 text-base font-black tracking-tight text-zinc-900 dark:text-white sm:text-lg"
+                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white sm:text-lg"
                                 >
                                     Manajemen Galeri & Dokumentasi Sejarah
                                 </h3>
                                 <p
-                                    class="text-xs text-zinc-500 dark:text-zinc-400"
+                                    class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"
                                 >
                                     Kelola foto kenangan, naskah piagam kuno, dan
                                     situs pusaka sejarah Sukapura secara
