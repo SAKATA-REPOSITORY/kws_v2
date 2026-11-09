@@ -73,6 +73,21 @@ class CmsInitialDataSeeder extends Seeder
             ['key' => 'tree_gen3_c4_name', 'group' => 'tree', 'value' => 'Dimas Kurnia', 'type' => 'text', 'label' => 'Nama Cucu 4 (Gen 3)'],
             ['key' => 'tree_gen3_c4_alias', 'group' => 'tree', 'value' => 'Cucu Keempat', 'type' => 'text', 'label' => 'Alias Cucu 4 (Gen 3)'],
 
+            // FAQ & Layanan Anggota (Tanya Jawab)
+            ['key' => 'faq_badge', 'group' => 'faq', 'value' => 'Tanya Jawab', 'type' => 'text', 'label' => 'Badge Tanya Jawab'],
+            ['key' => 'faq_title', 'group' => 'faq', 'value' => 'Pertanyaan yang Sering Diajukan', 'type' => 'text', 'label' => 'Judul Seksi Tanya Jawab'],
+            ['key' => 'faq_description', 'group' => 'faq', 'value' => 'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.', 'type' => 'textarea', 'label' => 'Deskripsi Tanya Jawab'],
+            ['key' => 'faq_btn_text', 'group' => 'faq', 'value' => 'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap', 'type' => 'text', 'label' => 'Teks Tombol Lihat Semua FAQ'],
+            ['key' => 'faq_btn_url', 'group' => 'faq', 'value' => '/faq', 'type' => 'text', 'label' => 'Tautan Tombol FAQ'],
+            ['key' => 'faq_cta_badge', 'group' => 'faq', 'value' => 'Layanan Anggota', 'type' => 'text', 'label' => 'Badge Kartu Layanan Anggota'],
+            ['key' => 'faq_cta_title', 'group' => 'faq', 'value' => 'Tambahkan Anggota Keluarga Anda!', 'type' => 'text', 'label' => 'Judul Kartu Layanan Anggota'],
+            ['key' => 'faq_cta_desc', 'group' => 'faq', 'value' => 'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.', 'type' => 'textarea', 'label' => 'Deskripsi Kartu Layanan Anggota'],
+            ['key' => 'faq_cta_btn1_text', 'group' => 'faq', 'value' => 'Chat WhatsApp Admin', 'type' => 'text', 'label' => 'Teks Tombol WhatsApp'],
+            ['key' => 'faq_cta_btn1_url', 'group' => 'faq', 'value' => '', 'type' => 'text', 'label' => 'URL/Nomor Khusus WhatsApp'],
+            ['key' => 'faq_cta_btn2_text', 'group' => 'faq', 'value' => 'Kirim Arsip via Email', 'type' => 'text', 'label' => 'Teks Tombol Email'],
+            ['key' => 'faq_cta_btn2_url', 'group' => 'faq', 'value' => '', 'type' => 'text', 'label' => 'Surel Khusus Layanan'],
+            ['key' => 'faq_cta_note', 'group' => 'faq', 'value' => 'Verifikasi dilakukan bersama pengurus paguyuban KWS.', 'type' => 'text', 'label' => 'Catatan Verifikasi'],
+
             // Dalem Sawidak Historical Banner
             ['key' => 'dalem_quote_sunda', 'group' => 'dalem', 'value' => 'Miara obor silsilah karuhun, raketkeun tali silaturahmi sakumna wargi dzuriah Sukapura sangkan teu pareumeun obor.', 'type' => 'textarea', 'label' => 'Kutipan Karuhun (Basa Sunda)'],
             ['key' => 'dalem_quote_indo', 'group' => 'dalem', 'value' => 'Merawat pelita silsilah leluhur, mempererat tali silaturahmi seluruh keluarga keturunan Sukapura agar tidak pernah padam obor silsilahnya.', 'type' => 'textarea', 'label' => 'Kutipan Karuhun (Bahasa Indonesia)'],

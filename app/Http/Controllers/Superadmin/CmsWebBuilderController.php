@@ -38,6 +38,7 @@ class CmsWebBuilderController extends Controller
                 str_starts_with($key, 'hero_') => 'hero',
                 str_starts_with($key, 'intro_') => 'intro',
                 str_starts_with($key, 'tree_') => 'tree',
+                str_starts_with($key, 'faq_') => 'faq',
                 str_starts_with($key, 'dalem_') => 'dalem',
                 str_starts_with($key, 'quote_') => 'quote',
                 str_starts_with($key, 'stat_') => 'stats',

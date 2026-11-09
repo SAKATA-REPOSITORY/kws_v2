@@ -289,6 +289,38 @@ const form = useForm({
         tree_gen3_c4_alias:
             props.settings.tree_gen3_c4_alias || 'Cucu Keempat',
 
+        // 6d. Tanya Jawab (FAQ) & Layanan Anggota
+        faq_badge:
+            props.settings.faq_badge || 'Tanya Jawab',
+        faq_title:
+            props.settings.faq_title || 'Pertanyaan yang Sering Diajukan',
+        faq_description:
+            props.settings.faq_description ||
+            'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.',
+        faq_btn_text:
+            props.settings.faq_btn_text || 'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap',
+        faq_btn_url:
+            props.settings.faq_btn_url || '/faq',
+
+        faq_cta_badge:
+            props.settings.faq_cta_badge || 'Layanan Anggota',
+        faq_cta_title:
+            props.settings.faq_cta_title || 'Tambahkan Anggota Keluarga Anda!',
+        faq_cta_desc:
+            props.settings.faq_cta_desc ||
+            'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.',
+        faq_cta_btn1_text:
+            props.settings.faq_cta_btn1_text || 'Chat WhatsApp Admin',
+        faq_cta_btn1_url:
+            props.settings.faq_cta_btn1_url || '',
+        faq_cta_btn2_text:
+            props.settings.faq_cta_btn2_text || 'Kirim Arsip via Email',
+        faq_cta_btn2_url:
+            props.settings.faq_cta_btn2_url || '',
+        faq_cta_note:
+            props.settings.faq_cta_note ||
+            'Verifikasi dilakukan bersama pengurus paguyuban KWS.',
+
         // 7. Identitas & Slogan
         site_name:
             props.settings.site_name || 'Kumpulan Wargi Sukapura (KWS)',
@@ -495,6 +527,8 @@ function handleMessageEvent(e: MessageEvent) {
             target = 'intro';
         else if (key === 'tree' || key.startsWith('tree_'))
             target = 'tree';
+        else if (key === 'faq' || key.startsWith('faq_'))
+            target = 'faq';
         else if (key.startsWith('dalem_')) target = 'dalem';
         else if (key.startsWith('contact_')) target = 'contact';
         else if (key.startsWith('social_')) target = 'social';
@@ -520,6 +554,14 @@ function handleMessageEvent(e: MessageEvent) {
                 else if (key === 'intro_card3') inputEl = document.getElementById('input-intro_card3_title');
                 else if (key === 'tree_header') inputEl = document.getElementById('input-tree_title');
                 else if (key === 'tree_guide' || key === 'tree_nodes') inputEl = document.getElementById('input-tree_title');
+                else if (key === 'faq_header' || key === 'faq_title') inputEl = document.getElementById('input-faq_title');
+                else if (key === 'faq_desc') inputEl = document.getElementById('input-faq_description');
+                else if (key === 'faq_btn') inputEl = document.getElementById('input-faq_btn_text');
+                else if (key === 'faq_cta' || key === 'faq_cta_card' || key === 'faq_cta_title') inputEl = document.getElementById('input-faq_cta_title');
+                else if (key === 'faq_cta_desc') inputEl = document.getElementById('input-faq_cta_desc');
+                else if (key === 'faq_cta_btn1') inputEl = document.getElementById('input-faq_cta_btn1_text');
+                else if (key === 'faq_cta_btn2') inputEl = document.getElementById('input-faq_cta_btn2_text');
+                else if (key === 'faq_cta_note') inputEl = document.getElementById('input-faq_cta_note');
             }
             if (inputEl) {
                 if ('focus' in inputEl && typeof inputEl.focus === 'function') {
@@ -1847,6 +1889,199 @@ function submit() {
                                                 />
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Accordion 4d: Tanya Jawab (FAQ) & Layanan Anggota -->
+                            <div
+                                id="accordion-faq"
+                                class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                :class="activeAccordion === 'faq' ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40' : 'bg-white dark:bg-zinc-900'"
+                            >
+                                <button
+                                    type="button"
+                                    class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                    @click="toggleAccordion('faq')"
+                                >
+                                    <div class="flex items-center gap-2.5">
+                                        <HelpCircle class="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">4d. Tanya Jawab (FAQ) & Layanan</span>
+                                    </div>
+                                    <ChevronDown
+                                        class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                        :class="activeAccordion === 'faq' ? 'rotate-180' : ''"
+                                    />
+                                </button>
+                                <div
+                                    v-show="activeAccordion === 'faq'"
+                                    class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                >
+                                    <!-- Banner Akses Cepat ke Master Data FAQ -->
+                                    <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/40">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div class="text-[11px] text-zinc-700 dark:text-zinc-300">
+                                                <strong class="font-bold text-[#1B4D20] dark:text-[#52c25e]">Master Tanya Jawab:</strong>
+                                                Kelola, tambah, urutkan, dan sunting seluruh daftar pertanyaan & jawaban di modul master FAQ.
+                                            </div>
+                                            <a
+                                                :href="route('superadmin.faq.index')"
+                                                target="_blank"
+                                                class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1B4D20] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            >
+                                                <span>Buka Master FAQ</span>
+                                                <ExternalLink class="h-3 w-3" />
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Section 1: Header Tanya Jawab -->
+                                    <div class="border-b border-zinc-200/80 pb-2 dark:border-zinc-700">
+                                        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                            Teks Header Tanya Jawab
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Label Badge Atas</label>
+                                        <input
+                                            id="input-faq_badge"
+                                            v-model="form.settings.faq_badge"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Judul Utama</label>
+                                        <input
+                                            id="input-faq_title"
+                                            v-model="form.settings.faq_title"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Pengantar</label>
+                                        <textarea
+                                            id="input-faq_description"
+                                            v-model="form.settings.faq_description"
+                                            rows="2"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Teks Tombol Semua FAQ</label>
+                                            <input
+                                                id="input-faq_btn_text"
+                                                v-model="form.settings.faq_btn_text"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Tautan Tombol FAQ</label>
+                                            <input
+                                                id="input-faq_btn_url"
+                                                v-model="form.settings.faq_btn_url"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Section 2: Kartu Layanan Anggota (Kanan) -->
+                                    <div class="border-t border-zinc-200/80 pt-3 dark:border-zinc-700">
+                                        <div class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                            Kartu Aksi Layanan Anggota (Kanan)
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Badge Kartu Layanan</label>
+                                        <input
+                                            id="input-faq_cta_badge"
+                                            v-model="form.settings.faq_cta_badge"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Judul Kartu Layanan</label>
+                                        <input
+                                            id="input-faq_cta_title"
+                                            v-model="form.settings.faq_cta_title"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Deskripsi Ajakan</label>
+                                        <textarea
+                                            id="input-faq_cta_desc"
+                                            v-model="form.settings.faq_cta_desc"
+                                            rows="2"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Teks Tombol WhatsApp</label>
+                                            <input
+                                                id="input-faq_cta_btn1_text"
+                                                v-model="form.settings.faq_cta_btn1_text"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Nomor WA Khusus (Opsional)</label>
+                                            <input
+                                                id="input-faq_cta_btn1_url"
+                                                v-model="form.settings.faq_cta_btn1_url"
+                                                type="text"
+                                                placeholder="Biarkan kosong untuk pakai default"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Teks Tombol Email</label>
+                                            <input
+                                                id="input-faq_cta_btn2_text"
+                                                v-model="form.settings.faq_cta_btn2_text"
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Surel Khusus (Opsional)</label>
+                                            <input
+                                                id="input-faq_cta_btn2_url"
+                                                v-model="form.settings.faq_cta_btn2_url"
+                                                type="text"
+                                                placeholder="Biarkan kosong untuk pakai default"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">Catatan Bawah (Badge Verifikasi)</label>
+                                        <input
+                                            id="input-faq_cta_note"
+                                            v-model="form.settings.faq_cta_note"
+                                            type="text"
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        />
                                     </div>
                                 </div>
                             </div>

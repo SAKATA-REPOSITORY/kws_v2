@@ -14,7 +14,9 @@ import {
     CheckCircle2,
     ChevronDown,
     Crown,
+    ExternalLink,
     HeartHandshake,
+    HelpCircle,
     Info,
     Mail,
     MessageCircle,
@@ -126,6 +128,94 @@ function updateStatsQuickForm() {
             type: 'KWS_CMS_SETTINGS_UPDATE',
             settings: { ...statsQuickForm.value },
         }, '*');
+    }
+}
+
+// ==========================================
+// FAQ & LAYANAN ANGGOTA QUICK EDIT IN BUILDER
+// ==========================================
+const showFaqQuickEdit = ref(false);
+const faqQuickTab = ref<'header' | 'cta'>('header');
+const faqQuickForm = ref({
+    faq_badge: '',
+    faq_title: '',
+    faq_description: '',
+    faq_btn_text: '',
+    faq_btn_url: '',
+    faq_cta_badge: '',
+    faq_cta_title: '',
+    faq_cta_desc: '',
+    faq_cta_btn1_text: '',
+    faq_cta_btn1_url: '',
+    faq_cta_btn2_text: '',
+    faq_cta_btn2_url: '',
+    faq_cta_note: '',
+});
+
+function openFaqQuickEdit(targetKey?: string) {
+    if (targetKey && (targetKey.startsWith('faq_cta') || targetKey === 'hubungi-kami')) {
+        faqQuickTab.value = 'cta';
+    } else {
+        faqQuickTab.value = 'header';
+    }
+
+    faqQuickForm.value = {
+        faq_badge: getSetting('faq_badge', 'Tanya Jawab'),
+        faq_title: getSetting('faq_title', 'Pertanyaan yang Sering Diajukan'),
+        faq_description: getSetting(
+            'faq_description',
+            'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.'
+        ),
+        faq_btn_text: getSetting(
+            'faq_btn_text',
+            'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap'
+        ),
+        faq_btn_url: getSetting('faq_btn_url', '/faq'),
+        faq_cta_badge: getSetting('faq_cta_badge', 'Layanan Anggota'),
+        faq_cta_title: getSetting(
+            'faq_cta_title',
+            'Tambahkan Anggota Keluarga Anda!'
+        ),
+        faq_cta_desc: getSetting(
+            'faq_cta_desc',
+            'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.'
+        ),
+        faq_cta_btn1_text: getSetting(
+            'faq_cta_btn1_text',
+            'Chat WhatsApp Admin'
+        ),
+        faq_cta_btn1_url: getSetting('faq_cta_btn1_url', ''),
+        faq_cta_btn2_text: getSetting(
+            'faq_cta_btn2_text',
+            'Kirim Arsip via Email'
+        ),
+        faq_cta_btn2_url: getSetting('faq_cta_btn2_url', ''),
+        faq_cta_note: getSetting(
+            'faq_cta_note',
+            'Verifikasi dilakukan bersama pengurus paguyuban KWS.'
+        ),
+    };
+    showFaqQuickEdit.value = true;
+    notifyCustomizer(targetKey || 'faq_title');
+}
+
+function updateFaqQuickForm() {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        ...faqQuickForm.value,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { ...faqQuickForm.value },
+            },
+            '*'
+        );
     }
 }
 
@@ -1632,32 +1722,52 @@ function resetZoom() {
             <section id="faq-section" class="py-12 sm:py-16 lg:py-20">
                 <!-- Section Header Row -->
                 <div
-                    class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+                    class="relative mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+                    :class="[
+                        isCustomizer
+                            ? 'group/faq-hdr rounded-2xl border-2 border-dashed border-[#1B4D20]/40 p-4 transition hover:bg-[#1B4D20]/5 dark:border-[#52c25e]/40'
+                            : '',
+                    ]"
                 >
-                    <div>
+                    <!-- In Customizer Mode: Pill Badge to Edit Header -->
+                    <button
+                        v-if="isCustomizer"
+                        type="button"
+                        class="absolute -top-3.5 left-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click="openFaqQuickEdit('faq_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Header FAQ</span>
+                    </button>
+
+                    <div
+                        :class="isCustomizer ? 'cursor-pointer' : ''"
+                        @click="isCustomizer ? openFaqQuickEdit('faq_title') : null"
+                    >
                         <span
                             class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
-                            >Tanya Jawab</span
                         >
+                            {{ getSetting('faq_badge', 'Tanya Jawab') }}
+                        </span>
                         <h2
                             class="mt-1 text-2xl font-extrabold tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
-                            Pertanyaan yang Sering Diajukan
+                            {{ getSetting('faq_title', 'Pertanyaan yang Sering Diajukan') }}
                         </h2>
                         <p
                             class="mt-2 max-w-2xl text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            Temukan jawaban seputar pendaftaran anggota
-                            keluarga, penelusuran garis keturunan, dan privasi
-                            data silsilah KWS.
+                            {{ getSetting('faq_description', 'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.') }}
                         </p>
                     </div>
 
                     <a
-                        href="/faq"
+                        :href="getSetting('faq_btn_url', '/faq')"
                         class="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-[#1B4D20] hover:text-[#F5B800] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-[#F5B800] dark:hover:text-[#1B4D20] sm:text-sm"
+                        :class="isCustomizer ? 'cursor-pointer hover:ring-2 hover:ring-[#1B4D20]' : ''"
+                        @click="isCustomizer ? (openFaqQuickEdit('faq_btn_text'), $event.preventDefault()) : null"
                     >
-                        <span>Lihat Semua 20 Tanya Jawab (FAQ) Lengkap</span>
+                        <span>{{ getSetting('faq_btn_text', 'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap') }}</span>
                         <ArrowRight class="h-3.5 w-3.5" />
                     </a>
                 </div>
@@ -1666,8 +1776,37 @@ function resetZoom() {
                 <div class="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
                     <!-- Left: 5 FAQ Accordion Cards (Equal Height Container) -->
                     <div
-                        class="flex flex-col justify-between space-y-3 lg:col-span-7"
+                        class="relative flex flex-col justify-between space-y-3 lg:col-span-7"
                     >
+                        <!-- In Customizer Mode: Pill bar to manage Master FAQ -->
+                        <div
+                            v-if="isCustomizer"
+                            class="mb-1 flex items-center justify-between rounded-2xl border border-dashed border-[#1B4D20]/40 bg-[#EEF3EE]/60 px-4 py-2.5 text-xs font-bold text-[#1B4D20] dark:border-[#52c25e]/40 dark:bg-zinc-800/80 dark:text-[#52c25e]"
+                        >
+                            <span class="flex items-center gap-2">
+                                <HelpCircle class="h-4 w-4" />
+                                <span>Pratinjau 5 Tanya Jawab Teratas</span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 rounded-lg bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-xs hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    @click="openFaqQuickEdit('faq_title')"
+                                >
+                                    <Pencil class="h-3 w-3" />
+                                    <span>Edit Header</span>
+                                </button>
+                                <a
+                                    href="/superadmin/faq"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-[#1B4D20]/30 bg-white px-3 py-1 text-[11px] font-bold text-[#1B4D20] shadow-xs hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                                >
+                                    <ExternalLink class="h-3 w-3" />
+                                    <span>Master FAQ</span>
+                                </a>
+                            </div>
+                        </div>
+
                         <div
                             v-for="(faq, index) in faqs"
                             :key="index"
@@ -1717,9 +1856,26 @@ function resetZoom() {
                     </div>
 
                     <!-- Right: Call to Action Card (Equal Height & Flush with 5 FAQ Cards) -->
-                    <div id="hubungi-kami" class="lg:col-span-5">
+                    <div id="hubungi-kami" class="relative group/faq-cta lg:col-span-5">
+                        <!-- In Customizer Mode: Pill Badge to Edit CTA -->
+                        <button
+                            v-if="isCustomizer"
+                            type="button"
+                            class="absolute -top-3.5 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="openFaqQuickEdit('faq_cta_title')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Kartu Layanan</span>
+                        </button>
+
                         <div
-                            class="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-2xl sm:p-7"
+                            class="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-2xl sm:p-7"
+                            :class="[
+                                isCustomizer
+                                    ? 'cursor-pointer hover:border-[#1B4D20] hover:ring-2 hover:ring-[#1B4D20]/20 dark:hover:border-[#F5B800]'
+                                    : '',
+                            ]"
+                            @click="isCustomizer ? openFaqQuickEdit('faq_cta_title') : null"
                         >
                             <!-- Background Accent Glow (Hidden in dark mode for pure dark black) -->
                             <div
@@ -1730,20 +1886,17 @@ function resetZoom() {
                                 <span
                                     class="inline-block text-xs font-black uppercase tracking-widest text-zinc-950 dark:text-zinc-100"
                                 >
-                                    Layanan Anggota
+                                    {{ getSetting('faq_cta_badge', 'Layanan Anggota') }}
                                 </span>
                                 <h3
                                     class="mt-2.5 text-xl font-extrabold text-zinc-950 dark:text-white sm:text-2xl"
                                 >
-                                    Tambahkan Anggota Keluarga Anda!
+                                    {{ getSetting('faq_cta_title', 'Tambahkan Anggota Keluarga Anda!') }}
                                 </h3>
                                 <p
                                     class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                                 >
-                                    Nama Anda atau keluarga belum tercatat dalam
-                                    diagram pohon silsilah? Hubungi admin utama
-                                    kami untuk proses verifikasi dan penambahan
-                                    nama secara resmi.
+                                    {{ getSetting('faq_cta_desc', 'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.') }}
                                 </p>
                             </div>
 
@@ -1751,32 +1904,38 @@ function resetZoom() {
                             <div class="mt-6 space-y-3">
                                 <a
                                     :href="
-                                        'https://wa.me/' +
-                                        (
-                                            siteSettings.contact_phone ||
-                                            '6281234567890'
-                                        ).replace(/[^0-9]/g, '')
+                                        getSetting('faq_cta_btn1_url')
+                                            ? (getSetting('faq_cta_btn1_url').startsWith('http') || getSetting('faq_cta_btn1_url').startsWith('wa.me') ? getSetting('faq_cta_btn1_url') : 'https://wa.me/' + getSetting('faq_cta_btn1_url').replace(/[^0-9]/g, ''))
+                                            : 'https://wa.me/' +
+                                              (
+                                                  siteSettings.contact_phone ||
+                                                  '6281234567890'
+                                              ).replace(/[^0-9]/g, '')
                                     "
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4D20] py-3 text-xs font-bold text-[#F5B800] shadow-lg shadow-[#1B4D20]/25 transition hover:bg-[#123616] active:scale-95 sm:text-sm"
+                                    @click.stop="isCustomizer ? openFaqQuickEdit('faq_cta_btn1_text') : null"
                                 >
                                     <MessageCircle class="h-4 w-4" />
-                                    <span>Chat WhatsApp Admin</span>
+                                    <span>{{ getSetting('faq_cta_btn1_text', 'Chat WhatsApp Admin') }}</span>
                                 </a>
 
                                 <a
                                     :href="
-                                        'mailto:' +
-                                        (siteSettings.contact_email ||
-                                            'info@kwsilsilah.com')
+                                        getSetting('faq_cta_btn2_url')
+                                            ? (getSetting('faq_cta_btn2_url').startsWith('mailto:') ? getSetting('faq_cta_btn2_url') : 'mailto:' + getSetting('faq_cta_btn2_url'))
+                                            : 'mailto:' +
+                                              (siteSettings.contact_email ||
+                                                  'info@kwsilsilah.com')
                                     "
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 py-3 text-xs font-bold text-zinc-800 transition hover:bg-[#EEF3EE] hover:text-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm"
+                                    @click.stop="isCustomizer ? openFaqQuickEdit('faq_cta_btn2_text') : null"
                                 >
                                     <Mail
                                         class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                     />
-                                    <span>Kirim Arsip via Email</span>
+                                    <span>{{ getSetting('faq_cta_btn2_text', 'Kirim Arsip via Email') }}</span>
                                 </a>
 
                                 <div
@@ -1785,16 +1944,303 @@ function resetZoom() {
                                     <CheckCircle2
                                         class="h-4 w-4 flex-shrink-0 text-emerald-500"
                                     />
-                                    <span
-                                        >Verifikasi dilakukan bersama pengurus
-                                        paguyuban KWS.</span
-                                    >
+                                    <span>{{ getSetting('faq_cta_note', 'Verifikasi dilakukan bersama pengurus paguyuban KWS.') }}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
+
+            <!-- Quick Edit Modal for FAQ & Layanan Anggota in Live Customizer -->
+            <div
+                v-if="isCustomizer && showFaqQuickEdit"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                @click.self="showFaqQuickEdit = false"
+            >
+                <div
+                    class="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl transition dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <!-- Modal Header -->
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800"
+                    >
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                            >
+                                <HelpCircle class="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3
+                                    class="text-sm font-black text-zinc-900 dark:text-white"
+                                >
+                                    Edit Langsung: Tanya Jawab & Layanan Anggota
+                                </h3>
+                                <p
+                                    class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                >
+                                    Perubahan langsung tersinkronisasi ke web builder dan pratinjau halaman.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            @click="showFaqQuickEdit = false"
+                        >
+                            <X class="h-5 w-5" />
+                        </button>
+                    </div>
+
+                    <!-- Tabs Switcher -->
+                    <div class="flex border-b border-zinc-200 bg-zinc-50 px-6 pt-3 dark:border-zinc-800 dark:bg-zinc-950/60">
+                        <button
+                            type="button"
+                            class="border-b-2 px-4 py-2 text-xs font-bold transition"
+                            :class="
+                                faqQuickTab === 'header'
+                                    ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
+                                    : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                            "
+                            @click="faqQuickTab = 'header'"
+                        >
+                            Header FAQ & Tautan
+                        </button>
+                        <button
+                            type="button"
+                            class="border-b-2 px-4 py-2 text-xs font-bold transition"
+                            :class="
+                                faqQuickTab === 'cta'
+                                    ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
+                                    : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                            "
+                            @click="faqQuickTab = 'cta'"
+                        >
+                            Kartu Layanan Anggota
+                        </button>
+                    </div>
+
+                    <!-- Modal Body (Scrollable) -->
+                    <div class="flex-1 space-y-4 overflow-y-auto p-6">
+                        <!-- Tab 1: Header FAQ & Tautan -->
+                        <div v-show="faqQuickTab === 'header'" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    Badge Atas
+                                </label>
+                                <input
+                                    v-model="faqQuickForm.faq_badge"
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Contoh: Tanya Jawab"
+                                    @input="updateFaqQuickForm"
+                                />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    Judul Seksi
+                                </label>
+                                <input
+                                    v-model="faqQuickForm.faq_title"
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Contoh: Pertanyaan yang Sering Diajukan"
+                                    @input="updateFaqQuickForm"
+                                />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    Deskripsi Seksi
+                                </label>
+                                <textarea
+                                    v-model="faqQuickForm.faq_description"
+                                    rows="3"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Deskripsi penjelasan seputar tanya jawab..."
+                                    @input="updateFaqQuickForm"
+                                ></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Teks Tombol Kanan
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_btn_text"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Contoh: Lihat Semua 20 Tanya Jawab (FAQ) Lengkap"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        URL / Tautan Tombol
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_btn_url"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Contoh: /faq"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="rounded-2xl border border-emerald-200 bg-[#EEF3EE]/80 p-3.5 dark:border-emerald-800/60 dark:bg-zinc-800/60">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-[#1B4D20] dark:text-[#52c25e]">
+                                            Kelola Butir Tanya Jawab (Master FAQ)
+                                        </div>
+                                        <p class="text-[11px] text-zinc-600 dark:text-zinc-400">
+                                            Tambah pertanyaan baru, susun urutan, atau aktifkan/nonaktifkan FAQ.
+                                        </p>
+                                    </div>
+                                    <a
+                                        href="/superadmin/faq"
+                                        target="_blank"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    >
+                                        <span>Buka Master FAQ</span>
+                                        <ExternalLink class="h-3.5 w-3.5" />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Kartu Layanan Anggota -->
+                        <div v-show="faqQuickTab === 'cta'" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Badge Kartu
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_cta_badge"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Contoh: Layanan Anggota"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Judul Kartu
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_cta_title"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Contoh: Tambahkan Anggota Keluarga Anda!"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    Deskripsi Layanan
+                                </label>
+                                <textarea
+                                    v-model="faqQuickForm.faq_cta_desc"
+                                    rows="3"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Jelaskan cara menghubungi admin..."
+                                    @input="updateFaqQuickForm"
+                                ></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Teks Tombol WhatsApp
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_cta_btn1_text"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Chat WhatsApp Admin"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Nomor WA / URL Khusus
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_cta_btn1_url"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Kosongkan untuk pakai default kontak"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Teks Tombol Email
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_cta_btn2_text"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Kirim Arsip via Email"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Email Khusus
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_cta_btn2_url"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Kosongkan untuk pakai default surel"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    Catatan Verifikasi Bawah
+                                </label>
+                                <input
+                                    v-model="faqQuickForm.faq_cta_note"
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Contoh: Verifikasi dilakukan bersama pengurus paguyuban KWS."
+                                    @input="updateFaqQuickForm"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div
+                        class="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+                    >
+                        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                            Perubahan langsung tersimpan di pratinjau.
+                        </span>
+                        <button
+                            type="button"
+                            class="rounded-xl bg-[#1B4D20] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="showFaqQuickEdit = false"
+                        >
+                            Terapkan Perubahan
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- ============================================================== -->
