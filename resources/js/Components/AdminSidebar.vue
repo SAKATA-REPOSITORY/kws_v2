@@ -91,6 +91,10 @@ const activeProfileTab = ref<'info' | 'security'>('info');
 const profileSuccessMessage = ref('');
 const passwordSuccessMessage = ref('');
 
+// Logout Confirmation Modal State
+const isLogoutModalOpen = ref(false);
+const isLoggingOut = ref(false);
+
 // Password Visibility Toggles
 const showCurrentPassword = ref(false);
 const showNewPassword = ref(false);
@@ -153,16 +157,24 @@ function close() {
     emit('close');
 }
 
-// Lock body scrolling when profile modal is open
-watch(isProfileModalOpen, (isOpen) => {
-    if (typeof document !== 'undefined') {
-        document.body.style.overflow = isOpen ? 'hidden' : '';
-    }
-});
+// Lock body scrolling when profile modal or logout modal is open
+watch(
+    () => isProfileModalOpen.value || isLogoutModalOpen.value,
+    (isOpen) => {
+        if (typeof document !== 'undefined') {
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        }
+    },
+);
 
 function handleEscapeKey(e: KeyboardEvent) {
-    if (e.key === 'Escape' && isProfileModalOpen.value) {
-        isProfileModalOpen.value = false;
+    if (e.key === 'Escape') {
+        if (isProfileModalOpen.value) {
+            isProfileModalOpen.value = false;
+        }
+        if (isLogoutModalOpen.value && !isLoggingOut.value) {
+            isLogoutModalOpen.value = false;
+        }
     }
 }
 
@@ -231,16 +243,45 @@ function isCurrent(routeName?: string, path?: string): boolean {
     return false;
 }
 
-function logout() {
+function openLogoutModal() {
+    isLogoutModalOpen.value = true;
+}
+
+function cancelLogout() {
+    if (isLoggingOut.value) return;
+    isLogoutModalOpen.value = false;
+}
+
+function executeLogout() {
+    if (isLoggingOut.value) return;
+    isLoggingOut.value = true;
     try {
         if (typeof route === 'function' && route().has('superadmin.logout')) {
-            router.post(route('superadmin.logout'));
+            router.post(
+                route('superadmin.logout'),
+                {},
+                {
+                    onFinish: () => {
+                        isLoggingOut.value = false;
+                        isLogoutModalOpen.value = false;
+                    },
+                },
+            );
             return;
         }
     } catch {
         // fallback to standard logout
     }
-    router.post(route('logout'));
+    router.post(
+        route('logout'),
+        {},
+        {
+            onFinish: () => {
+                isLoggingOut.value = false;
+                isLogoutModalOpen.value = false;
+            },
+        },
+    );
 }
 </script>
 
@@ -529,7 +570,7 @@ function logout() {
                     class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                     title="Keluar Sesi"
                     aria-label="Keluar Sesi"
-                    @click="logout"
+                    @click="openLogoutModal"
                 >
                     <LogOut class="h-4 w-4" />
                 </button>
@@ -928,6 +969,135 @@ function logout() {
                             Tutup
                         </button>
                     </div>
+                    </div>
+                </Transition>
+            </div>
+        </div>
+    </Teleport>
+
+    <!-- ============================================================== -->
+    <!-- MODAL: KONFIRMASI KELUAR SESI (LOGOUT CONFIRMATION POPUP)     -->
+    <!-- Teleported to body for unconstrained full-screen centered view -->
+    <!-- ============================================================== -->
+    <Teleport to="body">
+        <div
+            v-show="isLogoutModalOpen"
+            class="fixed inset-0 z-50 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-logout-title"
+        >
+            <!-- Backdrop: Pure Opacity Transition (Never scaled, no visible box borders) -->
+            <Transition
+                enter-active-class="ease-out duration-300"
+                enter-from-class="opacity-0"
+                enter-to-class="opacity-100"
+                leave-active-class="ease-in duration-200"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
+            >
+                <div
+                    v-show="isLogoutModalOpen"
+                    class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                    aria-hidden="true"
+                    @click="cancelLogout"
+                />
+            </Transition>
+
+            <!-- Centered Modal Dialog Card Wrapper -->
+            <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+                <Transition
+                    enter-active-class="ease-out duration-300"
+                    enter-from-class="opacity-0 translate-y-4 scale-95"
+                    enter-to-class="opacity-100 translate-y-0 scale-100"
+                    leave-active-class="ease-in duration-200"
+                    leave-from-class="opacity-100 translate-y-0 scale-100"
+                    leave-to-class="opacity-0 translate-y-4 scale-95"
+                >
+                    <div
+                        v-show="isLogoutModalOpen"
+                        class="relative my-8 w-full max-w-md transform overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all text-center dark:border-zinc-800 dark:bg-zinc-900"
+                    >
+                        <!-- Close button top-right -->
+                        <button
+                            type="button"
+                            :disabled="isLoggingOut"
+                            class="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            aria-label="Tutup Dialog Konfirmasi"
+                            @click="cancelLogout"
+                        >
+                            <X class="h-5 w-5" />
+                        </button>
+
+                        <!-- Icon Badge -->
+                        <div
+                            class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 text-rose-600 shadow-sm dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-400"
+                        >
+                            <LogOut class="h-7 w-7" />
+                        </div>
+
+                        <!-- Title & Description -->
+                        <h3
+                            id="modal-logout-title"
+                            class="mt-4 text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                        >
+                            Konfirmasi Keluar Sesi?
+                        </h3>
+                        <p class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            Apakah Anda yakin ingin keluar dari konsol Superadmin? Seluruh sesi otentikasi akan diakhiri demi menjaga keamanan data silsilah dan kredensial akun Anda.
+                        </p>
+
+                        <!-- Active Account Identity Preview -->
+                        <div
+                            class="mt-5 flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-left dark:border-zinc-800 dark:bg-zinc-800/50"
+                        >
+                            <div
+                                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#1B4D20] text-xs font-black text-[#F5B800] shadow-xs dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            >
+                                {{ userInitial }}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <p
+                                        class="truncate text-xs font-bold text-zinc-900 dark:text-white"
+                                    >
+                                        {{ userDisplayName }}
+                                    </p>
+                                    <span
+                                        class="inline-flex items-center rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                    >
+                                        Sesi Aktif
+                                    </span>
+                                </div>
+                                <p class="truncate text-[11px] text-zinc-400 dark:text-zinc-500">
+                                    {{ userEmail }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-6 flex items-center gap-3">
+                            <button
+                                type="button"
+                                :disabled="isLoggingOut"
+                                class="flex-1 rounded-xl border border-zinc-200 bg-white py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                @click="cancelLogout"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                :disabled="isLoggingOut"
+                                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-98 disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500"
+                                @click="executeLogout"
+                            >
+                                <RefreshCw
+                                    v-if="isLoggingOut"
+                                    class="h-3.5 w-3.5 animate-spin"
+                                />
+                                <span>{{ isLoggingOut ? 'Mengakhiri Sesi...' : 'Ya, Keluar Sesi' }}</span>
+                            </button>
+                        </div>
                     </div>
                 </Transition>
             </div>
