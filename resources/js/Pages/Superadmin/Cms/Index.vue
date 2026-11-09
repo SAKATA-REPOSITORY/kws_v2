@@ -413,6 +413,17 @@ function handleMessageEvent(e: MessageEvent) {
     }
 }
 
+const realHost = ref('127.0.0.1:8000');
+const isSecureProtocol = ref(false);
+
+const fullPreviewUrl = computed(() => {
+    const origin =
+        typeof window !== 'undefined'
+            ? window.location.origin
+            : 'http://127.0.0.1:8000';
+    return `${origin}${activePreviewPage.value}?live_customizer=1`;
+});
+
 function handleKeydown(e: KeyboardEvent) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -422,6 +433,8 @@ function handleKeydown(e: KeyboardEvent) {
 
 onMounted(() => {
     if (typeof window !== 'undefined') {
+        realHost.value = window.location.host;
+        isSecureProtocol.value = window.location.protocol === 'https:';
         window.addEventListener('message', handleMessageEvent);
         window.addEventListener('keydown', handleKeydown);
     }
@@ -1608,15 +1621,27 @@ function submit() {
                                 <span class="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                             </div>
 
-                            <!-- Address Bar with SSL Lock -->
+                            <!-- Address Bar with SSL Lock & Real URL -->
                             <div
-                                class="mx-3 flex max-w-md flex-1 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1 text-[11px] font-medium text-zinc-600 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                class="mx-3 flex max-w-lg flex-1 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1 text-[11px] font-medium text-zinc-600 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                             >
-                                <Lock class="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                                <Lock
+                                    class="h-3 w-3 flex-shrink-0"
+                                    :class="isSecureProtocol ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'"
+                                />
                                 <span class="font-mono text-zinc-800 dark:text-zinc-200">
-                                    kws.id{{ activePreviewPage }}
+                                    {{ realHost }}{{ activePreviewPage }}
                                 </span>
                                 <span class="text-[9px] text-zinc-400">?live_customizer=1</span>
+                                <a
+                                    :href="fullPreviewUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="ml-1 inline-flex items-center text-zinc-400 transition hover:text-[#1B4D20] dark:hover:text-[#F5B800]"
+                                    title="Buka Halaman di Tab Baru"
+                                >
+                                    <ExternalLink class="h-3 w-3" />
+                                </a>
                             </div>
 
                             <!-- Status & Dimension Badge -->
