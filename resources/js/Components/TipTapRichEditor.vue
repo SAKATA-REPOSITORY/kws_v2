@@ -3,11 +3,9 @@ import StarterKit from '@tiptap/starter-kit';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import {
     Bold,
-    Heading1,
     Heading2,
     Italic,
     List,
-    ListOrdered,
     Quote,
     Redo,
     Undo,
@@ -123,7 +121,9 @@ onBeforeUnmount(() => {
                         : 'text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800'
                 "
                 title="Heading 2"
-                @click="editor.chain().focus().toggleHeading({ level: 2 }).run()"
+                @click="
+                    editor.chain().focus().toggleHeading({ level: 2 }).run()
+                "
             >
                 <Heading2 class="h-3.5 w-3.5" />
             </button>
@@ -178,4 +178,3 @@ onBeforeUnmount(() => {
         <EditorContent :editor="editor" />
     </div>
 </template>
-
