@@ -60,6 +60,21 @@
     "a11y_report_another": "Kirim Laporan Lain",
     "a11y_report_success_title": "Laporan Berhasil Diterima!",
     "a11y_report_success_desc": "Hatur nuhun. Pengurus KWS akan segera meninjau kendala aksesibilitas ini.",
-    "a11y_restore_pill": "Aksesibilitas"
+    "a11y_restore_pill": "Aksesibilitas",
+    "error_404_title": "Jejak Arsip Tidak Ditemukan",
+    "error_404_desc": "Halaman atau catatan silsilah yang Anda cari tidak dapat ditemukan, telah dipindahkan, atau tautan yang dimasukkan kurang tepat.",
+    "error_403_title": "Akses Arsip Dibatasi",
+    "error_403_desc": "Halaman ini memerlukan hak akses khusus pengurus atau verifikator trah Sukapura. Silakan masuk dengan akun yang sesuai.",
+    "error_419_title": "Sesi Keamanan Kedaluwarsa",
+    "error_419_desc": "Sesi interaksi atau formulir keamanan Anda telah berakhir karena tidak ada aktivitas. Silakan muat ulang halaman untuk melanjutkan.",
+    "error_500_title": "Kendala Sistem Silsilah",
+    "error_500_desc": "Terjadi kendala teknis pada server basis data silsilah KWS. Pengurus teknis kami sedang memeriksa dan menanganinya.",
+    "error_503_title": "Pemeliharaan Sistem Berkala",
+    "error_503_desc": "Platform digital silsilah KWS sedang dalam pemeliharaan berkala untuk peningkatan performa dan keandalan data trah.",
+    "error_btn_home": "Kembali ke Beranda",
+    "error_btn_tree": "Buka Pohon Silsilah",
+    "error_btn_back": "Halaman Sebelumnya",
+    "error_btn_reload": "Muat Ulang Halaman",
+    "error_btn_contact": "Bantuan Sekretariat"
 }
 

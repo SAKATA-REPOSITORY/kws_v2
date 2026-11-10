@@ -108,6 +108,15 @@ Route::get('/terms-of-service', function () {
     return redirect('/ketentuan-layanan');
 });
 
+// Error Page Preview / Testing Route
+Route::get('/error/{status?}', function (?string $status = '404') {
+    $code = in_array($status, ['403', '404', '419', '500', '503']) ? (int) $status : 404;
+
+    return Inertia::render('Error', [
+        'status' => $code,
+    ]);
+})->name('error.preview');
+
 Route::get('/dashboard', [SuperadminAuthController::class, 'dashboard'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');

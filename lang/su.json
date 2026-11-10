@@ -60,6 +60,21 @@
     "a11y_report_another": "Kintun Laporan Sanesna",
     "a11y_report_success_title": "Laporan Parantos Ditampi!",
     "a11y_report_success_desc": "Hatur nuhun. Pangurus KWS baris mariksa kendala aksésibilitas ieu kalayan taliti.",
-    "a11y_restore_pill": "Aksésibilitas"
+    "a11y_restore_pill": "Aksésibilitas",
+    "error_404_title": "Lalampahan Kaca Teu Kapendak",
+    "error_404_desc": "Kaca atanapi catetan silsilah anu dipaluruh teu kapendak, parantos ngalih, atanapi alamat tautan teu luyu.",
+    "error_403_title": "Aksés Silsilah Diwatesan",
+    "error_403_desc": "Kaca ieu peryogi hak aksés husus pangurus atanapi verifikator trah Sukapura. Mangga lebet nganggo akun anu saluyu.",
+    "error_419_title": "Sési Kaamanan Parantos Réngsé",
+    "error_419_desc": "Sési kaamanan formulir parantos lekasan kumargi henteu aya kagiatan. Mangga muat deui kaca ieu.",
+    "error_500_title": "Aya Masalah dina Server Silsilah",
+    "error_500_desc": "Aya rereged téknis dina server silsilah KWS. Pangurus nuju ngaberesihan supados sistem pulih sapertos biasa.",
+    "error_503_title": "Nuju Pangropéa Sistem Berkala",
+    "error_503_desc": "Platform digital silsilah KWS nuju dipiara sacara berkala kanggo ngaronjatkeun kacepatan sareng kaamanan arsip trah.",
+    "error_btn_home": "Uih deui ka Beranda",
+    "error_btn_tree": "Buka Tangkal Silsilah",
+    "error_btn_back": "Balik deui",
+    "error_btn_reload": "Muat Deui Kaca",
+    "error_btn_contact": "Hubungi Sekretariat"
 }
 

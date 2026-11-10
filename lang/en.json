@@ -60,6 +60,21 @@
     "a11y_report_another": "Submit Another Report",
     "a11y_report_success_title": "Report Received Successfully!",
     "a11y_report_success_desc": "Thank you. KWS administrators will review this accessibility issue promptly.",
-    "a11y_restore_pill": "Accessibility"
+    "a11y_restore_pill": "Accessibility",
+    "error_404_title": "Archive Trail Not Found",
+    "error_404_desc": "The page or genealogy record you are looking for could not be found, has been moved, or the URL entered is inaccurate.",
+    "error_403_title": "Access Restricted",
+    "error_403_desc": "This page requires special administrator or Sukapura lineage verifier credentials. Please sign in with an authorized account.",
+    "error_419_title": "Security Session Expired",
+    "error_419_desc": "Your security token has expired due to inactivity. Please refresh the page to renew your session.",
+    "error_500_title": "Genealogy System Error",
+    "error_500_desc": "A technical issue occurred on the KWS genealogy servers. Our administrative team is already looking into it.",
+    "error_503_title": "Scheduled Maintenance",
+    "error_503_desc": "The KWS digital genealogy platform is currently undergoing scheduled maintenance to upgrade database security and speed.",
+    "error_btn_home": "Back to Home",
+    "error_btn_tree": "Open Family Tree",
+    "error_btn_back": "Go Back",
+    "error_btn_reload": "Reload Page",
+    "error_btn_contact": "Contact Secretariat"
 }
 
