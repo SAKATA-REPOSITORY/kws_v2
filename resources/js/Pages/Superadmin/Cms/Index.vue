@@ -931,7 +931,7 @@ function submit() {
                                 >
                                     <div class="flex items-center gap-2.5">
                                         <Video class="h-4 w-4 text-rose-500" />
-                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">0. Video & Poster Latar Hero</span>
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white">0. Video Latar Hero</span>
                                     </div>
                                     <ChevronDown
                                         class="h-4 w-4 text-zinc-400 transition-transform duration-200"
@@ -967,36 +967,6 @@ function submit() {
                                                     class="hidden"
                                                     :disabled="isUploading !== null"
                                                     @change="(e) => uploadFile(e, 'hero_video_url')"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <!-- Video Poster Image Upload / URL -->
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
-                                            Gambar Poster / Cadangan (Sebelum Video Muat)
-                                        </label>
-                                        <div class="mt-1 flex items-center gap-2">
-                                            <input
-                                                id="input-hero_video_poster"
-                                                v-model="form.settings.hero_video_poster"
-                                                type="text"
-                                                placeholder="Contoh: /videos/hero-poster.jpg"
-                                                class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
-                                            />
-                                            <label
-                                                class="inline-flex cursor-pointer flex-shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                            >
-                                                <Upload class="h-3.5 w-3.5" />
-                                                <span v-if="isUploading === 'hero_video_poster'">...</span>
-                                                <span v-else class="hidden sm:inline">Upload Gambar</span>
-                                                <input
-                                                    type="file"
-                                                    accept="image/*"
-                                                    class="hidden"
-                                                    :disabled="isUploading !== null"
-                                                    @change="(e) => uploadFile(e, 'hero_video_poster')"
                                                 />
                                             </label>
                                         </div>
@@ -2693,7 +2663,7 @@ function submit() {
                                 @click="activeTab = 'video'"
                             >
                                 <Video class="h-4 w-4" />
-                                <span>1. Video & Media Latar</span>
+                                <span>1. Video Latar Hero</span>
                             </button>
 
                             <button
@@ -2859,7 +2829,7 @@ function submit() {
                         >
                             <!-- Tab 1: Video -->
                             <div v-if="activeTab === 'video'" class="space-y-5">
-                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Video & Media Latar Hero</h3>
+                                <h3 class="text-base font-black text-zinc-900 dark:text-white">Video Latar Hero</h3>
                                 <div class="grid gap-4 sm:grid-cols-2">
                                     <div class="sm:col-span-2">
                                         <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Berkas Video Latar (.mp4 / .webm)</label>
@@ -2877,26 +2847,6 @@ function submit() {
                                                     accept="video/*"
                                                     class="hidden"
                                                     @change="(e) => uploadFile(e, 'hero_video_url')"
-                                                />
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="sm:col-span-2">
-                                        <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">Gambar Poster / Fallback</label>
-                                        <div class="mt-1.5 flex items-center gap-2">
-                                            <input
-                                                v-model="form.settings.hero_video_poster"
-                                                type="text"
-                                                class="w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-2.5 text-sm font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            />
-                                            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                                                <Upload class="h-4 w-4" />
-                                                <span>Upload</span>
-                                                <input
-                                                    type="file"
-                                                    accept="image/*"
-                                                    class="hidden"
-                                                    @change="(e) => uploadFile(e, 'hero_video_poster')"
                                                 />
                                             </label>
                                         </div>
