@@ -7,12 +7,11 @@ import FamilyTreeDrawio from '@/Components/FamilyTreeDrawio.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { useLocale } from '@/composables/useLocale';
 import { demoTree, flattenMembers, type FamilyMember } from '@/data/familyData';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowRight,
     ArrowUpRight,
     BookOpen,
-    Camera,
     CheckCircle2,
     ChevronDown,
     Crown,
@@ -25,23 +24,19 @@ import {
     Pause,
     Pencil,
     Play,
-    RefreshCw,
     RotateCcw,
-    Save,
     Search,
     Shield,
-    Sliders,
     Sparkles,
     Star,
     TreeDeciduous,
-    UploadCloud,
     Users,
     Video,
     X,
     ZoomIn,
     ZoomOut,
 } from 'lucide-vue-next';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 const props = withDefaults(
     defineProps<{
@@ -86,9 +81,7 @@ const customizerOverrides = ref<Record<string, any>>({});
 
 function getSetting(key: string, fallback: any = ''): any {
     return (
-        customizerOverrides.value[key] ??
-        siteSettings.value[key] ??
-        fallback
+        customizerOverrides.value[key] ?? siteSettings.value[key] ?? fallback
     );
 }
 
@@ -123,13 +116,25 @@ function openStatsQuickEdit(targetCol?: string) {
     if (!isCustomizer.value) return;
     statsQuickForm.value = {
         stat_verified_wargi: getSetting('stat_verified_wargi', '1.240+'),
-        stat_members_label: getSetting('stat_members_label', t('stats_members') || 'Anggota Keluarga'),
+        stat_members_label: getSetting(
+            'stat_members_label',
+            t('stats_members') || 'Anggota Keluarga',
+        ),
         stat_records_percent: getSetting('stat_records_percent', '98%'),
-        stat_records_label: getSetting('stat_records_label', t('stats_verified_records') || 'Data Terverifikasi'),
+        stat_records_label: getSetting(
+            'stat_records_label',
+            t('stats_verified_records') || 'Data Terverifikasi',
+        ),
         stat_generations_count: getSetting('stat_generations_count', '14'),
-        stat_generations_label: getSetting('stat_generations_label', t('stats_generations') || 'Tingkat Generasi'),
+        stat_generations_label: getSetting(
+            'stat_generations_label',
+            t('stats_generations') || 'Tingkat Generasi',
+        ),
         stat_branches_count: getSetting('stat_branches_count', '14'),
-        stat_branches_label: getSetting('stat_branches_label', t('stats_heritage_years') || 'Tahun Warisan Sejarah'),
+        stat_branches_label: getSetting(
+            'stat_branches_label',
+            t('stats_heritage_years') || 'Tahun Warisan Sejarah',
+        ),
     };
     showStatsQuickEdit.value = true;
     notifyCustomizer(targetCol || 'hero_stats');
@@ -140,11 +145,18 @@ function updateStatsQuickForm() {
         ...customizerOverrides.value,
         ...statsQuickForm.value,
     };
-    if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
-        window.parent.postMessage({
-            type: 'KWS_CMS_SETTINGS_UPDATE',
-            settings: { ...statsQuickForm.value },
-        }, '*');
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { ...statsQuickForm.value },
+            },
+            '*',
+        );
     }
 }
 
@@ -174,7 +186,10 @@ const faqQuickForm = ref({
 
 function openFaqQuickEdit(targetKey?: string) {
     if (!isCustomizer.value) return;
-    if (targetKey && (targetKey.startsWith('faq_cta') || targetKey === 'hubungi-kami')) {
+    if (
+        targetKey &&
+        (targetKey.startsWith('faq_cta') || targetKey === 'hubungi-kami')
+    ) {
         faqQuickTab.value = 'cta';
     } else {
         faqQuickTab.value = 'header';
@@ -185,21 +200,21 @@ function openFaqQuickEdit(targetKey?: string) {
         faq_title: getSetting('faq_title', 'Pertanyaan yang Sering Diajukan'),
         faq_description: getSetting(
             'faq_description',
-            'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.'
+            'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.',
         ),
         faq_btn_text: getSetting(
             'faq_btn_text',
-            'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap'
+            'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap',
         ),
         faq_btn_url: getSetting('faq_btn_url', '/faq'),
         faq_cta_badge: getSetting('faq_cta_badge', 'Layanan Anggota'),
         faq_cta_title: getSetting(
             'faq_cta_title',
-            'Tambahkan Anggota Keluarga Anda!'
+            'Tambahkan Anggota Keluarga Anda!',
         ),
         faq_cta_desc: getSetting(
             'faq_cta_desc',
-            'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.'
+            'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.',
         ),
         faq_cta_btn1_text: getSetting(
             'faq_cta_btn1_text',
@@ -225,7 +240,7 @@ function openFaqQuickEdit(targetKey?: string) {
         ),
         faq_cta_note: getSetting(
             'faq_cta_note',
-            'Verifikasi dilakukan bersama pengurus paguyuban KWS.'
+            'Verifikasi dilakukan bersama pengurus paguyuban KWS.',
         ),
     };
     showFaqQuickEdit.value = true;
@@ -247,7 +262,7 @@ function updateFaqQuickForm() {
                 type: 'KWS_CMS_SETTINGS_UPDATE',
                 settings: { ...faqQuickForm.value },
             },
-            '*'
+            '*',
         );
     }
 }
@@ -400,10 +415,7 @@ function getMemberPhotoKey(memberId: number): string {
 }
 
 const localMemberPhotos = ref<Record<string, string>>({});
-const draggingOverMemberId = ref<number | null>(null);
 const uploadingMemberId = ref<number | null>(null);
-const activeUploadMember = ref<FamilyMember | null>(null);
-const memberFileInputRef = ref<HTMLInputElement | null>(null);
 
 function getMemberPhoto(memberId: number, fallback: string = ''): string {
     const key = getMemberPhotoKey(memberId);
@@ -430,68 +442,6 @@ function showTreeToast(
     treeToastTimer = setTimeout(() => {
         treePhotoToast.value.show = false;
     }, 4500);
-}
-
-function triggerMemberPhotoSelect(member: FamilyMember) {
-    if (!canEditTreePhoto.value) return;
-    activeUploadMember.value = member;
-    memberFileInputRef.value?.click();
-}
-
-function onMemberFileInputChange(e: Event) {
-    if (!canEditTreePhoto.value || !activeUploadMember.value) return;
-    const target = e.target as HTMLInputElement;
-    if (target.files && target.files.length > 0) {
-        handleMemberPhotoUpload(activeUploadMember.value, target.files[0]);
-        target.value = '';
-    }
-}
-
-function onMemberDragEnter(e: DragEvent, member: FamilyMember) {
-    if (!canEditTreePhoto.value) return;
-    e.preventDefault();
-    draggingOverMemberId.value = member.id;
-}
-
-function onMemberDragOver(e: DragEvent, member: FamilyMember) {
-    if (!canEditTreePhoto.value) return;
-    e.preventDefault();
-    if (e.dataTransfer) {
-        e.dataTransfer.dropEffect = 'copy';
-    }
-    if (draggingOverMemberId.value !== member.id) {
-        draggingOverMemberId.value = member.id;
-    }
-}
-
-function onMemberDragLeave(e: DragEvent, member: FamilyMember) {
-    if (!canEditTreePhoto.value) return;
-    e.preventDefault();
-    const rect = (e.currentTarget as HTMLElement)?.getBoundingClientRect();
-    if (rect) {
-        if (
-            e.clientX <= rect.left ||
-            e.clientX >= rect.right ||
-            e.clientY <= rect.top ||
-            e.clientY >= rect.bottom
-        ) {
-            if (draggingOverMemberId.value === member.id) {
-                draggingOverMemberId.value = null;
-            }
-        }
-    } else {
-        draggingOverMemberId.value = null;
-    }
-}
-
-function onMemberDrop(e: DragEvent, member: FamilyMember) {
-    if (!canEditTreePhoto.value) return;
-    e.preventDefault();
-    draggingOverMemberId.value = null;
-    const files = e.dataTransfer?.files;
-    if (files && files.length > 0) {
-        handleMemberPhotoUpload(member, files[0]);
-    }
 }
 
 async function handleMemberPhotoUpload(member: FamilyMember, file: File) {
@@ -634,49 +584,103 @@ const displayTree = computed<FamilyMember>(() => {
         children: [
             {
                 ...demoTree.children![0],
-                name: getSetting('tree_gen2_c1_name', demoTree.children![0].name),
-                alias: getSetting('tree_gen2_c1_alias', demoTree.children![0].alias),
+                name: getSetting(
+                    'tree_gen2_c1_name',
+                    demoTree.children![0].name,
+                ),
+                alias: getSetting(
+                    'tree_gen2_c1_alias',
+                    demoTree.children![0].alias,
+                ),
                 photo: getMemberPhoto(2, demoTree.children![0].photo || ''),
                 children: [
                     {
                         ...demoTree.children![0].children![0],
-                        name: getSetting('tree_gen3_c1_name', demoTree.children![0].children![0].name),
-                        alias: getSetting('tree_gen3_c1_alias', demoTree.children![0].children![0].alias),
-                        photo: getMemberPhoto(5, demoTree.children![0].children![0].photo || ''),
+                        name: getSetting(
+                            'tree_gen3_c1_name',
+                            demoTree.children![0].children![0].name,
+                        ),
+                        alias: getSetting(
+                            'tree_gen3_c1_alias',
+                            demoTree.children![0].children![0].alias,
+                        ),
+                        photo: getMemberPhoto(
+                            5,
+                            demoTree.children![0].children![0].photo || '',
+                        ),
                     },
                     {
                         ...demoTree.children![0].children![1],
-                        name: getSetting('tree_gen3_c2_name', demoTree.children![0].children![1].name),
-                        alias: getSetting('tree_gen3_c2_alias', demoTree.children![0].children![1].alias),
-                        photo: getMemberPhoto(6, demoTree.children![0].children![1].photo || ''),
+                        name: getSetting(
+                            'tree_gen3_c2_name',
+                            demoTree.children![0].children![1].name,
+                        ),
+                        alias: getSetting(
+                            'tree_gen3_c2_alias',
+                            demoTree.children![0].children![1].alias,
+                        ),
+                        photo: getMemberPhoto(
+                            6,
+                            demoTree.children![0].children![1].photo || '',
+                        ),
                     },
                 ],
             },
             {
                 ...demoTree.children![1],
-                name: getSetting('tree_gen2_c2_name', demoTree.children![1].name),
-                alias: getSetting('tree_gen2_c2_alias', demoTree.children![1].alias),
+                name: getSetting(
+                    'tree_gen2_c2_name',
+                    demoTree.children![1].name,
+                ),
+                alias: getSetting(
+                    'tree_gen2_c2_alias',
+                    demoTree.children![1].alias,
+                ),
                 photo: getMemberPhoto(3, demoTree.children![1].photo || ''),
                 children: [
                     {
                         ...demoTree.children![1].children![0],
-                        name: getSetting('tree_gen3_c3_name', demoTree.children![1].children![0].name),
-                        alias: getSetting('tree_gen3_c3_alias', demoTree.children![1].children![0].alias),
-                        photo: getMemberPhoto(7, demoTree.children![1].children![0].photo || ''),
+                        name: getSetting(
+                            'tree_gen3_c3_name',
+                            demoTree.children![1].children![0].name,
+                        ),
+                        alias: getSetting(
+                            'tree_gen3_c3_alias',
+                            demoTree.children![1].children![0].alias,
+                        ),
+                        photo: getMemberPhoto(
+                            7,
+                            demoTree.children![1].children![0].photo || '',
+                        ),
                     },
                 ],
             },
             {
                 ...demoTree.children![2],
-                name: getSetting('tree_gen2_c3_name', demoTree.children![2].name),
-                alias: getSetting('tree_gen2_c3_alias', demoTree.children![2].alias),
+                name: getSetting(
+                    'tree_gen2_c3_name',
+                    demoTree.children![2].name,
+                ),
+                alias: getSetting(
+                    'tree_gen2_c3_alias',
+                    demoTree.children![2].alias,
+                ),
                 photo: getMemberPhoto(4, demoTree.children![2].photo || ''),
                 children: [
                     {
                         ...demoTree.children![2].children![0],
-                        name: getSetting('tree_gen3_c4_name', demoTree.children![2].children![0].name),
-                        alias: getSetting('tree_gen3_c4_alias', demoTree.children![2].children![0].alias),
-                        photo: getMemberPhoto(8, demoTree.children![2].children![0].photo || ''),
+                        name: getSetting(
+                            'tree_gen3_c4_name',
+                            demoTree.children![2].children![0].name,
+                        ),
+                        alias: getSetting(
+                            'tree_gen3_c4_alias',
+                            demoTree.children![2].children![0].alias,
+                        ),
+                        photo: getMemberPhoto(
+                            8,
+                            demoTree.children![2].children![0].photo || '',
+                        ),
                     },
                 ],
             },
@@ -917,7 +921,12 @@ function onPreloaderFinished() {
                     ref="heroVideoBgRef"
                     v-model:is-playing="isVideoPlaying"
                     :src="getSetting('hero_video_url', '/videos/hero-bg.mp4')"
-                    :poster="getSetting('hero_video_poster', '/videos/hero-poster.jpg')"
+                    :poster="
+                        getSetting(
+                            'hero_video_poster',
+                            '/videos/hero-poster.jpg',
+                        )
+                    "
                     :overlay-opacity="getSetting('hero_overlay_opacity', '75')"
                 />
 
@@ -925,7 +934,7 @@ function onPreloaderFinished() {
                 <button
                     v-if="isCustomizer"
                     type="button"
-                    class="absolute top-24 right-5 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/80 px-3 py-1.5 text-xs font-bold text-amber-300 shadow-xl backdrop-blur-md transition hover:bg-black hover:text-white"
+                    class="absolute right-5 top-24 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/80 px-3 py-1.5 text-xs font-bold text-amber-300 shadow-xl backdrop-blur-md transition hover:bg-black hover:text-white"
                     @click.stop="notifyCustomizer('hero_video')"
                 >
                     <Video class="h-3.5 w-3.5" />
@@ -965,7 +974,7 @@ function onPreloaderFinished() {
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                                class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
                                 Edit Judul
@@ -978,20 +987,29 @@ function onPreloaderFinished() {
                                     {{ getSetting('hero_title') }}
                                     <span
                                         v-if="getSetting('hero_title_accent')"
-                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
-                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.25em;"
+                                        class="decoration-continuous ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
+                                        style="
+                                            text-decoration-skip-ink: none;
+                                            -webkit-text-decoration-skip: none;
+                                            text-underline-offset: 0.25em;
+                                        "
                                     >
                                         {{ getSetting('hero_title_accent') }}
                                     </span>
                                 </template>
                                 <template v-else>
-                                    {{ t('hero_title_1') }}<br class="sm:block" />
+                                    {{ t('hero_title_1')
+                                    }}<br class="sm:block" />
                                     <span class="inline-block">{{
                                         t('hero_title_2')
                                     }}</span>
                                     <span
-                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
-                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.25em;"
+                                        class="decoration-continuous ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
+                                        style="
+                                            text-decoration-skip-ink: none;
+                                            -webkit-text-decoration-skip: none;
+                                            text-underline-offset: 0.25em;
+                                        "
                                         >{{ t('hero_title_accent') }}</span
                                     >
                                 </template>
@@ -1039,13 +1057,13 @@ function onPreloaderFinished() {
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                                    class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Deskripsi
                                 </span>
                                 <div
-                                    class="max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base prose prose-sm prose-invert"
+                                    class="prose prose-sm prose-invert max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base"
                                     v-html="
                                         getSetting('hero_description') ||
                                         t('hero_desc')
@@ -1076,7 +1094,12 @@ function onPreloaderFinished() {
                                     <span
                                         class="h-1.5 w-1.5 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]"
                                     ></span>
-                                    <span>{{ getSetting('hero_quick_access_label', t('quick_access')) }}</span>
+                                    <span>{{
+                                        getSetting(
+                                            'hero_quick_access_label',
+                                            t('quick_access'),
+                                        )
+                                    }}</span>
                                 </div>
                                 <div
                                     class="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5"
@@ -1088,7 +1111,12 @@ function onPreloaderFinished() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToTree"
                                     >
-                                        <span>{{ getSetting('hero_btn1_text', t('btn_tree')) }}</span>
+                                        <span>{{
+                                            getSetting(
+                                                'hero_btn1_text',
+                                                t('btn_tree'),
+                                            )
+                                        }}</span>
                                         <ArrowUpRight
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
@@ -1100,7 +1128,12 @@ function onPreloaderFinished() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="focusNavbarSearch"
                                     >
-                                        <span>{{ getSetting('hero_btn2_text', t('btn_search')) }}</span>
+                                        <span>{{
+                                            getSetting(
+                                                'hero_btn2_text',
+                                                t('btn_search'),
+                                            )
+                                        }}</span>
                                         <Search
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
@@ -1112,18 +1145,33 @@ function onPreloaderFinished() {
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                         @click="scrollToFaq"
                                     >
-                                        <span>{{ getSetting('hero_btn3_text', t('btn_ask_admin')) }}</span>
+                                        <span>{{
+                                            getSetting(
+                                                'hero_btn3_text',
+                                                t('btn_ask_admin'),
+                                            )
+                                        }}</span>
                                         <MessageCircle
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
                                     </button>
                                     <Link
-                                        :href="getSetting('hero_btn4_url', '/tentang-kami')"
+                                        :href="
+                                            getSetting(
+                                                'hero_btn4_url',
+                                                '/tentang-kami',
+                                            )
+                                        "
                                         data-tooltip-title="Tentang KWS (1920)"
                                         data-tooltip-desc="Pelajari sejarah asal-usul dan peran persatuan Kumpulan Wargi Sukapura."
                                         class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
                                     >
-                                        <span>{{ getSetting('hero_btn4_text', t('btn_about')) }}</span>
+                                        <span>{{
+                                            getSetting(
+                                                'hero_btn4_text',
+                                                t('btn_about'),
+                                            )
+                                        }}</span>
                                         <ArrowUpRight
                                             class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
                                         />
@@ -1147,7 +1195,7 @@ function onPreloaderFinished() {
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/rc:inline-flex"
+                                    class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/rc:inline-flex"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Kartu Rating
@@ -1157,7 +1205,12 @@ function onPreloaderFinished() {
                                         class="flex items-center gap-1 text-[#F5B800]"
                                     >
                                         <Star
-                                            v-for="i in Number(getSetting('hero_card_stars', '5') || 5)"
+                                            v-for="i in Number(
+                                                getSetting(
+                                                    'hero_card_stars',
+                                                    '5',
+                                                ) || 5,
+                                            )"
                                             :key="i"
                                             class="h-4 w-4 fill-current text-[#F5B800] drop-shadow-[0_0_6px_rgba(245,184,0,0.6)]"
                                         />
@@ -1195,18 +1248,33 @@ function onPreloaderFinished() {
                                 <div
                                     class="mt-2 text-2xl font-black tracking-tight text-white drop-shadow sm:text-3xl"
                                 >
-                                    {{ getSetting('hero_card_title', t('stat_gen_title')) }}
+                                    {{
+                                        getSetting(
+                                            'hero_card_title',
+                                            t('stat_gen_title'),
+                                        )
+                                    }}
                                 </div>
                                 <div
                                     class="text-[10px] font-bold uppercase tracking-wider text-[#F5B800]"
                                 >
-                                    {{ getSetting('hero_card_subtitle', t('stat_gen_sub')) }}
+                                    {{
+                                        getSetting(
+                                            'hero_card_subtitle',
+                                            t('stat_gen_sub'),
+                                        )
+                                    }}
                                 </div>
 
                                 <p
                                     class="mt-2 text-xs leading-relaxed text-zinc-300 drop-shadow"
                                 >
-                                    {{ getSetting('hero_card_desc', t('stat_gen_desc')) }}
+                                    {{
+                                        getSetting(
+                                            'hero_card_desc',
+                                            t('stat_gen_desc'),
+                                        )
+                                    }}
                                 </p>
                             </div>
                         </div>
@@ -1215,7 +1283,11 @@ function onPreloaderFinished() {
                     <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Enlarged + Realistic Wheel Scroll Animation) -->
                     <div
                         class="mt-3 flex flex-col items-center justify-center text-center sm:mt-4"
-                        :class="isCustomizer ? 'cursor-pointer hover:opacity-80' : ''"
+                        :class="
+                            isCustomizer
+                                ? 'cursor-pointer hover:opacity-80'
+                                : ''
+                        "
                         @click="notifyCustomizer('hero_scroll')"
                     >
                         <a
@@ -1269,8 +1341,14 @@ function onPreloaderFinished() {
 
                 <div
                     class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl"
-                    :class="isCustomizer ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800] p-0.5' : ''"
-                    @click="isCustomizer ? openStatsQuickEdit('hero_stats') : null"
+                    :class="
+                        isCustomizer
+                            ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800] p-0.5'
+                            : ''
+                    "
+                    @click="
+                        isCustomizer ? openStatsQuickEdit('hero_stats') : null
+                    "
                 >
                     <div
                         class="grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0"
@@ -1278,12 +1356,20 @@ function onPreloaderFinished() {
                         <!-- Bagan 1: Anggota Keluarga -->
                         <div
                             class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                            :class="isCustomizer ? 'group/col1 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_verified_wargi') : null"
+                            :class="
+                                isCustomizer
+                                    ? 'group/col1 cursor-pointer transition hover:bg-amber-400/15'
+                                    : ''
+                            "
+                            @click.stop="
+                                isCustomizer
+                                    ? openStatsQuickEdit('stat_verified_wargi')
+                                    : null
+                            "
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col1:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white group-hover/col1:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 <Pencil class="h-2 w-2" />
                                 Edit Bagan 1
@@ -1291,24 +1377,39 @@ function onPreloaderFinished() {
                             <div
                                 class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                             >
-                                {{ getSetting('stat_verified_wargi', '1.240+') }}
+                                {{
+                                    getSetting('stat_verified_wargi', '1.240+')
+                                }}
                             </div>
                             <div
                                 class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                             >
-                                {{ getSetting('stat_members_label', t('stats_members')) }}
+                                {{
+                                    getSetting(
+                                        'stat_members_label',
+                                        t('stats_members'),
+                                    )
+                                }}
                             </div>
                         </div>
 
                         <!-- Bagan 2: Data Terverifikasi -->
                         <div
                             class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                            :class="isCustomizer ? 'group/col2 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_records_percent') : null"
+                            :class="
+                                isCustomizer
+                                    ? 'group/col2 cursor-pointer transition hover:bg-amber-400/15'
+                                    : ''
+                            "
+                            @click.stop="
+                                isCustomizer
+                                    ? openStatsQuickEdit('stat_records_percent')
+                                    : null
+                            "
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col2:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white group-hover/col2:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 <Pencil class="h-2 w-2" />
                                 Edit Bagan 2
@@ -1321,19 +1422,34 @@ function onPreloaderFinished() {
                             <div
                                 class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                             >
-                                {{ getSetting('stat_records_label', t('stats_verified_records')) }}
+                                {{
+                                    getSetting(
+                                        'stat_records_label',
+                                        t('stats_verified_records'),
+                                    )
+                                }}
                             </div>
                         </div>
 
                         <!-- Bagan 3: Tingkat Generasi -->
                         <div
                             class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                            :class="isCustomizer ? 'group/col3 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_generations_count') : null"
+                            :class="
+                                isCustomizer
+                                    ? 'group/col3 cursor-pointer transition hover:bg-amber-400/15'
+                                    : ''
+                            "
+                            @click.stop="
+                                isCustomizer
+                                    ? openStatsQuickEdit(
+                                          'stat_generations_count',
+                                      )
+                                    : null
+                            "
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col3:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white group-hover/col3:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 <Pencil class="h-2 w-2" />
                                 Edit Bagan 3
@@ -1346,19 +1462,32 @@ function onPreloaderFinished() {
                             <div
                                 class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                             >
-                                {{ getSetting('stat_generations_label', t('stats_generations')) }}
+                                {{
+                                    getSetting(
+                                        'stat_generations_label',
+                                        t('stats_generations'),
+                                    )
+                                }}
                             </div>
                         </div>
 
                         <!-- Bagan 4: Tahun Warisan Sejarah -->
                         <div
                             class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                            :class="isCustomizer ? 'group/col4 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_branches_count') : null"
+                            :class="
+                                isCustomizer
+                                    ? 'group/col4 cursor-pointer transition hover:bg-amber-400/15'
+                                    : ''
+                            "
+                            @click.stop="
+                                isCustomizer
+                                    ? openStatsQuickEdit('stat_branches_count')
+                                    : null
+                            "
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col4:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white group-hover/col4:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 <Pencil class="h-2 w-2" />
                                 Edit Bagan 4
@@ -1371,7 +1500,12 @@ function onPreloaderFinished() {
                             <div
                                 class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
                             >
-                                {{ getSetting('stat_branches_label', t('stats_heritage_years')) }}
+                                {{
+                                    getSetting(
+                                        'stat_branches_label',
+                                        t('stats_heritage_years'),
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
@@ -1405,7 +1539,8 @@ function onPreloaderFinished() {
                                 <p
                                     class="text-[11px] text-zinc-500 dark:text-zinc-400"
                                 >
-                                    Perubahan langsung tersinkronisasi ke web builder dan situs publik.
+                                    Perubahan langsung tersinkronisasi ke web
+                                    builder dan situs publik.
                                 </p>
                             </div>
                         </div>
@@ -1422,22 +1557,35 @@ function onPreloaderFinished() {
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Bagan 1 -->
                             <div
-                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                class="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
                             >
-                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 1 (Anggota)</span>
+                                <span
+                                    class="text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                                    >Bagan 1 (Anggota)</span
+                                >
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Angka</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Nilai / Angka</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_verified_wargi"
+                                        v-model="
+                                            statsQuickForm.stat_verified_wargi
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Label Keterangan</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_members_label"
+                                        v-model="
+                                            statsQuickForm.stat_members_label
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
@@ -1447,22 +1595,35 @@ function onPreloaderFinished() {
 
                             <!-- Bagan 2 -->
                             <div
-                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                class="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
                             >
-                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 2 (Terverifikasi)</span>
+                                <span
+                                    class="text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                                    >Bagan 2 (Terverifikasi)</span
+                                >
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Persentase</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Nilai / Persentase</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_records_percent"
+                                        v-model="
+                                            statsQuickForm.stat_records_percent
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Label Keterangan</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_records_label"
+                                        v-model="
+                                            statsQuickForm.stat_records_label
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
@@ -1472,22 +1633,35 @@ function onPreloaderFinished() {
 
                             <!-- Bagan 3 -->
                             <div
-                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                class="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
                             >
-                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 3 (Generasi)</span>
+                                <span
+                                    class="text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                                    >Bagan 3 (Generasi)</span
+                                >
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Angka</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Nilai / Angka</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_generations_count"
+                                        v-model="
+                                            statsQuickForm.stat_generations_count
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Label Keterangan</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_generations_label"
+                                        v-model="
+                                            statsQuickForm.stat_generations_label
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
@@ -1497,22 +1671,35 @@ function onPreloaderFinished() {
 
                             <!-- Bagan 4 -->
                             <div
-                                class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 space-y-2 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                class="space-y-2 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
                             >
-                                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">Bagan 4 (Tahun/Cabang)</span>
+                                <span
+                                    class="text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                                    >Bagan 4 (Tahun/Cabang)</span
+                                >
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Nilai / Angka</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Nilai / Angka</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_branches_count"
+                                        v-model="
+                                            statsQuickForm.stat_branches_count
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-500">Label Keterangan</label>
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-500"
+                                        >Label Keterangan</label
+                                    >
                                     <input
-                                        v-model="statsQuickForm.stat_branches_label"
+                                        v-model="
+                                            statsQuickForm.stat_branches_label
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         @input="updateStatsQuickForm"
@@ -1570,7 +1757,8 @@ function onPreloaderFinished() {
                         <h2
                             class="text-2xl font-extrabold leading-tight tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
-                            {{ getSetting('intro_title', 'Merawat Ikatan') }}<br />
+                            {{ getSetting('intro_title', 'Merawat Ikatan')
+                            }}<br />
                             {{ getSetting('intro_title_sub', 'Menjadi') }}
                             <span class="text-[#B48200] dark:text-[#F5B800]">
                                 {{ getSetting('intro_title_accent', 'Abadi!') }}
@@ -1594,8 +1782,15 @@ function onPreloaderFinished() {
                             Edit Deskripsi Editorial
                         </span>
                         <div
-                            class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm lg:text-base prose dark:prose-invert max-w-none"
-                            v-html="formatIntroDescription(getSetting('intro_description', defaultIntroDesc))"
+                            class="prose dark:prose-invert max-w-none text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm lg:text-base"
+                            v-html="
+                                formatIntroDescription(
+                                    getSetting(
+                                        'intro_description',
+                                        defaultIntroDesc,
+                                    ),
+                                )
+                            "
                         />
                     </div>
                 </div>
@@ -1623,19 +1818,33 @@ function onPreloaderFinished() {
                             class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
                             <component
-                                :is="getIntroIcon(getSetting('intro_card1_icon', 'tree'))"
+                                :is="
+                                    getIntroIcon(
+                                        getSetting('intro_card1_icon', 'tree'),
+                                    )
+                                "
                                 class="h-5 w-5"
                             />
                         </div>
                         <h3
                             class="mt-3.5 text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
                         >
-                            {{ getSetting('intro_card1_title', 'Struktur Silsilah Terorganisir') }}
+                            {{
+                                getSetting(
+                                    'intro_card1_title',
+                                    'Struktur Silsilah Terorganisir',
+                                )
+                            }}
                         </h3>
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            {{ getSetting('intro_card1_desc', 'Navigasi vertikal memudahkan melihat jalur keturunan dari kakek-nenek buyut hingga cicit.') }}
+                            {{
+                                getSetting(
+                                    'intro_card1_desc',
+                                    'Navigasi vertikal memudahkan melihat jalur keturunan dari kakek-nenek buyut hingga cicit.',
+                                )
+                            }}
                         </p>
                     </div>
 
@@ -1660,19 +1869,33 @@ function onPreloaderFinished() {
                             class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5B800]/15 text-[#b88a00] transition-transform duration-300 group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                         >
                             <component
-                                :is="getIntroIcon(getSetting('intro_card2_icon', 'book'))"
+                                :is="
+                                    getIntroIcon(
+                                        getSetting('intro_card2_icon', 'book'),
+                                    )
+                                "
                                 class="h-5 w-5"
                             />
                         </div>
                         <h3
                             class="mt-3.5 text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
                         >
-                            {{ getSetting('intro_card2_title', 'Arsip Kisah & Riwayat') }}
+                            {{
+                                getSetting(
+                                    'intro_card2_title',
+                                    'Arsip Kisah & Riwayat',
+                                )
+                            }}
                         </h3>
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            {{ getSetting('intro_card2_desc', 'Simpan memori, tempat/tanggal lahir, serta catatan perjuangan keluarga besar Sukapura.') }}
+                            {{
+                                getSetting(
+                                    'intro_card2_desc',
+                                    'Simpan memori, tempat/tanggal lahir, serta catatan perjuangan keluarga besar Sukapura.',
+                                )
+                            }}
                         </p>
                     </div>
 
@@ -1697,19 +1920,33 @@ function onPreloaderFinished() {
                             class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
                             <component
-                                :is="getIntroIcon(getSetting('intro_card3_icon', 'users'))"
+                                :is="
+                                    getIntroIcon(
+                                        getSetting('intro_card3_icon', 'users'),
+                                    )
+                                "
                                 class="h-5 w-5"
                             />
                         </div>
                         <h3
                             class="mt-3.5 text-base font-bold text-zinc-900 dark:text-white sm:text-lg"
                         >
-                            {{ getSetting('intro_card3_title', 'Ruang Silaturahmi Digital') }}
+                            {{
+                                getSetting(
+                                    'intro_card3_title',
+                                    'Ruang Silaturahmi Digital',
+                                )
+                            }}
                         </h3>
                         <p
                             class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            {{ getSetting('intro_card3_desc', 'Memudahkan anggota keluarga yang merantau untuk tetap saling mengenal saudara satu garis keturunan.') }}
+                            {{
+                                getSetting(
+                                    'intro_card3_desc',
+                                    'Memudahkan anggota keluarga yang merantau untuk tetap saling mengenal saudara satu garis keturunan.',
+                                )
+                            }}
                         </p>
                     </div>
                 </div>
@@ -1754,24 +1991,36 @@ function onPreloaderFinished() {
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute -top-3 -right-2 z-20 hidden items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-black text-white shadow-md group-hover:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-black text-white shadow-md group-hover:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
                                 Edit Header Silsilah
                             </span>
                             <span
                                 class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
-                                >{{ getSetting('tree_badge', 'Diagram Silsilah') }}</span
+                                >{{
+                                    getSetting('tree_badge', 'Diagram Silsilah')
+                                }}</span
                             >
                             <h2
                                 class="text-2xl font-extrabold tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                             >
-                                {{ getSetting('tree_title', 'Pohon Silsilah Keluarga') }}
+                                {{
+                                    getSetting(
+                                        'tree_title',
+                                        'Pohon Silsilah Keluarga',
+                                    )
+                                }}
                             </h2>
                             <p
                                 class="mt-1 text-xs text-zinc-500 dark:text-zinc-400 sm:text-sm"
                             >
-                                {{ getSetting('tree_subtitle', 'Klik pada salah satu kotak anggota keluarga untuk melihat rincian biodata lengkap') }}
+                                {{
+                                    getSetting(
+                                        'tree_subtitle',
+                                        'Klik pada salah satu kotak anggota keluarga untuk melihat rincian biodata lengkap',
+                                    )
+                                }}
                             </p>
                         </div>
 
@@ -1790,7 +2039,12 @@ function onPreloaderFinished() {
                                     "
                                     @click="activeTab = 'preview'"
                                 >
-                                    {{ getSetting('tree_tab_interactive', 'Diagram Interaktif') }}
+                                    {{
+                                        getSetting(
+                                            'tree_tab_interactive',
+                                            'Diagram Interaktif',
+                                        )
+                                    }}
                                 </button>
                                 <button
                                     type="button"
@@ -1802,7 +2056,12 @@ function onPreloaderFinished() {
                                     "
                                     @click="activeTab = 'empty'"
                                 >
-                                    {{ getSetting('tree_tab_empty', 'Status Kosong') }}
+                                    {{
+                                        getSetting(
+                                            'tree_tab_empty',
+                                            'Status Kosong',
+                                        )
+                                    }}
                                 </button>
                             </div>
 
@@ -1872,7 +2131,12 @@ function onPreloaderFinished() {
                             class="flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#52c25e] sm:text-sm"
                         >
                             <Info class="h-4 w-4 text-[#F5B800]" />
-                            <span>{{ getSetting('tree_guide_title', 'Panduan Membaca Diagram') }}</span>
+                            <span>{{
+                                getSetting(
+                                    'tree_guide_title',
+                                    'Panduan Membaca Diagram',
+                                )
+                            }}</span>
                         </div>
                         <div
                             class="mt-3 grid gap-3 text-xs sm:grid-cols-4 sm:gap-4"
@@ -1880,49 +2144,93 @@ function onPreloaderFinished() {
                             <div
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
-                                <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >{{ getSetting('tree_step1_label', '1. Arah Vertikal:') }}</strong
+                                <strong
+                                    class="text-zinc-800 dark:text-zinc-200"
+                                    >{{
+                                        getSetting(
+                                            'tree_step1_label',
+                                            '1. Arah Vertikal:',
+                                        )
+                                    }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    {{ getSetting('tree_step1_desc', 'Generasi pendiri di paling atas, garis anak menurun ke bawah.') }}
+                                    {{
+                                        getSetting(
+                                            'tree_step1_desc',
+                                            'Generasi pendiri di paling atas, garis anak menurun ke bawah.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                             <div
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
-                                <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >{{ getSetting('tree_step2_label', '2. Garis Keturunan:') }}</strong
+                                <strong
+                                    class="text-zinc-800 dark:text-zinc-200"
+                                    >{{
+                                        getSetting(
+                                            'tree_step2_label',
+                                            '2. Garis Keturunan:',
+                                        )
+                                    }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    {{ getSetting('tree_step2_desc', 'Menghubungkan orang tua dengan anak kandungnya.') }}
+                                    {{
+                                        getSetting(
+                                            'tree_step2_desc',
+                                            'Menghubungkan orang tua dengan anak kandungnya.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                             <div
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
-                                <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >{{ getSetting('tree_step3_label', '3. Tingkat Generasi:') }}</strong
+                                <strong
+                                    class="text-zinc-800 dark:text-zinc-200"
+                                    >{{
+                                        getSetting(
+                                            'tree_step3_label',
+                                            '3. Tingkat Generasi:',
+                                        )
+                                    }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    {{ getSetting('tree_step3_desc', 'Setiap baris mengelompokkan generasi keturunan yang setara.') }}
+                                    {{
+                                        getSetting(
+                                            'tree_step3_desc',
+                                            'Setiap baris mengelompokkan generasi keturunan yang setara.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                             <div
                                 class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
                             >
-                                <strong class="text-zinc-800 dark:text-zinc-200"
-                                    >{{ getSetting('tree_step4_label', '4. Klik Kartu:') }}</strong
+                                <strong
+                                    class="text-zinc-800 dark:text-zinc-200"
+                                    >{{
+                                        getSetting(
+                                            'tree_step4_label',
+                                            '4. Klik Kartu:',
+                                        )
+                                    }}</strong
                                 >
                                 <p
                                     class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
                                 >
-                                    {{ getSetting('tree_step4_desc', 'Klik kotak nama untuk membuka rincian riwayat lengkap.') }}
+                                    {{
+                                        getSetting(
+                                            'tree_step4_desc',
+                                            'Klik kotak nama untuk membuka rincian riwayat lengkap.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                         </div>
@@ -1932,6 +2240,7 @@ function onPreloaderFinished() {
                     <div v-if="activeTab === 'preview'" class="my-8">
                         <FamilyTreeDrawio
                             :initial-tree="displayTree"
+                            :can-edit="isCustomizer"
                             :can-edit-photo="canEditTreePhoto"
                             :is-customizer="isCustomizer"
                             :uploading-member-id="uploadingMemberId"
@@ -1953,12 +2262,22 @@ function onPreloaderFinished() {
                         <h3
                             class="mt-4 text-base font-bold text-zinc-800 dark:text-zinc-200"
                         >
-                            {{ getSetting('tree_empty_title', 'Belum ada data anggota keluarga yang aktif.') }}
+                            {{
+                                getSetting(
+                                    'tree_empty_title',
+                                    'Belum ada data anggota keluarga yang aktif.',
+                                )
+                            }}
                         </h3>
                         <p
                             class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"
                         >
-                            {{ getSetting('tree_empty_subtitle', 'Silakan beralih ke tab "Diagram Interaktif" untuk melihat contoh silsilah.') }}
+                            {{
+                                getSetting(
+                                    'tree_empty_subtitle',
+                                    'Silakan beralih ke tab "Diagram Interaktif" untuk melihat contoh silsilah.',
+                                )
+                            }}
                         </p>
                     </div>
                 </div>
@@ -1990,7 +2309,9 @@ function onPreloaderFinished() {
 
                     <div
                         :class="isCustomizer ? 'cursor-pointer' : ''"
-                        @click="isCustomizer ? openFaqQuickEdit('faq_title') : null"
+                        @click="
+                            isCustomizer ? openFaqQuickEdit('faq_title') : null
+                        "
                     >
                         <span
                             class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
@@ -2000,22 +2321,46 @@ function onPreloaderFinished() {
                         <h2
                             class="mt-1 text-2xl font-extrabold tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
-                            {{ getSetting('faq_title', 'Pertanyaan yang Sering Diajukan') }}
+                            {{
+                                getSetting(
+                                    'faq_title',
+                                    'Pertanyaan yang Sering Diajukan',
+                                )
+                            }}
                         </h2>
                         <p
                             class="mt-2 max-w-2xl text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
                         >
-                            {{ getSetting('faq_description', 'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.') }}
+                            {{
+                                getSetting(
+                                    'faq_description',
+                                    'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.',
+                                )
+                            }}
                         </p>
                     </div>
 
                     <a
                         :href="getSetting('faq_btn_url', '/faq')"
                         class="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-[#1B4D20] hover:text-[#F5B800] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-[#F5B800] dark:hover:text-[#1B4D20] sm:text-sm"
-                        :class="isCustomizer ? 'cursor-pointer hover:ring-2 hover:ring-[#1B4D20]' : ''"
-                        @click="isCustomizer ? (openFaqQuickEdit('faq_btn_text'), $event.preventDefault()) : null"
+                        :class="
+                            isCustomizer
+                                ? 'cursor-pointer hover:ring-2 hover:ring-[#1B4D20]'
+                                : ''
+                        "
+                        @click="
+                            isCustomizer
+                                ? (openFaqQuickEdit('faq_btn_text'),
+                                  $event.preventDefault())
+                                : null
+                        "
                     >
-                        <span>{{ getSetting('faq_btn_text', 'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap') }}</span>
+                        <span>{{
+                            getSetting(
+                                'faq_btn_text',
+                                'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap',
+                            )
+                        }}</span>
                         <ArrowRight class="h-3.5 w-3.5" />
                     </a>
                 </div>
@@ -2038,7 +2383,7 @@ function onPreloaderFinished() {
                             <div class="flex items-center gap-2">
                                 <button
                                     type="button"
-                                    class="inline-flex items-center gap-1 rounded-lg bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-xs hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    class="shadow-xs inline-flex items-center gap-1 rounded-lg bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                     @click="openFaqQuickEdit('faq_title')"
                                 >
                                     <Pencil class="h-3 w-3" />
@@ -2047,7 +2392,7 @@ function onPreloaderFinished() {
                                 <a
                                     href="/superadmin/faq"
                                     target="_blank"
-                                    class="inline-flex items-center gap-1 rounded-lg border border-[#1B4D20]/30 bg-white px-3 py-1 text-[11px] font-bold text-[#1B4D20] shadow-xs hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                                    class="shadow-xs inline-flex items-center gap-1 rounded-lg border border-[#1B4D20]/30 bg-white px-3 py-1 text-[11px] font-bold text-[#1B4D20] hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                                 >
                                     <ExternalLink class="h-3 w-3" />
                                     <span>Master FAQ</span>
@@ -2104,7 +2449,10 @@ function onPreloaderFinished() {
                     </div>
 
                     <!-- Right: Call to Action Card (Equal Height & Flush with 5 FAQ Cards) -->
-                    <div id="hubungi-kami" class="relative group/faq-cta lg:col-span-5">
+                    <div
+                        id="hubungi-kami"
+                        class="group/faq-cta relative lg:col-span-5"
+                    >
                         <!-- In Customizer Mode: Pill Badge to Edit CTA -->
                         <button
                             v-if="isCustomizer"
@@ -2123,7 +2471,11 @@ function onPreloaderFinished() {
                                     ? 'cursor-pointer hover:border-[#1B4D20] hover:ring-2 hover:ring-[#1B4D20]/20 dark:hover:border-[#F5B800]'
                                     : '',
                             ]"
-                            @click="isCustomizer ? openFaqQuickEdit('faq_cta_title') : null"
+                            @click="
+                                isCustomizer
+                                    ? openFaqQuickEdit('faq_cta_title')
+                                    : null
+                            "
                         >
                             <!-- Background Accent Glow (Hidden in dark mode for pure dark black) -->
                             <div
@@ -2134,17 +2486,32 @@ function onPreloaderFinished() {
                                 <span
                                     class="inline-block text-xs font-black uppercase tracking-widest text-zinc-950 dark:text-zinc-100"
                                 >
-                                    {{ getSetting('faq_cta_badge', 'Layanan Anggota') }}
+                                    {{
+                                        getSetting(
+                                            'faq_cta_badge',
+                                            'Layanan Anggota',
+                                        )
+                                    }}
                                 </span>
                                 <h3
                                     class="mt-2.5 text-xl font-extrabold text-zinc-950 dark:text-white sm:text-2xl"
                                 >
-                                    {{ getSetting('faq_cta_title', 'Tambahkan Anggota Keluarga Anda!') }}
+                                    {{
+                                        getSetting(
+                                            'faq_cta_title',
+                                            'Tambahkan Anggota Keluarga Anda!',
+                                        )
+                                    }}
                                 </h3>
                                 <p
                                     class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm"
                                 >
-                                    {{ getSetting('faq_cta_desc', 'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.') }}
+                                    {{
+                                        getSetting(
+                                            'faq_cta_desc',
+                                            'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.',
+                                        )
+                                    }}
                                 </p>
                             </div>
 
@@ -2155,21 +2522,43 @@ function onPreloaderFinished() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4D20] py-3 text-xs font-bold text-[#F5B800] shadow-lg shadow-[#1B4D20]/25 transition hover:bg-[#123616] active:scale-95 sm:text-sm"
-                                    @click.stop="isCustomizer ? openFaqQuickEdit('faq_cta_btn1_text') : null"
+                                    @click.stop="
+                                        isCustomizer
+                                            ? openFaqQuickEdit(
+                                                  'faq_cta_btn1_text',
+                                              )
+                                            : null
+                                    "
                                 >
                                     <MessageCircle class="h-4 w-4" />
-                                    <span>{{ getSetting('faq_cta_btn1_text', 'Chat WhatsApp Admin') }}</span>
+                                    <span>{{
+                                        getSetting(
+                                            'faq_cta_btn1_text',
+                                            'Chat WhatsApp Admin',
+                                        )
+                                    }}</span>
                                 </a>
 
                                 <a
                                     :href="faqEmailUrl"
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 py-3 text-xs font-bold text-zinc-800 transition hover:bg-[#EEF3EE] hover:text-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm"
-                                    @click.stop="isCustomizer ? openFaqQuickEdit('faq_cta_btn2_text') : null"
+                                    @click.stop="
+                                        isCustomizer
+                                            ? openFaqQuickEdit(
+                                                  'faq_cta_btn2_text',
+                                              )
+                                            : null
+                                    "
                                 >
                                     <Mail
                                         class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                     />
-                                    <span>{{ getSetting('faq_cta_btn2_text', 'Kirim Arsip via Email') }}</span>
+                                    <span>{{
+                                        getSetting(
+                                            'faq_cta_btn2_text',
+                                            'Kirim Arsip via Email',
+                                        )
+                                    }}</span>
                                 </a>
 
                                 <div
@@ -2178,7 +2567,12 @@ function onPreloaderFinished() {
                                     <CheckCircle2
                                         class="h-4 w-4 flex-shrink-0 text-emerald-500"
                                     />
-                                    <span>{{ getSetting('faq_cta_note', 'Verifikasi dilakukan bersama pengurus paguyuban KWS.') }}</span>
+                                    <span>{{
+                                        getSetting(
+                                            'faq_cta_note',
+                                            'Verifikasi dilakukan bersama pengurus paguyuban KWS.',
+                                        )
+                                    }}</span>
                                 </div>
                             </div>
                         </div>
@@ -2214,7 +2608,8 @@ function onPreloaderFinished() {
                                 <p
                                     class="text-[11px] text-zinc-500 dark:text-zinc-400"
                                 >
-                                    Perubahan langsung tersinkronisasi ke web builder dan pratinjau halaman.
+                                    Perubahan langsung tersinkronisasi ke web
+                                    builder dan pratinjau halaman.
                                 </p>
                             </div>
                         </div>
@@ -2228,7 +2623,9 @@ function onPreloaderFinished() {
                     </div>
 
                     <!-- Tabs Switcher -->
-                    <div class="flex border-b border-zinc-200 bg-zinc-50 px-6 pt-3 dark:border-zinc-800 dark:bg-zinc-950/60">
+                    <div
+                        class="flex border-b border-zinc-200 bg-zinc-50 px-6 pt-3 dark:border-zinc-800 dark:bg-zinc-950/60"
+                    >
                         <button
                             type="button"
                             class="border-b-2 px-4 py-2 text-xs font-bold transition"
@@ -2258,9 +2655,14 @@ function onPreloaderFinished() {
                     <!-- Modal Body (Scrollable) -->
                     <div class="flex-1 space-y-4 overflow-y-auto p-6">
                         <!-- Tab 1: Header FAQ & Tautan -->
-                        <div v-show="faqQuickTab === 'header'" class="space-y-4">
+                        <div
+                            v-show="faqQuickTab === 'header'"
+                            class="space-y-4"
+                        >
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Badge Atas
                                 </label>
                                 <input
@@ -2273,7 +2675,9 @@ function onPreloaderFinished() {
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Judul Seksi
                                 </label>
                                 <input
@@ -2286,7 +2690,9 @@ function onPreloaderFinished() {
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Deskripsi Seksi
                                 </label>
                                 <textarea
@@ -2300,7 +2706,9 @@ function onPreloaderFinished() {
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Teks Tombol Kanan
                                     </label>
                                     <input
@@ -2312,7 +2720,9 @@ function onPreloaderFinished() {
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         URL / Tautan Tombol
                                     </label>
                                     <input
@@ -2325,20 +2735,29 @@ function onPreloaderFinished() {
                                 </div>
                             </div>
 
-                            <div class="rounded-2xl border border-emerald-200 bg-[#EEF3EE]/80 p-3.5 dark:border-emerald-800/60 dark:bg-zinc-800/60">
+                            <div
+                                class="rounded-2xl border border-emerald-200 bg-[#EEF3EE]/80 p-3.5 dark:border-emerald-800/60 dark:bg-zinc-800/60"
+                            >
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <div class="text-xs font-bold text-[#1B4D20] dark:text-[#52c25e]">
-                                            Kelola Butir Tanya Jawab (Master FAQ)
+                                        <div
+                                            class="text-xs font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                        >
+                                            Kelola Butir Tanya Jawab (Master
+                                            FAQ)
                                         </div>
-                                        <p class="text-[11px] text-zinc-600 dark:text-zinc-400">
-                                            Tambah pertanyaan baru, susun urutan, atau aktifkan/nonaktifkan FAQ.
+                                        <p
+                                            class="text-[11px] text-zinc-600 dark:text-zinc-400"
+                                        >
+                                            Tambah pertanyaan baru, susun
+                                            urutan, atau aktifkan/nonaktifkan
+                                            FAQ.
                                         </p>
                                     </div>
                                     <a
                                         href="/superadmin/faq"
                                         target="_blank"
-                                        class="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                     >
                                         <span>Buka Master FAQ</span>
                                         <ExternalLink class="h-3.5 w-3.5" />
@@ -2351,7 +2770,9 @@ function onPreloaderFinished() {
                         <div v-show="faqQuickTab === 'cta'" class="space-y-4">
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Badge Kartu
                                     </label>
                                     <input
@@ -2363,7 +2784,9 @@ function onPreloaderFinished() {
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Judul Kartu
                                     </label>
                                     <input
@@ -2377,7 +2800,9 @@ function onPreloaderFinished() {
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Deskripsi Layanan
                                 </label>
                                 <textarea
@@ -2391,7 +2816,9 @@ function onPreloaderFinished() {
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Teks Tombol WhatsApp
                                     </label>
                                     <input
@@ -2403,7 +2830,9 @@ function onPreloaderFinished() {
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Nomor WA / URL Khusus
                                     </label>
                                     <input
@@ -2418,8 +2847,11 @@ function onPreloaderFinished() {
 
                             <!-- Template Pesan Otomatis WhatsApp -->
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                                    Template Pesan WhatsApp (Otomatis Muncul Saat Diklik)
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Template Pesan WhatsApp (Otomatis Muncul
+                                    Saat Diklik)
                                 </label>
                                 <textarea
                                     v-model="faqQuickForm.faq_cta_btn1_message"
@@ -2432,7 +2864,9 @@ function onPreloaderFinished() {
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Teks Tombol Email
                                     </label>
                                     <input
@@ -2444,7 +2878,9 @@ function onPreloaderFinished() {
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Email Khusus
                                     </label>
                                     <input
@@ -2460,11 +2896,15 @@ function onPreloaderFinished() {
                             <!-- Template Subjek & Isi Pesan Email -->
                             <div class="space-y-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Template Subjek Email
                                     </label>
                                     <input
-                                        v-model="faqQuickForm.faq_cta_btn2_subject"
+                                        v-model="
+                                            faqQuickForm.faq_cta_btn2_subject
+                                        "
                                         type="text"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                         placeholder="Contoh: Pengajuan Arsip & Verifikasi Anggota Keluarga - KWS"
@@ -2472,7 +2912,9 @@ function onPreloaderFinished() {
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <label
+                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                    >
                                         Template Isi Surat Email (Body)
                                     </label>
                                     <textarea
@@ -2486,7 +2928,9 @@ function onPreloaderFinished() {
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Catatan Verifikasi Bawah
                                 </label>
                                 <input
@@ -2504,7 +2948,9 @@ function onPreloaderFinished() {
                     <div
                         class="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950/60"
                     >
-                        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <span
+                            class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                        >
                             Perubahan langsung tersimpan di pratinjau.
                         </span>
                         <button
@@ -2576,7 +3022,7 @@ function onPreloaderFinished() {
                     <div class="flex items-center gap-3.5">
                         <div
                             v-if="selectedMember.photo"
-                            class="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-[#1B4D20] ring-2 ring-[#F5B800] shadow-md dark:border-[#52c25e]"
+                            class="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-[#1B4D20] shadow-md ring-2 ring-[#F5B800] dark:border-[#52c25e]"
                         >
                             <img
                                 :src="selectedMember.photo"
@@ -2586,7 +3032,7 @@ function onPreloaderFinished() {
                         </div>
                         <div
                             v-else
-                            class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-amber-100 text-[#1B4D20] ring-2 ring-[#F5B800] shadow-xs dark:from-emerald-950 dark:to-zinc-800 dark:text-[#F5B800]"
+                            class="shadow-xs flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-amber-100 text-[#1B4D20] ring-2 ring-[#F5B800] dark:from-emerald-950 dark:to-zinc-800 dark:text-[#F5B800]"
                         >
                             <Crown
                                 v-if="selectedMember.generation === 1"

@@ -11,29 +11,34 @@ import {
     Move,
     Pencil,
     Plus,
-    RefreshCw,
     RotateCcw,
     Trash2,
-    UploadCloud,
     UserPlus,
     X,
     ZoomIn,
     ZoomOut,
 } from 'lucide-vue-next';
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 interface Props {
     initialTree: FamilyMember;
+    canEdit?: boolean;
     canEditPhoto?: boolean;
     isCustomizer?: boolean;
     uploadingMemberId?: number | string | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
+    canEdit: false,
     canEditPhoto: false,
     isCustomizer: false,
     uploadingMemberId: null,
 });
+
+const canEdit = computed(() => Boolean(props.canEdit || props.isCustomizer));
+const canEditPhoto = computed(() =>
+    Boolean(props.canEditPhoto && canEdit.value),
+);
 
 const emit = defineEmits<{
     (e: 'selectMember', member: FamilyMember): void;
@@ -203,6 +208,13 @@ function loadNodes() {
         return;
     }
 
+    // PENGUNJUNG PUBLIK / NON-ADMIN:
+    // Tidak boleh memuat node kustom atau posisi lokal. Wajib tampil bersih sesuai struktur silsilah resmi.
+    if (!canEdit.value) {
+        nodes.value = buildDefaultNodes(props.initialTree);
+        return;
+    }
+
     try {
         const savedCustomNodes = localStorage.getItem(STORAGE_NODES_KEY);
         const savedPositions = localStorage.getItem(STORAGE_POSITIONS_KEY);
@@ -237,26 +249,38 @@ function loadNodes() {
  * Simpan posisi node ke localStorage
  */
 function savePositions() {
-    if (typeof window === 'undefined') return;
+    if (!canEdit.value || typeof window === 'undefined') return;
     try {
         const posMap: Record<string, { x: number; y: number }> = {};
         nodes.value.forEach((n) => {
             posMap[String(n.id)] = { x: Math.round(n.x), y: Math.round(n.y) };
         });
         localStorage.setItem(STORAGE_POSITIONS_KEY, JSON.stringify(posMap));
-    } catch (e) {}
+    } catch {
+        // Abaikan galat penyimpanan storage
+    }
 }
 
 /**
  * Simpan daftar custom nodes ke localStorage
  */
 function saveCustomNodes() {
-    if (typeof window === 'undefined') return;
+    if (!canEdit.value || typeof window === 'undefined') return;
     try {
         const customNodes = nodes.value.filter((n) => n.isCustom);
         localStorage.setItem(STORAGE_NODES_KEY, JSON.stringify(customNodes));
-    } catch (e) {}
+    } catch {
+        // Abaikan galat penyimpanan storage
+    }
 }
+
+// Watch perubahan status edit / logout untuk mereset node kembali ke state default
+watch(
+    () => canEdit.value,
+    () => {
+        loadNodes();
+    },
+);
 
 // Watch initialTree updates (misal dari CMS)
 watch(
@@ -348,6 +372,8 @@ const edges = computed<FlowEdge[]>(() => {
  * Handle Dragging Node (Pointer Event 60fps)
  */
 function onNodePointerDown(e: PointerEvent, node: FlowNode) {
+    if (!canEdit.value) return;
+
     // Jangan drag jika klik tombol aksi dalam node
     const target = e.target as HTMLElement;
     if (
@@ -396,6 +422,8 @@ function onNodePointerUp() {
  * Susun Otomatis kembali ke struktur Tree simetris
  */
 function resetLayoutToDefault() {
+    if (!canEdit.value) return;
+
     const defaultNodes = buildDefaultNodes(props.initialTree);
     const defaultMap = new Map(defaultNodes.map((n) => [String(n.id), n]));
 
@@ -417,6 +445,8 @@ function resetLayoutToDefault() {
  * Reset total semua data custom & posisi
  */
 function resetAllCustomData() {
+    if (!canEdit.value) return;
+
     if (
         confirm(
             'Apakah Anda yakin ingin mengatur ulang tata letak dan menghapus node tambahan custom?',
@@ -447,12 +477,13 @@ function resetZoom() {
  * Drag and Drop Tambah Keluarga Baru dari Toolbar ke Canvas (Draw.io feel)
  */
 function onPaletteDragStart(e: DragEvent) {
-    if (!e.dataTransfer) return;
+    if (!canEdit.value || !e.dataTransfer) return;
     e.dataTransfer.setData('application/kws-new-node', 'true');
     e.dataTransfer.effectAllowed = 'copy';
 }
 
 function onCanvasDragOver(e: DragEvent) {
+    if (!canEdit.value) return;
     if (e.dataTransfer?.types.includes('application/kws-new-node')) {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
@@ -460,6 +491,7 @@ function onCanvasDragOver(e: DragEvent) {
 }
 
 function onCanvasDrop(e: DragEvent) {
+    if (!canEdit.value) return;
     if (!e.dataTransfer?.types.includes('application/kws-new-node')) return;
     e.preventDefault();
 
@@ -482,6 +514,8 @@ function openAddNodeModal(
     dropY = 400,
     presetParentId: number | string | null = 1,
 ) {
+    if (!canEdit.value) return;
+
     isEditing.value = false;
     editingNodeId.value = null;
 
@@ -510,6 +544,8 @@ function openAddNodeModal(
  * Buka Modal Edit Node
  */
 function openEditNodeModal(node: FlowNode) {
+    if (!canEdit.value) return;
+
     isEditing.value = true;
     editingNodeId.value = node.id;
 
@@ -534,6 +570,8 @@ function openEditNodeModal(node: FlowNode) {
  * Simpan Node Baru atau Hasil Edit
  */
 function saveNode() {
+    if (!canEdit.value) return;
+
     if (!formNode.value.name.trim()) {
         alert('Silakan masukkan nama anggota keluarga.');
         return;
@@ -586,6 +624,8 @@ function saveNode() {
  * Hapus Node Custom
  */
 function deleteNode(id: number | string) {
+    if (!canEdit.value) return;
+
     if (confirm('Hapus anggota keluarga ini dari diagram silsilah?')) {
         // Alihkan anak-anak node ini ke parent dari node ini jika ada
         const target = nodeMap.value.get(id);
@@ -619,6 +659,7 @@ function onModalPhotoChange(e: Event) {
  * Handle Drag & Drop Foto Langsung ke Node di Canvas
  */
 function onNodeDragEnter(e: DragEvent, node: FlowNode) {
+    if (!canEditPhoto.value) return;
     if (e.dataTransfer?.types.includes('Files')) {
         e.preventDefault();
         draggingOverMemberId.value = node.id;
@@ -626,6 +667,7 @@ function onNodeDragEnter(e: DragEvent, node: FlowNode) {
 }
 
 function onNodeDragOver(e: DragEvent, node: FlowNode) {
+    if (!canEditPhoto.value) return;
     if (e.dataTransfer?.types.includes('Files')) {
         e.preventDefault();
         draggingOverMemberId.value = node.id;
@@ -633,12 +675,14 @@ function onNodeDragOver(e: DragEvent, node: FlowNode) {
 }
 
 function onNodeDragLeave(e: DragEvent, node: FlowNode) {
+    if (!canEditPhoto.value) return;
     if (draggingOverMemberId.value === node.id) {
         draggingOverMemberId.value = null;
     }
 }
 
 function onNodeDrop(e: DragEvent, node: FlowNode) {
+    if (!canEditPhoto.value) return;
     e.preventDefault();
     draggingOverMemberId.value = null;
 
@@ -705,27 +749,34 @@ onUnmounted(() => {
             <div class="flex items-center gap-2">
                 <!-- Draggable Template Pill (Draw.io style drag-to-canvas) -->
                 <div
+                    v-if="canEdit"
                     draggable="true"
                     title="Tarik & jatuhkan kartu ini ke kanvas untuk menambah anggota keluarga baru"
-                    class="group inline-flex cursor-grab items-center gap-2 rounded-xl border border-dashed border-[#1B4D20] bg-emerald-50/80 px-3 py-1.5 text-xs font-bold text-[#1B4D20] shadow-xs transition hover:bg-emerald-100 hover:shadow-md active:cursor-grabbing dark:border-[#52c25e] dark:bg-emerald-950/40 dark:text-[#52c25e]"
+                    class="shadow-xs group inline-flex cursor-grab items-center gap-2 rounded-xl border border-dashed border-[#1B4D20] bg-emerald-50/80 px-3 py-1.5 text-xs font-bold text-[#1B4D20] transition hover:bg-emerald-100 hover:shadow-md active:cursor-grabbing dark:border-[#52c25e] dark:bg-emerald-950/40 dark:text-[#52c25e]"
                     @dragstart="onPaletteDragStart"
                     @click="openAddNodeModal()"
                 >
-                    <Plus class="h-4 w-4 transition-transform group-hover:scale-125" />
+                    <Plus
+                        class="h-4 w-4 transition-transform group-hover:scale-125"
+                    />
                     <span>Tarik / + Anggota Baru</span>
-                    <span class="rounded-md bg-[#1B4D20] px-1.5 py-0.5 text-[9px] text-white dark:bg-[#52c25e] dark:text-zinc-950">
+                    <span
+                        class="rounded-md bg-[#1B4D20] px-1.5 py-0.5 text-[9px] text-white dark:bg-[#52c25e] dark:text-zinc-950"
+                    >
                         Drag ke Kanvas
                     </span>
                 </div>
 
                 <!-- Toggle Gaya Alur Konektor (Siku / Lengkung) -->
-                <div class="hidden items-center gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800 md:flex">
+                <div
+                    class="hidden items-center gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800 md:flex"
+                >
                     <button
                         type="button"
                         class="rounded-lg px-2.5 py-1 text-xs font-bold transition"
                         :class="
                             connectorStyle === 'orthogonal'
-                                ? 'bg-white text-[#1B4D20] shadow-xs dark:bg-zinc-700 dark:text-white'
+                                ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-white'
                                 : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
                         "
                         title="Alur Garis Siku Tegak (Draw.io Standar)"
@@ -741,7 +792,7 @@ onUnmounted(() => {
                         class="rounded-lg px-2.5 py-1 text-xs font-bold transition"
                         :class="
                             connectorStyle === 'bezier'
-                                ? 'bg-white text-[#1B4D20] shadow-xs dark:bg-zinc-700 dark:text-white'
+                                ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-white'
                                 : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
                         "
                         title="Alur Garis Lengkung Halus"
@@ -756,17 +807,22 @@ onUnmounted(() => {
             <div class="flex items-center gap-2">
                 <!-- Susun Otomatis (Auto-Layout) -->
                 <button
+                    v-if="canEdit"
                     type="button"
-                    class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 shadow-xs transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-[#52c25e]"
+                    class="shadow-xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-[#52c25e]"
                     title="Tata ulang otomatis semua node ke posisi pohon simetris"
                     @click="resetLayoutToDefault"
                 >
-                    <RotateCcw class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
+                    <RotateCcw
+                        class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]"
+                    />
                     <span class="hidden sm:inline">Susun Otomatis</span>
                 </button>
 
                 <!-- Zoom Controls -->
-                <div class="flex items-center gap-1 border-l border-zinc-200 pl-2 dark:border-zinc-800">
+                <div
+                    class="flex items-center gap-1 border-l border-zinc-200 pl-2 dark:border-zinc-800"
+                >
                     <button
                         type="button"
                         class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -775,7 +831,9 @@ onUnmounted(() => {
                     >
                         <ZoomOut class="h-4 w-4" />
                     </button>
-                    <span class="w-12 text-center text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                    <span
+                        class="w-12 text-center text-xs font-bold text-zinc-600 dark:text-zinc-300"
+                    >
                         {{ Math.round(zoomLevel * 100) }}%
                     </span>
                     <button
@@ -800,7 +858,9 @@ onUnmounted(() => {
                 <button
                     type="button"
                     class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                    :title="isFullscreen ? 'Kecilkan Kanvas' : 'Layar Penuh Kanvas'"
+                    :title="
+                        isFullscreen ? 'Kecilkan Kanvas' : 'Layar Penuh Kanvas'
+                    "
                     @click="isFullscreen = !isFullscreen"
                 >
                     <Minimize2 v-if="isFullscreen" class="h-4 w-4" />
@@ -809,6 +869,7 @@ onUnmounted(() => {
 
                 <!-- Reset All Custom -->
                 <button
+                    v-if="canEdit"
                     type="button"
                     class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                     title="Reset Semua Kustomisasi Alur"
@@ -822,10 +883,10 @@ onUnmounted(() => {
         <!-- DRAW.IO INTERACTIVE CANVAS WORKSPACE -->
         <div
             ref="canvasRef"
-            class="relative h-[650px] w-full overflow-auto bg-[#F8FAF7] transition-colors select-none dark:bg-zinc-950"
+            class="relative h-[650px] w-full select-none overflow-auto bg-[#F8FAF7] transition-colors dark:bg-zinc-950"
             :class="[isFullscreen ? 'h-[calc(100vh-80px)]' : '']"
-            @dragover="onCanvasDragOver"
-            @drop="onCanvasDrop"
+            @dragover="canEdit ? onCanvasDragOver($event) : null"
+            @drop="canEdit ? onCanvasDrop($event) : null"
         >
             <!-- Canvas Grid Blueprint Background (Draw.io Grid Matrix) -->
             <div
@@ -844,12 +905,24 @@ onUnmounted(() => {
                 <!-- SVG CONNECTOR LINES LAYER (ALUR GARIS DINAMIS) -->
                 <svg
                     class="pointer-events-none absolute inset-0 h-full w-full"
-                    style="z-index: 5;"
+                    style="z-index: 5"
                 >
                     <defs>
                         <!-- Glow Filter for Connecting Lines -->
-                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1B4D20" flood-opacity="0.3" />
+                        <filter
+                            id="glow"
+                            x="-20%"
+                            y="-20%"
+                            width="140%"
+                            height="140%"
+                        >
+                            <feDropShadow
+                                dx="0"
+                                dy="2"
+                                stdDeviation="3"
+                                flood-color="#1B4D20"
+                                flood-opacity="0.3"
+                            />
                         </filter>
                         <!-- End Arrow Marker -->
                         <marker
@@ -860,7 +933,11 @@ onUnmounted(() => {
                             refY="4"
                             orient="auto"
                         >
-                            <path d="M 0 1 L 6 4 L 0 7 z" fill="#1B4D20" class="dark:fill-[#52c25e]" />
+                            <path
+                                d="M 0 1 L 6 4 L 0 7 z"
+                                fill="#1B4D20"
+                                class="dark:fill-[#52c25e]"
+                            />
                         </marker>
                     </defs>
 
@@ -922,10 +999,12 @@ onUnmounted(() => {
                         node.generation === 1
                             ? 'border-[#1B4D20] ring-4 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
                             : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
-                        activeDraggingNodeId === node.id
-                            ? 'z-30 cursor-grabbing ring-4 ring-[#F5B800]/50 shadow-2xl scale-[1.03]'
-                            : 'z-10 cursor-grab hover:z-20',
-                        draggingOverMemberId === node.id
+                        canEdit && activeDraggingNodeId === node.id
+                            ? 'z-30 scale-[1.03] cursor-grabbing shadow-2xl ring-4 ring-[#F5B800]/50'
+                            : canEdit
+                              ? 'z-10 cursor-grab hover:z-20'
+                              : 'z-10 cursor-pointer hover:z-20 hover:scale-[1.01]',
+                        canEditPhoto && draggingOverMemberId === node.id
                             ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40'
                             : '',
                     ]"
@@ -935,11 +1014,19 @@ onUnmounted(() => {
                         width: `${node.width}px`,
                         minHeight: `${node.height}px`,
                     }"
-                    @pointerdown="onNodePointerDown($event, node)"
-                    @dragenter="onNodeDragEnter($event, node)"
-                    @dragover="onNodeDragOver($event, node)"
-                    @dragleave="onNodeDragLeave($event, node)"
-                    @drop="onNodeDrop($event, node)"
+                    @pointerdown="
+                        canEdit ? onNodePointerDown($event, node) : null
+                    "
+                    @dragenter="
+                        canEditPhoto ? onNodeDragEnter($event, node) : null
+                    "
+                    @dragover="
+                        canEditPhoto ? onNodeDragOver($event, node) : null
+                    "
+                    @dragleave="
+                        canEditPhoto ? onNodeDragLeave($event, node) : null
+                    "
+                    @drop="canEditPhoto ? onNodeDrop($event, node) : null"
                     @click="handleNodeClick(node)"
                 >
                     <!-- Top Move Handle Bar & Quick Action Icons (Draw.io style) -->
@@ -947,21 +1034,37 @@ onUnmounted(() => {
                         class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/80 px-2.5 py-1 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/60"
                     >
                         <div
-                            class="flex items-center gap-1 text-[9px] font-bold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"
-                            title="Tahan & geser untuk memindahkan posisi kartu"
+                            class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                            :title="
+                                canEdit
+                                    ? 'Tahan & geser untuk memindahkan posisi kartu'
+                                    : undefined
+                            "
                         >
-                            <GripVertical class="h-3 w-3 text-zinc-400" />
+                            <GripVertical
+                                v-if="canEdit"
+                                class="h-3 w-3 text-zinc-400"
+                            />
                             <span>Gen {{ node.generation }}</span>
                         </div>
 
-                        <!-- Action Buttons on Card -->
-                        <div class="no-drag flex items-center gap-1">
+                        <!-- Action Buttons on Card (Only in Customizer Edit Mode) -->
+                        <div
+                            v-if="canEdit"
+                            class="no-drag flex items-center gap-1"
+                        >
                             <!-- Quick Add Child (+ Anak) -->
                             <button
                                 type="button"
                                 class="rounded-md p-1 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] dark:hover:bg-emerald-950/60 dark:hover:text-[#52c25e]"
                                 title="Tambah keturunan baru dari anggota ini"
-                                @click.stop="openAddNodeModal(node.x, node.y + node.height + 60, node.id)"
+                                @click.stop="
+                                    openAddNodeModal(
+                                        node.x,
+                                        node.y + node.height + 60,
+                                        node.id,
+                                    )
+                                "
                             >
                                 <Plus class="h-3 w-3" />
                             </button>
@@ -992,7 +1095,9 @@ onUnmounted(() => {
                     <!-- Card Body -->
                     <div class="p-3">
                         <!-- Avatar / Photo Frame -->
-                        <div class="relative mx-auto mb-2 flex w-fit justify-center">
+                        <div
+                            class="relative mx-auto mb-2 flex w-fit justify-center"
+                        >
                             <div
                                 class="group/avatar relative overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 via-amber-50 to-emerald-200 shadow-sm ring-2 ring-[#1B4D20] transition-transform group-hover:scale-105 dark:border-zinc-800 dark:from-emerald-950 dark:via-zinc-800 dark:to-zinc-900 dark:ring-[#52c25e]"
                                 :class="[
@@ -1068,6 +1173,7 @@ onUnmounted(() => {
 
                         <!-- Drag photo hint on hover -->
                         <div
+                            v-if="canEdit"
                             class="mt-1.5 hidden items-center justify-center gap-0.5 text-[8px] text-amber-700 group-hover:flex dark:text-amber-400"
                         >
                             <Move class="h-2 w-2" />
@@ -1080,26 +1186,37 @@ onUnmounted(() => {
 
         <!-- MODAL TAMBAH / EDIT ANGGOTA KELUARGA (DRAW.IO NODE BUILDER) -->
         <div
-            v-if="isAddModalOpen"
-            class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            v-if="canEdit && isAddModalOpen"
+            class="backdrop-blur-xs fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4"
             @click.self="isAddModalOpen = false"
         >
             <div
                 class="relative w-full max-w-lg rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-7"
             >
                 <!-- Modal Header -->
-                <div class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800">
+                <div
+                    class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800"
+                >
                     <div class="flex items-center gap-2.5">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950">
+                        <div
+                            class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950"
+                        >
                             <UserPlus v-if="!isEditing" class="h-5 w-5" />
                             <Pencil v-else class="h-5 w-5" />
                         </div>
                         <div>
-                            <h3 class="text-base font-extrabold text-zinc-900 dark:text-white">
-                                {{ isEditing ? 'Edit Anggota Silsilah' : 'Tambah Anggota Keluarga Baru' }}
+                            <h3
+                                class="text-base font-extrabold text-zinc-900 dark:text-white"
+                            >
+                                {{
+                                    isEditing
+                                        ? 'Edit Anggota Silsilah'
+                                        : 'Tambah Anggota Keluarga Baru'
+                                }}
                             </h3>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Alur koneksi akan terhubung otomatis ke orang tua / induk yang dipilih
+                                Alur koneksi akan terhubung otomatis ke orang
+                                tua / induk yang dipilih
                             </p>
                         </div>
                     </div>
@@ -1116,7 +1233,9 @@ onUnmounted(() => {
                 <div class="mt-5 space-y-4 text-xs">
                     <!-- Nama Lengkap -->
                     <div>
-                        <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                        <label
+                            class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300"
+                        >
                             Nama Lengkap Anggota *
                         </label>
                         <input
@@ -1129,32 +1248,44 @@ onUnmounted(() => {
 
                     <!-- Hubungkan Alur Dari (Orang Tua / Induk) -->
                     <div>
-                        <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                        <label
+                            class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300"
+                        >
                             Terhubung Dari (Induk Alur Silsilah) *
                         </label>
                         <select
                             v-model="formNode.parentId"
                             class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-900 focus:border-[#1B4D20] focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                         >
-                            <option :value="null">-- Tanpa Induk (Akar Mandiri) --</option>
+                            <option :value="null">
+                                -- Tanpa Induk (Akar Mandiri) --
+                            </option>
                             <option
                                 v-for="opt in nodes"
                                 :key="opt.id"
                                 :value="opt.id"
-                                :disabled="isEditing && opt.id === editingNodeId"
+                                :disabled="
+                                    isEditing && opt.id === editingNodeId
+                                "
                             >
-                                [Gen {{ opt.generation }}] {{ opt.name }} {{ opt.alias ? `(${opt.alias})` : '' }}
+                                [Gen {{ opt.generation }}] {{ opt.name }}
+                                {{ opt.alias ? `(${opt.alias})` : '' }}
                             </option>
                         </select>
-                        <p class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                            Garis alur konektor akan otomatis digambar dari anggota yang Anda pilih ke anggota baru ini.
+                        <p
+                            class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400"
+                        >
+                            Garis alur konektor akan otomatis digambar dari
+                            anggota yang Anda pilih ke anggota baru ini.
                         </p>
                     </div>
 
                     <!-- Tingkat Generasi & Jenis Kelamin -->
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Tingkat Generasi
                             </label>
                             <select
@@ -1170,7 +1301,9 @@ onUnmounted(() => {
                         </div>
 
                         <div>
-                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Jenis Kelamin
                             </label>
                             <select
@@ -1186,7 +1319,9 @@ onUnmounted(() => {
                     <!-- Peran / Gelar & Pasangan -->
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Peran / Alias
                             </label>
                             <input
@@ -1198,7 +1333,9 @@ onUnmounted(() => {
                         </div>
 
                         <div>
-                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Pasangan (Opsional)
                             </label>
                             <input
@@ -1212,7 +1349,9 @@ onUnmounted(() => {
 
                     <!-- Foto Anggota -->
                     <div>
-                        <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                        <label
+                            class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300"
+                        >
                             Foto Anggota (Opsional)
                         </label>
                         <div class="flex items-center gap-3">
@@ -1238,7 +1377,9 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Modal Actions -->
-                <div class="mt-6 flex items-center justify-end gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                <div
+                    class="mt-6 flex items-center justify-end gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800"
+                >
                     <button
                         type="button"
                         class="rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
@@ -1252,11 +1393,14 @@ onUnmounted(() => {
                         @click="saveNode"
                     >
                         <Check class="h-4 w-4" />
-                        <span>{{ isEditing ? 'Simpan Perubahan' : 'Tambahkan ke Alur Silsilah' }}</span>
+                        <span>{{
+                            isEditing
+                                ? 'Simpan Perubahan'
+                                : 'Tambahkan ke Alur Silsilah'
+                        }}</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 </template>
-
