@@ -136,13 +136,16 @@ function reloadPage() {
 
 <template>
     <Head>
-        <title>{{ errorDetails.code }} - {{ errorDetails.title }} | Kumpulan Wargi Sukapura (KWS)</title>
+        <title>
+            {{ errorDetails.code }} - {{ errorDetails.title }} | Kumpulan Wargi
+            Sukapura (KWS)
+        </title>
         <meta name="robots" content="noindex, nofollow" />
     </Head>
 
     <!-- Standalone Dedicated Error Container (Tanpa Navbar, Tanpa Footer, Otomatis Sesuai Status HTTP) -->
     <div
-        class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#F8FAF7] text-zinc-900 antialiased selection:bg-[#F5B800] selection:text-[#1B4D20] transition-colors duration-500 ease-in-out dark:bg-zinc-950 dark:text-zinc-100"
+        class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 ease-in-out selection:bg-[#F5B800] selection:text-[#1B4D20] dark:bg-zinc-950 dark:text-zinc-100"
         style="
             font-family:
                 'Plus Jakarta Sans',
@@ -170,10 +173,12 @@ function reloadPage() {
         />
 
         <!-- Top Minimal Utilities Bar (Brand Pill + Dark Mode Switcher) -->
-        <header class="relative z-20 flex w-full items-center justify-between px-5 py-4 sm:px-8 sm:py-6">
+        <header
+            class="relative z-20 flex w-full items-center justify-between px-5 py-4 sm:px-8 sm:py-6"
+        >
             <Link
                 href="/"
-                class="group inline-flex items-center gap-2.5 rounded-full border border-zinc-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold shadow-xs backdrop-blur-md transition hover:border-[#1B4D20]/40 hover:bg-white dark:border-zinc-800/80 dark:bg-zinc-900/80 dark:hover:border-[#F5B800]/40 dark:hover:bg-zinc-900"
+                class="shadow-xs group inline-flex items-center gap-2.5 rounded-full border border-zinc-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold backdrop-blur-md transition hover:border-[#1B4D20]/40 hover:bg-white dark:border-zinc-800/80 dark:bg-zinc-900/80 dark:hover:border-[#F5B800]/40 dark:hover:bg-zinc-900"
                 title="Kembali ke Beranda KWS"
             >
                 <img
@@ -181,9 +186,13 @@ function reloadPage() {
                     alt="Logo KWS"
                     class="h-6 w-auto transition-transform group-hover:scale-105"
                 />
-                <span class="font-extrabold text-zinc-900 dark:text-zinc-100">KWS</span>
+                <span class="font-extrabold text-zinc-900 dark:text-zinc-100"
+                    >KWS</span
+                >
                 <span class="text-zinc-300 dark:text-zinc-700">•</span>
-                <span class="text-[11px] font-semibold text-zinc-500 transition-colors group-hover:text-[#1B4D20] dark:text-zinc-400 dark:group-hover:text-[#F5B800]">
+                <span
+                    class="text-[11px] font-semibold text-zinc-500 transition-colors group-hover:text-[#1B4D20] dark:text-zinc-400 dark:group-hover:text-[#F5B800]"
+                >
                     Kumpulan Wargi Sukapura
                 </span>
             </Link>
@@ -194,24 +203,30 @@ function reloadPage() {
         </header>
 
         <!-- Main Centered Error Stage -->
-        <main class="relative z-10 flex flex-1 items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
+        <main
+            class="relative z-10 flex flex-1 items-center justify-center px-4 py-6 sm:px-6 lg:px-8"
+        >
             <div class="mx-auto w-full max-w-4xl">
                 <div class="flex flex-col items-center text-center">
                     <!-- Top Royal Badge Capsule -->
                     <div
-                        class="inline-flex items-center gap-2 rounded-full border border-[#1B4D20]/30 bg-white/85 px-4 py-1.5 text-xs font-bold shadow-xs backdrop-blur-md transition-all duration-300 dark:border-[#F5B800]/30 dark:bg-zinc-900/85"
+                        class="shadow-xs inline-flex items-center gap-2 rounded-full border border-[#1B4D20]/30 bg-white/85 px-4 py-1.5 text-xs font-bold backdrop-blur-md transition-all duration-300 dark:border-[#F5B800]/30 dark:bg-zinc-900/85"
                     >
-                        <span class="flex h-2 w-2 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]" />
+                        <span
+                            class="flex h-2 w-2 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]"
+                        />
                         <span class="text-zinc-800 dark:text-zinc-200">
                             {{ errorDetails.badge }}
                         </span>
                     </div>
 
                     <!-- Visual Emblem & Dynamic Illustration Centerpiece -->
-                    <div class="relative mt-6 flex items-center justify-center sm:mt-8">
+                    <div
+                        class="relative mt-6 flex items-center justify-center sm:mt-8"
+                    >
                         <!-- Big Backdrop Watermark Status Code -->
                         <div
-                            class="select-none font-black tracking-tighter text-zinc-900/5 transition-all duration-500 dark:text-white/[0.04] text-[7.5rem] sm:text-[11rem] md:text-[14rem] lg:text-[16rem] leading-none"
+                            class="select-none text-[7.5rem] font-black leading-none tracking-tighter text-zinc-900/5 transition-all duration-500 dark:text-white/[0.04] sm:text-[11rem] md:text-[14rem] lg:text-[16rem]"
                             aria-hidden="true"
                         >
                             {{ errorDetails.code }}
@@ -222,59 +237,69 @@ function reloadPage() {
                             class="absolute inset-0 flex items-center justify-center"
                         >
                             <div
-                                class="relative flex h-28 w-28 items-center justify-center rounded-3xl border border-white/70 bg-gradient-to-b from-white/95 to-zinc-100/90 shadow-[0_20px_50px_rgba(27,77,32,0.18)] backdrop-blur-xl transition-all duration-500 sm:h-36 sm:w-36 md:h-40 md:w-40 dark:border-zinc-700/80 dark:from-zinc-800/95 dark:to-zinc-900/90 dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+                                class="relative flex h-28 w-28 items-center justify-center rounded-3xl border border-white/70 bg-gradient-to-b from-white/95 to-zinc-100/90 shadow-[0_20px_50px_rgba(27,77,32,0.18)] backdrop-blur-xl transition-all duration-500 dark:border-zinc-700/80 dark:from-zinc-800/95 dark:to-zinc-900/90 dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)] sm:h-36 sm:w-36 md:h-40 md:w-40"
                             >
                                 <!-- Ambient Inner Glow Ring -->
                                 <div
                                     class="absolute -inset-1 rounded-3xl opacity-50 blur-lg transition-colors duration-500"
                                     :class="[
-                                        statusCode === 404 ? 'bg-[#F5B800]/40' : '',
-                                        statusCode === 403 ? 'bg-amber-500/40' : '',
-                                        statusCode === 419 ? 'bg-yellow-400/40' : '',
-                                        statusCode === 500 ? 'bg-rose-500/40' : '',
-                                        statusCode === 503 ? 'bg-emerald-500/40' : '',
+                                        statusCode === 404
+                                            ? 'bg-[#F5B800]/40'
+                                            : '',
+                                        statusCode === 403
+                                            ? 'bg-amber-500/40'
+                                            : '',
+                                        statusCode === 419
+                                            ? 'bg-yellow-400/40'
+                                            : '',
+                                        statusCode === 500
+                                            ? 'bg-rose-500/40'
+                                            : '',
+                                        statusCode === 503
+                                            ? 'bg-emerald-500/40'
+                                            : '',
                                     ]"
                                 />
 
                                 <!-- 404: Royal Astrolabe / Compass -->
                                 <Compass
                                     v-if="statusCode === 404"
-                                    class="relative h-14 w-14 animate-[spin_20s_linear_infinite] text-[#1B4D20] sm:h-18 sm:w-18 dark:text-[#F5B800]"
+                                    class="sm:h-18 sm:w-18 relative h-14 w-14 animate-[spin_20s_linear_infinite] text-[#1B4D20] dark:text-[#F5B800]"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 403: Royal Locked Shield -->
                                 <Lock
                                     v-else-if="statusCode === 403"
-                                    class="relative h-14 w-14 text-amber-600 sm:h-18 sm:w-18 dark:text-amber-400"
+                                    class="sm:h-18 sm:w-18 relative h-14 w-14 text-amber-600 dark:text-amber-400"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 419: Time / Hourglass / Clock Refresh -->
                                 <Clock
                                     v-else-if="statusCode === 419"
-                                    class="relative h-14 w-14 text-yellow-600 sm:h-18 sm:w-18 dark:text-yellow-400"
+                                    class="sm:h-18 sm:w-18 relative h-14 w-14 text-yellow-600 dark:text-yellow-400"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 500: Server / Alert -->
                                 <Server
                                     v-else-if="statusCode === 500"
-                                    class="relative h-14 w-14 text-rose-600 sm:h-18 sm:w-18 dark:text-rose-400"
+                                    class="sm:h-18 sm:w-18 relative h-14 w-14 text-rose-600 dark:text-rose-400"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 503: Maintenance Wrench -->
                                 <Wrench
                                     v-else-if="statusCode === 503"
-                                    class="relative h-14 w-14 text-emerald-700 sm:h-18 sm:w-18 dark:text-[#F5B800]"
+                                    class="sm:h-18 sm:w-18 relative h-14 w-14 text-emerald-700 dark:text-[#F5B800]"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- Fallback Alert -->
                                 <AlertTriangle
                                     v-else
-                                    class="relative h-14 w-14 text-[#F5B800] sm:h-18 sm:w-18"
+                                    class="sm:h-18 sm:w-18 relative h-14 w-14 text-[#F5B800]"
                                     stroke-width="1.8"
                                 />
                             </div>
@@ -283,16 +308,18 @@ function reloadPage() {
 
                     <!-- Main Headings -->
                     <div class="relative -mt-6 max-w-2xl sm:-mt-10">
-                        <div class="mb-2 text-xs font-black uppercase tracking-widest text-[#F5B800]">
+                        <div
+                            class="mb-2 text-xs font-black uppercase tracking-widest text-[#F5B800]"
+                        >
                             {{ errorDetails.subtitle }}
                         </div>
                         <h1
-                            class="text-2xl font-black tracking-tight text-zinc-900 sm:text-4xl md:text-5xl dark:text-white"
+                            class="text-2xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-4xl md:text-5xl"
                         >
                             {{ errorDetails.title }}
                         </h1>
                         <p
-                            class="mt-4 text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400"
+                            class="mt-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base"
                         >
                             {{ errorDetails.desc }}
                         </p>
@@ -305,50 +332,68 @@ function reloadPage() {
                         <!-- Back to Home Button -->
                         <Link
                             href="/"
-                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#1B4D20] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1B4D20]/25 transition-all duration-300 hover:bg-[#153e1a] hover:shadow-xl hover:shadow-[#1B4D20]/35 active:scale-95 sm:w-auto dark:bg-[#F5B800] dark:text-zinc-950 dark:shadow-[0_10px_25px_rgba(245,184,0,0.25)] dark:hover:bg-amber-400"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#1B4D20] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1B4D20]/25 transition-all duration-300 hover:bg-[#153e1a] hover:shadow-xl hover:shadow-[#1B4D20]/35 active:scale-95 dark:bg-[#F5B800] dark:text-zinc-950 dark:shadow-[0_10px_25px_rgba(245,184,0,0.25)] dark:hover:bg-amber-400 sm:w-auto"
                         >
-                            <Home class="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
-                            <span class="whitespace-nowrap">{{ t('error_btn_home') || 'Kembali ke Beranda' }}</span>
+                            <Home
+                                class="h-4 w-4 shrink-0 transition-transform group-hover:scale-110"
+                            />
+                            <span class="whitespace-nowrap">{{
+                                t('error_btn_home') || 'Kembali ke Beranda'
+                            }}</span>
                         </Link>
 
                         <!-- Reload Page Button (Visible if canReload) -->
                         <button
                             v-if="errorDetails.canReload"
                             type="button"
-                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800 sm:w-auto"
                             @click="reloadPage"
                         >
-                            <RefreshCw class="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-hover:rotate-180 dark:text-zinc-400" />
-                            <span class="whitespace-nowrap">{{ t('error_btn_reload') || 'Muat Ulang Halaman' }}</span>
+                            <RefreshCw
+                                class="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-hover:rotate-180 dark:text-zinc-400"
+                            />
+                            <span class="whitespace-nowrap">{{
+                                t('error_btn_reload') || 'Muat Ulang Halaman'
+                            }}</span>
                         </button>
 
                         <!-- Go Back Button (Alternative) -->
                         <button
                             v-else
                             type="button"
-                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800 sm:w-auto"
                             @click="goBack"
                         >
-                            <ArrowLeft class="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-1" />
-                            <span class="whitespace-nowrap">{{ t('error_btn_back') || 'Halaman Sebelumnya' }}</span>
+                            <ArrowLeft
+                                class="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-1"
+                            />
+                            <span class="whitespace-nowrap">{{
+                                t('error_btn_back') || 'Halaman Sebelumnya'
+                            }}</span>
                         </button>
 
                         <!-- Tree Section Shortcut -->
                         <Link
                             href="/#tree-section"
-                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300/80 bg-zinc-100/80 px-5 py-3.5 text-sm font-bold text-zinc-700 transition hover:bg-zinc-200 active:scale-95 sm:w-auto dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300/80 bg-zinc-100/80 px-5 py-3.5 text-sm font-bold text-zinc-700 transition hover:bg-zinc-200 active:scale-95 dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700 sm:w-auto"
                         >
-                            <TreeDeciduous class="h-4 w-4 shrink-0 text-[#1B4D20] dark:text-[#F5B800]" />
-                            <span class="whitespace-nowrap">{{ t('error_btn_tree') || 'Buka Pohon Silsilah' }}</span>
+                            <TreeDeciduous
+                                class="h-4 w-4 shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
+                            />
+                            <span class="whitespace-nowrap">{{
+                                t('error_btn_tree') || 'Buka Pohon Silsilah'
+                            }}</span>
                         </Link>
                     </div>
 
                     <!-- Helpful Support Note -->
                     <div
-                        class="mt-10 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/60 px-5 py-3 text-xs text-zinc-600 shadow-xs backdrop-blur-sm dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:text-zinc-400"
+                        class="shadow-xs mt-10 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/60 px-5 py-3 text-xs text-zinc-600 backdrop-blur-sm dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:text-zinc-400"
                     >
                         <span class="flex items-center gap-1.5 font-medium">
-                            <HelpCircle class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]" />
+                            <HelpCircle
+                                class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]"
+                            />
                             Butuh bantuan menemukan catatan anggota keluarga?
                         </span>
                         <a
@@ -366,8 +411,11 @@ function reloadPage() {
 
         <!-- Subtle Bottom Watermark (Bukan Footer) -->
         <div class="relative z-10 pb-5 pt-2 text-center">
-            <p class="text-[11px] font-medium tracking-wide text-zinc-400/80 dark:text-zinc-600">
-                Kumpulan Wargi Sukapura (1920) &bull; Sistem Silsilah Trah Digital
+            <p
+                class="text-[11px] font-medium tracking-wide text-zinc-400/80 dark:text-zinc-600"
+            >
+                Kumpulan Wargi Sukapura (1920) &bull; Sistem Silsilah Trah
+                Digital
             </p>
         </div>
     </div>
