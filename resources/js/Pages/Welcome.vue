@@ -373,12 +373,42 @@ const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
 
 // ==========================================
-// TREE ROOT PHOTO DRAG & DROP / LIVE BUILDER
+// TREE FAMILY PHOTO DRAG & DROP / LIVE BUILDER (WORDPRESS-STYLE)
 // ==========================================
-const localRootPhoto = ref<string | null>(null);
-const isDraggingOverRoot = ref(false);
-const isUploadingRootPhoto = ref(false);
-const rootFileInputRef = ref<HTMLInputElement | null>(null);
+function getMemberPhotoKey(memberId: number): string {
+    switch (memberId) {
+        case 1:
+            return 'tree_root_photo';
+        case 2:
+            return 'tree_gen2_c1_photo';
+        case 3:
+            return 'tree_gen2_c2_photo';
+        case 4:
+            return 'tree_gen2_c3_photo';
+        case 5:
+            return 'tree_gen3_c1_photo';
+        case 6:
+            return 'tree_gen3_c2_photo';
+        case 7:
+            return 'tree_gen3_c3_photo';
+        case 8:
+            return 'tree_gen3_c4_photo';
+        default:
+            return `tree_member_${memberId}_photo`;
+    }
+}
+
+const localMemberPhotos = ref<Record<string, string>>({});
+const draggingOverMemberId = ref<number | null>(null);
+const uploadingMemberId = ref<number | null>(null);
+const activeUploadMember = ref<FamilyMember | null>(null);
+const memberFileInputRef = ref<HTMLInputElement | null>(null);
+
+function getMemberPhoto(memberId: number, fallback: string = ''): string {
+    const key = getMemberPhotoKey(memberId);
+    return localMemberPhotos.value[key] || getSetting(key, fallback);
+}
+
 const treePhotoToast = ref<{
     show: boolean;
     type: 'success' | 'info' | 'error';
@@ -401,21 +431,39 @@ function showTreeToast(
     }, 4500);
 }
 
-function onRootDragEnter(e: DragEvent) {
+function triggerMemberPhotoSelect(member: FamilyMember) {
     if (!canEditTreePhoto.value) return;
-    e.preventDefault();
-    isDraggingOverRoot.value = true;
+    activeUploadMember.value = member;
+    memberFileInputRef.value?.click();
 }
 
-function onRootDragOver(e: DragEvent) {
-    if (!canEditTreePhoto.value) return;
-    e.preventDefault();
-    if (!isDraggingOverRoot.value) {
-        isDraggingOverRoot.value = true;
+function onMemberFileInputChange(e: Event) {
+    if (!canEditTreePhoto.value || !activeUploadMember.value) return;
+    const target = e.target as HTMLInputElement;
+    if (target.files && target.files.length > 0) {
+        handleMemberPhotoUpload(activeUploadMember.value, target.files[0]);
+        target.value = '';
     }
 }
 
-function onRootDragLeave(e: DragEvent) {
+function onMemberDragEnter(e: DragEvent, member: FamilyMember) {
+    if (!canEditTreePhoto.value) return;
+    e.preventDefault();
+    draggingOverMemberId.value = member.id;
+}
+
+function onMemberDragOver(e: DragEvent, member: FamilyMember) {
+    if (!canEditTreePhoto.value) return;
+    e.preventDefault();
+    if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'copy';
+    }
+    if (draggingOverMemberId.value !== member.id) {
+        draggingOverMemberId.value = member.id;
+    }
+}
+
+function onMemberDragLeave(e: DragEvent, member: FamilyMember) {
     if (!canEditTreePhoto.value) return;
     e.preventDefault();
     const rect = (e.currentTarget as HTMLElement)?.getBoundingClientRect();
@@ -426,38 +474,26 @@ function onRootDragLeave(e: DragEvent) {
             e.clientY <= rect.top ||
             e.clientY >= rect.bottom
         ) {
-            isDraggingOverRoot.value = false;
+            if (draggingOverMemberId.value === member.id) {
+                draggingOverMemberId.value = null;
+            }
         }
     } else {
-        isDraggingOverRoot.value = false;
+        draggingOverMemberId.value = null;
     }
 }
 
-function onRootDrop(e: DragEvent) {
+function onMemberDrop(e: DragEvent, member: FamilyMember) {
     if (!canEditTreePhoto.value) return;
     e.preventDefault();
-    isDraggingOverRoot.value = false;
+    draggingOverMemberId.value = null;
     const files = e.dataTransfer?.files;
     if (files && files.length > 0) {
-        handleRootPhotoFile(files[0]);
+        handleMemberPhotoUpload(member, files[0]);
     }
 }
 
-function triggerRootPhotoSelect() {
-    if (!canEditTreePhoto.value) return;
-    rootFileInputRef.value?.click();
-}
-
-function onRootFileInputChange(e: Event) {
-    if (!canEditTreePhoto.value) return;
-    const target = e.target as HTMLInputElement;
-    if (target.files && target.files.length > 0) {
-        handleRootPhotoFile(target.files[0]);
-        target.value = '';
-    }
-}
-
-async function handleRootPhotoFile(file: File) {
+async function handleMemberPhotoUpload(member: FamilyMember, file: File) {
     if (!canEditTreePhoto.value) return;
     if (!file.type.startsWith('image/')) {
         showTreeToast(
@@ -471,15 +507,25 @@ async function handleRootPhotoFile(file: File) {
         return;
     }
 
+    const key = getMemberPhotoKey(member.id);
+
     // 1. Optimistic 0ms local preview (WordPress live edit experience)
     const reader = new FileReader();
     reader.onload = (ev) => {
-        localRootPhoto.value = ev.target?.result as string;
+        const previewUrl = ev.target?.result as string;
+        localMemberPhotos.value = {
+            ...localMemberPhotos.value,
+            [key]: previewUrl,
+        };
+        customizerOverrides.value = {
+            ...customizerOverrides.value,
+            [key]: previewUrl,
+        };
     };
     reader.readAsDataURL(file);
 
     // 2. Perform backend upload & persist
-    isUploadingRootPhoto.value = true;
+    uploadingMemberId.value = member.id;
     try {
         const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
         const xsrfToken = match ? decodeURIComponent(match[1]) : '';
@@ -505,7 +551,7 @@ async function handleRootPhotoFile(file: File) {
         if (!uploadRes.ok) {
             if (uploadRes.status === 401 || uploadRes.status === 403) {
                 showTreeToast(
-                    'Pratinjau foto langsung aktif di halaman! Masuk ke Konsol Admin jika ingin menyimpan permanen ke database.',
+                    'Pratinjau foto langsung aktif di browser! Masuk ke Konsol Admin jika ingin menyimpan permanen ke database.',
                     'info',
                 );
                 return;
@@ -516,8 +562,14 @@ async function handleRootPhotoFile(file: File) {
         const data = await uploadRes.json();
         if (data.success && data.url) {
             const photoUrl = data.url;
-            localRootPhoto.value = photoUrl;
-            customizerOverrides.value.tree_root_photo = photoUrl;
+            localMemberPhotos.value = {
+                ...localMemberPhotos.value,
+                [key]: photoUrl,
+            };
+            customizerOverrides.value = {
+                ...customizerOverrides.value,
+                [key]: photoUrl,
+            };
 
             // Persist setting to backend database
             const updateUrl =
@@ -535,7 +587,7 @@ async function handleRootPhotoFile(file: File) {
                 },
                 body: JSON.stringify({
                     settings: {
-                        tree_root_photo: photoUrl,
+                        [key]: photoUrl,
                     },
                 }),
             });
@@ -550,7 +602,7 @@ async function handleRootPhotoFile(file: File) {
                     {
                         type: 'KWS_CMS_SETTINGS_UPDATE',
                         settings: {
-                            tree_root_photo: photoUrl,
+                            [key]: photoUrl,
                         },
                     },
                     '*',
@@ -558,7 +610,7 @@ async function handleRootPhotoFile(file: File) {
             }
 
             showTreeToast(
-                'Foto leluhur berhasil diunggah & disimpan secara live ke website!',
+                `Foto ${member.name} berhasil diunggah & disimpan secara live ke website!`,
                 'success',
             );
         } else {
@@ -567,7 +619,7 @@ async function handleRootPhotoFile(file: File) {
     } catch (err) {
         showTreeToast('Pratinjau foto langsung aktif di browser.', 'info');
     } finally {
-        isUploadingRootPhoto.value = false;
+        uploadingMemberId.value = null;
     }
 }
 
@@ -577,24 +629,25 @@ const displayTree = computed<FamilyMember>(() => {
         name: getSetting('tree_root_name', demoTree.name),
         alias: getSetting('tree_root_alias', demoTree.alias),
         spouse: getSetting('tree_root_spouse', demoTree.spouse),
-        photo:
-            localRootPhoto.value ||
-            getSetting('tree_root_photo', demoTree.photo || ''),
+        photo: getMemberPhoto(1, demoTree.photo || ''),
         children: [
             {
                 ...demoTree.children![0],
                 name: getSetting('tree_gen2_c1_name', demoTree.children![0].name),
                 alias: getSetting('tree_gen2_c1_alias', demoTree.children![0].alias),
+                photo: getMemberPhoto(2, demoTree.children![0].photo || ''),
                 children: [
                     {
                         ...demoTree.children![0].children![0],
                         name: getSetting('tree_gen3_c1_name', demoTree.children![0].children![0].name),
                         alias: getSetting('tree_gen3_c1_alias', demoTree.children![0].children![0].alias),
+                        photo: getMemberPhoto(5, demoTree.children![0].children![0].photo || ''),
                     },
                     {
                         ...demoTree.children![0].children![1],
                         name: getSetting('tree_gen3_c2_name', demoTree.children![0].children![1].name),
                         alias: getSetting('tree_gen3_c2_alias', demoTree.children![0].children![1].alias),
+                        photo: getMemberPhoto(6, demoTree.children![0].children![1].photo || ''),
                     },
                 ],
             },
@@ -602,11 +655,13 @@ const displayTree = computed<FamilyMember>(() => {
                 ...demoTree.children![1],
                 name: getSetting('tree_gen2_c2_name', demoTree.children![1].name),
                 alias: getSetting('tree_gen2_c2_alias', demoTree.children![1].alias),
+                photo: getMemberPhoto(3, demoTree.children![1].photo || ''),
                 children: [
                     {
                         ...demoTree.children![1].children![0],
                         name: getSetting('tree_gen3_c3_name', demoTree.children![1].children![0].name),
                         alias: getSetting('tree_gen3_c3_alias', demoTree.children![1].children![0].alias),
+                        photo: getMemberPhoto(7, demoTree.children![1].children![0].photo || ''),
                     },
                 ],
             },
@@ -614,11 +669,13 @@ const displayTree = computed<FamilyMember>(() => {
                 ...demoTree.children![2],
                 name: getSetting('tree_gen2_c3_name', demoTree.children![2].name),
                 alias: getSetting('tree_gen2_c3_alias', demoTree.children![2].alias),
+                photo: getMemberPhoto(4, demoTree.children![2].photo || ''),
                 children: [
                     {
                         ...demoTree.children![2].children![0],
                         name: getSetting('tree_gen3_c4_name', demoTree.children![2].children![0].name),
                         alias: getSetting('tree_gen3_c4_alias', demoTree.children![2].children![0].alias),
+                        photo: getMemberPhoto(8, demoTree.children![2].children![0].photo || ''),
                     },
                 ],
             },
@@ -1887,37 +1944,37 @@ function onPreloaderFinished() {
                                 transformOrigin: 'top center',
                             }"
                         >
+                            <!-- Hidden File Input for Click-to-upload on Any Member (Only in Customizer) -->
+                            <input
+                                v-if="canEditTreePhoto"
+                                ref="memberFileInputRef"
+                                type="file"
+                                accept="image/png,image/jpeg,image/jpg,image/webp,image/gif,image/svg+xml"
+                                class="hidden"
+                                @change="onMemberFileInputChange"
+                            />
+
                             <!-- Gen 1 Root Node (Live Drag & Drop Photo + Details) -->
                             <div class="flex flex-col items-center">
                                 <div
                                     class="group/node relative w-64 cursor-pointer rounded-2xl border-2 bg-white p-4 pt-5 text-center shadow-lg transition-all duration-200 dark:bg-zinc-900"
                                     :class="[
-                                        canEditTreePhoto && isDraggingOverRoot
+                                        canEditTreePhoto && draggingOverMemberId === displayTree.id
                                             ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40 scale-[1.03] shadow-2xl'
                                             : 'border-[#1B4D20] hover:-translate-y-1 hover:border-[#F5B800] hover:shadow-xl dark:border-[#52c25e]',
                                     ]"
-                                    @dragenter="canEditTreePhoto ? onRootDragEnter($event) : null"
-                                    @dragover="canEditTreePhoto ? onRootDragOver($event) : null"
-                                    @dragleave="canEditTreePhoto ? onRootDragLeave($event) : null"
-                                    @drop="canEditTreePhoto ? onRootDrop($event) : null"
+                                    @dragenter="canEditTreePhoto ? onMemberDragEnter($event, displayTree) : null"
+                                    @dragover="canEditTreePhoto ? onMemberDragOver($event, displayTree) : null"
+                                    @dragleave="canEditTreePhoto ? onMemberDragLeave($event, displayTree) : null"
+                                    @drop="canEditTreePhoto ? onMemberDrop($event, displayTree) : null"
                                     @click="
                                         if (isCustomizer) notifyCustomizer('tree_nodes');
                                         openMemberDetail(displayTree);
                                     "
                                 >
-                                    <!-- Hidden File Input for Click-to-upload alternative (Only when Superadmin in Customizer) -->
-                                    <input
-                                        v-if="canEditTreePhoto"
-                                        ref="rootFileInputRef"
-                                        type="file"
-                                        accept="image/png,image/jpeg,image/jpg,image/webp,image/gif,image/svg+xml"
-                                        class="hidden"
-                                        @change="onRootFileInputChange"
-                                    />
-
                                     <!-- Real-time Drag and Drop Active Overlay (WordPress Style - Only when Superadmin in Customizer) -->
                                     <div
-                                        v-if="canEditTreePhoto && isDraggingOverRoot"
+                                        v-if="canEditTreePhoto && draggingOverMemberId === displayTree.id"
                                         class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#F5B800] bg-emerald-950/90 p-4 text-center text-white backdrop-blur-xs"
                                     >
                                         <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5B800] text-[#1B4D20] shadow-lg animate-bounce">
@@ -1927,7 +1984,7 @@ function onPreloaderFinished() {
                                             Lepaskan Foto di Sini
                                         </div>
                                         <div class="text-[10px] text-zinc-200">
-                                            Ganti foto leluhur secara langsung
+                                            Ganti foto {{ displayTree.name }} secara langsung
                                         </div>
                                     </div>
 
@@ -1936,7 +1993,7 @@ function onPreloaderFinished() {
                                         <div
                                             class="group/avatar relative h-20 w-20 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 via-amber-50 to-emerald-200 shadow-md ring-4 ring-[#F5B800] ring-offset-2 ring-offset-white transition-transform duration-200 group-hover/node:scale-105 dark:border-zinc-800 dark:from-emerald-950 dark:via-zinc-800 dark:to-zinc-900 dark:ring-[#F5B800] dark:ring-offset-zinc-900"
                                             :title="canEditTreePhoto ? 'Tarik & lepas foto ke sini atau klik untuk mengganti foto' : displayTree.name"
-                                            @click.stop="canEditTreePhoto ? triggerRootPhotoSelect() : openMemberDetail(displayTree)"
+                                            @click.stop="canEditTreePhoto ? triggerMemberPhotoSelect(displayTree) : openMemberDetail(displayTree)"
                                         >
                                             <!-- Loaded Photo -->
                                             <img
@@ -1957,7 +2014,7 @@ function onPreloaderFinished() {
 
                                             <!-- Uploading Spinner Overlay -->
                                             <div
-                                                v-if="canEditTreePhoto && isUploadingRootPhoto"
+                                                v-if="canEditTreePhoto && uploadingMemberId === displayTree.id"
                                                 class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 text-white backdrop-blur-xs"
                                             >
                                                 <RefreshCw class="h-5 w-5 animate-spin text-[#F5B800]" />
@@ -2008,7 +2065,7 @@ function onPreloaderFinished() {
                                     <div
                                         v-if="canEditTreePhoto"
                                         class="mt-2.5 inline-flex items-center gap-1 rounded-full border border-dashed border-amber-300 bg-amber-50/70 px-2.5 py-0.5 text-[9px] font-medium text-amber-800 transition hover:bg-amber-100/90 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-300"
-                                        @click.stop="triggerRootPhotoSelect"
+                                        @click.stop="triggerMemberPhotoSelect(displayTree)"
                                     >
                                         <Camera class="h-2.5 w-2.5 text-[#F5B800]" />
                                         <span>Tarik & lepas foto di sini</span>
@@ -2024,7 +2081,7 @@ function onPreloaderFinished() {
                             </div>
 
                             <!-- Gen 2 Children Nodes -->
-                            <div class="mt-0 flex w-[640px] justify-between">
+                            <div class="mt-0 flex w-[680px] justify-between">
                                 <div
                                     v-for="child in displayTree.children"
                                     :key="child.id"
@@ -2034,19 +2091,91 @@ function onPreloaderFinished() {
                                         class="h-6 w-0.5 bg-[#1B4D20]/60 dark:bg-[#52c25e]/60"
                                     ></div>
                                     <div
-                                        class="group/cnode w-44 cursor-pointer rounded-2xl border border-zinc-200 bg-white p-3.5 text-center shadow-sm transition hover:-translate-y-1 hover:border-[#1B4D20] hover:shadow-md dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
+                                        class="group/cnode relative w-48 cursor-pointer rounded-2xl border bg-white p-3.5 text-center shadow-sm transition-all duration-200 dark:bg-zinc-900"
+                                        :class="[
+                                            canEditTreePhoto && draggingOverMemberId === child.id
+                                                ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40 scale-[1.03] shadow-xl'
+                                                : 'border-zinc-200 hover:-translate-y-1 hover:border-[#1B4D20] hover:shadow-md dark:border-zinc-700/80 dark:hover:border-[#F5B800]',
+                                        ]"
+                                        @dragenter="canEditTreePhoto ? onMemberDragEnter($event, child) : null"
+                                        @dragover="canEditTreePhoto ? onMemberDragOver($event, child) : null"
+                                        @dragleave="canEditTreePhoto ? onMemberDragLeave($event, child) : null"
+                                        @drop="canEditTreePhoto ? onMemberDrop($event, child) : null"
                                         @click="
                                             if (isCustomizer) notifyCustomizer('tree_nodes');
                                             openMemberDetail(child);
                                         "
                                     >
+                                        <!-- Real-time Drag and Drop Active Overlay (WordPress Style) -->
+                                        <div
+                                            v-if="canEditTreePhoto && draggingOverMemberId === child.id"
+                                            class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#F5B800] bg-emerald-950/90 p-2 text-center text-white backdrop-blur-xs"
+                                        >
+                                            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5B800] text-[#1B4D20] shadow-md animate-bounce">
+                                                <UploadCloud class="h-4 w-4 stroke-[2.5]" />
+                                            </div>
+                                            <div class="mt-1 text-[11px] font-black text-[#F5B800]">
+                                                Lepaskan Foto
+                                            </div>
+                                            <div class="line-clamp-1 text-[9px] text-zinc-200">
+                                                {{ child.name }}
+                                            </div>
+                                        </div>
+
                                         <span
                                             class="rounded-full bg-zinc-100 px-2 py-0.5 text-[9px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                                         >
                                             Generasi 2
                                         </span>
+
+                                        <!-- Avatar Frame -->
+                                        <div class="relative mx-auto my-2 flex w-fit justify-center">
+                                            <div
+                                                class="group/avatar relative h-14 w-14 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 via-zinc-50 to-emerald-200 shadow-sm ring-2 ring-[#1B4D20] transition-transform duration-200 group-hover/cnode:scale-105 dark:border-zinc-800 dark:from-emerald-950 dark:via-zinc-800 dark:to-zinc-900 dark:ring-[#52c25e]"
+                                                :title="canEditTreePhoto ? 'Tarik & lepas foto ke sini atau klik untuk mengganti foto' : child.name"
+                                                @click.stop="canEditTreePhoto ? triggerMemberPhotoSelect(child) : openMemberDetail(child)"
+                                            >
+                                                <!-- Loaded Photo -->
+                                                <img
+                                                    v-if="child.photo"
+                                                    :src="child.photo"
+                                                    :alt="child.name"
+                                                    class="h-full w-full object-cover transition duration-300"
+                                                />
+                                                <!-- Default Silhouette Avatar -->
+                                                <div
+                                                    v-else
+                                                    class="flex h-full w-full flex-col items-center justify-center text-[#1B4D20] dark:text-[#52c25e]"
+                                                >
+                                                    <svg class="h-7 w-7 text-[#1B4D20]/70 dark:text-[#52c25e]/80" fill="currentColor" viewBox="0 0 24 24">
+                                                        <path d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z" />
+                                                    </svg>
+                                                </div>
+
+                                                <!-- Uploading Spinner Overlay -->
+                                                <div
+                                                    v-if="canEditTreePhoto && uploadingMemberId === child.id"
+                                                    class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 text-white backdrop-blur-xs"
+                                                >
+                                                    <RefreshCw class="h-4 w-4 animate-spin text-[#F5B800]" />
+                                                    <span class="mt-0.5 text-[7px] font-bold text-white">Menyimpan...</span>
+                                                </div>
+
+                                                <!-- Hover Camera Overlay (Customizer Only) -->
+                                                <div
+                                                    v-else-if="canEditTreePhoto"
+                                                    class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100"
+                                                >
+                                                    <Camera class="h-4 w-4 text-[#F5B800]" />
+                                                    <span class="mt-0.5 text-[7px] font-bold uppercase tracking-wider text-white">
+                                                        Ganti Foto
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <div
-                                            class="mt-1.5 text-xs font-bold text-zinc-900 transition group-hover/cnode:text-[#1B4D20] dark:text-white dark:group-hover/cnode:text-[#F5B800]"
+                                            class="mt-1 text-xs font-bold text-zinc-900 transition group-hover/cnode:text-[#1B4D20] dark:text-white dark:group-hover/cnode:text-[#F5B800]"
                                         >
                                             {{ child.name }}
                                         </div>
@@ -2054,6 +2183,16 @@ function onPreloaderFinished() {
                                             class="text-[10px] text-zinc-400 dark:text-zinc-400"
                                         >
                                             {{ child.alias }}
+                                        </div>
+
+                                        <!-- Drag & Drop Hint Helper Pill (Customizer Only) -->
+                                        <div
+                                            v-if="canEditTreePhoto"
+                                            class="mt-2 inline-flex items-center gap-1 rounded-full border border-dashed border-amber-300 bg-amber-50/70 px-2 py-0.5 text-[8px] font-medium text-amber-800 transition hover:bg-amber-100/90 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-300"
+                                            @click.stop="triggerMemberPhotoSelect(child)"
+                                        >
+                                            <Camera class="h-2 w-2 text-[#F5B800]" />
+                                            <span>Tarik & lepas foto</span>
                                         </div>
                                     </div>
 
@@ -2072,19 +2211,88 @@ function onPreloaderFinished() {
                                             <div
                                                 v-for="gc in child.children"
                                                 :key="gc.id"
-                                                class="shadow-xs group/gcnode w-32 cursor-pointer rounded-xl border border-zinc-200 bg-white p-2.5 text-center transition hover:border-[#1B4D20] dark:border-zinc-700/80 dark:bg-zinc-900 dark:hover:border-[#F5B800]"
+                                                class="shadow-xs group/gcnode relative w-32 cursor-pointer rounded-xl border bg-white p-2 text-center transition-all duration-200 dark:bg-zinc-900"
+                                                :class="[
+                                                    canEditTreePhoto && draggingOverMemberId === gc.id
+                                                        ? 'border-[#F5B800] ring-3 ring-[#F5B800]/40 scale-[1.04] shadow-lg'
+                                                        : 'border-zinc-200 hover:-translate-y-0.5 hover:border-[#1B4D20] hover:shadow-sm dark:border-zinc-700/80 dark:hover:border-[#F5B800]',
+                                                ]"
+                                                @dragenter="canEditTreePhoto ? onMemberDragEnter($event, gc) : null"
+                                                @dragover="canEditTreePhoto ? onMemberDragOver($event, gc) : null"
+                                                @dragleave="canEditTreePhoto ? onMemberDragLeave($event, gc) : null"
+                                                @drop="canEditTreePhoto ? onMemberDrop($event, gc) : null"
                                                 @click="
                                                     if (isCustomizer) notifyCustomizer('tree_nodes');
                                                     openMemberDetail(gc);
                                                 "
                                             >
+                                                <!-- Real-time Drag and Drop Active Overlay (WordPress Style) -->
+                                                <div
+                                                    v-if="canEditTreePhoto && draggingOverMemberId === gc.id"
+                                                    class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#F5B800] bg-emerald-950/90 p-1 text-center text-white backdrop-blur-xs"
+                                                >
+                                                    <div class="flex h-7 w-7 items-center justify-center rounded-full bg-[#F5B800] text-[#1B4D20] shadow-xs animate-bounce">
+                                                        <UploadCloud class="h-3.5 w-3.5 stroke-[2.5]" />
+                                                    </div>
+                                                    <div class="mt-0.5 text-[9px] font-black text-[#F5B800]">
+                                                        Lepaskan Foto
+                                                    </div>
+                                                    <div class="truncate text-[8px] text-zinc-200">
+                                                        {{ gc.name }}
+                                                    </div>
+                                                </div>
+
+                                                <!-- Gen 3 Badge -->
                                                 <span
                                                     class="rounded-full bg-[#EEF3EE] px-1.5 py-0.5 text-[8px] font-bold text-[#1B4D20] dark:bg-[#1B4D20]/40 dark:text-[#52c25e]"
                                                 >
                                                     Gen 3
                                                 </span>
+
+                                                <!-- Avatar Frame -->
+                                                <div class="relative mx-auto my-1.5 flex w-fit justify-center">
+                                                    <div
+                                                        class="group/avatar relative h-10 w-10 overflow-hidden rounded-full border border-white bg-gradient-to-br from-amber-50 via-zinc-100 to-emerald-50 shadow-xs ring-1 ring-[#F5B800]/80 transition-transform duration-200 group-hover/gcnode:scale-105 dark:border-zinc-800 dark:from-zinc-800 dark:to-zinc-900 dark:ring-[#F5B800]"
+                                                        :title="canEditTreePhoto ? 'Tarik & lepas foto ke sini atau klik untuk mengganti foto' : gc.name"
+                                                        @click.stop="canEditTreePhoto ? triggerMemberPhotoSelect(gc) : openMemberDetail(gc)"
+                                                    >
+                                                        <!-- Loaded Photo -->
+                                                        <img
+                                                            v-if="gc.photo"
+                                                            :src="gc.photo"
+                                                            :alt="gc.name"
+                                                            class="h-full w-full object-cover transition duration-300"
+                                                        />
+                                                        <!-- Default Silhouette Avatar -->
+                                                        <div
+                                                            v-else
+                                                            class="flex h-full w-full flex-col items-center justify-center text-[#1B4D20] dark:text-[#F5B800]"
+                                                        >
+                                                            <svg class="h-5 w-5 text-[#1B4D20]/60 dark:text-[#F5B800]/70" fill="currentColor" viewBox="0 0 24 24">
+                                                                <path d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z" />
+                                                            </svg>
+                                                        </div>
+
+                                                        <!-- Uploading Spinner Overlay -->
+                                                        <div
+                                                            v-if="canEditTreePhoto && uploadingMemberId === gc.id"
+                                                            class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 text-white backdrop-blur-xs"
+                                                        >
+                                                            <RefreshCw class="h-3.5 w-3.5 animate-spin text-[#F5B800]" />
+                                                        </div>
+
+                                                        <!-- Hover Camera Overlay (Customizer Only) -->
+                                                        <div
+                                                            v-else-if="canEditTreePhoto"
+                                                            class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100"
+                                                        >
+                                                            <Camera class="h-3.5 w-3.5 text-[#F5B800]" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+
                                                 <div
-                                                    class="mt-1 truncate text-[11px] font-bold text-zinc-900 group-hover/gcnode:text-[#1B4D20] dark:text-white dark:group-hover/gcnode:text-[#F5B800]"
+                                                    class="truncate text-[11px] font-bold text-zinc-900 group-hover/gcnode:text-[#1B4D20] dark:text-white dark:group-hover/gcnode:text-[#F5B800]"
                                                 >
                                                     {{ gc.name }}
                                                 </div>
@@ -2092,6 +2300,16 @@ function onPreloaderFinished() {
                                                     class="text-[9px] text-zinc-400 dark:text-zinc-400"
                                                 >
                                                     {{ gc.alias }}
+                                                </div>
+
+                                                <!-- Drag & Drop Hint Helper Pill (Customizer Only) -->
+                                                <div
+                                                    v-if="canEditTreePhoto"
+                                                    class="mt-1.5 inline-flex items-center gap-0.5 rounded-full border border-dashed border-amber-300 bg-amber-50/70 px-1.5 py-0.5 text-[7px] font-medium text-amber-800 transition hover:bg-amber-100/90 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-300"
+                                                    @click.stop="triggerMemberPhotoSelect(gc)"
+                                                >
+                                                    <Camera class="h-2 w-2 text-[#F5B800]" />
+                                                    <span>Foto</span>
                                                 </div>
                                             </div>
                                         </div>

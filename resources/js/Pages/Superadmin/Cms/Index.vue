@@ -309,31 +309,45 @@ const form = useForm({
         tree_root_spouse:
             props.settings.tree_root_spouse || 'Ny. Sukapura',
 
+        tree_gen2_c1_photo:
+            props.settings.tree_gen2_c1_photo || '',
         tree_gen2_c1_name:
             props.settings.tree_gen2_c1_name || 'H. Ahmad Sukapura',
         tree_gen2_c1_alias:
             props.settings.tree_gen2_c1_alias || 'Putra Sulung',
+        tree_gen2_c2_photo:
+            props.settings.tree_gen2_c2_photo || '',
         tree_gen2_c2_name:
             props.settings.tree_gen2_c2_name || 'Hj. Fatimah',
         tree_gen2_c2_alias:
             props.settings.tree_gen2_c2_alias || 'Putri Kedua',
+        tree_gen2_c3_photo:
+            props.settings.tree_gen2_c3_photo || '',
         tree_gen2_c3_name:
             props.settings.tree_gen2_c3_name || 'Drs. Bambang',
         tree_gen2_c3_alias:
             props.settings.tree_gen2_c3_alias || 'Putra Bungsu',
 
+        tree_gen3_c1_photo:
+            props.settings.tree_gen3_c1_photo || '',
         tree_gen3_c1_name:
             props.settings.tree_gen3_c1_name || 'Fikri Haikal',
         tree_gen3_c1_alias:
             props.settings.tree_gen3_c1_alias || 'Cucu Pertama',
+        tree_gen3_c2_photo:
+            props.settings.tree_gen3_c2_photo || '',
         tree_gen3_c2_name:
             props.settings.tree_gen3_c2_name || 'Aisyah Putri',
         tree_gen3_c2_alias:
             props.settings.tree_gen3_c2_alias || 'Cucu Kedua',
+        tree_gen3_c3_photo:
+            props.settings.tree_gen3_c3_photo || '',
         tree_gen3_c3_name:
             props.settings.tree_gen3_c3_name || 'Rizky Ramadhan',
         tree_gen3_c3_alias:
             props.settings.tree_gen3_c3_alias || 'Cucu Ketiga',
+        tree_gen3_c4_photo:
+            props.settings.tree_gen3_c4_photo || '',
         tree_gen3_c4_name:
             props.settings.tree_gen3_c4_name || 'Dimas Kurnia',
         tree_gen3_c4_alias:
@@ -1912,129 +1926,283 @@ function submit() {
                                     </div>
 
                                     <!-- Gen 2 (Anak 1, 2, 3) -->
-                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-2 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-3 dark:border-zinc-700/80 dark:bg-zinc-800/40">
                                         <div class="text-[11px] font-black text-zinc-800 dark:text-zinc-200">Generasi 2 (3 Anak)</div>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 1</label>
-                                                <input
-                                                    v-model="form.settings.tree_gen2_c1_name"
-                                                    type="text"
-                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                />
+                                        
+                                        <!-- Anak 1 -->
+                                        <div class="space-y-1.5 rounded-lg border border-zinc-200/70 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-800/80">
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 1</label>
+                                                    <input
+                                                        v-model="form.settings.tree_gen2_c1_name"
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 1</label>
+                                                    <input
+                                                        v-model="form.settings.tree_gen2_c1_alias"
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
                                             </div>
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 1</label>
+                                            <div class="flex items-center gap-1.5 pt-0.5">
+                                                <div v-if="form.settings.tree_gen2_c1_photo" class="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-emerald-300 ring-1 ring-[#1B4D20]">
+                                                    <img :src="form.settings.tree_gen2_c1_photo" class="h-full w-full object-cover" />
+                                                </div>
                                                 <input
-                                                    v-model="form.settings.tree_gen2_c1_alias"
+                                                    v-model="form.settings.tree_gen2_c1_photo"
                                                     type="text"
-                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    placeholder="Foto Anak 1 (URL)..."
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
+                                                <label class="inline-flex cursor-pointer shrink-0 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                    <Upload class="h-2.5 w-2.5" />
+                                                    <span v-if="isUploading === 'tree_gen2_c1_photo'">...</span>
+                                                    <span v-else>Upload</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        class="hidden"
+                                                        :disabled="isUploading !== null"
+                                                        @change="(e) => uploadFile(e, 'tree_gen2_c1_photo')"
+                                                    />
+                                                </label>
                                             </div>
                                         </div>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 2</label>
-                                                <input
-                                                    v-model="form.settings.tree_gen2_c2_name"
-                                                    type="text"
-                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                />
+
+                                        <!-- Anak 2 -->
+                                        <div class="space-y-1.5 rounded-lg border border-zinc-200/70 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-800/80">
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 2</label>
+                                                    <input
+                                                        v-model="form.settings.tree_gen2_c2_name"
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 2</label>
+                                                    <input
+                                                        v-model="form.settings.tree_gen2_c2_alias"
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
                                             </div>
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 2</label>
+                                            <div class="flex items-center gap-1.5 pt-0.5">
+                                                <div v-if="form.settings.tree_gen2_c2_photo" class="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-emerald-300 ring-1 ring-[#1B4D20]">
+                                                    <img :src="form.settings.tree_gen2_c2_photo" class="h-full w-full object-cover" />
+                                                </div>
                                                 <input
-                                                    v-model="form.settings.tree_gen2_c2_alias"
+                                                    v-model="form.settings.tree_gen2_c2_photo"
                                                     type="text"
-                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    placeholder="Foto Anak 2 (URL)..."
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
+                                                <label class="inline-flex cursor-pointer shrink-0 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                    <Upload class="h-2.5 w-2.5" />
+                                                    <span v-if="isUploading === 'tree_gen2_c2_photo'">...</span>
+                                                    <span v-else>Upload</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        class="hidden"
+                                                        :disabled="isUploading !== null"
+                                                        @change="(e) => uploadFile(e, 'tree_gen2_c2_photo')"
+                                                    />
+                                                </label>
                                             </div>
                                         </div>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 3</label>
-                                                <input
-                                                    v-model="form.settings.tree_gen2_c3_name"
-                                                    type="text"
-                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                />
+
+                                        <!-- Anak 3 -->
+                                        <div class="space-y-1.5 rounded-lg border border-zinc-200/70 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-800/80">
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label class="block text-[9px] font-bold text-zinc-500">Nama Anak 3</label>
+                                                    <input
+                                                        v-model="form.settings.tree_gen2_c3_name"
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 3</label>
+                                                    <input
+                                                        v-model="form.settings.tree_gen2_c3_alias"
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
                                             </div>
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Gelar / Alias 3</label>
+                                            <div class="flex items-center gap-1.5 pt-0.5">
+                                                <div v-if="form.settings.tree_gen2_c3_photo" class="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-emerald-300 ring-1 ring-[#1B4D20]">
+                                                    <img :src="form.settings.tree_gen2_c3_photo" class="h-full w-full object-cover" />
+                                                </div>
                                                 <input
-                                                    v-model="form.settings.tree_gen2_c3_alias"
+                                                    v-model="form.settings.tree_gen2_c3_photo"
                                                     type="text"
-                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    placeholder="Foto Anak 3 (URL)..."
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
+                                                <label class="inline-flex cursor-pointer shrink-0 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                    <Upload class="h-2.5 w-2.5" />
+                                                    <span v-if="isUploading === 'tree_gen2_c3_photo'">...</span>
+                                                    <span v-else>Upload</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        class="hidden"
+                                                        :disabled="isUploading !== null"
+                                                        @change="(e) => uploadFile(e, 'tree_gen2_c3_photo')"
+                                                    />
+                                                </label>
                                             </div>
                                         </div>
                                     </div>
 
                                     <!-- Gen 3 (Cucu 1, 2, 3, 4) -->
-                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-2 dark:border-zinc-700/80 dark:bg-zinc-800/40">
+                                    <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 space-y-3 dark:border-zinc-700/80 dark:bg-zinc-800/40">
                                         <div class="text-[11px] font-black text-zinc-800 dark:text-zinc-200">Generasi 3 (4 Cucu)</div>
                                         <div class="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 1 (Nama & Alias)</label>
+                                            <!-- Cucu 1 -->
+                                            <div class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 1</label>
                                                 <input
                                                     v-model="form.settings.tree_gen3_c1_name"
                                                     type="text"
                                                     placeholder="Nama"
-                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
                                                 <input
                                                     v-model="form.settings.tree_gen3_c1_alias"
                                                     type="text"
                                                     placeholder="Alias"
-                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                                 />
+                                                <div class="flex items-center gap-1 pt-0.5">
+                                                    <div v-if="form.settings.tree_gen3_c1_photo" class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]">
+                                                        <img :src="form.settings.tree_gen3_c1_photo" class="h-full w-full object-cover" />
+                                                    </div>
+                                                    <label class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded border border-zinc-200 bg-zinc-100 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                        <Upload class="h-2 w-2" />
+                                                        <span v-if="isUploading === 'tree_gen3_c1_photo'">...</span>
+                                                        <span v-else>Foto</span>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            class="hidden"
+                                                            :disabled="isUploading !== null"
+                                                            @change="(e) => uploadFile(e, 'tree_gen3_c1_photo')"
+                                                        />
+                                                    </label>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 2 (Nama & Alias)</label>
+
+                                            <!-- Cucu 2 -->
+                                            <div class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 2</label>
                                                 <input
                                                     v-model="form.settings.tree_gen3_c2_name"
                                                     type="text"
                                                     placeholder="Nama"
-                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
                                                 <input
                                                     v-model="form.settings.tree_gen3_c2_alias"
                                                     type="text"
                                                     placeholder="Alias"
-                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                                 />
+                                                <div class="flex items-center gap-1 pt-0.5">
+                                                    <div v-if="form.settings.tree_gen3_c2_photo" class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]">
+                                                        <img :src="form.settings.tree_gen3_c2_photo" class="h-full w-full object-cover" />
+                                                    </div>
+                                                    <label class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded border border-zinc-200 bg-zinc-100 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                        <Upload class="h-2 w-2" />
+                                                        <span v-if="isUploading === 'tree_gen3_c2_photo'">...</span>
+                                                        <span v-else>Foto</span>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            class="hidden"
+                                                            :disabled="isUploading !== null"
+                                                            @change="(e) => uploadFile(e, 'tree_gen3_c2_photo')"
+                                                        />
+                                                    </label>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 3 (Nama & Alias)</label>
+
+                                            <!-- Cucu 3 -->
+                                            <div class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 3</label>
                                                 <input
                                                     v-model="form.settings.tree_gen3_c3_name"
                                                     type="text"
                                                     placeholder="Nama"
-                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
                                                 <input
                                                     v-model="form.settings.tree_gen3_c3_alias"
                                                     type="text"
                                                     placeholder="Alias"
-                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                                 />
+                                                <div class="flex items-center gap-1 pt-0.5">
+                                                    <div v-if="form.settings.tree_gen3_c3_photo" class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]">
+                                                        <img :src="form.settings.tree_gen3_c3_photo" class="h-full w-full object-cover" />
+                                                    </div>
+                                                    <label class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded border border-zinc-200 bg-zinc-100 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                        <Upload class="h-2 w-2" />
+                                                        <span v-if="isUploading === 'tree_gen3_c3_photo'">...</span>
+                                                        <span v-else>Foto</span>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            class="hidden"
+                                                            :disabled="isUploading !== null"
+                                                            @change="(e) => uploadFile(e, 'tree_gen3_c3_photo')"
+                                                        />
+                                                    </label>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 4 (Nama & Alias)</label>
+
+                                            <!-- Cucu 4 -->
+                                            <div class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80">
+                                                <label class="block text-[9px] font-bold text-zinc-500">Cucu 4</label>
                                                 <input
                                                     v-model="form.settings.tree_gen3_c4_name"
                                                     type="text"
                                                     placeholder="Nama"
-                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
                                                 <input
                                                     v-model="form.settings.tree_gen3_c4_alias"
                                                     type="text"
                                                     placeholder="Alias"
-                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                    class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                                 />
+                                                <div class="flex items-center gap-1 pt-0.5">
+                                                    <div v-if="form.settings.tree_gen3_c4_photo" class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]">
+                                                        <img :src="form.settings.tree_gen3_c4_photo" class="h-full w-full object-cover" />
+                                                    </div>
+                                                    <label class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded border border-zinc-200 bg-zinc-100 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                        <Upload class="h-2 w-2" />
+                                                        <span v-if="isUploading === 'tree_gen3_c4_photo'">...</span>
+                                                        <span v-else>Foto</span>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            class="hidden"
+                                                            :disabled="isUploading !== null"
+                                                            @change="(e) => uploadFile(e, 'tree_gen3_c4_photo')"
+                                                        />
+                                                    </label>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
