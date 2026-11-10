@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import InputError from '@/Components/InputError.vue';
 import { useForm } from '@inertiajs/vue3';
-import { CheckCircle2, Eye, EyeOff, KeyRound, Lock, RefreshCw } from 'lucide-vue-next';
+import {
+    CheckCircle2,
+    Eye,
+    EyeOff,
+    KeyRound,
+    Lock,
+    RefreshCw,
+} from 'lucide-vue-next';
 import { ref } from 'vue';
 
 const passwordInput = ref<HTMLInputElement | null>(null);
@@ -56,7 +63,8 @@ const updatePassword = () => {
                         Pembaruan Kata Sandi
                     </h2>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                        Gunakan kombinasi sandi yang aman dan tidak mudah ditebak untuk menjaga integritas data sistem.
+                        Gunakan kombinasi sandi yang aman dan tidak mudah
+                        ditebak untuk menjaga integritas data sistem.
                     </p>
                 </div>
             </div>
@@ -82,7 +90,7 @@ const updatePassword = () => {
                         :type="showCurrentPassword ? 'text' : 'password'"
                         autocomplete="current-password"
                         placeholder="••••••••"
-                        class="w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                        class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                     />
                     <button
                         type="button"
@@ -119,7 +127,7 @@ const updatePassword = () => {
                         :type="showNewPassword ? 'text' : 'password'"
                         autocomplete="new-password"
                         placeholder="Minimal 8 karakter"
-                        class="w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                        class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                     />
                     <button
                         type="button"
@@ -131,7 +139,10 @@ const updatePassword = () => {
                         <Eye v-else class="h-4 w-4" />
                     </button>
                 </div>
-                <InputError :message="form.errors.password" class="mt-1.5 text-xs" />
+                <InputError
+                    :message="form.errors.password"
+                    class="mt-1.5 text-xs"
+                />
             </div>
 
             <!-- Konfirmasi Kata Sandi Baru -->
@@ -140,7 +151,8 @@ const updatePassword = () => {
                     for="password_confirmation"
                     class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
                 >
-                    Konfirmasi Kata Sandi Baru <span class="text-rose-500">*</span>
+                    Konfirmasi Kata Sandi Baru
+                    <span class="text-rose-500">*</span>
                 </label>
                 <div class="relative mt-1.5">
                     <KeyRound
@@ -152,7 +164,7 @@ const updatePassword = () => {
                         :type="showConfirmPassword ? 'text' : 'password'"
                         autocomplete="new-password"
                         placeholder="Ulangi kata sandi baru"
-                        class="w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                        class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-10 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                     />
                     <button
                         type="button"
@@ -175,7 +187,7 @@ const updatePassword = () => {
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                    class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
                 >
                     <RefreshCw
                         v-if="form.processing"
