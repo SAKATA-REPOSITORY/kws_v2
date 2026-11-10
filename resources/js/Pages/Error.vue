@@ -15,7 +15,7 @@ import {
     TreeDeciduous,
     Wrench,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 interface Props {
     status?: number | string;
@@ -29,15 +29,17 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { t } = useLocale();
 
-// State status interaktif (memungkinkan user/admin menguji tampilan kode error lain secara live)
-const activeStatus = ref<number>(
-    typeof props.status === 'number'
-        ? props.status
-        : parseInt(String(props.status), 10) || 404,
-);
+// Resolusi kode status HTTP otomatis dari server / props
+const statusCode = computed<number>(() => {
+    if (typeof props.status === 'number') {
+        return props.status;
+    }
+    const parsed = parseInt(String(props.status), 10);
+    return isNaN(parsed) ? 404 : parsed;
+});
 
 const errorDetails = computed(() => {
-    switch (activeStatus.value) {
+    switch (statusCode.value) {
         case 403:
             return {
                 code: '403',
@@ -130,9 +132,6 @@ function reloadPage() {
         window.location.reload();
     }
 }
-
-// Daftar status untuk tombol preview interaktif
-const availableStatuses = [404, 403, 419, 500, 503];
 </script>
 
 <template>
@@ -141,7 +140,7 @@ const availableStatuses = [404, 403, 419, 500, 503];
         <meta name="robots" content="noindex, nofollow" />
     </Head>
 
-    <!-- Standalone Dedicated Error Container (Tanpa AppNavbar & Tanpa AppFooter) -->
+    <!-- Standalone Dedicated Error Container (Tanpa Navbar, Tanpa Footer, Otomatis Sesuai Status HTTP) -->
     <div
         class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#F8FAF7] text-zinc-900 antialiased selection:bg-[#F5B800] selection:text-[#1B4D20] transition-colors duration-500 ease-in-out dark:bg-zinc-950 dark:text-zinc-100"
         style="
@@ -170,7 +169,7 @@ const availableStatuses = [404, 403, 419, 500, 503];
             aria-hidden="true"
         />
 
-        <!-- Top Minimal Utilities Bar (Brand Pill + Dark Mode Switcher - Bukan Navbar) -->
+        <!-- Top Minimal Utilities Bar (Brand Pill + Dark Mode Switcher) -->
         <header class="relative z-20 flex w-full items-center justify-between px-5 py-4 sm:px-8 sm:py-6">
             <Link
                 href="/"
@@ -229,45 +228,45 @@ const availableStatuses = [404, 403, 419, 500, 503];
                                 <div
                                     class="absolute -inset-1 rounded-3xl opacity-50 blur-lg transition-colors duration-500"
                                     :class="[
-                                        activeStatus === 404 ? 'bg-[#F5B800]/40' : '',
-                                        activeStatus === 403 ? 'bg-amber-500/40' : '',
-                                        activeStatus === 419 ? 'bg-yellow-400/40' : '',
-                                        activeStatus === 500 ? 'bg-rose-500/40' : '',
-                                        activeStatus === 503 ? 'bg-emerald-500/40' : '',
+                                        statusCode === 404 ? 'bg-[#F5B800]/40' : '',
+                                        statusCode === 403 ? 'bg-amber-500/40' : '',
+                                        statusCode === 419 ? 'bg-yellow-400/40' : '',
+                                        statusCode === 500 ? 'bg-rose-500/40' : '',
+                                        statusCode === 503 ? 'bg-emerald-500/40' : '',
                                     ]"
                                 />
 
                                 <!-- 404: Royal Astrolabe / Compass -->
                                 <Compass
-                                    v-if="activeStatus === 404"
+                                    v-if="statusCode === 404"
                                     class="relative h-14 w-14 animate-[spin_20s_linear_infinite] text-[#1B4D20] sm:h-18 sm:w-18 dark:text-[#F5B800]"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 403: Royal Locked Shield -->
                                 <Lock
-                                    v-else-if="activeStatus === 403"
+                                    v-else-if="statusCode === 403"
                                     class="relative h-14 w-14 text-amber-600 sm:h-18 sm:w-18 dark:text-amber-400"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 419: Time / Hourglass / Clock Refresh -->
                                 <Clock
-                                    v-else-if="activeStatus === 419"
+                                    v-else-if="statusCode === 419"
                                     class="relative h-14 w-14 text-yellow-600 sm:h-18 sm:w-18 dark:text-yellow-400"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 500: Server / Alert -->
                                 <Server
-                                    v-else-if="activeStatus === 500"
+                                    v-else-if="statusCode === 500"
                                     class="relative h-14 w-14 text-rose-600 sm:h-18 sm:w-18 dark:text-rose-400"
                                     stroke-width="1.8"
                                 />
 
                                 <!-- 503: Maintenance Wrench -->
                                 <Wrench
-                                    v-else-if="activeStatus === 503"
+                                    v-else-if="statusCode === 503"
                                     class="relative h-14 w-14 text-emerald-700 sm:h-18 sm:w-18 dark:text-[#F5B800]"
                                     stroke-width="1.8"
                                 />
@@ -360,29 +359,6 @@ const availableStatuses = [404, 403, 419, 500, 503];
                         >
                             Hubungi Sekretariat KWS via WhatsApp &rarr;
                         </a>
-                    </div>
-
-                    <!-- Interactive Error State Switcher (Memudahkan review pengujian oleh pengembang/pengurus) -->
-                    <div class="mt-12 flex flex-col items-center gap-2 border-t border-zinc-200/60 pt-6 dark:border-zinc-800/60">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                            Pratinjau Kode Error Lainnya (Klik untuk Menguji):
-                        </span>
-                        <div class="flex flex-wrap items-center justify-center gap-1.5">
-                            <button
-                                v-for="code in availableStatuses"
-                                :key="code"
-                                type="button"
-                                class="rounded-xl px-3 py-1.5 text-xs font-mono font-bold transition-all"
-                                :class="[
-                                    activeStatus === code
-                                        ? 'bg-[#1B4D20] text-white shadow-sm dark:bg-[#F5B800] dark:text-zinc-950'
-                                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700',
-                                ]"
-                                @click="activeStatus = code"
-                            >
-                                {{ code }}
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
