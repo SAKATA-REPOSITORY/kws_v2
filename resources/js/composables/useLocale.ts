@@ -150,7 +150,10 @@ if (typeof window !== 'undefined') {
 /**
  * Terapkan terjemahan dinamis ke seluruh DOM halaman (Headless Engine)
  */
-export function applyDynamicTranslation(code: LocaleCode, prevLocale?: LocaleCode) {
+export function applyDynamicTranslation(
+    code: LocaleCode,
+    prevLocale?: LocaleCode,
+) {
     if (typeof window === 'undefined') {
         return;
     }
@@ -176,7 +179,8 @@ export function applyDynamicTranslation(code: LocaleCode, prevLocale?: LocaleCod
     } else {
         setGoogleTranslateCookie(code);
 
-        const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
+        const combo =
+            document.querySelector<HTMLSelectElement>('.goog-te-combo');
         if (combo) {
             combo.value = code;
             combo.dispatchEvent(new Event('change', { bubbles: true }));
