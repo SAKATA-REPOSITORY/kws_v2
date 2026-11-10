@@ -16,13 +16,14 @@ import {
     Library,
     MapPin,
     MessageCircle,
+    Pencil,
     Scroll,
     Shield,
     ShieldCheck,
     TreeDeciduous,
     Users,
 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 const { t } = useLocale();
 const page = usePage();
@@ -30,7 +31,82 @@ const siteSettings = computed(
     () => (page.props.siteSettings as Record<string, any>) || {},
 );
 
-// 6 Tonggak Sejarah Sukapura & KWS
+// ==========================================
+// LIVE CUSTOMIZER & DYNAMIC SETTINGS SYNC
+// ==========================================
+const customizerOverrides = ref<Record<string, any>>({});
+
+const isCustomizerMode = computed(() => {
+    if (typeof window === 'undefined') return false;
+    const urlParams = new URLSearchParams(window.location.search);
+    return (
+        urlParams.get('live_customizer') === '1' ||
+        (window.parent && window.parent !== window)
+    );
+});
+
+function getSetting(key: string, fallback = ''): string {
+    if (
+        customizerOverrides.value[key] !== undefined &&
+        customizerOverrides.value[key] !== null
+    ) {
+        return String(customizerOverrides.value[key]);
+    }
+    if (
+        siteSettings.value[key] !== undefined &&
+        siteSettings.value[key] !== null
+    ) {
+        return String(siteSettings.value[key]);
+    }
+    return fallback;
+}
+
+function notifyCustomizer(fieldKey: string) {
+    if (!isCustomizerMode.value) return;
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_FIELD_FOCUS',
+                field: fieldKey,
+                page: '/tentang-kami',
+            },
+            '*',
+        );
+    }
+}
+
+function handleCustomizerMessage(event: MessageEvent) {
+    if (
+        event.data &&
+        (event.data.type === 'KWS_CMS_SETTINGS_UPDATE' ||
+            event.data.type === 'KWS_CMS_PREVIEW_SYNC')
+    ) {
+        customizerOverrides.value = {
+            ...customizerOverrides.value,
+            ...event.data.settings,
+        };
+    }
+}
+
+onMounted(() => {
+    if (typeof window !== 'undefined') {
+        window.addEventListener('message', handleCustomizerMessage);
+    }
+});
+
+onUnmounted(() => {
+    if (typeof window !== 'undefined') {
+        window.removeEventListener('message', handleCustomizerMessage);
+    }
+});
+
+// ==========================================
+// 6 TONGGAK SEJARAH SUKAPURA & KWS
+// ==========================================
 const defaultMilestones = [
     {
         year: '26 Juli 1632',
@@ -71,7 +147,9 @@ const defaultMilestones = [
 ];
 
 const milestones = computed(() => {
-    const raw = siteSettings.value.about_history_timeline;
+    const raw =
+        customizerOverrides.value.about_history_timeline ||
+        siteSettings.value.about_history_timeline;
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map((m: any) => ({
             year: m.year || '',
@@ -83,7 +161,9 @@ const milestones = computed(() => {
     return defaultMilestones;
 });
 
-// Situs Makam Leluhur & Cagar Budaya (Kabuyutan)
+// ==========================================
+// SITUS MAKAM LELUHUR & CAGAR BUDAYA (KABUYUTAN)
+// ==========================================
 const defaultHeritageSites = [
     {
         name: 'Kompleks Makam Pasir Baganjing (Sukaraja)',
@@ -116,11 +196,13 @@ const defaultHeritageSites = [
 ];
 
 const heritageSites = computed(() => {
-    const raw = siteSettings.value.about_karuhun_sites;
+    const raw =
+        customizerOverrides.value.about_karuhun_sites ||
+        siteSettings.value.about_karuhun_sites;
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map((s: any, idx: number) => ({
-            name: s.title || s.name || '',
-            title: s.location || 'Situs Bersejarah Karuhun Sukapura',
+            name: s.name || s.title || '',
+            title: s.title || s.subtitle || 'Situs Bersejarah Karuhun Sukapura',
             desc: s.desc || '',
             location: s.location || 'Tasikmalaya, Jawa Barat',
             icon: idx % 2 === 0 ? Landmark : Building2,
@@ -129,7 +211,9 @@ const heritageSites = computed(() => {
     return defaultHeritageSites;
 });
 
-// 4 Pilar Falsafah Hidup Luhur Kasukapuraan
+// ==========================================
+// 4 PILAR FALSAFAH HIDUP LUHUR KASUKAPURAAN
+// ==========================================
 const defaultPhilosophies = [
     {
         title: 'Inget Ka Purwadaksi',
@@ -158,7 +242,9 @@ const defaultPhilosophies = [
 ];
 
 const philosophies = computed(() => {
-    const raw = siteSettings.value.about_cultural_values;
+    const raw =
+        customizerOverrides.value.about_cultural_values ||
+        siteSettings.value.about_cultural_values;
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map((p: any, idx: number) => ({
             title: p.title || '',
@@ -170,8 +256,10 @@ const philosophies = computed(() => {
     return defaultPhilosophies;
 });
 
-// 6 Pilar Program & Kegiatan Nyata KWS
-const programs = [
+// ==========================================
+// 6 PILAR PROGRAM KERJA & KEGIATAN KWS
+// ==========================================
+const defaultPrograms = [
     {
         title: 'Silaturahmi Akbar & Halalbihalal',
         desc: 'Agenda tahunan temu wargi akbar yang mengumpulkan ribuan dzuriah keturunan Sukapura lintas generasi dalam suasana persaudaraan yang guyub dan hangat.',
@@ -204,8 +292,27 @@ const programs = [
     },
 ];
 
-// 4 Prinsip Dasar Penjagaan Marwah
-const keyPrinciples = [
+const programs = computed(() => {
+    const raw =
+        customizerOverrides.value.about_programs ||
+        siteSettings.value.about_programs;
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map((prog: any, idx: number) => ({
+            title: prog.title || '',
+            desc: prog.desc || '',
+            icon:
+                [Users, Compass, BookOpen, Scroll, HeartHandshake, Library][
+                    idx % 6
+                ] || Users,
+        }));
+    }
+    return defaultPrograms;
+});
+
+// ==========================================
+// 4 PRINSIP DASAR PENJAGAAN MARWAH
+// ==========================================
+const defaultKeyPrinciples = [
     {
         number: '1',
         title: 'Satu Titik Temu Seluruh Dzuriah',
@@ -227,6 +334,88 @@ const keyPrinciples = [
         desc: 'Meneladani budi pekerti para leluhur kasukapuraan dalam memberikan sumbangsih positif bagi pendidikan, keagamaan, budaya, dan kemajuan bangsa.',
     },
 ];
+
+const keyPrinciples = computed(() => [
+    {
+        number: '1',
+        title: getSetting('about_p1_title', defaultKeyPrinciples[0].title),
+        desc: getSetting('about_p1_desc', defaultKeyPrinciples[0].desc),
+    },
+    {
+        number: '2',
+        title: getSetting('about_p2_title', defaultKeyPrinciples[1].title),
+        desc: getSetting('about_p2_desc', defaultKeyPrinciples[1].desc),
+    },
+    {
+        number: '3',
+        title: getSetting('about_p3_title', defaultKeyPrinciples[2].title),
+        desc: getSetting('about_p3_desc', defaultKeyPrinciples[2].desc),
+    },
+    {
+        number: '4',
+        title: getSetting('about_p4_title', defaultKeyPrinciples[3].title),
+        desc: getSetting('about_p4_desc', defaultKeyPrinciples[3].desc),
+    },
+]);
+
+// ==========================================
+// 5 MISI STRATEGIS PAGUYUBAN
+// ==========================================
+const defaultMisiList = [
+    {
+        num: 1,
+        title: 'Dokumentasi & Digitalisasi Silsilah:',
+        desc: 'Menjaga, memperbarui, dan memvalidasi keaslian naskah silsilah keluarga secara komprehensif melalui platform teknologi digital terpadu.',
+    },
+    {
+        num: 2,
+        title: 'Silaturahmi Lintas Generasi:',
+        desc: 'Menyelenggarakan pertemuan rutin, halalbihalal akbar tahunan, dan sarasehan kebudayaan agar generasi muda tetap terhubung erat dengan akar keluarga.',
+    },
+    {
+        num: 3,
+        title: 'Pelestarian Cagar Budaya & Makam:',
+        desc: 'Memelihara situs-situs makam karuhun (Baganjing, Tanjungmalaya, Pamijahan), artefak sejarah, serta nilai-nilai adat kasukapuraan.',
+    },
+    {
+        num: 4,
+        title: 'Pelestarian Seni & Nilai Budaya:',
+        desc: 'Menghidupkan seni tradisi Sunda kasukapuraan (mamaos, kacapi suling), tata krama sopan santun bahasa lemes, dan falsafah hidup warisan karuhun.',
+    },
+    {
+        num: 5,
+        title: 'Kepedulian Sosial & Kebajikan Wargi:',
+        desc: 'Mengembangkan dana sosial gotong royong, santunan kemanusiaan, serta pemberian beasiswa pendidikan bagi keluarga besar wargi yang membutuhkan.',
+    },
+];
+
+const misiList = computed(() => [
+    {
+        num: 1,
+        title: getSetting('about_misi1_title', defaultMisiList[0].title),
+        desc: getSetting('about_misi1_desc', defaultMisiList[0].desc),
+    },
+    {
+        num: 2,
+        title: getSetting('about_misi2_title', defaultMisiList[1].title),
+        desc: getSetting('about_misi2_desc', defaultMisiList[1].desc),
+    },
+    {
+        num: 3,
+        title: getSetting('about_misi3_title', defaultMisiList[2].title),
+        desc: getSetting('about_misi3_desc', defaultMisiList[2].desc),
+    },
+    {
+        num: 4,
+        title: getSetting('about_misi4_title', defaultMisiList[3].title),
+        desc: getSetting('about_misi4_desc', defaultMisiList[3].desc),
+    },
+    {
+        num: 5,
+        title: getSetting('about_misi5_title', defaultMisiList[4].title),
+        desc: getSetting('about_misi5_desc', defaultMisiList[4].desc),
+    },
+]);
 </script>
 
 <template>
@@ -255,43 +444,57 @@ const keyPrinciples = [
 
             <!-- Hero Header Box -->
             <div
-                class="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                :class="
+                    isCustomizerMode
+                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                        : ''
+                "
+                @click="
+                    isCustomizerMode
+                        ? notifyCustomizer('about_hero_title')
+                        : null
+                "
             >
+                <!-- Customizer Edit Badge -->
+                <button
+                    v-if="isCustomizerMode"
+                    type="button"
+                    class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                    @click.stop="notifyCustomizer('about_hero_title')"
+                >
+                    <Pencil class="h-3 w-3" />
+                    <span>Edit Header & Fakta</span>
+                </button>
+
                 <h1
                     class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                 >
                     <span class="notranslate" translate="no">{{
-                        t('about_title')
+                        getSetting('about_hero_title', t('about_title'))
                     }}</span>
                 </h1>
 
                 <p
                     class="mt-2 text-sm font-semibold text-[#A36B24] dark:text-[#F5B800] sm:text-base"
                 >
-                    Paguyuban Dzuriah & Keluarga Besar Wiradadaha — Cikal Bakal Sejarah
-                    Sukapura & Tasikmalaya Sejak 1632
+                    {{
+                        getSetting(
+                            'about_hero_subtitle',
+                            'Paguyuban Dzuriah & Keluarga Besar Wiradadaha — Cikal Bakal Sejarah Sukapura & Tasikmalaya Sejak 1632',
+                        )
+                    }}
                 </p>
 
                 <p
                     class="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                 >
-                    <strong
-                        class="notranslate text-zinc-900 dark:text-white"
-                        translate="no"
-                        >Kumpulan Wargi Sukapura (KWS)</strong
-                    >
-                    adalah perhimpunan kekeluargaan resmi yang menghimpun anak,
-                    cucu, dan seluruh keturunan darah (<em class="italic"
-                        >dzuriah</em
-                    >) dari para Bupati Sukapura (Dinasti Wiradadaha) beserta
-                    keluarga besar Sukapura tempo dulu. Didirikan secara formal
-                    di Tasikmalaya pada tahun
-                    <strong class="text-zinc-900 dark:text-white">1920</strong>,
-                    KWS berkhidmat menjaga kelestarian nasab, memelihara situs
-                    makam leluhur (<em class="italic">kabuyutan</em>), dan
-                    memastikan obor silsilah tidak padam (<em class="italic"
-                        >ulah pareumeun obor</em
-                    >).
+                    {{
+                        getSetting(
+                            'about_hero_description',
+                            'Kumpulan Wargi Sukapura (KWS) adalah perhimpunan kekeluargaan resmi yang menghimpun anak, cucu, dan seluruh keturunan darah (dzuriah) dari para Bupati Sukapura (Dinasti Wiradadaha) beserta keluarga besar Sukapura tempo dulu. Didirikan secara formal di Tasikmalaya pada tahun 1920, KWS berkhidmat menjaga kelestarian nasab, memelihara situs makam leluhur (kabuyutan), dan memastikan obor silsilah tidak padam (ulah pareumeun obor).',
+                        )
+                    }}
                 </p>
 
                 <!-- Quick Metadata Highlights -->
@@ -306,10 +509,20 @@ const keyPrinciples = [
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                26 Juli 1632
+                                {{
+                                    getSetting(
+                                        'about_meta1_val',
+                                        '26 Juli 1632',
+                                    )
+                                }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Kelahiran Sukapura
+                                {{
+                                    getSetting(
+                                        'about_meta1_label',
+                                        'Kelahiran Sukapura',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
@@ -321,10 +534,17 @@ const keyPrinciples = [
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                Tahun 1920
+                                {{
+                                    getSetting('about_meta2_val', 'Tahun 1920')
+                                }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Berdirinya KWS
+                                {{
+                                    getSetting(
+                                        'about_meta2_label',
+                                        'Berdirinya KWS',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
@@ -336,10 +556,20 @@ const keyPrinciples = [
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                Sukapura, Tasik
+                                {{
+                                    getSetting(
+                                        'about_meta3_val',
+                                        'Sukapura, Tasik',
+                                    )
+                                }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Pusat Tunggal Organisasi
+                                {{
+                                    getSetting(
+                                        'about_meta3_label',
+                                        'Pusat Tunggal Organisasi',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
@@ -351,10 +581,20 @@ const keyPrinciples = [
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                Lintas Generasi
+                                {{
+                                    getSetting(
+                                        'about_meta4_val',
+                                        'Lintas Generasi',
+                                    )
+                                }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Ribuan Dzuriah Wargi
+                                {{
+                                    getSetting(
+                                        'about_meta4_label',
+                                        'Ribuan Dzuriah Wargi',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
@@ -365,25 +605,48 @@ const keyPrinciples = [
             <div class="mt-8 space-y-8 sm:space-y-10">
                 <!-- Section 1: Hakikat & Peran Luhur KWS -->
                 <section
-                    class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_principles_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_principles_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Hakikat & 4 Prinsip</span>
+                    </button>
+
                     <h2
                         class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                     >
-                        Hakikat & Makna Keberadaan Paguyuban KWS
+                        {{
+                            getSetting(
+                                'about_principles_title',
+                                'Hakikat & Makna Keberadaan Paguyuban KWS',
+                            )
+                        }}
                     </h2>
                     <p
                         class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                     >
-                        Dalam kebudayaan masyarakat Sunda, mengenal asal-usul
-                        keluarga dan merawat hubungan kekerabatan adalah sebuah
-                        kewajiban moral yang sangat mendasar. Ungkapan klasik
-                        <em
-                            class="font-semibold text-zinc-900 dark:text-zinc-100"
-                            >"Kudu nyaho ka indung bapa, nini aki, buyut, bao,
-                            jangga wareng, udeg-udeg, gantung siwur"</em
-                        >
-                        menjadi ruh di balik berdirinya KWS.
+                        {{
+                            getSetting(
+                                'about_principles_desc',
+                                'Dalam kebudayaan masyarakat Sunda, mengenal asal-usul keluarga dan merawat hubungan kekerabatan adalah sebuah kewajiban moral yang sangat mendasar. Ungkapan klasik "Kudu nyaho ka indung bapa, nini aki, buyut, bao, jangga wareng, udeg-udeg, gantung siwur" menjadi ruh di balik berdirinya KWS.',
+                            )
+                        }}
                     </p>
 
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
@@ -431,23 +694,48 @@ const keyPrinciples = [
 
                 <!-- Section 2: Kronik Sejarah Kadipaten Sukapura (1632 - Masa Kini) -->
                 <section
-                    class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_history_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_history_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Kronik Sejarah</span>
+                    </button>
+
                     <h2
                         class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                     >
-                        Kronik Sejarah: Dari Sukakerta, Manonjaya, Hingga
-                        Tasikmalaya
+                        {{
+                            getSetting(
+                                'about_history_title',
+                                'Kronik Sejarah: Dari Sukakerta, Manonjaya, Hingga Tasikmalaya',
+                            )
+                        }}
                     </h2>
                     <p
                         class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                     >
-                        Kabupaten Sukapura merupakan entitas historis yang
-                        menjadi cikal bakal langsung dari Kabupaten dan Kota
-                        Tasikmalaya saat ini. Didirikan pada abad ke-17
-                        pasca-peristiwa Dipati Ukur, kepemimpinan Sukapura
-                        dijalankan secara turun-temurun oleh para bupati dinasti
-                        Wiradadaha yang arif dan berwibawa:
+                        {{
+                            getSetting(
+                                'about_history_desc',
+                                'Kabupaten Sukapura merupakan entitas historis yang menjadi cikal bakal langsung dari Kabupaten dan Kota Tasikmalaya saat ini. Didirikan pada abad ke-17 pasca-peristiwa Dipati Ukur, kepemimpinan Sukapura dijalankan secara turun-temurun oleh para bupati dinasti Wiradadaha yang arif dan berwibawa:',
+                            )
+                        }}
                     </p>
 
                     <!-- Timeline Milestones (6 Cards) -->
@@ -487,21 +775,48 @@ const keyPrinciples = [
 
                 <!-- Section 3: Situs Makam Leluhur & Cagar Budaya (Kabuyutan) -->
                 <section
-                    class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_sites_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_sites_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Situs & Kabuyutan</span>
+                    </button>
+
                     <h2
                         class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                     >
-                        Situs Cagar Budaya & Makam Leluhur (Kabuyutan
-                        Kasukapuraan)
+                        {{
+                            getSetting(
+                                'about_sites_title',
+                                'Situs Cagar Budaya & Makam Leluhur (Kabuyutan Kasukapuraan)',
+                            )
+                        }}
                     </h2>
                     <p
                         class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                     >
-                        Kumpulan Wargi Sukapura secara aktif merawat,
-                        menginventarisasi, dan melakukan ziarah rutin ke
-                        kompleks pemakaman para leluhur dalem serta monumen
-                        bersejarah yang tersebar di wilayah Tasikmalaya:
+                        {{
+                            getSetting(
+                                'about_sites_desc',
+                                'Kumpulan Wargi Sukapura secara aktif merawat, menginventarisasi, dan melakukan ziarah rutin ke kompleks pemakaman para leluhur dalem serta monumen bersejarah yang tersebar di wilayah Tasikmalaya:',
+                            )
+                        }}
                     </p>
 
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
@@ -555,22 +870,47 @@ const keyPrinciples = [
 
                 <!-- Section 4: Visi & Misi Paguyuban -->
                 <section
-                    class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_visi_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_visi_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Visi & Misi</span>
+                    </button>
+
                     <div class="grid gap-8 lg:grid-cols-12">
                         <div class="lg:col-span-5">
                             <h2
                                 class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                             >
-                                Visi Kami
+                                {{
+                                    getSetting('about_visi_title', 'Visi Kami')
+                                }}
                             </h2>
                             <blockquote
                                 class="mt-4 rounded-2xl border-l-4 border-[#1B4D20] bg-emerald-50/60 p-5 text-xs font-medium italic leading-relaxed text-zinc-800 dark:border-[#F5B800] dark:bg-zinc-800/80 dark:text-zinc-200 sm:text-sm"
                             >
-                                "Terwujudnya ikatan kekeluargaan Wargi Sukapura
-                                yang rukun, guyub, berakar kokoh pada keluhuran
-                                budi pekerti leluhur, serta adaptif dan berdaya
-                                guna dalam kemajuan peradaban bangsa."
+                                "{{
+                                    getSetting(
+                                        'about_visi_quote',
+                                        'Terwujudnya ikatan kekeluargaan Wargi Sukapura yang rukun, guyub, berakar kokoh pada keluhuran budi pekerti leluhur, serta adaptif dan berdaya guna dalam kemajuan peradaban bangsa.',
+                                    )
+                                }}"
                             </blockquote>
 
                             <div
@@ -582,16 +922,22 @@ const keyPrinciples = [
                                     <ShieldCheck
                                         class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                     />
-                                    <span>Komitmen Otentisitas Nasab</span>
+                                    <span>{{
+                                        getSetting(
+                                            'about_visi_commitment_title',
+                                            'Komitmen Otentisitas Nasab',
+                                        )
+                                    }}</span>
                                 </div>
                                 <p
                                     class="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400"
                                 >
-                                    Setiap nama dan hubungan keluarga yang
-                                    tertera dalam diagram pohon silsilah telah
-                                    diverifikasi melalui kitab catatan nasab
-                                    resmi dan persetujuan para sesepuh wargi
-                                    Sukapura.
+                                    {{
+                                        getSetting(
+                                            'about_visi_commitment_desc',
+                                            'Setiap nama dan hubungan keluarga yang tertera dalam diagram pohon silsilah telah diverifikasi melalui kitab catatan nasab resmi dan persetujuan para sesepuh wargi Sukapura.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                         </div>
@@ -600,92 +946,30 @@ const keyPrinciples = [
                             <h2
                                 class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                             >
-                                5 Misi Strategis Paguyuban
+                                {{
+                                    getSetting(
+                                        'about_misi_title',
+                                        '5 Misi Strategis Paguyuban',
+                                    )
+                                }}
                             </h2>
                             <ul
                                 class="mt-4 space-y-3.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
                             >
-                                <li class="flex items-start gap-3">
+                                <li
+                                    v-for="m in misiList"
+                                    :key="m.num"
+                                    class="flex items-start gap-3"
+                                >
                                     <span
                                         class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
-                                        >1</span
                                     >
-                                    <span
-                                        ><strong
-                                            >Dokumentasi & Digitalisasi
-                                            Silsilah:</strong
-                                        >
-                                        Menjaga, memperbarui, dan memvalidasi
-                                        keaslian naskah silsilah keluarga secara
-                                        komprehensif melalui platform teknologi
-                                        digital terpadu.</span
-                                    >
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <span
-                                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
-                                        >2</span
-                                    >
-                                    <span
-                                        ><strong
-                                            >Silaturahmi Lintas
-                                            Generasi:</strong
-                                        >
-                                        Menyelenggarakan pertemuan rutin,
-                                        halalbihalal akbar tahunan, dan
-                                        sarasehan kebudayaan agar generasi muda
-                                        tetap terhubung erat dengan akar
-                                        keluarga.</span
-                                    >
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <span
-                                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
-                                        >3</span
-                                    >
-                                    <span
-                                        ><strong
-                                            >Pelestarian Cagar Budaya &
-                                            Makam:</strong
-                                        >
-                                        Memelihara situs-situs makam karuhun
-                                        (Baganjing, Tanjungmalaya, Pamijahan),
-                                        artefak sejarah, serta nilai-nilai adat
-                                        kasukapuraan.</span
-                                    >
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <span
-                                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
-                                        >4</span
-                                    >
-                                    <span
-                                        ><strong
-                                            >Pelestarian Seni & Nilai
-                                            Budaya:</strong
-                                        >
-                                        Menghidupkan seni tradisi Sunda
-                                        kasukapuraan (mamaos, kacapi suling),
-                                        tata krama sopan santun bahasa lemes,
-                                        dan falsafah hidup warisan
-                                        karuhun.</span
-                                    >
-                                </li>
-                                <li class="flex items-start gap-3">
-                                    <span
-                                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
-                                        >5</span
-                                    >
-                                    <span
-                                        ><strong
-                                            >Kepedulian Sosial & Kebajikan
-                                            Wargi:</strong
-                                        >
-                                        Mengembangkan dana sosial gotong royong,
-                                        santunan kemanusiaan, serta pemberian
-                                        beasiswa pendidikan bagi keluarga besar
-                                        wargi yang membutuhkan.</span
-                                    >
+                                        {{ m.num }}
+                                    </span>
+                                    <span>
+                                        <strong>{{ m.title }}</strong>
+                                        {{ m.desc }}
+                                    </span>
                                 </li>
                             </ul>
                         </div>
@@ -694,19 +978,48 @@ const keyPrinciples = [
 
                 <!-- Section 5: Falsafah Luhur Kasukapuraan -->
                 <section
-                    class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_falsafah_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_falsafah_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Falsafah Luhur</span>
+                    </button>
+
                     <h2
                         class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                     >
-                        Falsafah Luhur & Ajaran Kasukapuraan
+                        {{
+                            getSetting(
+                                'about_falsafah_title',
+                                'Falsafah Luhur & Ajaran Kasukapuraan',
+                            )
+                        }}
                     </h2>
                     <p
                         class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                     >
-                        Nilai-nilai luhur budaya Sunda yang senantiasa menjadi
-                        pedoman tata perilaku seluruh wargi Sukapura dalam
-                        kehidupan bermasyarakat, berbangsa, dan beragama:
+                        {{
+                            getSetting(
+                                'about_falsafah_desc',
+                                'Nilai-nilai luhur budaya Sunda yang senantiasa menjadi pedoman tata perilaku seluruh wargi Sukapura dalam kehidupan bermasyarakat, berbangsa, dan beragama:',
+                            )
+                        }}
                     </p>
 
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
@@ -743,20 +1056,48 @@ const keyPrinciples = [
 
                 <!-- Section 6: Pilar Program Kerja Paguyuban -->
                 <section
-                    class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_programs_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_programs_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Program Kerja</span>
+                    </button>
+
                     <h2
                         class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                     >
-                        Program Kerja & Agenda Rutin Paguyuban
+                        {{
+                            getSetting(
+                                'about_programs_title',
+                                'Program Kerja & Agenda Rutin Paguyuban',
+                            )
+                        }}
                     </h2>
                     <p
                         class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                     >
-                        Untuk merealisasikan amanah para leluhur, Kumpulan Wargi
-                        Sukapura secara konsisten menjalankan berbagai agenda
-                        kegiatan nyata di bidang sosial, keagamaan, dan
-                        kebudayaan:
+                        {{
+                            getSetting(
+                                'about_programs_desc',
+                                'Untuk merealisasikan amanah para leluhur, Kumpulan Wargi Sukapura secara konsisten menjalankan berbagai agenda kegiatan nyata di bidang sosial, keagamaan, dan kebudayaan:',
+                            )
+                        }}
                     </p>
 
                     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -791,25 +1132,50 @@ const keyPrinciples = [
 
                 <!-- Section 7: Pusat Paguyuban Tunggal Sukapura -->
                 <section
-                    class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_center_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_center_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Sekretariat Pusat</span>
+                    </button>
+
                     <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
                         <div class="lg:col-span-8">
                             <h2
                                 class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                             >
-                                Pusat Paguyuban Sukapura Tasikmalaya
+                                {{
+                                    getSetting(
+                                        'about_center_title',
+                                        'Pusat Paguyuban Sukapura Tasikmalaya',
+                                    )
+                                }}
                             </h2>
                             <p
                                 class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                             >
-                                Kumpulan Wargi Sukapura (KWS) berdiri sebagai
-                                satu kesatuan paguyuban tunggal yang berpusat di
-                                tanah leluhur Sukapura, Tasikmalaya, Jawa Barat.
-                                Seluruh arsip fisik, catatan silsilah resmi, dan
-                                koordinasi kekeluargaan dihimpun langsung di
-                                sekretariat pusat Sukapura untuk menjaga
-                                keotentikan sejarah garis keturunan Wiradadaha.
+                                {{
+                                    getSetting(
+                                        'about_center_desc',
+                                        'Kumpulan Wargi Sukapura (KWS) berdiri sebagai satu kesatuan paguyuban tunggal yang berpusat di tanah leluhur Sukapura, Tasikmalaya, Jawa Barat. Seluruh arsip fisik, catatan silsilah resmi, dan koordinasi kekeluargaan dihimpun langsung di sekretariat pusat Sukapura untuk menjaga keotentikan sejarah garis keturunan Wiradadaha.',
+                                    )
+                                }}
                             </p>
                             <div
                                 class="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
@@ -818,10 +1184,12 @@ const keyPrinciples = [
                                     <MapPin
                                         class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                     />
-                                    <span
-                                        >Sukapura, Kab. Tasikmalaya, Jawa
-                                        Barat</span
-                                    >
+                                    <span>{{
+                                        getSetting(
+                                            'about_center_location',
+                                            'Sukapura, Kab. Tasikmalaya, Jawa Barat',
+                                        )
+                                    }}</span>
                                 </div>
                                 <span class="text-zinc-300 dark:text-zinc-700"
                                     >|</span
@@ -830,10 +1198,12 @@ const keyPrinciples = [
                                     <Shield
                                         class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                     />
-                                    <span
-                                        >Pusat Arsip Tunggal &
-                                        Terverifikasi</span
-                                    >
+                                    <span>{{
+                                        getSetting(
+                                            'about_center_badge',
+                                            'Pusat Arsip Tunggal & Terverifikasi',
+                                        )
+                                    }}</span>
                                 </div>
                             </div>
                         </div>
@@ -848,14 +1218,22 @@ const keyPrinciples = [
                                 <h3
                                     class="mt-2 text-sm font-bold text-zinc-900 dark:text-white"
                                 >
-                                    Satu Wadah, Satu Leluhur
+                                    {{
+                                        getSetting(
+                                            'about_center_card_title',
+                                            'Satu Wadah, Satu Leluhur',
+                                        )
+                                    }}
                                 </h3>
                                 <p
                                     class="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400"
                                 >
-                                    Menghimpun seluruh keturunan wargi Sukapura
-                                    di manapun berada dalam satu ikatan
-                                    silaturahmi terpusat.
+                                    {{
+                                        getSetting(
+                                            'about_center_card_desc',
+                                            'Menghimpun seluruh keturunan wargi Sukapura di manapun berada dalam satu ikatan silaturahmi terpusat.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                         </div>
@@ -864,25 +1242,59 @@ const keyPrinciples = [
 
                 <!-- Section 8: Bottom CTA Card -->
                 <div
-                    class="overflow-hidden rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 text-center shadow-xl dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-10"
+                    class="relative overflow-hidden rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 text-center shadow-xl dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-10"
+                    :class="
+                        isCustomizerMode
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
+                            : ''
+                    "
+                    @click="
+                        isCustomizerMode
+                            ? notifyCustomizer('about_cta_title')
+                            : null
+                    "
                 >
+                    <!-- Customizer Edit Badge -->
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        @click.stop="notifyCustomizer('about_cta_title')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Banner CTA</span>
+                    </button>
+
                     <div class="mx-auto max-w-2xl text-center">
                         <span
                             class="inline-block text-xs font-black uppercase tracking-widest text-zinc-950 dark:text-zinc-100"
                         >
-                            Silsilah & Silaturahmi
+                            {{
+                                getSetting(
+                                    'about_cta_badge',
+                                    'Silsilah & Silaturahmi',
+                                )
+                            }}
                         </span>
                         <h2
                             class="mt-2.5 text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
                         >
-                            Telusuri Garis Keturunan Leluhur Anda
+                            {{
+                                getSetting(
+                                    'about_cta_title',
+                                    'Telusuri Garis Keturunan Leluhur Anda',
+                                )
+                            }}
                         </h2>
                         <p
                             class="mx-auto mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
                         >
-                            Jelajahi bagan pohon silsilah interaktif di beranda
-                            utama atau hubungi pengurus kami jika Anda memiliki
-                            catatan silsilah keluarga untuk diverifikasi.
+                            {{
+                                getSetting(
+                                    'about_cta_desc',
+                                    'Jelajahi bagan pohon silsilah interaktif di beranda utama atau hubungi pengurus kami jika Anda memiliki catatan silsilah keluarga untuk diverifikasi.',
+                                )
+                            }}
                         </p>
 
                         <div
@@ -893,7 +1305,12 @@ const keyPrinciples = [
                                 class="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] active:scale-95"
                             >
                                 <TreeDeciduous class="h-4 w-4" />
-                                <span>Lihat Pohon Silsilah</span>
+                                <span>{{
+                                    getSetting(
+                                        'about_cta_btn1_text',
+                                        'Lihat Pohon Silsilah',
+                                    )
+                                }}</span>
                             </Link>
 
                             <Link
@@ -901,7 +1318,12 @@ const keyPrinciples = [
                                 class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                             >
                                 <MessageCircle class="h-4 w-4" />
-                                <span>Hubungi Pengurus KWS</span>
+                                <span>{{
+                                    getSetting(
+                                        'about_cta_btn2_text',
+                                        'Hubungi Pengurus KWS',
+                                    )
+                                }}</span>
                             </Link>
 
                             <Link
@@ -909,7 +1331,12 @@ const keyPrinciples = [
                                 class="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                             >
                                 <HelpCircle class="h-4 w-4" />
-                                <span>Pertanyaan Umum (FAQ)</span>
+                                <span>{{
+                                    getSetting(
+                                        'about_cta_btn3_text',
+                                        'Pertanyaan Umum (FAQ)',
+                                    )
+                                }}</span>
                             </Link>
                         </div>
                     </div>
