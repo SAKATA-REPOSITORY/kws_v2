@@ -9,7 +9,7 @@ export interface BreadcrumbItem {
     href?: string;
 }
 
-const props = withDefaults(
+withDefaults(
     defineProps<{
         title?: string;
         subtitle?: string;
@@ -23,7 +23,8 @@ const props = withDefaults(
     }>(),
     {
         title: 'Ringkasan & Analisis Website',
-        subtitle: 'Pantauan performa silsilah, arsip, dan monitoring pengunjung real-time.',
+        subtitle:
+            'Pantauan performa silsilah, arsip, dan monitoring pengunjung real-time.',
         breadcrumbs: () => [],
         showWebsiteLink: true,
         showStatusBadge: true,
@@ -123,10 +124,7 @@ function onHamburgerClick() {
             </span>
 
             <!-- Language Selector (Dashboard Pill Variant) -->
-            <LanguageSelector
-                v-if="showLanguageSelector"
-                variant="dashboard"
-            />
+            <LanguageSelector v-if="showLanguageSelector" variant="dashboard" />
 
             <!-- Theme Toggle (Light / Dark) -->
             <ThemeToggle v-if="showThemeToggle" />
@@ -146,4 +144,3 @@ function onHamburgerClick() {
         </div>
     </header>
 </template>
-
