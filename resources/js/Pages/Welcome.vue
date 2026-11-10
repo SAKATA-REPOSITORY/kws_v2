@@ -487,13 +487,34 @@ function zoomOut() {
 function resetZoom() {
     zoomLevel.value = 1;
 }
+
+const shouldShowPreloader = ref(false);
+
+if (typeof window !== 'undefined') {
+    const seen = sessionStorage.getItem('kws_preloader_seen') === '1';
+    const skip = sessionStorage.getItem('kws_skip_preloader') === '1';
+    if (!seen && !skip && !isCustomizer.value) {
+        shouldShowPreloader.value = true;
+    }
+}
+
+function onPreloaderFinished() {
+    if (typeof window !== 'undefined') {
+        sessionStorage.setItem('kws_preloader_seen', '1');
+    }
+}
 </script>
 
 <template>
     <Head :title="t('nav_home')" />
 
     <!-- App Preloader / Splash Screen on Initial Load & Refresh -->
-    <AppPreloader brand-text="KWS" :min-duration="isCustomizer ? 0 : 2400" />
+    <AppPreloader
+        v-if="shouldShowPreloader"
+        brand-text="KWS"
+        :min-duration="isCustomizer ? 0 : 2400"
+        @finished="onPreloaderFinished"
+    />
 
     <!-- Global Floating & Sticky Capsule Navbar (Follows on Scroll & Reusable) -->
     <AppNavbar
@@ -600,8 +621,8 @@ function resetZoom() {
                                     {{ getSetting('hero_title') }}
                                     <span
                                         v-if="getSetting('hero_title_accent')"
-                                        class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.18em]"
-                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.18em;"
+                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.22em]"
+                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.22em;"
                                     >
                                         {{ getSetting('hero_title_accent') }}
                                     </span>
@@ -612,8 +633,8 @@ function resetZoom() {
                                         t('hero_title_2')
                                     }}</span>
                                     <span
-                                        class="ml-2 inline-block bg-gradient-to-r from-[#F5B800] via-yellow-300 to-amber-200 bg-clip-text text-transparent underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.18em]"
-                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.18em;"
+                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.22em]"
+                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.22em;"
                                         >{{ t('hero_title_accent') }}</span
                                     >
                                 </template>

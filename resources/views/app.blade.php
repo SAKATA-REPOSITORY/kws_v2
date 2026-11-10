@@ -53,13 +53,24 @@
                     document.documentElement.lang = activeLocale;
 
                     if (activeLocale === 'id') {
-                        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-                        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=' + window.location.hostname + '; path=/;';
-                        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.' + window.location.hostname + '; path=/;';
+                        var h = window.location.hostname;
+                        var parts = h.split('.');
+                        var doms = ['', h, '.' + h];
+                        if (parts.length > 2) doms.push('.' + parts.slice(-2).join('.'));
+                        var paths = ['/', window.location.pathname];
+                        for (var di = 0; di < doms.length; di++) {
+                            for (var pi = 0; pi < paths.length; pi++) {
+                                var dStr = doms[di] ? '; domain=' + doms[di] : '';
+                                var pStr = '; path=' + paths[pi];
+                                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0' + dStr + pStr + '; SameSite=Lax';
+                                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0' + dStr + pStr;
+                            }
+                        }
                     } else {
-                        document.cookie = 'googtrans=/id/' + activeLocale + '; path=/;';
-                        document.cookie = 'googtrans=/id/' + activeLocale + '; domain=' + window.location.hostname + '; path=/;';
-                        document.cookie = 'googtrans=/id/' + activeLocale + '; domain=.' + window.location.hostname + '; path=/;';
+                        var h = window.location.hostname;
+                        document.cookie = 'googtrans=/id/' + activeLocale + '; path=/; SameSite=Lax';
+                        document.cookie = 'googtrans=/id/' + activeLocale + '; domain=' + h + '; path=/; SameSite=Lax';
+                        document.cookie = 'googtrans=/id/' + activeLocale + '; domain=.' + h + '; path=/; SameSite=Lax';
                     }
                 } catch (e) {}
             })();

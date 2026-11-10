@@ -28,9 +28,14 @@ const emit = defineEmits<{
     (e: 'finished'): void;
 }>();
 
+const shouldSkip =
+    typeof window !== 'undefined' &&
+    (sessionStorage.getItem('kws_preloader_seen') === '1' ||
+        sessionStorage.getItem('kws_skip_preloader') === '1');
+
 const isLeaving = ref(false);
-const isDestroyed = ref(false);
-const progressPercent = ref(0);
+const isDestroyed = ref(shouldSkip);
+const progressPercent = ref(shouldSkip ? 100 : 0);
 
 const startTime = Date.now();
 let progressTimer: number | null = null;
@@ -56,6 +61,9 @@ function triggerFinish() {
             setTimeout(() => {
                 isDestroyed.value = true;
                 document.body.style.overflow = '';
+                if (typeof window !== 'undefined') {
+                    sessionStorage.setItem('kws_preloader_seen', '1');
+                }
                 emit('finished');
             }, 700);
         }, 220);
@@ -63,6 +71,12 @@ function triggerFinish() {
 }
 
 onMounted(() => {
+    if (shouldSkip) {
+        document.body.style.overflow = '';
+        emit('finished');
+        return;
+    }
+
     // Lock scroll during preloader
     document.body.style.overflow = 'hidden';
 

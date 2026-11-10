@@ -90,12 +90,59 @@ function getInitialLocale(): LocaleCode {
 
 const currentLocale = ref<LocaleCode>(getInitialLocale());
 
+/**
+ * Hapus seluruh variasi cookie 'googtrans' hingga bersih total
+ */
+export function clearGoogleTranslateCookies() {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    const hostname = window.location.hostname;
+    const parts = hostname.split('.');
+    const domains = ['', hostname, '.' + hostname];
+    if (parts.length > 2) {
+        domains.push('.' + parts.slice(-2).join('.'));
+    }
+    const paths = ['/', window.location.pathname];
+
+    for (const d of domains) {
+        for (const p of paths) {
+            const domainStr = d ? '; domain=' + d : '';
+            const pathStr = '; path=' + p;
+            document.cookie =
+                'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0' +
+                domainStr +
+                pathStr +
+                '; SameSite=Lax';
+            document.cookie =
+                'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0' +
+                domainStr +
+                pathStr;
+        }
+    }
+}
+
+/**
+ * Pasang cookie terjemahan Google Translate
+ */
+export function setGoogleTranslateCookie(code: LocaleCode) {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    const hostname = window.location.hostname;
+    document.cookie = `googtrans=/id/${code}; path=/; SameSite=Lax`;
+    document.cookie = `googtrans=/id/${code}; domain=${hostname}; path=/; SameSite=Lax`;
+    document.cookie = `googtrans=/id/${code}; domain=.${hostname}; path=/; SameSite=Lax`;
+}
+
 // Inisialisasi bahasa awal
 if (typeof window !== 'undefined') {
     const initLocale = getInitialLocale();
     loadLanguageAsync(initLocale);
     document.documentElement.lang = initLocale;
-    if (initLocale !== 'id') {
+    if (initLocale === 'id') {
+        clearGoogleTranslateCookies();
+    } else {
         applyDynamicTranslation(initLocale);
     }
 }
@@ -103,56 +150,55 @@ if (typeof window !== 'undefined') {
 /**
  * Terapkan terjemahan dinamis ke seluruh DOM halaman (Headless Engine)
  */
-export function applyDynamicTranslation(code: LocaleCode) {
+export function applyDynamicTranslation(code: LocaleCode, prevLocale?: LocaleCode) {
     if (typeof window === 'undefined') {
         return;
     }
 
-    const hostname = window.location.hostname;
-
     if (code === 'id') {
-        document.cookie =
-            'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${hostname}; path=/;`;
-        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${hostname}; path=/;`;
+        clearGoogleTranslateCookies();
+        // Lewati preloader saat reload agar perpindahan bahasa instan tanpa jeda
+        sessionStorage.setItem('kws_skip_preloader', '1');
+        sessionStorage.setItem('kws_preloader_seen', '1');
+
+        // Periksa apakah halaman sebelumnya pernah diterjemahkan oleh Google Translate
+        const wasTranslated =
+            prevLocale !== 'id' ||
+            document.querySelector('.goog-te-combo') !== null ||
+            document.querySelector('font') !== null ||
+            document.documentElement.classList.contains('translated-ltr') ||
+            document.documentElement.classList.contains('translated-rtl') ||
+            document.cookie.includes('googtrans');
+
+        if (wasTranslated) {
+            window.location.reload();
+            return;
+        }
     } else {
-        document.cookie = `googtrans=/id/${code}; path=/;`;
-        document.cookie = `googtrans=/id/${code}; domain=${hostname}; path=/;`;
-        document.cookie = `googtrans=/id/${code}; domain=.${hostname}; path=/;`;
-    }
+        setGoogleTranslateCookie(code);
 
-    const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
-    if (combo) {
-        combo.value = code === 'id' ? '' : code;
-        combo.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
-    if (code === 'id') {
-        try {
-            const bannerFrame = document.querySelector<HTMLIFrameElement>('.goog-te-banner-frame');
-            if (bannerFrame && bannerFrame.contentDocument) {
-                const restoreBtn =
-                    bannerFrame.contentDocument.querySelector<HTMLElement>('button[id*="restore"]') ||
-                    bannerFrame.contentDocument.querySelector<HTMLElement>('.goog-te-button button');
-                if (restoreBtn) {
-                    restoreBtn.click();
-                }
-            }
-        } catch {
-            // cross-origin safety
+        const combo = document.querySelector<HTMLSelectElement>('.goog-te-combo');
+        if (combo) {
+            combo.value = code;
+            combo.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+            sessionStorage.setItem('kws_skip_preloader', '1');
+            sessionStorage.setItem('kws_preloader_seen', '1');
+            window.location.reload();
         }
     }
 }
 
 export function useLocale() {
     async function setLocale(code: LocaleCode) {
+        const prev = currentLocale.value;
         currentLocale.value = code;
         if (typeof window !== 'undefined') {
             localStorage.setItem('kws-locale', code);
             document.documentElement.lang = code;
         }
         await loadLanguageAsync(code);
-        applyDynamicTranslation(code);
+        applyDynamicTranslation(code, prev);
     }
 
     const currentLocaleData = computed(() => {
