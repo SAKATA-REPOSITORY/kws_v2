@@ -62,12 +62,25 @@ const siteSettings = computed(
     () => (page.props.siteSettings as Record<string, any>) || {},
 );
 
+const isSuperAdmin = computed(() => {
+    const user = (page.props.auth as any)?.user;
+    return Boolean(user && user.role === 'superadmin');
+});
+
 const { t } = useLocale();
 
 // ==========================================
 // LIVE CUSTOMIZER / SITE BUILDER INTEGRATION
 // ==========================================
-const isCustomizer = ref(false);
+const isCustomizerRequested = ref(false);
+const isCustomizer = computed(() => {
+    return Boolean(isSuperAdmin.value && isCustomizerRequested.value);
+});
+
+const canEditTreePhoto = computed(() => {
+    return Boolean(isSuperAdmin.value && isCustomizer.value);
+});
+
 const customizerOverrides = ref<Record<string, any>>({});
 
 function getSetting(key: string, fallback: any = ''): any {
@@ -106,6 +119,7 @@ const statsQuickForm = ref({
 });
 
 function openStatsQuickEdit(targetCol?: string) {
+    if (!isCustomizer.value) return;
     statsQuickForm.value = {
         stat_verified_wargi: getSetting('stat_verified_wargi', '1.240+'),
         stat_members_label: getSetting('stat_members_label', t('stats_members') || 'Anggota Keluarga'),
@@ -158,6 +172,7 @@ const faqQuickForm = ref({
 });
 
 function openFaqQuickEdit(targetKey?: string) {
+    if (!isCustomizer.value) return;
     if (targetKey && (targetKey.startsWith('faq_cta') || targetKey === 'hubungi-kami')) {
         faqQuickTab.value = 'cta';
     } else {
@@ -387,11 +402,13 @@ function showTreeToast(
 }
 
 function onRootDragEnter(e: DragEvent) {
+    if (!canEditTreePhoto.value) return;
     e.preventDefault();
     isDraggingOverRoot.value = true;
 }
 
 function onRootDragOver(e: DragEvent) {
+    if (!canEditTreePhoto.value) return;
     e.preventDefault();
     if (!isDraggingOverRoot.value) {
         isDraggingOverRoot.value = true;
@@ -399,6 +416,7 @@ function onRootDragOver(e: DragEvent) {
 }
 
 function onRootDragLeave(e: DragEvent) {
+    if (!canEditTreePhoto.value) return;
     e.preventDefault();
     const rect = (e.currentTarget as HTMLElement)?.getBoundingClientRect();
     if (rect) {
@@ -416,6 +434,7 @@ function onRootDragLeave(e: DragEvent) {
 }
 
 function onRootDrop(e: DragEvent) {
+    if (!canEditTreePhoto.value) return;
     e.preventDefault();
     isDraggingOverRoot.value = false;
     const files = e.dataTransfer?.files;
@@ -425,10 +444,12 @@ function onRootDrop(e: DragEvent) {
 }
 
 function triggerRootPhotoSelect() {
+    if (!canEditTreePhoto.value) return;
     rootFileInputRef.value?.click();
 }
 
 function onRootFileInputChange(e: Event) {
+    if (!canEditTreePhoto.value) return;
     const target = e.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
         handleRootPhotoFile(target.files[0]);
@@ -437,6 +458,7 @@ function onRootFileInputChange(e: Event) {
 }
 
 async function handleRootPhotoFile(file: File) {
+    if (!canEditTreePhoto.value) return;
     if (!file.type.startsWith('image/')) {
         showTreeToast(
             'Berkas harus berupa gambar (PNG, JPG, JPEG, WEBP, SVG, GIF).',
@@ -609,10 +631,11 @@ const allMembers = computed(() => flattenMembers(displayTree.value));
 onMounted(() => {
     if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
-        isCustomizer.value =
+        isCustomizerRequested.value =
             params.get('live_customizer') === '1' || window.self !== window.top;
 
         window.addEventListener('message', (event) => {
+            if (!isSuperAdmin.value) return;
             if (
                 event.data?.type === 'KWS_CMS_PREVIEW_SYNC' &&
                 event.data.settings
@@ -1170,7 +1193,7 @@ function onPreloaderFinished() {
             <div
                 class="relative mt-3 flex-shrink-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl sm:mt-3.5"
                 :class="isCustomizer ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800] p-0.5' : ''"
-                @click="openStatsQuickEdit('hero_stats')"
+                @click="isCustomizer ? openStatsQuickEdit('hero_stats') : null"
             >
                 <!-- Floating Master Edit Pill Badge -->
                 <button
@@ -1190,7 +1213,7 @@ function onPreloaderFinished() {
                     <div
                         class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                         :class="isCustomizer ? 'group/col1 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="openStatsQuickEdit('stat_verified_wargi')"
+                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_verified_wargi') : null"
                     >
                         <span
                             v-if="isCustomizer"
@@ -1215,7 +1238,7 @@ function onPreloaderFinished() {
                     <div
                         class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                         :class="isCustomizer ? 'group/col2 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="openStatsQuickEdit('stat_records_percent')"
+                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_records_percent') : null"
                     >
                         <span
                             v-if="isCustomizer"
@@ -1240,7 +1263,7 @@ function onPreloaderFinished() {
                     <div
                         class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                         :class="isCustomizer ? 'group/col3 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="openStatsQuickEdit('stat_generations_count')"
+                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_generations_count') : null"
                     >
                         <span
                             v-if="isCustomizer"
@@ -1265,7 +1288,7 @@ function onPreloaderFinished() {
                     <div
                         class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
                         :class="isCustomizer ? 'group/col4 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="openStatsQuickEdit('stat_branches_count')"
+                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_branches_count') : null"
                     >
                         <span
                             v-if="isCustomizer"
@@ -1869,21 +1892,22 @@ function onPreloaderFinished() {
                                 <div
                                     class="group/node relative w-64 cursor-pointer rounded-2xl border-2 bg-white p-4 pt-5 text-center shadow-lg transition-all duration-200 dark:bg-zinc-900"
                                     :class="[
-                                        isDraggingOverRoot
+                                        canEditTreePhoto && isDraggingOverRoot
                                             ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40 scale-[1.03] shadow-2xl'
                                             : 'border-[#1B4D20] hover:-translate-y-1 hover:border-[#F5B800] hover:shadow-xl dark:border-[#52c25e]',
                                     ]"
-                                    @dragenter="onRootDragEnter"
-                                    @dragover="onRootDragOver"
-                                    @dragleave="onRootDragLeave"
-                                    @drop="onRootDrop"
+                                    @dragenter="canEditTreePhoto ? onRootDragEnter($event) : null"
+                                    @dragover="canEditTreePhoto ? onRootDragOver($event) : null"
+                                    @dragleave="canEditTreePhoto ? onRootDragLeave($event) : null"
+                                    @drop="canEditTreePhoto ? onRootDrop($event) : null"
                                     @click="
                                         if (isCustomizer) notifyCustomizer('tree_nodes');
                                         openMemberDetail(displayTree);
                                     "
                                 >
-                                    <!-- Hidden File Input for Click-to-upload alternative -->
+                                    <!-- Hidden File Input for Click-to-upload alternative (Only when Superadmin in Customizer) -->
                                     <input
+                                        v-if="canEditTreePhoto"
                                         ref="rootFileInputRef"
                                         type="file"
                                         accept="image/png,image/jpeg,image/jpg,image/webp,image/gif,image/svg+xml"
@@ -1891,9 +1915,9 @@ function onPreloaderFinished() {
                                         @change="onRootFileInputChange"
                                     />
 
-                                    <!-- Real-time Drag and Drop Active Overlay (WordPress Style) -->
+                                    <!-- Real-time Drag and Drop Active Overlay (WordPress Style - Only when Superadmin in Customizer) -->
                                     <div
-                                        v-if="isDraggingOverRoot"
+                                        v-if="canEditTreePhoto && isDraggingOverRoot"
                                         class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#F5B800] bg-emerald-950/90 p-4 text-center text-white backdrop-blur-xs"
                                     >
                                         <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5B800] text-[#1B4D20] shadow-lg animate-bounce">
@@ -1911,8 +1935,8 @@ function onPreloaderFinished() {
                                     <div class="relative mx-auto mb-3 flex w-fit justify-center">
                                         <div
                                             class="group/avatar relative h-20 w-20 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 via-amber-50 to-emerald-200 shadow-md ring-4 ring-[#F5B800] ring-offset-2 ring-offset-white transition-transform duration-200 group-hover/node:scale-105 dark:border-zinc-800 dark:from-emerald-950 dark:via-zinc-800 dark:to-zinc-900 dark:ring-[#F5B800] dark:ring-offset-zinc-900"
-                                            :title="'Tarik & lepas foto ke sini atau klik untuk mengganti foto'"
-                                            @click.stop="triggerRootPhotoSelect"
+                                            :title="canEditTreePhoto ? 'Tarik & lepas foto ke sini atau klik untuk mengganti foto' : displayTree.name"
+                                            @click.stop="canEditTreePhoto ? triggerRootPhotoSelect() : openMemberDetail(displayTree)"
                                         >
                                             <!-- Loaded Photo -->
                                             <img
@@ -1933,16 +1957,16 @@ function onPreloaderFinished() {
 
                                             <!-- Uploading Spinner Overlay -->
                                             <div
-                                                v-if="isUploadingRootPhoto"
+                                                v-if="canEditTreePhoto && isUploadingRootPhoto"
                                                 class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 text-white backdrop-blur-xs"
                                             >
                                                 <RefreshCw class="h-5 w-5 animate-spin text-[#F5B800]" />
                                                 <span class="mt-1 text-[8px] font-bold text-white">Menyimpan...</span>
                                             </div>
 
-                                            <!-- Hover Camera Overlay (WordPress Live Edit feel) -->
+                                            <!-- Hover Camera Overlay (WordPress Live Edit feel - ONLY when canEditTreePhoto) -->
                                             <div
-                                                v-else
+                                                v-else-if="canEditTreePhoto"
                                                 class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100"
                                             >
                                                 <Camera class="h-5 w-5 text-[#F5B800]" />
@@ -1980,8 +2004,9 @@ function onPreloaderFinished() {
                                         {{ displayTree.alias }}
                                     </div>
 
-                                    <!-- Drag & Drop Hint Helper Pill (Subtle WordPress style badge) -->
+                                    <!-- Drag & Drop Hint Helper Pill (Subtle WordPress style badge - ONLY when canEditTreePhoto) -->
                                     <div
+                                        v-if="canEditTreePhoto"
                                         class="mt-2.5 inline-flex items-center gap-1 rounded-full border border-dashed border-amber-300 bg-amber-50/70 px-2.5 py-0.5 text-[9px] font-medium text-amber-800 transition hover:bg-amber-100/90 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-300"
                                         @click.stop="triggerRootPhotoSelect"
                                     >

@@ -23,10 +23,19 @@ const siteSettings = computed(
     () => (page.props.siteSettings as Record<string, any>) || {},
 );
 
+const isSuperAdmin = computed(() => {
+    const user = (page.props.auth as any)?.user;
+    return Boolean(user && user.role === 'superadmin');
+});
+
 const isCustomizerMode = computed(() => {
+    if (!isSuperAdmin.value) return false;
     if (props.isCustomizer) return true;
     if (typeof window !== 'undefined') {
-        return new URLSearchParams(window.location.search).has('live_customizer');
+        return (
+            new URLSearchParams(window.location.search).has('live_customizer') ||
+            window.self !== window.top
+        );
     }
     return false;
 });
@@ -36,6 +45,7 @@ const localOverrides = ref<Record<string, any>>({});
 onMounted(() => {
     if (typeof window !== 'undefined') {
         window.addEventListener('message', (event) => {
+            if (!isSuperAdmin.value) return;
             if (
                 event.data?.type === 'KWS_CMS_SETTINGS_UPDATE' &&
                 event.data.settings
@@ -101,6 +111,7 @@ function openFooterQuickEdit(
     tab: 'brand' | 'nav' | 'contact' | 'legal' = 'brand',
     targetKey?: string,
 ) {
+    if (!isCustomizerMode.value) return;
     footerQuickTab.value = tab;
     footerQuickForm.value = {
         footer_brand_title: getSetting('footer_brand_title', 'KWS'),
