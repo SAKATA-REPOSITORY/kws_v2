@@ -32,7 +32,8 @@ const form = useForm({
                         Informasi Profil & Kontak
                     </h2>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                        Perbarui nama lengkap dan alamat surel resmi yang terdaftar pada sistem KWS.
+                        Perbarui nama lengkap dan alamat surel resmi yang
+                        terdaftar pada sistem KWS.
                     </p>
                 </div>
             </div>
@@ -62,10 +63,13 @@ const form = useForm({
                         autofocus
                         autocomplete="name"
                         placeholder="Contoh: Raden Wiradadaha / Superadmin KWS"
-                        class="w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                        class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                     />
                 </div>
-                <InputError class="mt-1.5 text-xs" :message="form.errors.name" />
+                <InputError
+                    class="mt-1.5 text-xs"
+                    :message="form.errors.name"
+                />
             </div>
 
             <!-- Alamat Email -->
@@ -87,10 +91,13 @@ const form = useForm({
                         required
                         autocomplete="username"
                         placeholder="Contoh: admin@kws.id"
-                        class="w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                        class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                     />
                 </div>
-                <InputError class="mt-1.5 text-xs" :message="form.errors.email" />
+                <InputError
+                    class="mt-1.5 text-xs"
+                    :message="form.errors.email"
+                />
             </div>
 
             <!-- Email Verification Notice -->
@@ -115,7 +122,10 @@ const form = useForm({
                     class="mt-2 flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400"
                 >
                     <CheckCircle2 class="h-4 w-4" />
-                    <span>Tautan verifikasi baru telah berhasil dikirim ke alamat email Anda.</span>
+                    <span
+                        >Tautan verifikasi baru telah berhasil dikirim ke alamat
+                        email Anda.</span
+                    >
                 </div>
             </div>
 
@@ -124,7 +134,7 @@ const form = useForm({
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                    class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
                 >
                     <RefreshCw
                         v-if="form.processing"
