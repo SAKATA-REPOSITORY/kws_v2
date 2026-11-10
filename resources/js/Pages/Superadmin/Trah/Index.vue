@@ -136,9 +136,14 @@ function executeDelete() {
                 sans-serif;
         "
     >
-        <AdminSidebar v-model="isMobileSidebarOpen" active-item="superadmin.trah.index" />
+        <AdminSidebar
+            v-model="isMobileSidebarOpen"
+            active-item="superadmin.trah.index"
+        />
 
-        <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
+        <div
+            class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64"
+        >
             <AdminNavbar
                 title="Daftar Trah Wargi Sukapura"
                 subtitle="Kelola cabang keturunan, pendiri trah, wilayah persebaran, dan jumlah keturunan terdata."
@@ -148,7 +153,7 @@ function executeDelete() {
             <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
                 <!-- Top Toolbar -->
                 <div
-                    class="mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
+                    class="shadow-xs mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
                 >
                     <div class="flex items-center gap-3">
                         <div
@@ -158,22 +163,27 @@ function executeDelete() {
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h1 class="text-base font-black tracking-tight text-zinc-900 dark:text-white">
+                                <h1
+                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                                >
                                     Pusat Kendali Trah & Cabang Wargi
                                 </h1>
-                                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                <span
+                                    class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                >
                                     {{ branches.length }} Cabang Terdaftar
                                 </span>
                             </div>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Data ini mengklasifikasikan seluruh wargi dzuriah ke cabang trah masing-masing.
+                                Data ini mengklasifikasikan seluruh wargi
+                                dzuriah ke cabang trah masing-masing.
                             </p>
                         </div>
                     </div>
 
                     <button
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
+                        class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
                         @click="openCreateModal"
                     >
                         <Plus class="h-4 w-4" />
@@ -184,56 +194,79 @@ function executeDelete() {
                 <!-- Search Filter -->
                 <div class="mb-6 flex items-center justify-between">
                     <div class="relative w-full sm:w-80">
-                        <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                        <Search
+                            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                        />
                         <input
                             v-model="searchQuery"
                             type="text"
                             placeholder="Cari nama trah atau wilayah..."
-                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 shadow-2xs focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                            class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
                         />
                     </div>
                 </div>
 
                 <!-- Trah Branches Grid Cards -->
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div
+                    class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                >
                     <div
                         v-for="branch in filteredBranches"
                         :key="branch.id"
-                        class="flex flex-col justify-between rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs transition hover:border-[#F5B800]/50 dark:border-zinc-800 dark:bg-zinc-900"
+                        class="shadow-xs flex flex-col justify-between rounded-3xl border border-zinc-200/90 bg-white p-5 transition hover:border-[#F5B800]/50 dark:border-zinc-800 dark:bg-zinc-900"
                     >
                         <div>
                             <div class="flex items-center justify-between">
-                                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                <span
+                                    class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                >
                                     {{ branch.status.toUpperCase() }}
                                 </span>
-                                <span class="text-[10px] font-bold text-zinc-400">
-                                    {{ branch.generation_era || 'Lintas Generasi' }}
+                                <span
+                                    class="text-[10px] font-bold text-zinc-400"
+                                >
+                                    {{
+                                        branch.generation_era ||
+                                        'Lintas Generasi'
+                                    }}
                                 </span>
                             </div>
 
-                            <h3 class="mt-3 text-base font-black text-zinc-900 dark:text-white">
+                            <h3
+                                class="mt-3 text-base font-black text-zinc-900 dark:text-white"
+                            >
                                 {{ branch.name }}
                             </h3>
 
-                            <p class="text-xs font-semibold text-amber-700 dark:text-amber-400 mt-1">
+                            <p
+                                class="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-400"
+                            >
                                 Pendiri: {{ branch.founder || 'Para Sesepuh' }}
                             </p>
 
-                            <div class="mt-2 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+                            <div
+                                class="mt-2 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400"
+                            >
                                 <MapPin class="h-3.5 w-3.5 text-zinc-400" />
-                                <span>{{ branch.location || 'Priangan Timur' }}</span>
+                                <span>{{
+                                    branch.location || 'Priangan Timur'
+                                }}</span>
                             </div>
 
                             <p
                                 v-if="branch.description"
-                                class="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 line-clamp-2"
+                                class="mt-3 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
                             >
                                 {{ branch.description }}
                             </p>
                         </div>
 
-                        <div class="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                            <span class="text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]">
+                        <div
+                            class="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800"
+                        >
+                            <span
+                                class="text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                            >
                                 {{ branch.descendant_count }} Wargi Terdata
                             </span>
 
@@ -273,16 +306,24 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isModalOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
                     class="relative my-8 w-full max-w-lg rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
-                        <h2 class="text-base font-black text-zinc-900 dark:text-white">
-                            {{ isEditing ? 'Edit Cabang Trah' : 'Tambah Cabang Trah Baru' }}
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800"
+                    >
+                        <h2
+                            class="text-base font-black text-zinc-900 dark:text-white"
+                        >
+                            {{
+                                isEditing
+                                    ? 'Edit Cabang Trah'
+                                    : 'Tambah Cabang Trah Baru'
+                            }}
                         </h2>
                         <button
                             type="button"
@@ -295,7 +336,9 @@ function executeDelete() {
 
                     <form @submit.prevent="submitForm" class="mt-4 space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Nama Cabang Trah
                             </label>
                             <input
@@ -309,7 +352,9 @@ function executeDelete() {
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Leluhur Pendiri Cabang
                                 </label>
                                 <input
@@ -320,7 +365,9 @@ function executeDelete() {
                                 />
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Era Generasi
                                 </label>
                                 <input
@@ -334,7 +381,9 @@ function executeDelete() {
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Wilayah Persebaran / Kasepuhan
                                 </label>
                                 <input
@@ -345,7 +394,9 @@ function executeDelete() {
                                 />
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Jumlah Wargi Terdata
                                 </label>
                                 <input
@@ -358,7 +409,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Keterangan & Sejarah Trah
                             </label>
                             <textarea
@@ -369,7 +422,9 @@ function executeDelete() {
                             />
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-3 pt-2">
+                        <div
+                            class="mt-6 flex items-center justify-end gap-3 pt-2"
+                        >
                             <button
                                 type="button"
                                 class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -382,8 +437,15 @@ function executeDelete() {
                                 :disabled="form.processing"
                                 class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
                             >
-                                <RefreshCw v-if="form.processing" class="h-3.5 w-3.5 animate-spin" />
-                                <span>{{ isEditing ? 'Simpan Perubahan' : 'Tambah Cabang Trah' }}</span>
+                                <RefreshCw
+                                    v-if="form.processing"
+                                    class="h-3.5 w-3.5 animate-spin"
+                                />
+                                <span>{{
+                                    isEditing
+                                        ? 'Simpan Perubahan'
+                                        : 'Tambah Cabang Trah'
+                                }}</span>
                             </button>
                         </div>
                     </form>
@@ -401,21 +463,26 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isDeleteConfirmOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
-                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 text-center"
+                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40">
+                    <div
+                        class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40"
+                    >
                         <Trash2 class="h-6 w-6" />
                     </div>
-                    <h3 class="mt-4 text-base font-black text-zinc-900 dark:text-white">
+                    <h3
+                        class="mt-4 text-base font-black text-zinc-900 dark:text-white"
+                    >
                         Hapus Cabang Trah?
                     </h3>
                     <p class="mt-1 text-xs text-zinc-500">
-                        Data cabang trah ini akan dihapus dari daftar cabang silsilah.
+                        Data cabang trah ini akan dihapus dari daftar cabang
+                        silsilah.
                     </p>
                     <div class="mt-6 flex items-center gap-3">
                         <button
@@ -438,4 +505,3 @@ function executeDelete() {
         </div>
     </Teleport>
 </template>
-
