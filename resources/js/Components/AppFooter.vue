@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutTemplate, Mail, MapPin, Pencil, Phone, X } from 'lucide-vue-next';
+import { Camera, LayoutTemplate, Mail, MapPin, Pencil, Phone, RefreshCw, UploadCloud, X } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
 const props = withDefaults(
@@ -86,11 +86,163 @@ function getSetting(key: string, fallback = ''): string {
 }
 
 // ==========================================
-// FOOTER QUICK EDIT IN BUILDER
+// FOOTER QUICK EDIT IN BUILDER & LOGO UPLOAD
 // ==========================================
+const logoFileInputRef = ref<HTMLInputElement | null>(null);
+const isDraggingOverLogo = ref(false);
+const isUploadingLogo = ref(false);
+
+function triggerLogoFileInput() {
+    if (!isCustomizerMode.value) return;
+    logoFileInputRef.value?.click();
+}
+
+function onLogoFileInputChange(e: Event) {
+    const input = e.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+        uploadLogoFile(input.files[0]);
+    }
+}
+
+function onLogoDragEnter(e: DragEvent) {
+    if (!isCustomizerMode.value) return;
+    if (e.dataTransfer?.types.includes('Files')) {
+        e.preventDefault();
+        isDraggingOverLogo.value = true;
+    }
+}
+
+function onLogoDragOver(e: DragEvent) {
+    if (!isCustomizerMode.value) return;
+    if (e.dataTransfer?.types.includes('Files')) {
+        e.preventDefault();
+        isDraggingOverLogo.value = true;
+    }
+}
+
+function onLogoDragLeave(e: DragEvent) {
+    if (!isCustomizerMode.value) return;
+    isDraggingOverLogo.value = false;
+}
+
+function onLogoDrop(e: DragEvent) {
+    if (!isCustomizerMode.value) return;
+    e.preventDefault();
+    isDraggingOverLogo.value = false;
+    if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+        uploadLogoFile(e.dataTransfer.files[0]);
+    }
+}
+
+async function uploadLogoFile(file: File) {
+    if (!isCustomizerMode.value) return;
+    if (!file.type.startsWith('image/')) {
+        alert('Berkas harus berupa gambar (PNG, JPG, WEBP, SVG, GIF).');
+        return;
+    }
+
+    // 1. Optimistic 0ms local preview (WordPress live edit feel)
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const previewUrl = e.target?.result as string;
+        localOverrides.value = {
+            ...localOverrides.value,
+            site_logo_url: previewUrl,
+        };
+        footerQuickForm.value.site_logo_url = previewUrl;
+    };
+    reader.readAsDataURL(file);
+
+    // 2. Upload ke backend CMS
+    isUploadingLogo.value = true;
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const uploadUrl =
+            typeof route === 'function'
+                ? route('superadmin.cms.uploadMedia')
+                : '/superadmin/cms/upload-media';
+
+        const uploadRes = await fetch(uploadUrl, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: formData,
+        });
+
+        if (uploadRes.ok) {
+            const data = await uploadRes.json();
+            if (data.success && data.url) {
+                const newLogoUrl = data.url;
+                localOverrides.value = {
+                    ...localOverrides.value,
+                    site_logo_url: newLogoUrl,
+                };
+                footerQuickForm.value.site_logo_url = newLogoUrl;
+
+                // Simpan permanen ke database settings CMS
+                const updateUrl =
+                    typeof route === 'function'
+                        ? route('superadmin.cms.update')
+                        : '/superadmin/cms';
+
+                await fetch(updateUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-XSRF-TOKEN': xsrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        settings: {
+                            site_logo_url: newLogoUrl,
+                        },
+                    }),
+                });
+
+                // Sinkronkan ke parent customizer drawer
+                if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+                    window.parent.postMessage(
+                        {
+                            type: 'KWS_CMS_SETTINGS_UPDATE',
+                            settings: {
+                                site_logo_url: newLogoUrl,
+                            },
+                        },
+                        '*',
+                    );
+                }
+            }
+        }
+    } catch (err) {
+        console.error('Gagal upload logo:', err);
+    } finally {
+        isUploadingLogo.value = false;
+    }
+}
+
+function resetLogoToDefault() {
+    const defaultLogo = '/images/logo-kws.png?v=3';
+    localOverrides.value = {
+        ...localOverrides.value,
+        site_logo_url: defaultLogo,
+    };
+    footerQuickForm.value.site_logo_url = defaultLogo;
+    updateFooterQuickForm();
+}
+
 const showFooterQuickEdit = ref(false);
 const footerQuickTab = ref<'brand' | 'nav' | 'contact' | 'legal'>('brand');
 const footerQuickForm = ref({
+    site_logo_url: '',
     footer_brand_title: '',
     footer_description: '',
     footer_nav_title: '',
@@ -114,6 +266,7 @@ function openFooterQuickEdit(
     if (!isCustomizerMode.value) return;
     footerQuickTab.value = tab;
     footerQuickForm.value = {
+        site_logo_url: getSetting('site_logo_url', '/images/logo-kws.png?v=3'),
         footer_brand_title: getSetting('footer_brand_title', 'KWS'),
         footer_description: getSetting(
             'footer_description',
@@ -231,47 +384,111 @@ function notifyCustomizer(key: string) {
         >
             <div class="px-6 py-12 sm:px-10 sm:py-16">
                 <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-                    <!-- Brand Column (Official KWS Shield Logo) -->
+                    <!-- Brand Column (Official KWS Shield Logo - Live Customizable) -->
                     <div
-                        class="rounded-2xl transition lg:col-span-5"
+                        class="group/brand relative rounded-2xl transition lg:col-span-5"
                         :class="
                             isCustomizerMode
-                                ? 'cursor-pointer p-2 hover:bg-white/5'
+                                ? 'p-2 hover:bg-white/5 border border-dashed border-transparent hover:border-[#F5B800]/50'
                                 : ''
                         "
-                        @click="
-                            isCustomizerMode
-                                ? openFooterQuickEdit(
-                                      'brand',
-                                      'footer_brand_title',
-                                  )
-                                : null
-                        "
                     >
-                        <Link href="/" class="flex items-center gap-2.5">
-                            <img
-                                :src="
-                                    getSetting(
-                                        'site_logo_url',
-                                        '/images/logo-kws.png?v=3',
-                                    )
-                                "
-                                alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
-                                class="h-9 w-9 object-contain drop-shadow sm:h-10 sm:w-10"
-                            />
-                            <span
-                                class="text-xl font-black tracking-tight text-white sm:text-2xl"
+                        <!-- Floating Edit Badge for Brand & Logo in Customizer -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="absolute -top-3 left-2 z-20 hidden items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md group-hover/brand:inline-flex"
+                            @click.stop="openFooterQuickEdit('brand', 'site_logo_url')"
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            <span>Edit Logo & Brand Footer</span>
+                        </button>
+
+                        <!-- Hidden File Input for Direct Logo Picking -->
+                        <input
+                            v-if="isCustomizerMode"
+                            ref="logoFileInputRef"
+                            type="file"
+                            accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml,image/gif"
+                            class="hidden"
+                            @change="onLogoFileInputChange"
+                        />
+
+                        <div class="flex items-center gap-3">
+                            <!-- Logo Frame with Camera Hover & Drag-and-Drop Zone (Customizer Mode) -->
+                            <div
+                                class="group/logo-frame relative flex shrink-0 items-center justify-center rounded-xl p-1 transition-all"
+                                :class="[
+                                    isCustomizerMode ? 'cursor-pointer hover:bg-white/10' : '',
+                                    isDraggingOverLogo ? 'ring-4 ring-[#F5B800] scale-105' : '',
+                                ]"
+                                :title="isCustomizerMode ? 'Klik atau tarik & lepas gambar untuk mengganti Logo' : 'Logo KWS'"
+                                @click="isCustomizerMode ? triggerLogoFileInput() : null"
+                                @dragenter="isCustomizerMode ? onLogoDragEnter($event) : null"
+                                @dragover="isCustomizerMode ? onLogoDragOver($event) : null"
+                                @dragleave="isCustomizerMode ? onLogoDragLeave($event) : null"
+                                @drop="isCustomizerMode ? onLogoDrop($event) : null"
                             >
-                                {{
-                                    getSetting(
-                                        'footer_brand_title',
-                                        siteSettings.site_name || 'KWS',
-                                    )
-                                }}
-                            </span>
-                        </Link>
+                                <img
+                                    :src="
+                                        getSetting(
+                                            'site_logo_url',
+                                            '/images/logo-kws.png?v=3',
+                                        )
+                                    "
+                                    alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
+                                    class="h-9 w-9 object-contain drop-shadow transition-transform duration-200 sm:h-10 sm:w-10"
+                                />
+
+                                <!-- Hover Camera Overlay in Customizer Mode -->
+                                <div
+                                    v-if="isCustomizerMode"
+                                    class="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-black/60 text-white opacity-0 transition-opacity duration-200 group-hover/logo-frame:opacity-100 backdrop-blur-xs"
+                                >
+                                    <Camera class="h-4 w-4 text-[#F5B800]" />
+                                    <span class="text-[7px] font-black uppercase tracking-wider text-white">Ganti</span>
+                                </div>
+
+                                <!-- Drag-and-Drop Active Overlay -->
+                                <div
+                                    v-if="isCustomizerMode && isDraggingOverLogo"
+                                    class="absolute -inset-2 z-20 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#F5B800] bg-emerald-950/90 p-1 text-center text-white backdrop-blur-xs"
+                                >
+                                    <UploadCloud class="h-5 w-5 text-[#F5B800] animate-bounce" />
+                                    <span class="text-[8px] font-bold text-[#F5B800]">Lepas Logo</span>
+                                </div>
+
+                                <!-- Uploading Spinner Overlay -->
+                                <div
+                                    v-if="isUploadingLogo"
+                                    class="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl bg-black/70 text-white backdrop-blur-xs"
+                                >
+                                    <RefreshCw class="h-4 w-4 animate-spin text-[#F5B800]" />
+                                </div>
+                            </div>
+
+                            <Link
+                                href="/"
+                                class="flex items-center"
+                                @click="isCustomizerMode ? openFooterQuickEdit('brand', 'footer_brand_title') : null"
+                            >
+                                <span
+                                    class="text-xl font-black tracking-tight text-white transition hover:text-[#F5B800] sm:text-2xl"
+                                >
+                                    {{
+                                        getSetting(
+                                            'footer_brand_title',
+                                            siteSettings.site_name || 'KWS',
+                                        )
+                                    }}
+                                </span>
+                            </Link>
+                        </div>
+
                         <p
                             class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-200/90 sm:text-sm"
+                            :class="isCustomizerMode ? 'cursor-pointer hover:text-white' : ''"
+                            @click="isCustomizerMode ? openFooterQuickEdit('brand', 'footer_description') : null"
                         >
                             {{
                                 getSetting(
@@ -590,6 +807,57 @@ function notifyCustomizer(key: string) {
                 <div class="flex-1 space-y-4 overflow-y-auto p-6">
                     <!-- Tab 1: Brand & Profil -->
                     <div v-show="footerQuickTab === 'brand'" class="space-y-4">
+                        <!-- Custom Logo Footer / Website -->
+                        <div
+                            class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
+                        >
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                Berkas Logo Website & Footer
+                            </label>
+                            <div class="mt-2.5 flex items-center gap-3.5">
+                                <div
+                                    class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-zinc-200 bg-[#1B4D20] p-1.5 shadow-xs dark:border-zinc-700"
+                                >
+                                    <img
+                                        :src="
+                                            footerQuickForm.site_logo_url ||
+                                            '/images/logo-kws.png?v=3'
+                                        "
+                                        alt="Preview Logo"
+                                        class="h-full w-full object-contain"
+                                    />
+                                </div>
+                                <div class="flex-1 space-y-1.5">
+                                    <div class="flex gap-2">
+                                        <input
+                                            v-model="footerQuickForm.site_logo_url"
+                                            type="text"
+                                            placeholder="/images/logo-kws.png"
+                                            class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            @input="updateFooterQuickForm"
+                                        />
+                                        <button
+                                            type="button"
+                                            class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-zinc-950"
+                                            @click="triggerLogoFileInput"
+                                        >
+                                            <UploadCloud class="h-3.5 w-3.5" />
+                                            <span>Upload</span>
+                                        </button>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="text-[11px] font-semibold text-[#1B4D20] underline hover:text-[#153e19] dark:text-[#F5B800]"
+                                        @click="resetLogoToDefault"
+                                    >
+                                        Kembalikan ke Logo Default KWS
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div>
                             <label
                                 class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"

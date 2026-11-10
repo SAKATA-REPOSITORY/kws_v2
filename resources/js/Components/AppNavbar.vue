@@ -27,6 +27,9 @@ const emit = defineEmits<{
 
 const { t } = useLocale();
 const page = usePage();
+const siteSettings = computed(
+    () => (page.props.siteSettings as Record<string, string>) || {},
+);
 const isFaqActive = computed(() => page.url.startsWith('/faq'));
 const isAboutActive = computed(() => page.url.startsWith('/tentang-kami'));
 const isGalleryActive = computed(
@@ -298,15 +301,15 @@ defineExpose({
                     class="flex flex-shrink-0 cursor-default select-none items-center gap-2.5 pr-1"
                 >
                     <img
-                        src="/images/logo-kws.png?v=3"
-                        alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
+                        :src="siteSettings.site_logo_url || '/images/logo-kws.png?v=3'"
+                        :alt="siteSettings.site_name ? `${siteSettings.site_name} - Logo` : 'Logo KWS - Kumpulan Wargi Sukapura (1920)'"
                         class="h-8 w-8 object-contain drop-shadow-sm sm:h-9 sm:w-9"
                     />
                     <span
                         class="text-lg font-black tracking-tight transition-colors duration-500 sm:text-xl"
                         :class="isNavbarLight ? 'text-zinc-950' : 'text-white'"
                     >
-                        KWS
+                        {{ siteSettings.site_name || 'KWS' }}
                     </span>
                 </div>
 

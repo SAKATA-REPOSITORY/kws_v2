@@ -626,7 +626,7 @@ function handleMessageEvent(e: MessageEvent) {
         else if (key.startsWith('dalem_')) target = 'dalem';
         else if (key.startsWith('contact_')) target = 'contact';
         else if (key.startsWith('social_')) target = 'social';
-        else if (key === 'footer' || key.startsWith('footer_')) target = 'footer';
+        else if (key === 'footer' || key.startsWith('footer_') || key === 'site_logo_url') target = 'footer';
         else target = 'general';
 
         activeAccordion.value = target;
@@ -657,6 +657,7 @@ function handleMessageEvent(e: MessageEvent) {
                 else if (key === 'faq_cta_btn2') inputEl = document.getElementById('input-faq_cta_btn2_text');
                 else if (key === 'faq_cta_note') inputEl = document.getElementById('input-faq_cta_note');
                 else if (key === 'footer') inputEl = document.getElementById('input-footer_brand_title');
+                else if (key === 'site_logo_url' || key === 'footer_logo') inputEl = document.getElementById('input-footer_logo') || document.getElementById('input-site_logo_url');
             }
             if (inputEl) {
                 if ('focus' in inputEl && typeof inputEl.focus === 'function') {
@@ -2722,6 +2723,39 @@ function submit() {
                                     <div class="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
                                         <div class="text-[11px] font-bold text-[#1B4D20] dark:text-[#F5B800]">
                                             Kolom 1: Brand & Profil Lembaga
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Berkas Logo Website & Footer</label>
+                                            <div class="mt-1 flex items-center gap-2">
+                                                <div class="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-[#1B4D20] p-1 shadow-xs dark:border-zinc-700">
+                                                    <img
+                                                        :src="form.settings.site_logo_url || '/images/logo-kws.png?v=3'"
+                                                        alt="Preview Logo"
+                                                        class="h-full w-full object-contain"
+                                                    />
+                                                </div>
+                                                <input
+                                                    id="input-footer_logo"
+                                                    v-model="form.settings.site_logo_url"
+                                                    type="text"
+                                                    placeholder="/images/logo-kws.png"
+                                                    class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <label
+                                                    class="inline-flex cursor-pointer flex-shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                >
+                                                    <Upload class="h-3.5 w-3.5" />
+                                                    <span v-if="isUploading === 'site_logo_url'">...</span>
+                                                    <span v-else class="hidden sm:inline">Upload</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        class="hidden"
+                                                        :disabled="isUploading !== null"
+                                                        @change="(e) => uploadFile(e, 'site_logo_url')"
+                                                    />
+                                                </label>
+                                            </div>
                                         </div>
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Judul Brand Footer</label>
