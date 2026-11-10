@@ -157,9 +157,8 @@ export function applyDynamicTranslation(code: LocaleCode, prevLocale?: LocaleCod
 
     if (code === 'id') {
         clearGoogleTranslateCookies();
-        // Lewati preloader saat reload agar perpindahan bahasa instan tanpa jeda
+        // Lewati preloader sementara khusus saat reload bahasa agar instan tanpa jeda
         sessionStorage.setItem('kws_skip_preloader', '1');
-        sessionStorage.setItem('kws_preloader_seen', '1');
 
         // Periksa apakah halaman sebelumnya pernah diterjemahkan oleh Google Translate
         const wasTranslated =
@@ -183,7 +182,6 @@ export function applyDynamicTranslation(code: LocaleCode, prevLocale?: LocaleCod
             combo.dispatchEvent(new Event('change', { bubbles: true }));
         } else {
             sessionStorage.setItem('kws_skip_preloader', '1');
-            sessionStorage.setItem('kws_preloader_seen', '1');
             window.location.reload();
         }
     }

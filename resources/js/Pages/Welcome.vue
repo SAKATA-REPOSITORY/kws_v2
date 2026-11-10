@@ -840,20 +840,24 @@ function resetZoom() {
     zoomLevel.value = 1;
 }
 
-const shouldShowPreloader = ref(false);
+const shouldShowPreloader = ref(true);
 
 if (typeof window !== 'undefined') {
-    const seen = sessionStorage.getItem('kws_preloader_seen') === '1';
-    const skip = sessionStorage.getItem('kws_skip_preloader') === '1';
-    if (!seen && !skip && !isCustomizer.value) {
-        shouldShowPreloader.value = true;
+    // Hapus flag permanen lama jika masih tersimpan di sessionStorage browser
+    sessionStorage.removeItem('kws_preloader_seen');
+
+    // Cek apakah ada permintaan lewati satu kali (misal saat alih bahasa terjemahan)
+    const skipOnce = sessionStorage.getItem('kws_skip_preloader') === '1';
+    if (skipOnce) {
+        sessionStorage.removeItem('kws_skip_preloader');
+        shouldShowPreloader.value = false;
+    } else if (isCustomizer.value) {
+        shouldShowPreloader.value = false;
     }
 }
 
 function onPreloaderFinished() {
-    if (typeof window !== 'undefined') {
-        sessionStorage.setItem('kws_preloader_seen', '1');
-    }
+    // Preloader selesai tayang dengan animasi halus
 }
 </script>
 

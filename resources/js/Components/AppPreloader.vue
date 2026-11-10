@@ -28,14 +28,17 @@ const emit = defineEmits<{
     (e: 'finished'): void;
 }>();
 
-const shouldSkip =
+const isSkipOnce =
     typeof window !== 'undefined' &&
-    (sessionStorage.getItem('kws_preloader_seen') === '1' ||
-        sessionStorage.getItem('kws_skip_preloader') === '1');
+    sessionStorage.getItem('kws_skip_preloader') === '1';
+
+if (isSkipOnce && typeof window !== 'undefined') {
+    sessionStorage.removeItem('kws_skip_preloader');
+}
 
 const isLeaving = ref(false);
-const isDestroyed = ref(shouldSkip);
-const progressPercent = ref(shouldSkip ? 100 : 0);
+const isDestroyed = ref(isSkipOnce);
+const progressPercent = ref(isSkipOnce ? 100 : 0);
 
 const startTime = Date.now();
 let progressTimer: number | null = null;
@@ -61,9 +64,6 @@ function triggerFinish() {
             setTimeout(() => {
                 isDestroyed.value = true;
                 document.body.style.overflow = '';
-                if (typeof window !== 'undefined') {
-                    sessionStorage.setItem('kws_preloader_seen', '1');
-                }
                 emit('finished');
             }, 700);
         }, 220);
@@ -71,7 +71,7 @@ function triggerFinish() {
 }
 
 onMounted(() => {
-    if (shouldSkip) {
+    if (isSkipOnce) {
         document.body.style.overflow = '';
         emit('finished');
         return;
