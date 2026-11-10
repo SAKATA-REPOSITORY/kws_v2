@@ -1253,15 +1253,14 @@ function onPreloaderFinished() {
             <!-- 4 BAGAN / KARTU STATISTIK RINGKASAN DI BAWAH HERO (DIKEMBALIKAN) -->
             <!-- ============================================================== -->
             <div
-                class="relative mt-3 flex-shrink-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl sm:mt-3.5"
-                :class="isCustomizer ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800] p-0.5' : ''"
-                @click="isCustomizer ? openStatsQuickEdit('hero_stats') : null"
+                class="relative flex-shrink-0 transition-all duration-300"
+                :class="isCustomizer ? 'mt-6 sm:mt-7' : 'mt-3 sm:mt-3.5'"
             >
-                <!-- Floating Master Edit Pill Badge -->
+                <!-- Floating Master Edit Pill Badge (Di luar overflow-hidden agar tidak terpotong) -->
                 <button
                     v-if="isCustomizer"
                     type="button"
-                    class="absolute -top-3.5 right-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[10px] font-black text-white shadow-lg transition hover:scale-105 hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                    class="absolute -top-3.5 right-4 z-30 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3.5 py-1 text-[10.5px] font-black text-white shadow-lg transition hover:scale-105 hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
                     @click.stop="openStatsQuickEdit('hero_stats')"
                 >
                     <Pencil class="h-3 w-3" />
@@ -1269,105 +1268,111 @@ function onPreloaderFinished() {
                 </button>
 
                 <div
-                    class="grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0"
+                    class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl"
+                    :class="isCustomizer ? 'group/st cursor-pointer border-2 border-dashed border-[#F5B800] p-0.5' : ''"
+                    @click="isCustomizer ? openStatsQuickEdit('hero_stats') : null"
                 >
-                    <!-- Bagan 1: Anggota Keluarga -->
                     <div
-                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                        :class="isCustomizer ? 'group/col1 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_verified_wargi') : null"
+                        class="grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0"
                     >
-                        <span
-                            v-if="isCustomizer"
-                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col1:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        >
-                            <Pencil class="h-2 w-2" />
-                            Edit Bagan 1
-                        </span>
+                        <!-- Bagan 1: Anggota Keluarga -->
                         <div
-                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            :class="isCustomizer ? 'group/col1 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_verified_wargi') : null"
                         >
-                            {{ getSetting('stat_verified_wargi', '1.240+') }}
+                            <span
+                                v-if="isCustomizer"
+                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col1:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            >
+                                <Pencil class="h-2 w-2" />
+                                Edit Bagan 1
+                            </span>
+                            <div
+                                class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            >
+                                {{ getSetting('stat_verified_wargi', '1.240+') }}
+                            </div>
+                            <div
+                                class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
+                            >
+                                {{ getSetting('stat_members_label', t('stats_members')) }}
+                            </div>
                         </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
-                        >
-                            {{ getSetting('stat_members_label', t('stats_members')) }}
-                        </div>
-                    </div>
 
-                    <!-- Bagan 2: Data Terverifikasi -->
-                    <div
-                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                        :class="isCustomizer ? 'group/col2 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_records_percent') : null"
-                    >
-                        <span
-                            v-if="isCustomizer"
-                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col2:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        >
-                            <Pencil class="h-2 w-2" />
-                            Edit Bagan 2
-                        </span>
+                        <!-- Bagan 2: Data Terverifikasi -->
                         <div
-                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            :class="isCustomizer ? 'group/col2 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_records_percent') : null"
                         >
-                            {{ getSetting('stat_records_percent', '98%') }}
+                            <span
+                                v-if="isCustomizer"
+                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col2:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            >
+                                <Pencil class="h-2 w-2" />
+                                Edit Bagan 2
+                            </span>
+                            <div
+                                class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            >
+                                {{ getSetting('stat_records_percent', '98%') }}
+                            </div>
+                            <div
+                                class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
+                            >
+                                {{ getSetting('stat_records_label', t('stats_verified_records')) }}
+                            </div>
                         </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
-                        >
-                            {{ getSetting('stat_records_label', t('stats_verified_records')) }}
-                        </div>
-                    </div>
 
-                    <!-- Bagan 3: Tingkat Generasi -->
-                    <div
-                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                        :class="isCustomizer ? 'group/col3 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_generations_count') : null"
-                    >
-                        <span
-                            v-if="isCustomizer"
-                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col3:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        >
-                            <Pencil class="h-2 w-2" />
-                            Edit Bagan 3
-                        </span>
+                        <!-- Bagan 3: Tingkat Generasi -->
                         <div
-                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            :class="isCustomizer ? 'group/col3 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_generations_count') : null"
                         >
-                            {{ getSetting('stat_generations_count', '14') }}
+                            <span
+                                v-if="isCustomizer"
+                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col3:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            >
+                                <Pencil class="h-2 w-2" />
+                                Edit Bagan 3
+                            </span>
+                            <div
+                                class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            >
+                                {{ getSetting('stat_generations_count', '14') }}
+                            </div>
+                            <div
+                                class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
+                            >
+                                {{ getSetting('stat_generations_label', t('stats_generations')) }}
+                            </div>
                         </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
-                        >
-                            {{ getSetting('stat_generations_label', t('stats_generations')) }}
-                        </div>
-                    </div>
 
-                    <!-- Bagan 4: Tahun Warisan Sejarah -->
-                    <div
-                        class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
-                        :class="isCustomizer ? 'group/col4 cursor-pointer transition hover:bg-amber-400/15' : ''"
-                        @click.stop="isCustomizer ? openStatsQuickEdit('stat_branches_count') : null"
-                    >
-                        <span
-                            v-if="isCustomizer"
-                            class="absolute top-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8px] font-black text-white shadow-xs group-hover/col4:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        >
-                            <Pencil class="h-2 w-2" />
-                            Edit Bagan 4
-                        </span>
+                        <!-- Bagan 4: Tahun Warisan Sejarah -->
                         <div
-                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            :class="isCustomizer ? 'group/col4 cursor-pointer transition hover:bg-amber-400/15' : ''"
+                            @click.stop="isCustomizer ? openStatsQuickEdit('stat_branches_count') : null"
                         >
-                            {{ getSetting('stat_branches_count', '14') }}
-                        </div>
-                        <div
-                            class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
-                        >
-                            {{ getSetting('stat_branches_label', t('stats_heritage_years')) }}
+                            <span
+                                v-if="isCustomizer"
+                                class="absolute bottom-1.5 right-2 z-20 hidden items-center gap-0.5 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-black text-white shadow-xs group-hover/col4:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            >
+                                <Pencil class="h-2 w-2" />
+                                Edit Bagan 4
+                            </span>
+                            <div
+                                class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
+                            >
+                                {{ getSetting('stat_branches_count', '14') }}
+                            </div>
+                            <div
+                                class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
+                            >
+                                {{ getSetting('stat_branches_label', t('stats_heritage_years')) }}
+                            </div>
                         </div>
                     </div>
                 </div>
