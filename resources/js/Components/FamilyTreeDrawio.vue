@@ -1,0 +1,1262 @@
+<script setup lang="ts">
+import { type FamilyMember } from '@/data/familyData';
+import {
+    Camera,
+    Check,
+    Crown,
+    GitBranch,
+    GripVertical,
+    Maximize2,
+    Minimize2,
+    Move,
+    Pencil,
+    Plus,
+    RefreshCw,
+    RotateCcw,
+    Trash2,
+    UploadCloud,
+    UserPlus,
+    X,
+    ZoomIn,
+    ZoomOut,
+} from 'lucide-vue-next';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+
+interface Props {
+    initialTree: FamilyMember;
+    canEditPhoto?: boolean;
+    isCustomizer?: boolean;
+    uploadingMemberId?: number | string | null;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+    canEditPhoto: false,
+    isCustomizer: false,
+    uploadingMemberId: null,
+});
+
+const emit = defineEmits<{
+    (e: 'selectMember', member: FamilyMember): void;
+    (e: 'uploadPhoto', member: FamilyMember, file: File): void;
+    (e: 'triggerFileInput', member: FamilyMember): void;
+}>();
+
+// Interface Node Interaktif (Draw.io style node)
+export interface FlowNode {
+    id: number | string;
+    name: string;
+    alias?: string;
+    gender: 'male' | 'female';
+    generation: number;
+    photo?: string;
+    spouse?: string;
+    parentId?: number | string | null;
+    birthDate?: string;
+    birthPlace?: string;
+    notes?: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    isCustom?: boolean;
+}
+
+// Storage keys
+const STORAGE_NODES_KEY = 'kws_drawio_tree_nodes_v2';
+const STORAGE_POSITIONS_KEY = 'kws_drawio_tree_positions_v2';
+
+// Canvas Ref & State
+const canvasRef = ref<HTMLDivElement | null>(null);
+const zoomLevel = ref<number>(1);
+const isFullscreen = ref<boolean>(false);
+const connectorStyle = ref<'orthogonal' | 'bezier'>('orthogonal'); // 'orthogonal' (Draw.io siku) atau 'bezier' (lengkung halus)
+
+// Dragging Node State
+const activeDraggingNodeId = ref<number | string | null>(null);
+const dragStartPos = { x: 0, y: 0 };
+const nodeInitialPos = { x: 0, y: 0 };
+
+// Drop Foto Drag & Drop State
+const draggingOverMemberId = ref<number | string | null>(null);
+
+// Modal Tambah / Edit Anggota
+const isAddModalOpen = ref(false);
+const isEditing = ref(false);
+const editingNodeId = ref<number | string | null>(null);
+
+const formNode = ref<{
+    name: string;
+    alias: string;
+    gender: 'male' | 'female';
+    generation: number;
+    parentId: number | string | null;
+    spouse: string;
+    notes: string;
+    photo: string;
+    photoFile: File | null;
+    dropX?: number;
+    dropY?: number;
+}>({
+    name: '',
+    alias: '',
+    gender: 'male',
+    generation: 3,
+    parentId: 1,
+    spouse: '',
+    notes: '',
+    photo: '',
+    photoFile: null,
+});
+
+// Daftar Node Aktif di Canvas
+const nodes = ref<FlowNode[]>([]);
+
+/**
+ * Konversi Pohon Hierarki default ke flat array dengan koordinat rapi awal
+ */
+function buildDefaultNodes(root: FamilyMember): FlowNode[] {
+    const list: FlowNode[] = [];
+
+    // Gen 1 - Root
+    list.push({
+        id: root.id,
+        name: root.name,
+        alias: root.alias || 'Generasi Pertama (Pendiri)',
+        gender: root.gender || 'male',
+        generation: 1,
+        photo: root.photo || '',
+        spouse: root.spouse || '',
+        parentId: null,
+        birthDate: root.birthDate,
+        birthPlace: root.birthPlace,
+        notes: root.notes,
+        x: 620,
+        y: 40,
+        width: 250,
+        height: 190,
+        isCustom: false,
+    });
+
+    // Gen 2
+    const children = root.children || [];
+    const gen2StartX = 240;
+    const gen2Gap = 380;
+
+    children.forEach((c2, idx2) => {
+        const x2 = gen2StartX + idx2 * gen2Gap;
+        const y2 = 290;
+        list.push({
+            id: c2.id,
+            name: c2.name,
+            alias: c2.alias || `Putra/Putri ke-${idx2 + 1}`,
+            gender: c2.gender || 'male',
+            generation: 2,
+            photo: c2.photo || '',
+            spouse: c2.spouse || '',
+            parentId: root.id,
+            birthDate: c2.birthDate,
+            birthPlace: c2.birthPlace,
+            notes: c2.notes,
+            x: x2,
+            y: y2,
+            width: 210,
+            height: 170,
+            isCustom: false,
+        });
+
+        // Gen 3
+        const gChildren = c2.children || [];
+        const gGap = 160;
+        const gStartX = x2 - ((gChildren.length - 1) * gGap) / 2;
+
+        gChildren.forEach((c3, idx3) => {
+            list.push({
+                id: c3.id,
+                name: c3.name,
+                alias: c3.alias || `Cucu ke-${idx3 + 1}`,
+                gender: c3.gender || 'male',
+                generation: 3,
+                photo: c3.photo || '',
+                spouse: c3.spouse || '',
+                parentId: c2.id,
+                birthDate: c3.birthDate,
+                birthPlace: c3.birthPlace,
+                notes: c3.notes,
+                x: gStartX + idx3 * gGap,
+                y: 520,
+                width: 150,
+                height: 150,
+                isCustom: false,
+            });
+        });
+    });
+
+    return list;
+}
+
+/**
+ * Muat Node dari localStorage atau dari initialTree
+ */
+function loadNodes() {
+    if (typeof window === 'undefined') {
+        nodes.value = buildDefaultNodes(props.initialTree);
+        return;
+    }
+
+    try {
+        const savedCustomNodes = localStorage.getItem(STORAGE_NODES_KEY);
+        const savedPositions = localStorage.getItem(STORAGE_POSITIONS_KEY);
+
+        let baseNodes = buildDefaultNodes(props.initialTree);
+
+        if (savedCustomNodes) {
+            const parsedCustom: FlowNode[] = JSON.parse(savedCustomNodes);
+            // Tambahkan custom node yang dibuat user
+            const customOnly = parsedCustom.filter((n) => n.isCustom);
+            baseNodes = [...baseNodes, ...customOnly];
+        }
+
+        if (savedPositions) {
+            const posMap: Record<string, { x: number; y: number }> =
+                JSON.parse(savedPositions);
+            baseNodes.forEach((node) => {
+                if (posMap[String(node.id)]) {
+                    node.x = posMap[String(node.id)].x;
+                    node.y = posMap[String(node.id)].y;
+                }
+            });
+        }
+
+        nodes.value = baseNodes;
+    } catch (e) {
+        nodes.value = buildDefaultNodes(props.initialTree);
+    }
+}
+
+/**
+ * Simpan posisi node ke localStorage
+ */
+function savePositions() {
+    if (typeof window === 'undefined') return;
+    try {
+        const posMap: Record<string, { x: number; y: number }> = {};
+        nodes.value.forEach((n) => {
+            posMap[String(n.id)] = { x: Math.round(n.x), y: Math.round(n.y) };
+        });
+        localStorage.setItem(STORAGE_POSITIONS_KEY, JSON.stringify(posMap));
+    } catch (e) {}
+}
+
+/**
+ * Simpan daftar custom nodes ke localStorage
+ */
+function saveCustomNodes() {
+    if (typeof window === 'undefined') return;
+    try {
+        const customNodes = nodes.value.filter((n) => n.isCustom);
+        localStorage.setItem(STORAGE_NODES_KEY, JSON.stringify(customNodes));
+    } catch (e) {}
+}
+
+// Watch initialTree updates (misal dari CMS)
+watch(
+    () => props.initialTree,
+    (newTree) => {
+        // Update photo / name data pada default nodes
+        const defaultMap = new Map(
+            buildDefaultNodes(newTree).map((n) => [String(n.id), n]),
+        );
+        nodes.value.forEach((node) => {
+            const fresh = defaultMap.get(String(node.id));
+            if (fresh) {
+                node.name = fresh.name;
+                node.alias = fresh.alias;
+                node.photo = fresh.photo;
+                node.spouse = fresh.spouse;
+            }
+        });
+    },
+    { deep: true },
+);
+
+// Map untuk lookup node berdasarkan ID secara instan
+const nodeMap = computed(() => {
+    const map = new Map<string | number, FlowNode>();
+    nodes.value.forEach((n) => map.set(n.id, n));
+    return map;
+});
+
+// Daftar garis koneksi (Edges / Alur Garis)
+interface FlowEdge {
+    id: string;
+    sourceId: string | number;
+    targetId: string | number;
+    path: string;
+    startX: number;
+    startY: number;
+    endX: number;
+    endY: number;
+    parentName: string;
+    childName: string;
+}
+
+const edges = computed<FlowEdge[]>(() => {
+    const list: FlowEdge[] = [];
+
+    nodes.value.forEach((child) => {
+        if (child.parentId === null || child.parentId === undefined) return;
+        const parent = nodeMap.value.get(child.parentId);
+        if (!parent) return;
+
+        // Titik awal: Bawah tengah node orang tua
+        const startX = parent.x + parent.width / 2;
+        const startY = parent.y + parent.height;
+
+        // Titik akhir: Atas tengah node anak
+        const endX = child.x + child.width / 2;
+        const endY = child.y;
+
+        let path = '';
+        if (connectorStyle.value === 'orthogonal') {
+            // Garis siku elegan khas Draw.io
+            const midY = startY + (endY - startY) / 2;
+            path = `M ${startX} ${startY} L ${startX} ${midY} L ${endX} ${midY} L ${endX} ${endY}`;
+        } else {
+            // Garis kurva lengkung bezier halus
+            const deltaY = Math.max(30, Math.abs(endY - startY) * 0.5);
+            path = `M ${startX} ${startY} C ${startX} ${startY + deltaY}, ${endX} ${endY - deltaY}, ${endX} ${endY}`;
+        }
+
+        list.push({
+            id: `edge-${parent.id}-${child.id}`,
+            sourceId: parent.id,
+            targetId: child.id,
+            path,
+            startX,
+            startY,
+            endX,
+            endY,
+            parentName: parent.name,
+            childName: child.name,
+        });
+    });
+
+    return list;
+});
+
+/**
+ * Handle Dragging Node (Pointer Event 60fps)
+ */
+function onNodePointerDown(e: PointerEvent, node: FlowNode) {
+    // Jangan drag jika klik tombol aksi dalam node
+    const target = e.target as HTMLElement;
+    if (
+        target.closest('button') ||
+        target.closest('input') ||
+        target.closest('.no-drag')
+    ) {
+        return;
+    }
+
+    activeDraggingNodeId.value = node.id;
+    dragStartPos.x = e.clientX;
+    dragStartPos.y = e.clientY;
+    nodeInitialPos.x = node.x;
+    nodeInitialPos.y = node.y;
+
+    window.addEventListener('pointermove', onNodePointerMove);
+    window.addEventListener('pointerup', onNodePointerUp);
+}
+
+function onNodePointerMove(e: PointerEvent) {
+    if (!activeDraggingNodeId.value) return;
+
+    const currentZoom = zoomLevel.value || 1;
+    const dx = (e.clientX - dragStartPos.x) / currentZoom;
+    const dy = (e.clientY - dragStartPos.y) / currentZoom;
+
+    const node = nodeMap.value.get(activeDraggingNodeId.value);
+    if (!node) return;
+
+    // Batasi dalam canvas agar tidak hilang
+    node.x = Math.max(20, Math.min(1800, nodeInitialPos.x + dx));
+    node.y = Math.max(20, Math.min(1400, nodeInitialPos.y + dy));
+}
+
+function onNodePointerUp() {
+    if (activeDraggingNodeId.value) {
+        activeDraggingNodeId.value = null;
+        savePositions();
+    }
+    window.removeEventListener('pointermove', onNodePointerMove);
+    window.removeEventListener('pointerup', onNodePointerUp);
+}
+
+/**
+ * Susun Otomatis kembali ke struktur Tree simetris
+ */
+function resetLayoutToDefault() {
+    const defaultNodes = buildDefaultNodes(props.initialTree);
+    const defaultMap = new Map(defaultNodes.map((n) => [String(n.id), n]));
+
+    nodes.value.forEach((n) => {
+        const def = defaultMap.get(String(n.id));
+        if (def) {
+            n.x = def.x;
+            n.y = def.y;
+        } else if (n.isCustom) {
+            // Tempatkan custom node di bawah
+            n.y = 700;
+        }
+    });
+
+    savePositions();
+}
+
+/**
+ * Reset total semua data custom & posisi
+ */
+function resetAllCustomData() {
+    if (
+        confirm(
+            'Apakah Anda yakin ingin mengatur ulang tata letak dan menghapus node tambahan custom?',
+        )
+    ) {
+        localStorage.removeItem(STORAGE_NODES_KEY);
+        localStorage.removeItem(STORAGE_POSITIONS_KEY);
+        nodes.value = buildDefaultNodes(props.initialTree);
+    }
+}
+
+/**
+ * Zoom Controls
+ */
+function zoomIn() {
+    zoomLevel.value = Math.min(1.8, +(zoomLevel.value + 0.1).toFixed(2));
+}
+
+function zoomOut() {
+    zoomLevel.value = Math.max(0.4, +(zoomLevel.value - 0.1).toFixed(2));
+}
+
+function resetZoom() {
+    zoomLevel.value = 1;
+}
+
+/**
+ * Drag and Drop Tambah Keluarga Baru dari Toolbar ke Canvas (Draw.io feel)
+ */
+function onPaletteDragStart(e: DragEvent) {
+    if (!e.dataTransfer) return;
+    e.dataTransfer.setData('application/kws-new-node', 'true');
+    e.dataTransfer.effectAllowed = 'copy';
+}
+
+function onCanvasDragOver(e: DragEvent) {
+    if (e.dataTransfer?.types.includes('application/kws-new-node')) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+    }
+}
+
+function onCanvasDrop(e: DragEvent) {
+    if (!e.dataTransfer?.types.includes('application/kws-new-node')) return;
+    e.preventDefault();
+
+    const canvas = canvasRef.value;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const currentZoom = zoomLevel.value || 1;
+    const dropX = Math.round((e.clientX - rect.left) / currentZoom);
+    const dropY = Math.round((e.clientY - rect.top) / currentZoom);
+
+    openAddNodeModal(dropX, dropY);
+}
+
+/**
+ * Buka Modal Tambah Node Baru
+ */
+function openAddNodeModal(
+    dropX = 600,
+    dropY = 400,
+    presetParentId: number | string | null = 1,
+) {
+    isEditing.value = false;
+    editingNodeId.value = null;
+
+    // Tentukan generasi otomatis berdasarkan parent
+    const parent = presetParentId ? nodeMap.value.get(presetParentId) : null;
+    const defaultGen = parent ? parent.generation + 1 : 3;
+
+    formNode.value = {
+        name: '',
+        alias: `Keturunan ${parent ? parent.name : 'Baru'}`,
+        gender: 'male',
+        generation: defaultGen,
+        parentId: presetParentId,
+        spouse: '',
+        notes: '',
+        photo: '',
+        photoFile: null,
+        dropX,
+        dropY,
+    };
+
+    isAddModalOpen.value = true;
+}
+
+/**
+ * Buka Modal Edit Node
+ */
+function openEditNodeModal(node: FlowNode) {
+    isEditing.value = true;
+    editingNodeId.value = node.id;
+
+    formNode.value = {
+        name: node.name,
+        alias: node.alias || '',
+        gender: node.gender,
+        generation: node.generation,
+        parentId: node.parentId || null,
+        spouse: node.spouse || '',
+        notes: node.notes || '',
+        photo: node.photo || '',
+        photoFile: null,
+        dropX: node.x,
+        dropY: node.y,
+    };
+
+    isAddModalOpen.value = true;
+}
+
+/**
+ * Simpan Node Baru atau Hasil Edit
+ */
+function saveNode() {
+    if (!formNode.value.name.trim()) {
+        alert('Silakan masukkan nama anggota keluarga.');
+        return;
+    }
+
+    if (isEditing.value && editingNodeId.value) {
+        // Edit existing node
+        const node = nodeMap.value.get(editingNodeId.value);
+        if (node) {
+            node.name = formNode.value.name.trim();
+            node.alias = formNode.value.alias.trim();
+            node.gender = formNode.value.gender;
+            node.generation = Number(formNode.value.generation);
+            node.parentId = formNode.value.parentId;
+            node.spouse = formNode.value.spouse.trim();
+            node.notes = formNode.value.notes.trim();
+            if (formNode.value.photo) {
+                node.photo = formNode.value.photo;
+            }
+        }
+    } else {
+        // Tambah node baru
+        const newId = `custom_${Date.now()}`;
+        const newNode: FlowNode = {
+            id: newId,
+            name: formNode.value.name.trim(),
+            alias: formNode.value.alias.trim(),
+            gender: formNode.value.gender,
+            generation: Number(formNode.value.generation),
+            parentId: formNode.value.parentId,
+            spouse: formNode.value.spouse.trim(),
+            notes: formNode.value.notes.trim(),
+            photo: formNode.value.photo || '',
+            x: formNode.value.dropX || 550,
+            y: formNode.value.dropY || 450,
+            width: 170,
+            height: 160,
+            isCustom: true,
+        };
+
+        nodes.value.push(newNode);
+    }
+
+    saveCustomNodes();
+    savePositions();
+    isAddModalOpen.value = false;
+}
+
+/**
+ * Hapus Node Custom
+ */
+function deleteNode(id: number | string) {
+    if (confirm('Hapus anggota keluarga ini dari diagram silsilah?')) {
+        // Alihkan anak-anak node ini ke parent dari node ini jika ada
+        const target = nodeMap.value.get(id);
+        const fallbackParent = target?.parentId || null;
+
+        nodes.value = nodes.value.filter((n) => n.id !== id);
+        nodes.value.forEach((n) => {
+            if (n.parentId === id) {
+                n.parentId = fallbackParent;
+            }
+        });
+
+        saveCustomNodes();
+        savePositions();
+    }
+}
+
+/**
+ * Preview Foto lokal saat diupload di modal form
+ */
+function onModalPhotoChange(e: Event) {
+    const input = e.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        formNode.value.photoFile = file;
+        formNode.value.photo = URL.createObjectURL(file);
+    }
+}
+
+/**
+ * Handle Drag & Drop Foto Langsung ke Node di Canvas
+ */
+function onNodeDragEnter(e: DragEvent, node: FlowNode) {
+    if (e.dataTransfer?.types.includes('Files')) {
+        e.preventDefault();
+        draggingOverMemberId.value = node.id;
+    }
+}
+
+function onNodeDragOver(e: DragEvent, node: FlowNode) {
+    if (e.dataTransfer?.types.includes('Files')) {
+        e.preventDefault();
+        draggingOverMemberId.value = node.id;
+    }
+}
+
+function onNodeDragLeave(e: DragEvent, node: FlowNode) {
+    if (draggingOverMemberId.value === node.id) {
+        draggingOverMemberId.value = null;
+    }
+}
+
+function onNodeDrop(e: DragEvent, node: FlowNode) {
+    e.preventDefault();
+    draggingOverMemberId.value = null;
+
+    if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith('image/')) {
+            // Update preview langsung
+            node.photo = URL.createObjectURL(file);
+            saveCustomNodes();
+
+            // Emit event jika parent (Welcome.vue) ingin upload ke server
+            const familyObj: FamilyMember = {
+                id: typeof node.id === 'number' ? node.id : 999,
+                name: node.name,
+                alias: node.alias,
+                gender: node.gender,
+                generation: node.generation,
+                photo: node.photo,
+                spouse: node.spouse,
+                notes: node.notes,
+            };
+            emit('uploadPhoto', familyObj, file);
+        }
+    }
+}
+
+/**
+ * Klik Kartu Node untuk Buka Biodata
+ */
+function handleNodeClick(node: FlowNode) {
+    const familyObj: FamilyMember = {
+        id: typeof node.id === 'number' ? node.id : 999,
+        name: node.name,
+        alias: node.alias,
+        gender: node.gender,
+        generation: node.generation,
+        photo: node.photo,
+        spouse: node.spouse,
+        notes: node.notes,
+    };
+    emit('selectMember', familyObj);
+}
+
+onMounted(() => {
+    loadNodes();
+});
+
+onUnmounted(() => {
+    window.removeEventListener('pointermove', onNodePointerMove);
+    window.removeEventListener('pointerup', onNodePointerUp);
+});
+</script>
+
+<template>
+    <div
+        class="relative flex flex-col rounded-3xl border border-zinc-200/90 bg-[#F8FAF7] shadow-lg transition-all dark:border-zinc-800 dark:bg-zinc-950"
+        :class="[isFullscreen ? 'fixed inset-4 z-[9999] shadow-2xl' : '']"
+    >
+        <!-- Top Draw.io Workspace Toolbar -->
+        <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/85 px-4 py-3 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/85 sm:px-6"
+        >
+            <!-- Left: Add New Member Palette (Bisa di-Drag atau di-Klik) -->
+            <div class="flex items-center gap-2">
+                <!-- Draggable Template Pill (Draw.io style drag-to-canvas) -->
+                <div
+                    draggable="true"
+                    title="Tarik & jatuhkan kartu ini ke kanvas untuk menambah anggota keluarga baru"
+                    class="group inline-flex cursor-grab items-center gap-2 rounded-xl border border-dashed border-[#1B4D20] bg-emerald-50/80 px-3 py-1.5 text-xs font-bold text-[#1B4D20] shadow-xs transition hover:bg-emerald-100 hover:shadow-md active:cursor-grabbing dark:border-[#52c25e] dark:bg-emerald-950/40 dark:text-[#52c25e]"
+                    @dragstart="onPaletteDragStart"
+                    @click="openAddNodeModal()"
+                >
+                    <Plus class="h-4 w-4 transition-transform group-hover:scale-125" />
+                    <span>Tarik / + Anggota Baru</span>
+                    <span class="rounded-md bg-[#1B4D20] px-1.5 py-0.5 text-[9px] text-white dark:bg-[#52c25e] dark:text-zinc-950">
+                        Drag ke Kanvas
+                    </span>
+                </div>
+
+                <!-- Toggle Gaya Alur Konektor (Siku / Lengkung) -->
+                <div class="hidden items-center gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800 md:flex">
+                    <button
+                        type="button"
+                        class="rounded-lg px-2.5 py-1 text-xs font-bold transition"
+                        :class="
+                            connectorStyle === 'orthogonal'
+                                ? 'bg-white text-[#1B4D20] shadow-xs dark:bg-zinc-700 dark:text-white'
+                                : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
+                        "
+                        title="Alur Garis Siku Tegak (Draw.io Standar)"
+                        @click="connectorStyle = 'orthogonal'"
+                    >
+                        <span class="flex items-center gap-1">
+                            <GitBranch class="h-3.5 w-3.5 rotate-90" />
+                            Alur Siku
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        class="rounded-lg px-2.5 py-1 text-xs font-bold transition"
+                        :class="
+                            connectorStyle === 'bezier'
+                                ? 'bg-white text-[#1B4D20] shadow-xs dark:bg-zinc-700 dark:text-white'
+                                : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400'
+                        "
+                        title="Alur Garis Lengkung Halus"
+                        @click="connectorStyle = 'bezier'"
+                    >
+                        Alur Lengkung
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Canvas Navigation & Layout Tools -->
+            <div class="flex items-center gap-2">
+                <!-- Susun Otomatis (Auto-Layout) -->
+                <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 shadow-xs transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-[#52c25e]"
+                    title="Tata ulang otomatis semua node ke posisi pohon simetris"
+                    @click="resetLayoutToDefault"
+                >
+                    <RotateCcw class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
+                    <span class="hidden sm:inline">Susun Otomatis</span>
+                </button>
+
+                <!-- Zoom Controls -->
+                <div class="flex items-center gap-1 border-l border-zinc-200 pl-2 dark:border-zinc-800">
+                    <button
+                        type="button"
+                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        title="Perkecil (-)"
+                        @click="zoomOut"
+                    >
+                        <ZoomOut class="h-4 w-4" />
+                    </button>
+                    <span class="w-12 text-center text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                        {{ Math.round(zoomLevel * 100) }}%
+                    </span>
+                    <button
+                        type="button"
+                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        title="Perbesar (+)"
+                        @click="zoomIn"
+                    >
+                        <ZoomIn class="h-4 w-4" />
+                    </button>
+                    <button
+                        type="button"
+                        class="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                        title="Reset ke 100%"
+                        @click="resetZoom"
+                    >
+                        100%
+                    </button>
+                </div>
+
+                <!-- Fullscreen Toggle -->
+                <button
+                    type="button"
+                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                    :title="isFullscreen ? 'Kecilkan Kanvas' : 'Layar Penuh Kanvas'"
+                    @click="isFullscreen = !isFullscreen"
+                >
+                    <Minimize2 v-if="isFullscreen" class="h-4 w-4" />
+                    <Maximize2 v-else class="h-4 w-4" />
+                </button>
+
+                <!-- Reset All Custom -->
+                <button
+                    type="button"
+                    class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                    title="Reset Semua Kustomisasi Alur"
+                    @click="resetAllCustomData"
+                >
+                    <Trash2 class="h-4 w-4" />
+                </button>
+            </div>
+        </div>
+
+        <!-- DRAW.IO INTERACTIVE CANVAS WORKSPACE -->
+        <div
+            ref="canvasRef"
+            class="relative h-[650px] w-full overflow-auto bg-[#F8FAF7] transition-colors select-none dark:bg-zinc-950"
+            :class="[isFullscreen ? 'h-[calc(100vh-80px)]' : '']"
+            @dragover="onCanvasDragOver"
+            @drop="onCanvasDrop"
+        >
+            <!-- Canvas Grid Blueprint Background (Draw.io Grid Matrix) -->
+            <div
+                class="pointer-events-none absolute inset-0 min-h-[1500px] min-w-[2000px] bg-[linear-gradient(to_right,#80808018_1px,transparent_1px),linear-gradient(to_bottom,#80808018_1px,transparent_1px)] bg-[size:24px_24px]"
+                aria-hidden="true"
+            />
+
+            <!-- Zoom & Pan Outer Container -->
+            <div
+                class="relative min-h-[1400px] min-w-[1900px] transition-transform duration-75"
+                :style="{
+                    transform: `scale(${zoomLevel})`,
+                    transformOrigin: 'top left',
+                }"
+            >
+                <!-- SVG CONNECTOR LINES LAYER (ALUR GARIS DINAMIS) -->
+                <svg
+                    class="pointer-events-none absolute inset-0 h-full w-full"
+                    style="z-index: 5;"
+                >
+                    <defs>
+                        <!-- Glow Filter for Connecting Lines -->
+                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1B4D20" flood-opacity="0.3" />
+                        </filter>
+                        <!-- End Arrow Marker -->
+                        <marker
+                            id="arrowMarker"
+                            markerWidth="8"
+                            markerHeight="8"
+                            refX="5"
+                            refY="4"
+                            orient="auto"
+                        >
+                            <path d="M 0 1 L 6 4 L 0 7 z" fill="#1B4D20" class="dark:fill-[#52c25e]" />
+                        </marker>
+                    </defs>
+
+                    <!-- Render Setiap Alur Hubungan Keluarga -->
+                    <g v-for="edge in edges" :key="edge.id">
+                        <!-- Background Glow Halo -->
+                        <path
+                            :d="edge.path"
+                            fill="none"
+                            stroke="#1B4D20"
+                            stroke-width="7"
+                            opacity="0.12"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="dark:stroke-[#52c25e]"
+                        />
+
+                        <!-- Main Crisp Connector Line -->
+                        <path
+                            :d="edge.path"
+                            fill="none"
+                            stroke="#1B4D20"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="transition-colors duration-200 dark:stroke-[#52c25e]"
+                        />
+
+                        <!-- Start Junction Pin Dot (Parent) -->
+                        <circle
+                            :cx="edge.startX"
+                            :cy="edge.startY"
+                            r="4.5"
+                            fill="#F5B800"
+                            stroke="#1B4D20"
+                            stroke-width="2"
+                            class="dark:stroke-zinc-900"
+                        />
+
+                        <!-- End Junction Pin Dot (Child) -->
+                        <circle
+                            :cx="edge.endX"
+                            :cy="edge.endY"
+                            r="4.5"
+                            fill="#1B4D20"
+                            stroke="#F5B800"
+                            stroke-width="2"
+                            class="dark:fill-[#52c25e]"
+                        />
+                    </g>
+                </svg>
+
+                <!-- DRAGGABLE NODES LAYER (KARTU ANGGOTA KELUARGA BEBAS DIGESER) -->
+                <div
+                    v-for="node in nodes"
+                    :key="node.id"
+                    class="absolute flex flex-col rounded-2xl border-2 bg-white text-center shadow-md transition-shadow hover:shadow-xl dark:bg-zinc-900"
+                    :class="[
+                        node.generation === 1
+                            ? 'border-[#1B4D20] ring-4 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
+                            : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
+                        activeDraggingNodeId === node.id
+                            ? 'z-30 cursor-grabbing ring-4 ring-[#F5B800]/50 shadow-2xl scale-[1.03]'
+                            : 'z-10 cursor-grab hover:z-20',
+                        draggingOverMemberId === node.id
+                            ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40'
+                            : '',
+                    ]"
+                    :style="{
+                        left: `${node.x}px`,
+                        top: `${node.y}px`,
+                        width: `${node.width}px`,
+                        minHeight: `${node.height}px`,
+                    }"
+                    @pointerdown="onNodePointerDown($event, node)"
+                    @dragenter="onNodeDragEnter($event, node)"
+                    @dragover="onNodeDragOver($event, node)"
+                    @dragleave="onNodeDragLeave($event, node)"
+                    @drop="onNodeDrop($event, node)"
+                    @click="handleNodeClick(node)"
+                >
+                    <!-- Top Move Handle Bar & Quick Action Icons (Draw.io style) -->
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/80 px-2.5 py-1 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/60"
+                    >
+                        <div
+                            class="flex items-center gap-1 text-[9px] font-bold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"
+                            title="Tahan & geser untuk memindahkan posisi kartu"
+                        >
+                            <GripVertical class="h-3 w-3 text-zinc-400" />
+                            <span>Gen {{ node.generation }}</span>
+                        </div>
+
+                        <!-- Action Buttons on Card -->
+                        <div class="no-drag flex items-center gap-1">
+                            <!-- Quick Add Child (+ Anak) -->
+                            <button
+                                type="button"
+                                class="rounded-md p-1 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] dark:hover:bg-emerald-950/60 dark:hover:text-[#52c25e]"
+                                title="Tambah keturunan baru dari anggota ini"
+                                @click.stop="openAddNodeModal(node.x, node.y + node.height + 60, node.id)"
+                            >
+                                <Plus class="h-3 w-3" />
+                            </button>
+
+                            <!-- Edit Node -->
+                            <button
+                                type="button"
+                                class="rounded-md p-1 text-zinc-400 transition hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-amber-950/60 dark:hover:text-[#F5B800]"
+                                title="Edit data anggota ini"
+                                @click.stop="openEditNodeModal(node)"
+                            >
+                                <Pencil class="h-3 w-3" />
+                            </button>
+
+                            <!-- Delete Node (Custom only) -->
+                            <button
+                                v-if="node.isCustom"
+                                type="button"
+                                class="rounded-md p-1 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60"
+                                title="Hapus anggota custom ini"
+                                @click.stop="deleteNode(node.id)"
+                            >
+                                <Trash2 class="h-3 w-3" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-3">
+                        <!-- Avatar / Photo Frame -->
+                        <div class="relative mx-auto mb-2 flex w-fit justify-center">
+                            <div
+                                class="group/avatar relative overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 via-amber-50 to-emerald-200 shadow-sm ring-2 ring-[#1B4D20] transition-transform group-hover:scale-105 dark:border-zinc-800 dark:from-emerald-950 dark:via-zinc-800 dark:to-zinc-900 dark:ring-[#52c25e]"
+                                :class="[
+                                    node.generation === 1
+                                        ? 'h-16 w-16 ring-4 ring-[#F5B800]'
+                                        : node.generation === 2
+                                          ? 'h-13 w-13'
+                                          : 'h-10 w-10',
+                                ]"
+                            >
+                                <!-- Photo loaded -->
+                                <img
+                                    v-if="node.photo"
+                                    :src="node.photo"
+                                    :alt="node.name"
+                                    class="h-full w-full object-cover"
+                                />
+
+                                <!-- Default Silhouette Avatar -->
+                                <div
+                                    v-else
+                                    class="flex h-full w-full items-center justify-center text-[#1B4D20] dark:text-[#52c25e]"
+                                >
+                                    <svg
+                                        class="h-6 w-6 text-[#1B4D20]/75 dark:text-[#52c25e]/90"
+                                        fill="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                        />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Crown Badge on Root Node -->
+                            <div
+                                v-if="node.generation === 1"
+                                class="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4D20] text-[#F5B800] shadow-sm ring-2 ring-white dark:ring-zinc-900"
+                                title="Akar Silsilah"
+                            >
+                                <Crown class="h-3 w-3 fill-[#F5B800]" />
+                            </div>
+                        </div>
+
+                        <!-- Name & Details -->
+                        <div
+                            class="truncate font-bold text-zinc-900 transition hover:text-[#1B4D20] dark:text-white dark:hover:text-[#F5B800]"
+                            :class="[
+                                node.generation === 1
+                                    ? 'text-sm sm:text-base'
+                                    : node.generation === 2
+                                      ? 'text-xs sm:text-sm'
+                                      : 'text-[11px]',
+                            ]"
+                        >
+                            {{ node.name }}
+                        </div>
+
+                        <div
+                            v-if="node.alias"
+                            class="truncate text-[10px] text-zinc-500 dark:text-zinc-400"
+                        >
+                            {{ node.alias }}
+                        </div>
+
+                        <div
+                            v-if="node.spouse"
+                            class="mt-0.5 truncate text-[9px] text-zinc-400 dark:text-zinc-500"
+                        >
+                            Pasangan: {{ node.spouse }}
+                        </div>
+
+                        <!-- Drag photo hint on hover -->
+                        <div
+                            class="mt-1.5 hidden items-center justify-center gap-0.5 text-[8px] text-amber-700 group-hover:flex dark:text-amber-400"
+                        >
+                            <Move class="h-2 w-2" />
+                            <span>Geser Bebas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL TAMBAH / EDIT ANGGOTA KELUARGA (DRAW.IO NODE BUILDER) -->
+        <div
+            v-if="isAddModalOpen"
+            class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            @click.self="isAddModalOpen = false"
+        >
+            <div
+                class="relative w-full max-w-lg rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-7"
+            >
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950">
+                            <UserPlus v-if="!isEditing" class="h-5 w-5" />
+                            <Pencil v-else class="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-zinc-900 dark:text-white">
+                                {{ isEditing ? 'Edit Anggota Silsilah' : 'Tambah Anggota Keluarga Baru' }}
+                            </h3>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+                                Alur koneksi akan terhubung otomatis ke orang tua / induk yang dipilih
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
+                        @click="isAddModalOpen = false"
+                    >
+                        <X class="h-5 w-5" />
+                    </button>
+                </div>
+
+                <!-- Modal Body Form -->
+                <div class="mt-5 space-y-4 text-xs">
+                    <!-- Nama Lengkap -->
+                    <div>
+                        <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                            Nama Lengkap Anggota *
+                        </label>
+                        <input
+                            v-model="formNode.name"
+                            type="text"
+                            placeholder="Contoh: Raden Bagus Sukapura"
+                            class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-900 focus:border-[#1B4D20] focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        />
+                    </div>
+
+                    <!-- Hubungkan Alur Dari (Orang Tua / Induk) -->
+                    <div>
+                        <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                            Terhubung Dari (Induk Alur Silsilah) *
+                        </label>
+                        <select
+                            v-model="formNode.parentId"
+                            class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-900 focus:border-[#1B4D20] focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                        >
+                            <option :value="null">-- Tanpa Induk (Akar Mandiri) --</option>
+                            <option
+                                v-for="opt in nodes"
+                                :key="opt.id"
+                                :value="opt.id"
+                                :disabled="isEditing && opt.id === editingNodeId"
+                            >
+                                [Gen {{ opt.generation }}] {{ opt.name }} {{ opt.alias ? `(${opt.alias})` : '' }}
+                            </option>
+                        </select>
+                        <p class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            Garis alur konektor akan otomatis digambar dari anggota yang Anda pilih ke anggota baru ini.
+                        </p>
+                    </div>
+
+                    <!-- Tingkat Generasi & Jenis Kelamin -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                                Tingkat Generasi
+                            </label>
+                            <select
+                                v-model.number="formNode.generation"
+                                class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            >
+                                <option :value="1">Generasi 1 (Akar)</option>
+                                <option :value="2">Generasi 2</option>
+                                <option :value="3">Generasi 3</option>
+                                <option :value="4">Generasi 4 (Cicit)</option>
+                                <option :value="5">Generasi 5</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                                Jenis Kelamin
+                            </label>
+                            <select
+                                v-model="formNode.gender"
+                                class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            >
+                                <option value="male">Laki-laki</option>
+                                <option value="female">Perempuan</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Peran / Gelar & Pasangan -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                                Peran / Alias
+                            </label>
+                            <input
+                                v-model="formNode.alias"
+                                type="text"
+                                placeholder="Contoh: Putra Kedua / Cicit"
+                                class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+
+                        <div>
+                            <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                                Pasangan (Opsional)
+                            </label>
+                            <input
+                                v-model="formNode.spouse"
+                                type="text"
+                                placeholder="Nama suami / istri"
+                                class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Foto Anggota -->
+                    <div>
+                        <label class="mb-1 block font-bold text-zinc-700 dark:text-zinc-300">
+                            Foto Anggota (Opsional)
+                        </label>
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800"
+                            >
+                                <img
+                                    v-if="formNode.photo"
+                                    :src="formNode.photo"
+                                    alt="Preview"
+                                    class="h-full w-full object-cover"
+                                />
+                                <Camera v-else class="h-6 w-6 text-zinc-400" />
+                            </div>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                class="text-[11px] text-zinc-500 file:mr-2 file:rounded-xl file:border-0 file:bg-[#1B4D20] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white file:hover:bg-[#153e19] dark:file:bg-[#F5B800] dark:file:text-zinc-950"
+                                @change="onModalPhotoChange"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="mt-6 flex items-center justify-end gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                    <button
+                        type="button"
+                        class="rounded-2xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                        @click="isAddModalOpen = false"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-2xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#153e19] active:scale-95 dark:bg-[#F5B800] dark:text-zinc-950"
+                        @click="saveNode"
+                    >
+                        <Check class="h-4 w-4" />
+                        <span>{{ isEditing ? 'Simpan Perubahan' : 'Tambahkan ke Alur Silsilah' }}</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
