@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { ExternalLink, LogOut, Menu, RefreshCw, Shield, X } from 'lucide-vue-next';
+import {
+    ExternalLink,
+    LogOut,
+    Menu,
+    RefreshCw,
+    Shield,
+    X,
+} from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const page = usePage();
@@ -10,7 +17,9 @@ const user = computed(() => page.props.auth?.user);
 
 const userDisplayName = computed(() => user.value?.name || 'Superadmin KWS');
 const userEmail = computed(() => user.value?.email || 'superadmin@kws.id');
-const userInitial = computed(() => (userDisplayName.value.charAt(0) || 'S').toUpperCase());
+const userInitial = computed(() =>
+    (userDisplayName.value.charAt(0) || 'S').toUpperCase(),
+);
 
 const roleBadgeText = computed(() => {
     const role = user.value?.role;
@@ -334,14 +343,16 @@ onUnmounted(() => {
                 >
                     <div
                         v-show="isLogoutModalOpen"
-                        class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                        class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                         aria-hidden="true"
                         @click="cancelLogout"
                     />
                 </Transition>
 
                 <!-- Centered Modal Dialog Card Wrapper -->
-                <div class="flex min-h-full items-center justify-center p-4 sm:p-6">
+                <div
+                    class="flex min-h-full items-center justify-center p-4 sm:p-6"
+                >
                     <Transition
                         enter-active-class="ease-out duration-300"
                         enter-from-class="opacity-0 translate-y-4 scale-95"
@@ -352,7 +363,7 @@ onUnmounted(() => {
                     >
                         <div
                             v-show="isLogoutModalOpen"
-                            class="relative my-8 w-full max-w-md transform overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all text-center dark:border-zinc-800 dark:bg-zinc-900"
+                            class="relative my-8 w-full max-w-md transform overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
                         >
                             <!-- Close button top-right -->
                             <button
@@ -379,8 +390,12 @@ onUnmounted(() => {
                             >
                                 Konfirmasi Keluar Sesi?
                             </h3>
-                            <p class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                                Apakah Anda yakin ingin keluar dari sesi akun saat ini? Anda dapat masuk kembali kapan saja dengan email dan kata sandi Anda.
+                            <p
+                                class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
+                            >
+                                Apakah Anda yakin ingin keluar dari sesi akun
+                                saat ini? Anda dapat masuk kembali kapan saja
+                                dengan email dan kata sandi Anda.
                             </p>
 
                             <!-- Active Account Identity Preview -->
@@ -388,7 +403,7 @@ onUnmounted(() => {
                                 class="mt-5 flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-left dark:border-zinc-800 dark:bg-zinc-800/50"
                             >
                                 <div
-                                    class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#1B4D20] text-xs font-black text-[#F5B800] shadow-xs dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    class="shadow-xs flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#1B4D20] text-xs font-black text-[#F5B800] dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                 >
                                     {{ userInitial }}
                                 </div>
@@ -405,7 +420,9 @@ onUnmounted(() => {
                                             Sesi Aktif
                                         </span>
                                     </div>
-                                    <p class="truncate text-[11px] text-zinc-400 dark:text-zinc-500">
+                                    <p
+                                        class="truncate text-[11px] text-zinc-400 dark:text-zinc-500"
+                                    >
                                         {{ userEmail }}
                                     </p>
                                 </div>
@@ -424,14 +441,18 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     :disabled="isLoggingOut"
-                                    class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-98 disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500"
+                                    class="shadow-xs active:scale-98 inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700 disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500"
                                     @click="executeLogout"
                                 >
                                     <RefreshCw
                                         v-if="isLoggingOut"
                                         class="h-3.5 w-3.5 animate-spin"
                                     />
-                                    <span>{{ isLoggingOut ? 'Mengakhiri Sesi...' : 'Ya, Keluar Sesi' }}</span>
+                                    <span>{{
+                                        isLoggingOut
+                                            ? 'Mengakhiri Sesi...'
+                                            : 'Ya, Keluar Sesi'
+                                    }}</span>
                                 </button>
                             </div>
                         </div>
