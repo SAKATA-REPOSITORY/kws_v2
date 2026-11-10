@@ -19,6 +19,8 @@ import {
     Globe,
     HeartHandshake,
     HelpCircle,
+    Home,
+    Image as ImageIcon,
     Info,
     Laptop,
     Layers,
@@ -47,6 +49,7 @@ import {
     Video,
     X,
 } from 'lucide-vue-next';
+import { onClickOutside } from '@vueuse/core';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{
@@ -65,6 +68,70 @@ const activeViewport = ref<'desktop' | 'tablet' | 'mobile'>('desktop');
 const activePreviewPage = ref<'/' | '/tentang-kami' | '/galeri' | '/faq'>('/');
 const previewReloadKey = ref(1);
 const iframeRef = ref<HTMLIFrameElement | null>(null);
+
+// Page Switcher Dropdown Configuration & State (Replacing Native Select & Windows Emojis)
+interface PreviewPageOption {
+    value: '/' | '/tentang-kami' | '/galeri' | '/faq';
+    title: string;
+    label: string;
+    badge: string;
+    description: string;
+    icon: any;
+}
+
+const previewPages: PreviewPageOption[] = [
+    {
+        value: '/',
+        title: 'Beranda',
+        label: 'Beranda (Home)',
+        badge: 'Utama',
+        description: 'Halaman beranda & diagram silsilah',
+        icon: Home,
+    },
+    {
+        value: '/tentang-kami',
+        title: 'Tentang Kami',
+        label: 'Tentang Kami',
+        badge: 'Profil',
+        description: 'Sejarah, visi misi & riwayat wargi',
+        icon: BookOpen,
+    },
+    {
+        value: '/galeri',
+        title: 'Galeri Kenangan',
+        label: 'Galeri Kenangan',
+        badge: 'Media',
+        description: 'Arsip foto naskah & piagam bersejarah',
+        icon: ImageIcon,
+    },
+    {
+        value: '/faq',
+        title: 'Tanya Jawab',
+        label: 'Tanya Jawab (FAQ)',
+        badge: 'Bantuan',
+        description: 'Pusat bantuan & tanya jawab anggota',
+        icon: HelpCircle,
+    },
+];
+
+const selectedPreviewPage = computed(() => {
+    return (
+        previewPages.find((p) => p.value === activePreviewPage.value) ||
+        previewPages[0]
+    );
+});
+
+const isPageDropdownOpen = ref(false);
+const pageDropdownRef = ref<HTMLElement | null>(null);
+
+onClickOutside(pageDropdownRef, () => {
+    isPageDropdownOpen.value = false;
+});
+
+function selectPreviewPage(val: '/' | '/tentang-kami' | '/galeri' | '/faq') {
+    activePreviewPage.value = val;
+    isPageDropdownOpen.value = false;
+}
 
 // Active Accordion Group in Inspector
 const activeAccordion = ref<string>('hero_video');
@@ -729,21 +796,125 @@ function submit() {
                             </button>
                         </div>
 
-                        <!-- Page Switcher (Active in Builder Mode) -->
+                        <!-- Page Switcher Dropdown (Custom Styled, Zero Windows Emoji) -->
                         <div
                             v-if="viewMode === 'builder'"
-                            class="flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs dark:border-zinc-800 dark:bg-zinc-800/80"
+                            ref="pageDropdownRef"
+                            class="relative"
                         >
-                            <span class="text-[11px] font-bold text-zinc-500">Halaman:</span>
-                            <select
-                                v-model="activePreviewPage"
-                                class="cursor-pointer border-0 bg-transparent py-0.5 pl-1 pr-6 text-xs font-black text-zinc-900 focus:ring-0 dark:text-white"
+                            <button
+                                type="button"
+                                class="group flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 shadow-2xs transition hover:border-[#1B4D20] hover:bg-zinc-50 focus:outline-hidden focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700/80 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-750"
+                                :class="[
+                                    isPageDropdownOpen
+                                        ? 'border-[#1B4D20] ring-2 ring-[#1B4D20]/20 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
+                                        : '',
+                                ]"
+                                aria-haspopup="listbox"
+                                :aria-expanded="isPageDropdownOpen"
+                                @click="isPageDropdownOpen = !isPageDropdownOpen"
                             >
-                                <option value="/">🏠 Beranda (Home)</option>
-                                <option value="/tentang-kami">📜 Tentang Kami</option>
-                                <option value="/galeri">🖼️ Galeri Kenangan</option>
-                                <option value="/faq">❓ Tanya Jawab (FAQ)</option>
-                            </select>
+                                <span class="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
+                                    Halaman:
+                                </span>
+
+                                <div class="flex items-center gap-1.5 font-black text-zinc-900 dark:text-white">
+                                    <div
+                                        class="flex h-5 w-5 items-center justify-center rounded-md bg-[#EEF3EE] text-[#1B4D20] dark:bg-[#1B4D20]/40 dark:text-[#52c25e]"
+                                    >
+                                        <component
+                                            :is="selectedPreviewPage.icon"
+                                            class="h-3.5 w-3.5"
+                                        />
+                                    </div>
+                                    <span>{{ selectedPreviewPage.label }}</span>
+                                </div>
+
+                                <ChevronDown
+                                    class="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 group-hover:text-zinc-600 dark:group-hover:text-zinc-200"
+                                    :class="isPageDropdownOpen ? 'rotate-180 text-[#1B4D20] dark:text-[#F5B800]' : ''"
+                                />
+                            </button>
+
+                            <!-- Dropdown Menu Popover -->
+                            <Transition
+                                enter-active-class="transition duration-150 ease-out"
+                                enter-from-class="scale-95 opacity-0 -translate-y-1"
+                                enter-to-class="scale-100 opacity-100 translate-y-0"
+                                leave-active-class="transition duration-100 ease-in"
+                                leave-from-class="scale-100 opacity-100 translate-y-0"
+                                leave-to-class="scale-95 opacity-0 -translate-y-1"
+                            >
+                                <div
+                                    v-if="isPageDropdownOpen"
+                                    class="absolute left-0 top-full z-50 mt-1.5 w-72 origin-top-left rounded-2xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-md dark:border-zinc-700/80 dark:bg-zinc-900/95"
+                                    role="listbox"
+                                >
+                                    <div class="px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                                        Pilih Halaman yang Diedit
+                                    </div>
+
+                                    <div class="space-y-1">
+                                        <button
+                                            v-for="page in previewPages"
+                                            :key="page.value"
+                                            type="button"
+                                            role="option"
+                                            :aria-selected="activePreviewPage === page.value"
+                                            class="group flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition"
+                                            :class="[
+                                                activePreviewPage === page.value
+                                                    ? 'bg-[#EEF3EE] font-bold text-[#1B4D20] dark:bg-[#1B4D20]/30 dark:text-[#52c25e]'
+                                                    : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/70',
+                                            ]"
+                                            @click="selectPreviewPage(page.value)"
+                                        >
+                                            <div class="flex items-center gap-2.5">
+                                                <div
+                                                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors"
+                                                    :class="[
+                                                        activePreviewPage === page.value
+                                                            ? 'bg-[#1B4D20] text-[#F5B800] shadow-xs dark:bg-[#F5B800] dark:text-[#1B4D20]'
+                                                            : 'bg-zinc-100 text-zinc-500 group-hover:bg-zinc-200 group-hover:text-zinc-800 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover:text-white',
+                                                    ]"
+                                                >
+                                                    <component
+                                                        :is="page.icon"
+                                                        class="h-4 w-4"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span class="font-extrabold text-zinc-900 dark:text-white">
+                                                            {{ page.title }}
+                                                        </span>
+                                                        <span
+                                                            class="rounded-md px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide"
+                                                            :class="[
+                                                                activePreviewPage === page.value
+                                                                    ? 'bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]'
+                                                                    : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400',
+                                                            ]"
+                                                        >
+                                                            {{ page.badge }}
+                                                        </span>
+                                                    </div>
+                                                    <p class="text-[10px] text-zinc-600 dark:text-zinc-400">
+                                                        {{ page.description }}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                v-if="activePreviewPage === page.value"
+                                                class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            >
+                                                <Check class="h-3 w-3 stroke-[3]" />
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                            </Transition>
                         </div>
 
                         <!-- Device Viewport Switcher -->
