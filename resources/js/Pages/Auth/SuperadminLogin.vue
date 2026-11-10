@@ -709,20 +709,20 @@ function submit() {
                             activeToast.type === 'success'
                                 ? 'border-emerald-500/30 bg-white/95 text-zinc-900 shadow-emerald-950/15 dark:border-emerald-500/40 dark:bg-zinc-900/95 dark:text-white'
                                 : activeToast.type === 'demo'
-                                ? 'border-amber-500/30 bg-white/95 text-zinc-900 shadow-amber-950/15 dark:border-amber-500/40 dark:bg-zinc-900/95 dark:text-white'
-                                : 'border-rose-500/30 bg-white/95 text-zinc-900 shadow-rose-950/15 dark:border-rose-500/40 dark:bg-zinc-900/95 dark:text-white',
+                                  ? 'border-amber-500/30 bg-white/95 text-zinc-900 shadow-amber-950/15 dark:border-amber-500/40 dark:bg-zinc-900/95 dark:text-white'
+                                  : 'border-rose-500/30 bg-white/95 text-zinc-900 shadow-rose-950/15 dark:border-rose-500/40 dark:bg-zinc-900/95 dark:text-white',
                         ]"
                         role="alert"
                     >
                         <!-- Status Icon Badge -->
                         <div
-                            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl shadow-xs"
+                            class="shadow-xs flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl"
                             :class="[
                                 activeToast.type === 'success'
                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
                                     : activeToast.type === 'demo'
-                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-[#F5B800]'
-                                    : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300',
+                                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-[#F5B800]'
+                                      : 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300',
                             ]"
                         >
                             <CheckCircle2
@@ -733,10 +733,7 @@ function submit() {
                                 v-else-if="activeToast.type === 'demo'"
                                 class="h-5 w-5 text-[#F5B800]"
                             />
-                            <AlertCircle
-                                v-else
-                                class="h-5 w-5"
-                            />
+                            <AlertCircle v-else class="h-5 w-5" />
                         </div>
 
                         <!-- Message Body -->
@@ -748,8 +745,8 @@ function submit() {
                                         activeToast.type === 'success'
                                             ? 'text-emerald-800 dark:text-emerald-300'
                                             : activeToast.type === 'demo'
-                                            ? 'text-amber-800 dark:text-[#F5B800]'
-                                            : 'text-rose-800 dark:text-rose-300',
+                                              ? 'text-amber-800 dark:text-[#F5B800]'
+                                              : 'text-rose-800 dark:text-rose-300',
                                     ]"
                                 >
                                     {{ activeToast.title }}
@@ -760,11 +757,17 @@ function submit() {
                                         activeToast.type === 'success'
                                             ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
                                             : activeToast.type === 'demo'
-                                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400'
-                                            : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
+                                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400'
+                                              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400',
                                     ]"
                                 >
-                                    {{ activeToast.type === 'success' ? 'Otoritas' : activeToast.type === 'demo' ? 'Uji Coba' : 'Pemberitahuan' }}
+                                    {{
+                                        activeToast.type === 'success'
+                                            ? 'Otoritas'
+                                            : activeToast.type === 'demo'
+                                              ? 'Uji Coba'
+                                              : 'Pemberitahuan'
+                                    }}
                                 </span>
                             </div>
                             <p
