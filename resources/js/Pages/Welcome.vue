@@ -149,8 +149,11 @@ const faqQuickForm = ref({
     faq_cta_desc: '',
     faq_cta_btn1_text: '',
     faq_cta_btn1_url: '',
+    faq_cta_btn1_message: '',
     faq_cta_btn2_text: '',
     faq_cta_btn2_url: '',
+    faq_cta_btn2_subject: '',
+    faq_cta_btn2_body: '',
     faq_cta_note: '',
 });
 
@@ -184,14 +187,26 @@ function openFaqQuickEdit(targetKey?: string) {
         ),
         faq_cta_btn1_text: getSetting(
             'faq_cta_btn1_text',
-            'Chat WhatsApp Admin'
+            'Chat WhatsApp Admin',
         ),
         faq_cta_btn1_url: getSetting('faq_cta_btn1_url', ''),
+        faq_cta_btn1_message: getSetting(
+            'faq_cta_btn1_message',
+            'Sampurasun / Halo Admin KWS, saya ingin mengajukan penambahan atau verifikasi anggota keluarga baru ke dalam silsilah resmi Kumpulan Wargi Sukapura.',
+        ),
         faq_cta_btn2_text: getSetting(
             'faq_cta_btn2_text',
-            'Kirim Arsip via Email'
+            'Kirim Arsip via Email',
         ),
         faq_cta_btn2_url: getSetting('faq_cta_btn2_url', ''),
+        faq_cta_btn2_subject: getSetting(
+            'faq_cta_btn2_subject',
+            'Pengajuan Arsip & Verifikasi Anggota Keluarga - KWS',
+        ),
+        faq_cta_btn2_body: getSetting(
+            'faq_cta_btn2_body',
+            'Halo Pengurus Kumpulan Wargi Sukapura (KWS),\n\nSaya ingin mengajukan arsip dan verifikasi penambahan data anggota keluarga ke dalam diagram silsilah digital.\n\nBerikut informasi ringkas keluarga kami:\n- Nama Lengkap Pemohon:\n- Nama Ayah / Kakek:\n- Jalur Trah / Daerah Asal:\n- No. Kontak / WhatsApp:\n\nMohon petunjuk untuk proses verifikasi dokumen dan piagam selanjutnya.\n\nHatur nuhun / Terima kasih.',
+        ),
         faq_cta_note: getSetting(
             'faq_cta_note',
             'Verifikasi dilakukan bersama pengurus paguyuban KWS.'
@@ -253,6 +268,66 @@ function getIntroIcon(icon: string) {
             return TreeDeciduous;
     }
 }
+
+// ==========================================
+// FAQ CTA DYNAMIC ACTION URLS WITH TEMPLATES
+// ==========================================
+const faqWhatsAppUrl = computed(() => {
+    const rawNumber =
+        getSetting('faq_cta_btn1_url') ||
+        siteSettings.value.contact_phone ||
+        '6281234567890';
+
+    if (rawNumber.startsWith('http://') || rawNumber.startsWith('https://')) {
+        return rawNumber;
+    }
+
+    const cleanNumber = rawNumber.replace(/[^0-9]/g, '');
+    const message = getSetting(
+        'faq_cta_btn1_message',
+        'Sampurasun / Halo Admin KWS, saya ingin mengajukan penambahan atau verifikasi anggota keluarga baru ke dalam silsilah resmi Kumpulan Wargi Sukapura.',
+    );
+
+    if (message && message.trim()) {
+        return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message.trim())}`;
+    }
+
+    return `https://wa.me/${cleanNumber}`;
+});
+
+const faqEmailUrl = computed(() => {
+    const rawEmail =
+        getSetting('faq_cta_btn2_url') ||
+        siteSettings.value.contact_email ||
+        'info@kwsilsilah.com';
+
+    if (rawEmail.startsWith('mailto:')) {
+        return rawEmail;
+    }
+
+    const cleanEmail = rawEmail.trim();
+    const subject = getSetting(
+        'faq_cta_btn2_subject',
+        'Pengajuan Arsip & Verifikasi Anggota Keluarga - KWS',
+    );
+    const body = getSetting(
+        'faq_cta_btn2_body',
+        'Halo Pengurus Kumpulan Wargi Sukapura (KWS),\n\nSaya ingin mengajukan arsip dan verifikasi penambahan data anggota keluarga ke dalam diagram silsilah digital.\n\nBerikut informasi ringkas keluarga kami:\n- Nama Lengkap Pemohon:\n- Nama Ayah / Kakek:\n- Jalur Trah / Daerah Asal:\n- No. Kontak / WhatsApp:\n\nMohon petunjuk untuk proses verifikasi dokumen dan piagam selanjutnya.\n\nHatur nuhun / Terima kasih.',
+    );
+
+    const params = new URLSearchParams();
+    if (subject && subject.trim()) {
+        params.set('subject', subject.trim());
+    }
+    if (body && body.trim()) {
+        params.set('body', body.trim());
+    }
+
+    const queryString = params.toString();
+    return queryString
+        ? `mailto:${cleanEmail}?${queryString}`
+        : `mailto:${cleanEmail}`;
+});
 
 // ==========================================
 // BACKGROUND VIDEO CONTROLS
@@ -2212,15 +2287,7 @@ function onPreloaderFinished() {
                             <!-- Quick Form / Action Trigger -->
                             <div class="mt-6 space-y-3">
                                 <a
-                                    :href="
-                                        getSetting('faq_cta_btn1_url')
-                                            ? (getSetting('faq_cta_btn1_url').startsWith('http') || getSetting('faq_cta_btn1_url').startsWith('wa.me') ? getSetting('faq_cta_btn1_url') : 'https://wa.me/' + getSetting('faq_cta_btn1_url').replace(/[^0-9]/g, ''))
-                                            : 'https://wa.me/' +
-                                              (
-                                                  siteSettings.contact_phone ||
-                                                  '6281234567890'
-                                              ).replace(/[^0-9]/g, '')
-                                    "
+                                    :href="faqWhatsAppUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4D20] py-3 text-xs font-bold text-[#F5B800] shadow-lg shadow-[#1B4D20]/25 transition hover:bg-[#123616] active:scale-95 sm:text-sm"
@@ -2231,13 +2298,7 @@ function onPreloaderFinished() {
                                 </a>
 
                                 <a
-                                    :href="
-                                        getSetting('faq_cta_btn2_url')
-                                            ? (getSetting('faq_cta_btn2_url').startsWith('mailto:') ? getSetting('faq_cta_btn2_url') : 'mailto:' + getSetting('faq_cta_btn2_url'))
-                                            : 'mailto:' +
-                                              (siteSettings.contact_email ||
-                                                  'info@kwsilsilah.com')
-                                    "
+                                    :href="faqEmailUrl"
                                     class="flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-100 py-3 text-xs font-bold text-zinc-800 transition hover:bg-[#EEF3EE] hover:text-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm"
                                     @click.stop="isCustomizer ? openFaqQuickEdit('faq_cta_btn2_text') : null"
                                 >
@@ -2491,6 +2552,20 @@ function onPreloaderFinished() {
                                 </div>
                             </div>
 
+                            <!-- Template Pesan Otomatis WhatsApp -->
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    Template Pesan WhatsApp (Otomatis Muncul Saat Diklik)
+                                </label>
+                                <textarea
+                                    v-model="faqQuickForm.faq_cta_btn1_message"
+                                    rows="2"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Tulis pesan template WhatsApp yang otomatis terisi saat pengunjung chat..."
+                                    @input="updateFaqQuickForm"
+                                ></textarea>
+                            </div>
+
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
@@ -2515,6 +2590,34 @@ function onPreloaderFinished() {
                                         placeholder="Kosongkan untuk pakai default surel"
                                         @input="updateFaqQuickForm"
                                     />
+                                </div>
+                            </div>
+
+                            <!-- Template Subjek & Isi Pesan Email -->
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Template Subjek Email
+                                    </label>
+                                    <input
+                                        v-model="faqQuickForm.faq_cta_btn2_subject"
+                                        type="text"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Contoh: Pengajuan Arsip & Verifikasi Anggota Keluarga - KWS"
+                                        @input="updateFaqQuickForm"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                        Template Isi Surat Email (Body)
+                                    </label>
+                                    <textarea
+                                        v-model="faqQuickForm.faq_cta_btn2_body"
+                                        rows="3"
+                                        class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        placeholder="Tulis template isi email otomatis..."
+                                        @input="updateFaqQuickForm"
+                                    ></textarea>
                                 </div>
                             </div>
 

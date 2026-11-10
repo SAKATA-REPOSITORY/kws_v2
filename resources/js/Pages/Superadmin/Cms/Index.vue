@@ -363,10 +363,19 @@ const form = useForm({
             props.settings.faq_cta_btn1_text || 'Chat WhatsApp Admin',
         faq_cta_btn1_url:
             props.settings.faq_cta_btn1_url || '',
+        faq_cta_btn1_message:
+            props.settings.faq_cta_btn1_message ||
+            'Sampurasun / Halo Admin KWS, saya ingin mengajukan penambahan atau verifikasi anggota keluarga baru ke dalam silsilah resmi Kumpulan Wargi Sukapura.',
         faq_cta_btn2_text:
             props.settings.faq_cta_btn2_text || 'Kirim Arsip via Email',
         faq_cta_btn2_url:
             props.settings.faq_cta_btn2_url || '',
+        faq_cta_btn2_subject:
+            props.settings.faq_cta_btn2_subject ||
+            'Pengajuan Arsip & Verifikasi Anggota Keluarga - KWS',
+        faq_cta_btn2_body:
+            props.settings.faq_cta_btn2_body ||
+            'Halo Pengurus Kumpulan Wargi Sukapura (KWS),\n\nSaya ingin mengajukan arsip dan verifikasi penambahan data anggota keluarga ke dalam diagram silsilah digital.\n\nBerikut informasi ringkas keluarga kami:\n- Nama Lengkap Pemohon:\n- Nama Ayah / Kakek:\n- Jalur Trah / Daerah Asal:\n- No. Kontak / WhatsApp:\n\nMohon petunjuk untuk proses verifikasi dokumen dan piagam selanjutnya.\n\nHatur nuhun / Terima kasih.',
         faq_cta_note:
             props.settings.faq_cta_note ||
             'Verifikasi dilakukan bersama pengurus paguyuban KWS.',
@@ -2191,6 +2200,18 @@ function submit() {
                                         </div>
                                     </div>
 
+                                    <!-- Template Pesan Otomatis WhatsApp -->
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Template Pesan WhatsApp (Otomatis Muncul Saat Diklik)</label>
+                                        <textarea
+                                            id="input-faq_cta_btn1_message"
+                                            v-model="form.settings.faq_cta_btn1_message"
+                                            rows="2"
+                                            placeholder="Tulis pesan template otomatis yang akan terisi di chat WhatsApp..."
+                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                        ></textarea>
+                                    </div>
+
                                     <div class="grid grid-cols-2 gap-2">
                                         <div>
                                             <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Teks Tombol Email</label>
@@ -2210,6 +2231,30 @@ function submit() {
                                                 placeholder="Biarkan kosong untuk pakai default"
                                                 class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                             />
+                                        </div>
+                                    </div>
+
+                                    <!-- Template Subjek & Isi Email -->
+                                    <div class="space-y-2">
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Template Subjek Email</label>
+                                            <input
+                                                id="input-faq_cta_btn2_subject"
+                                                v-model="form.settings.faq_cta_btn2_subject"
+                                                type="text"
+                                                placeholder="Subjek email..."
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Template Isi Surat Email (Body)</label>
+                                            <textarea
+                                                id="input-faq_cta_btn2_body"
+                                                v-model="form.settings.faq_cta_btn2_body"
+                                                rows="3"
+                                                placeholder="Tulis draf template isi email otomatis..."
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            ></textarea>
                                         </div>
                                     </div>
 
