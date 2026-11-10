@@ -2684,38 +2684,6 @@ function submit() {
                                         </div>
 
                                         <div class="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <label
-                                                    class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
-                                                    >Tombol Tab
-                                                    Interaktif</label
-                                                >
-                                                <input
-                                                    v-model="
-                                                        form.settings
-                                                            .tree_tab_interactive
-                                                    "
-                                                    type="text"
-                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label
-                                                    class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
-                                                    >Tombol Tab Kosong</label
-                                                >
-                                                <input
-                                                    v-model="
-                                                        form.settings
-                                                            .tree_tab_empty
-                                                    "
-                                                    type="text"
-                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div class="grid grid-cols-2 gap-2">
                                             <div class="col-span-2">
                                                 <label
                                                     class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"

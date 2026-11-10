@@ -383,7 +383,6 @@ function focusNavbarSearch() {
     navbarRef.value?.focusSearch();
 }
 
-const activeTab = ref<'preview' | 'empty'>('preview');
 const openFaqIndex = ref<number | null>(null);
 const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
@@ -2024,89 +2023,45 @@ function onPreloaderFinished() {
                             </p>
                         </div>
 
-                        <!-- Zoom & View Mode Controls -->
-                        <div class="flex items-center gap-2">
-                            <div
-                                class="inline-flex rounded-full bg-[#EEF3EE] p-1 dark:bg-zinc-900"
+                        <!-- Zoom Controls -->
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                data-tree-zoom="out"
+                                data-tooltip-title="Perkecil Bagan Silsilah (-)"
+                                data-tooltip-desc="Perkecil skala tampilan bagan silsilah untuk melihat gambaran umum beberapa generasi."
+                                title="Perkecil"
+                                class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
+                                @click="zoomOut"
                             >
-                                <button
-                                    type="button"
-                                    class="rounded-full px-3 py-1 text-xs font-bold transition sm:px-4"
-                                    :class="
-                                        activeTab === 'preview'
-                                            ? 'bg-[#1B4D20] text-white shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]'
-                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                                    "
-                                    @click="activeTab = 'preview'"
-                                >
-                                    {{
-                                        getSetting(
-                                            'tree_tab_interactive',
-                                            'Diagram Interaktif',
-                                        )
-                                    }}
-                                </button>
-                                <button
-                                    type="button"
-                                    class="rounded-full px-3 py-1 text-xs font-bold transition sm:px-4"
-                                    :class="
-                                        activeTab === 'empty'
-                                            ? 'bg-[#1B4D20] text-white shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]'
-                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                                    "
-                                    @click="activeTab = 'empty'"
-                                >
-                                    {{
-                                        getSetting(
-                                            'tree_tab_empty',
-                                            'Status Kosong',
-                                        )
-                                    }}
-                                </button>
-                            </div>
-
-                            <div
-                                v-if="activeTab === 'preview'"
-                                class="flex items-center gap-1.5 border-l border-zinc-200 pl-2 dark:border-zinc-800 sm:pl-3"
+                                <ZoomOut class="h-4 w-4" />
+                            </button>
+                            <span
+                                class="px-1 text-xs font-bold text-zinc-600 dark:text-zinc-300"
+                                >{{ Math.round(zoomLevel * 100) }}%</span
                             >
-                                <button
-                                    type="button"
-                                    data-tree-zoom="out"
-                                    data-tooltip-title="Perkecil Bagan Silsilah (-)"
-                                    data-tooltip-desc="Perkecil skala tampilan bagan silsilah untuk melihat gambaran umum beberapa generasi."
-                                    title="Perkecil"
-                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
-                                    @click="zoomOut"
-                                >
-                                    <ZoomOut class="h-4 w-4" />
-                                </button>
-                                <span
-                                    class="px-1 text-xs font-bold text-zinc-600 dark:text-zinc-300"
-                                    >{{ Math.round(zoomLevel * 100) }}%</span
-                                >
-                                <button
-                                    type="button"
-                                    data-tree-zoom="in"
-                                    data-tooltip-title="Perbesar Bagan Silsilah (+)"
-                                    data-tooltip-desc="Perbesar skala diagram agar nama wargi dan garis hubungan terlihat lebih besar dan detail."
-                                    title="Perbesar"
-                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
-                                    @click="zoomIn"
-                                >
-                                    <ZoomIn class="h-4 w-4" />
-                                </button>
-                                <button
-                                    type="button"
-                                    data-tree-zoom="reset"
-                                    data-tooltip-title="Atur Ulang Zoom (100%)"
-                                    data-tooltip-desc="Kembalikan skala perbesaran pohon keluarga ke ukuran normal standar 100%."
-                                    title="Reset Zoom"
-                                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
-                                    @click="resetZoom"
-                                >
-                                    <RotateCcw class="h-4 w-4" />
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                data-tree-zoom="in"
+                                data-tooltip-title="Perbesar Bagan Silsilah (+)"
+                                data-tooltip-desc="Perbesar skala diagram agar nama wargi dan garis hubungan terlihat lebih besar dan detail."
+                                title="Perbesar"
+                                class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
+                                @click="zoomIn"
+                            >
+                                <ZoomIn class="h-4 w-4" />
+                            </button>
+                            <button
+                                type="button"
+                                data-tree-zoom="reset"
+                                data-tooltip-title="Atur Ulang Zoom (100%)"
+                                data-tooltip-desc="Kembalikan skala perbesaran pohon keluarga ke ukuran normal standar 100%."
+                                title="Reset Zoom"
+                                class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
+                                @click="resetZoom"
+                            >
+                                <RotateCcw class="h-4 w-4" />
+                            </button>
                         </div>
                     </div>
 
@@ -2237,7 +2192,7 @@ function onPreloaderFinished() {
                     </div>
 
                     <!-- DRAW.IO INTERACTIVE FAMILY TREE CANVAS -->
-                    <div v-if="activeTab === 'preview'" class="my-8">
+                    <div v-if="displayTree" class="my-8">
                         <FamilyTreeDrawio
                             :initial-tree="displayTree"
                             :can-edit="isCustomizer"
@@ -2275,7 +2230,7 @@ function onPreloaderFinished() {
                             {{
                                 getSetting(
                                     'tree_empty_subtitle',
-                                    'Silakan beralih ke tab "Diagram Interaktif" untuk melihat contoh silsilah.',
+                                    'Silakan hubungi administrator untuk pembaharuan data silsilah.',
                                 )
                             }}
                         </p>
