@@ -89,7 +89,8 @@ function openCreateModal() {
     isEditing.value = false;
     editingId.value = null;
     form.reset();
-    form.category = activeCategory.value === 'all' ? 'situs' : activeCategory.value;
+    form.category =
+        activeCategory.value === 'all' ? 'situs' : activeCategory.value;
     form.image_url = '/images/hero-poster.jpg';
     form.is_featured = true;
     isModalOpen.value = true;
@@ -169,9 +170,14 @@ function executeDelete() {
                 sans-serif;
         "
     >
-        <AdminSidebar v-model="isMobileSidebarOpen" active-item="superadmin.gallery.index" />
+        <AdminSidebar
+            v-model="isMobileSidebarOpen"
+            active-item="superadmin.gallery.index"
+        />
 
-        <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
+        <div
+            class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64"
+        >
             <AdminNavbar
                 title="Galeri Kenangan & Arsip Sejarah"
                 subtitle="Pusat kelola foto situs, naskah kuno, pusaka artefak, dan dokumentasi silaturahmi akbar."
@@ -181,7 +187,7 @@ function executeDelete() {
             <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
                 <!-- Top Toolbar -->
                 <div
-                    class="mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
+                    class="shadow-xs mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
                 >
                     <div class="flex items-center gap-3">
                         <div
@@ -191,15 +197,20 @@ function executeDelete() {
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h1 class="text-base font-black tracking-tight text-zinc-900 dark:text-white">
+                                <h1
+                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                                >
                                     Pusat Kendali Galeri & Khazanah
                                 </h1>
-                                <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                                <span
+                                    class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                                >
                                     {{ galleryItems.length }} Item Terdata
                                 </span>
                             </div>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Seluruh arsip foto dan naskah ini ditampilkan di halaman /galeri publik.
+                                Seluruh arsip foto dan naskah ini ditampilkan di
+                                halaman /galeri publik.
                             </p>
                         </div>
                     </div>
@@ -208,7 +219,7 @@ function executeDelete() {
                         <a
                             href="/galeri"
                             target="_blank"
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-bold text-zinc-700 shadow-2xs transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                         >
                             <span>Lihat Galeri Publik</span>
                             <ExternalLink class="h-3 w-3 text-zinc-400" />
@@ -216,7 +227,7 @@ function executeDelete() {
 
                         <button
                             type="button"
-                            class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
+                            class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
                             @click="openCreateModal"
                         >
                             <Plus class="h-4 w-4" />
@@ -226,7 +237,9 @@ function executeDelete() {
                 </div>
 
                 <!-- Filters & Search -->
-                <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                    class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+                >
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button
                             v-for="cat in categories"
@@ -235,7 +248,7 @@ function executeDelete() {
                             class="rounded-xl px-3 py-1.5 text-xs font-bold transition"
                             :class="[
                                 activeCategory === cat.value
-                                    ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                    ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                     : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400',
                             ]"
                             @click="activeCategory = cat.value"
@@ -245,60 +258,97 @@ function executeDelete() {
                     </div>
 
                     <div class="relative w-full sm:w-72">
-                        <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                        <Search
+                            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                        />
                         <input
                             v-model="searchQuery"
                             type="text"
                             placeholder="Cari arsip galeri..."
-                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 shadow-2xs focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                            class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
                         />
                     </div>
                 </div>
 
                 <!-- Gallery Items Grid -->
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div
+                    class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                >
                     <div
                         v-for="item in filteredItems"
                         :key="item.id"
-                        class="group flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-xs transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-900"
+                        class="shadow-xs group flex flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200/90 bg-white transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-900"
                     >
                         <div>
-                            <div class="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                            <div
+                                class="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800"
+                            >
                                 <img
-                                    :src="item.image_url || '/images/hero-poster.jpg'"
+                                    :src="
+                                        item.image_url ||
+                                        '/images/hero-poster.jpg'
+                                    "
                                     :alt="item.title"
                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                                 />
-                                <div class="absolute left-2.5 top-2.5 flex items-center gap-1.5">
-                                    <span class="rounded-lg bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
-                                        {{ item.category_label || item.category }}
+                                <div
+                                    class="absolute left-2.5 top-2.5 flex items-center gap-1.5"
+                                >
+                                    <span
+                                        class="backdrop-blur-xs rounded-lg bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white"
+                                    >
+                                        {{
+                                            item.category_label || item.category
+                                        }}
                                     </span>
                                 </div>
                                 <button
                                     type="button"
-                                    class="absolute right-2.5 top-2.5 rounded-lg p-1.5 backdrop-blur-xs transition"
-                                    :class="item.is_featured ? 'bg-[#F5B800] text-zinc-950' : 'bg-black/50 text-white hover:bg-black/80'"
-                                    :title="item.is_featured ? 'Sorotan Beranda Aktif' : 'Jadikan Sorotan'"
+                                    class="backdrop-blur-xs absolute right-2.5 top-2.5 rounded-lg p-1.5 transition"
+                                    :class="
+                                        item.is_featured
+                                            ? 'bg-[#F5B800] text-zinc-950'
+                                            : 'bg-black/50 text-white hover:bg-black/80'
+                                    "
+                                    :title="
+                                        item.is_featured
+                                            ? 'Sorotan Beranda Aktif'
+                                            : 'Jadikan Sorotan'
+                                    "
                                     @click="toggleFeatured(item)"
                                 >
-                                    <Star class="h-3.5 w-3.5" :class="{ 'fill-current': item.is_featured }" />
+                                    <Star
+                                        class="h-3.5 w-3.5"
+                                        :class="{
+                                            'fill-current': item.is_featured,
+                                        }"
+                                    />
                                 </button>
                             </div>
 
                             <div class="p-4">
-                                <h3 class="text-sm font-extrabold text-zinc-900 dark:text-white line-clamp-1">
+                                <h3
+                                    class="line-clamp-1 text-sm font-extrabold text-zinc-900 dark:text-white"
+                                >
                                     {{ item.title }}
                                 </h3>
-                                <p class="text-[11px] text-amber-700 dark:text-amber-400 font-semibold mt-0.5">
-                                    {{ item.period || 'Masa Kasukapuraan' }} • {{ item.location || 'Tasikmalaya' }}
+                                <p
+                                    class="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400"
+                                >
+                                    {{ item.period || 'Masa Kasukapuraan' }} •
+                                    {{ item.location || 'Tasikmalaya' }}
                                 </p>
-                                <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 line-clamp-2">
+                                <p
+                                    class="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                                >
                                     {{ item.summary || item.description }}
                                 </p>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between border-t border-zinc-100 p-3 dark:border-zinc-800">
+                        <div
+                            class="flex items-center justify-between border-t border-zinc-100 p-3 dark:border-zinc-800"
+                        >
                             <span class="text-[10px] text-zinc-400">
                                 Tokoh: {{ item.figure || '-' }}
                             </span>
@@ -338,16 +388,24 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isModalOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
                     class="relative my-8 w-full max-w-lg rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
-                        <h2 class="text-base font-black text-zinc-900 dark:text-white">
-                            {{ isEditing ? 'Edit Item Galeri' : 'Tambah Item Galeri Baru' }}
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800"
+                    >
+                        <h2
+                            class="text-base font-black text-zinc-900 dark:text-white"
+                        >
+                            {{
+                                isEditing
+                                    ? 'Edit Item Galeri'
+                                    : 'Tambah Item Galeri Baru'
+                            }}
                         </h2>
                         <button
                             type="button"
@@ -360,7 +418,9 @@ function executeDelete() {
 
                     <form @submit.prevent="submitForm" class="mt-4 space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Judul Item Galeri
                             </label>
                             <input
@@ -374,7 +434,9 @@ function executeDelete() {
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Kategori
                                 </label>
                                 <select
@@ -382,7 +444,9 @@ function executeDelete() {
                                     class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                 >
                                     <option
-                                        v-for="c in categories.filter((x) => x.value !== 'all')"
+                                        v-for="c in categories.filter(
+                                            (x) => x.value !== 'all',
+                                        )"
                                         :key="c.value"
                                         :value="c.value"
                                     >
@@ -391,7 +455,9 @@ function executeDelete() {
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Periode / Tahun
                                 </label>
                                 <input
@@ -405,7 +471,9 @@ function executeDelete() {
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Lokasi / Tempat Arsip
                                 </label>
                                 <input
@@ -416,7 +484,9 @@ function executeDelete() {
                                 />
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Tokoh Terkait
                                 </label>
                                 <input
@@ -429,7 +499,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 URL Gambar Foto
                             </label>
                             <input
@@ -441,7 +513,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Ringkasan Singkat
                             </label>
                             <textarea
@@ -452,7 +526,9 @@ function executeDelete() {
                             />
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-3 pt-2">
+                        <div
+                            class="mt-6 flex items-center justify-end gap-3 pt-2"
+                        >
                             <button
                                 type="button"
                                 class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -465,8 +541,15 @@ function executeDelete() {
                                 :disabled="form.processing"
                                 class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
                             >
-                                <RefreshCw v-if="form.processing" class="h-3.5 w-3.5 animate-spin" />
-                                <span>{{ isEditing ? 'Simpan Perubahan' : 'Tambah Galeri' }}</span>
+                                <RefreshCw
+                                    v-if="form.processing"
+                                    class="h-3.5 w-3.5 animate-spin"
+                                />
+                                <span>{{
+                                    isEditing
+                                        ? 'Simpan Perubahan'
+                                        : 'Tambah Galeri'
+                                }}</span>
                             </button>
                         </div>
                     </form>
@@ -484,21 +567,26 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isDeleteConfirmOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
-                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 text-center"
+                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40">
+                    <div
+                        class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40"
+                    >
                         <Trash2 class="h-6 w-6" />
                     </div>
-                    <h3 class="mt-4 text-base font-black text-zinc-900 dark:text-white">
+                    <h3
+                        class="mt-4 text-base font-black text-zinc-900 dark:text-white"
+                    >
                         Hapus Item Galeri?
                     </h3>
                     <p class="mt-1 text-xs text-zinc-500">
-                        Item galeri ini akan dihapus permanen dari khazanah digital KWS.
+                        Item galeri ini akan dihapus permanen dari khazanah
+                        digital KWS.
                     </p>
                     <div class="mt-6 flex items-center gap-3">
                         <button
@@ -521,4 +609,3 @@ function executeDelete() {
         </div>
     </Teleport>
 </template>
-
