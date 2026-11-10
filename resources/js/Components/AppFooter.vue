@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Camera, LayoutTemplate, Mail, MapPin, Pencil, Phone, RefreshCw, UploadCloud, X } from 'lucide-vue-next';
+import {
+    Camera,
+    LayoutTemplate,
+    Mail,
+    MapPin,
+    Pencil,
+    Phone,
+    RefreshCw,
+    UploadCloud,
+    X,
+} from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
 const props = withDefaults(
@@ -33,8 +43,9 @@ const isCustomizerMode = computed(() => {
     if (props.isCustomizer) return true;
     if (typeof window !== 'undefined') {
         return (
-            new URLSearchParams(window.location.search).has('live_customizer') ||
-            window.self !== window.top
+            new URLSearchParams(window.location.search).has(
+                'live_customizer',
+            ) || window.self !== window.top
         );
     }
     return false;
@@ -120,7 +131,7 @@ function onLogoDragOver(e: DragEvent) {
     }
 }
 
-function onLogoDragLeave(e: DragEvent) {
+function onLogoDragLeave() {
     if (!isCustomizerMode.value) return;
     isDraggingOverLogo.value = false;
 }
@@ -209,7 +220,11 @@ async function uploadLogoFile(file: File) {
                 });
 
                 // Sinkronkan ke parent customizer drawer
-                if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+                if (
+                    typeof window !== 'undefined' &&
+                    window.parent &&
+                    window.parent !== window
+                ) {
                     window.parent.postMessage(
                         {
                             type: 'KWS_CMS_SETTINGS_UPDATE',
@@ -367,7 +382,7 @@ function notifyCustomizer(key: string) {
         <button
             v-if="isCustomizerMode"
             type="button"
-            class="absolute top-2 right-8 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/80 bg-black/90 px-3.5 py-1.5 text-xs font-bold text-[#F5B800] shadow-xl backdrop-blur-md transition hover:scale-105 hover:bg-black"
+            class="absolute right-8 top-2 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/80 bg-black/90 px-3.5 py-1.5 text-xs font-bold text-[#F5B800] shadow-xl backdrop-blur-md transition hover:scale-105 hover:bg-black"
             @click.stop="openFooterQuickEdit('brand', 'footer')"
         >
             <Pencil class="h-3.5 w-3.5" />
@@ -389,7 +404,7 @@ function notifyCustomizer(key: string) {
                         class="group/brand relative rounded-2xl transition lg:col-span-5"
                         :class="
                             isCustomizerMode
-                                ? 'p-2 hover:bg-white/5 border border-dashed border-transparent hover:border-[#F5B800]/50'
+                                ? 'border border-dashed border-transparent p-2 hover:border-[#F5B800]/50 hover:bg-white/5'
                                 : ''
                         "
                     >
@@ -398,7 +413,9 @@ function notifyCustomizer(key: string) {
                             v-if="isCustomizerMode"
                             type="button"
                             class="absolute -top-3 left-2 z-20 hidden items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md group-hover/brand:inline-flex"
-                            @click.stop="openFooterQuickEdit('brand', 'site_logo_url')"
+                            @click.stop="
+                                openFooterQuickEdit('brand', 'site_logo_url')
+                            "
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             <span>Edit Logo & Brand Footer</span>
@@ -419,15 +436,39 @@ function notifyCustomizer(key: string) {
                             <div
                                 class="group/logo-frame relative flex shrink-0 items-center justify-center rounded-xl p-1 transition-all"
                                 :class="[
-                                    isCustomizerMode ? 'cursor-pointer hover:bg-white/10' : '',
-                                    isDraggingOverLogo ? 'ring-4 ring-[#F5B800] scale-105' : '',
+                                    isCustomizerMode
+                                        ? 'cursor-pointer hover:bg-white/10'
+                                        : '',
+                                    isDraggingOverLogo
+                                        ? 'scale-105 ring-4 ring-[#F5B800]'
+                                        : '',
                                 ]"
-                                :title="isCustomizerMode ? 'Klik atau tarik & lepas gambar untuk mengganti Logo' : 'Logo KWS'"
-                                @click="isCustomizerMode ? triggerLogoFileInput() : null"
-                                @dragenter="isCustomizerMode ? onLogoDragEnter($event) : null"
-                                @dragover="isCustomizerMode ? onLogoDragOver($event) : null"
-                                @dragleave="isCustomizerMode ? onLogoDragLeave($event) : null"
-                                @drop="isCustomizerMode ? onLogoDrop($event) : null"
+                                :title="
+                                    isCustomizerMode
+                                        ? 'Klik atau tarik & lepas gambar untuk mengganti Logo'
+                                        : 'Logo KWS'
+                                "
+                                @click="
+                                    isCustomizerMode
+                                        ? triggerLogoFileInput()
+                                        : null
+                                "
+                                @dragenter="
+                                    isCustomizerMode
+                                        ? onLogoDragEnter($event)
+                                        : null
+                                "
+                                @dragover="
+                                    isCustomizerMode
+                                        ? onLogoDragOver($event)
+                                        : null
+                                "
+                                @dragleave="
+                                    isCustomizerMode ? onLogoDragLeave() : null
+                                "
+                                @drop="
+                                    isCustomizerMode ? onLogoDrop($event) : null
+                                "
                             >
                                 <img
                                     :src="
@@ -443,34 +484,53 @@ function notifyCustomizer(key: string) {
                                 <!-- Hover Camera Overlay in Customizer Mode -->
                                 <div
                                     v-if="isCustomizerMode"
-                                    class="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-black/60 text-white opacity-0 transition-opacity duration-200 group-hover/logo-frame:opacity-100 backdrop-blur-xs"
+                                    class="backdrop-blur-xs absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-black/60 text-white opacity-0 transition-opacity duration-200 group-hover/logo-frame:opacity-100"
                                 >
                                     <Camera class="h-4 w-4 text-[#F5B800]" />
-                                    <span class="text-[7px] font-black uppercase tracking-wider text-white">Ganti</span>
+                                    <span
+                                        class="text-[7px] font-black uppercase tracking-wider text-white"
+                                        >Ganti</span
+                                    >
                                 </div>
 
                                 <!-- Drag-and-Drop Active Overlay -->
                                 <div
-                                    v-if="isCustomizerMode && isDraggingOverLogo"
-                                    class="absolute -inset-2 z-20 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#F5B800] bg-emerald-950/90 p-1 text-center text-white backdrop-blur-xs"
+                                    v-if="
+                                        isCustomizerMode && isDraggingOverLogo
+                                    "
+                                    class="backdrop-blur-xs absolute -inset-2 z-20 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#F5B800] bg-emerald-950/90 p-1 text-center text-white"
                                 >
-                                    <UploadCloud class="h-5 w-5 text-[#F5B800] animate-bounce" />
-                                    <span class="text-[8px] font-bold text-[#F5B800]">Lepas Logo</span>
+                                    <UploadCloud
+                                        class="h-5 w-5 animate-bounce text-[#F5B800]"
+                                    />
+                                    <span
+                                        class="text-[8px] font-bold text-[#F5B800]"
+                                        >Lepas Logo</span
+                                    >
                                 </div>
 
                                 <!-- Uploading Spinner Overlay -->
                                 <div
                                     v-if="isUploadingLogo"
-                                    class="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl bg-black/70 text-white backdrop-blur-xs"
+                                    class="backdrop-blur-xs absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl bg-black/70 text-white"
                                 >
-                                    <RefreshCw class="h-4 w-4 animate-spin text-[#F5B800]" />
+                                    <RefreshCw
+                                        class="h-4 w-4 animate-spin text-[#F5B800]"
+                                    />
                                 </div>
                             </div>
 
                             <Link
                                 href="/"
                                 class="flex items-center"
-                                @click="isCustomizerMode ? openFooterQuickEdit('brand', 'footer_brand_title') : null"
+                                @click="
+                                    isCustomizerMode
+                                        ? openFooterQuickEdit(
+                                              'brand',
+                                              'footer_brand_title',
+                                          )
+                                        : null
+                                "
                             >
                                 <span
                                     class="text-xl font-black tracking-tight text-white transition hover:text-[#F5B800] sm:text-2xl"
@@ -487,8 +547,19 @@ function notifyCustomizer(key: string) {
 
                         <p
                             class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-200/90 sm:text-sm"
-                            :class="isCustomizerMode ? 'cursor-pointer hover:text-white' : ''"
-                            @click="isCustomizerMode ? openFooterQuickEdit('brand', 'footer_description') : null"
+                            :class="
+                                isCustomizerMode
+                                    ? 'cursor-pointer hover:text-white'
+                                    : ''
+                            "
+                            @click="
+                                isCustomizerMode
+                                    ? openFooterQuickEdit(
+                                          'brand',
+                                          'footer_description',
+                                      )
+                                    : null
+                            "
                         >
                             {{
                                 getSetting(
@@ -735,8 +806,8 @@ function notifyCustomizer(key: string) {
                             <p
                                 class="text-[11px] text-zinc-500 dark:text-zinc-400"
                             >
-                                Perubahan langsung tersinkronisasi ke web builder
-                                dan tampilan publik.
+                                Perubahan langsung tersinkronisasi ke web
+                                builder dan tampilan publik.
                             </p>
                         </div>
                     </div>
@@ -818,7 +889,7 @@ function notifyCustomizer(key: string) {
                             </label>
                             <div class="mt-2.5 flex items-center gap-3.5">
                                 <div
-                                    class="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-zinc-200 bg-[#1B4D20] p-1.5 shadow-xs dark:border-zinc-700"
+                                    class="shadow-xs relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-zinc-200 bg-[#1B4D20] p-1.5 dark:border-zinc-700"
                                 >
                                     <img
                                         :src="
@@ -832,7 +903,9 @@ function notifyCustomizer(key: string) {
                                 <div class="flex-1 space-y-1.5">
                                     <div class="flex gap-2">
                                         <input
-                                            v-model="footerQuickForm.site_logo_url"
+                                            v-model="
+                                                footerQuickForm.site_logo_url
+                                            "
                                             type="text"
                                             placeholder="/images/logo-kws.png"
                                             class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
