@@ -148,6 +148,7 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 0.5rem;
+                white-space: nowrap;
                 background-color: #1B4D20;
                 color: #ffffff;
                 padding: 0.85rem 1.5rem;
@@ -174,6 +175,7 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 0.5rem;
+                white-space: nowrap;
                 background-color: #ffffff;
                 color: #27272a;
                 border: 1px solid #d4d4d8;

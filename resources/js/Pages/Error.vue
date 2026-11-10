@@ -299,48 +299,48 @@ const availableStatuses = [404, 403, 419, 500, 503];
                         </p>
                     </div>
 
-                    <!-- Primary & Secondary Action Buttons (KWS Emerald & Gold Theme) -->
+                    <!-- Primary & Secondary Action Buttons (KWS Emerald & Gold Theme - Teks Sebaris Bebas Wrap) -->
                     <div
-                        class="mt-8 flex w-full max-w-md flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
+                        class="mt-8 flex w-full max-w-2xl flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
                     >
                         <!-- Back to Home Button -->
                         <Link
                             href="/"
-                            class="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4D20] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1B4D20]/25 transition-all duration-300 hover:bg-[#153e1a] hover:shadow-xl hover:shadow-[#1B4D20]/35 active:scale-95 sm:w-auto dark:bg-[#F5B800] dark:text-zinc-950 dark:shadow-[0_10px_25px_rgba(245,184,0,0.25)] dark:hover:bg-amber-400"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#1B4D20] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#1B4D20]/25 transition-all duration-300 hover:bg-[#153e1a] hover:shadow-xl hover:shadow-[#1B4D20]/35 active:scale-95 sm:w-auto dark:bg-[#F5B800] dark:text-zinc-950 dark:shadow-[0_10px_25px_rgba(245,184,0,0.25)] dark:hover:bg-amber-400"
                         >
-                            <Home class="h-4 w-4 transition-transform group-hover:scale-110" />
-                            <span>{{ t('error_btn_home') || 'Kembali ke Beranda' }}</span>
+                            <Home class="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
+                            <span class="whitespace-nowrap">{{ t('error_btn_home') || 'Kembali ke Beranda' }}</span>
                         </Link>
 
                         <!-- Reload Page Button (Visible if canReload) -->
                         <button
                             v-if="errorDetails.canReload"
                             type="button"
-                            class="group inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800"
                             @click="reloadPage"
                         >
-                            <RefreshCw class="h-4 w-4 text-zinc-500 transition-transform group-hover:rotate-180 dark:text-zinc-400" />
-                            <span>{{ t('error_btn_reload') || 'Muat Ulang Halaman' }}</span>
+                            <RefreshCw class="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-hover:rotate-180 dark:text-zinc-400" />
+                            <span class="whitespace-nowrap">{{ t('error_btn_reload') || 'Muat Ulang Halaman' }}</span>
                         </button>
 
                         <!-- Go Back Button (Alternative) -->
                         <button
                             v-else
                             type="button"
-                            class="group inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300 bg-white px-5 py-3.5 text-sm font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-zinc-50 active:scale-95 sm:w-auto dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800"
                             @click="goBack"
                         >
-                            <ArrowLeft class="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                            <span>{{ t('error_btn_back') || 'Halaman Sebelumnya' }}</span>
+                            <ArrowLeft class="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-1" />
+                            <span class="whitespace-nowrap">{{ t('error_btn_back') || 'Halaman Sebelumnya' }}</span>
                         </button>
 
                         <!-- Tree Section Shortcut -->
                         <Link
                             href="/#tree-section"
-                            class="group inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-300/80 bg-zinc-100/80 px-5 py-3.5 text-sm font-bold text-zinc-700 transition hover:bg-zinc-200 active:scale-95 sm:w-auto dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="group inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-300/80 bg-zinc-100/80 px-5 py-3.5 text-sm font-bold text-zinc-700 transition hover:bg-zinc-200 active:scale-95 sm:w-auto dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700"
                         >
-                            <TreeDeciduous class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
-                            <span>{{ t('error_btn_tree') || 'Pohon Silsilah' }}</span>
+                            <TreeDeciduous class="h-4 w-4 shrink-0 text-[#1B4D20] dark:text-[#F5B800]" />
+                            <span class="whitespace-nowrap">{{ t('error_btn_tree') || 'Buka Pohon Silsilah' }}</span>
                         </Link>
                     </div>
 
