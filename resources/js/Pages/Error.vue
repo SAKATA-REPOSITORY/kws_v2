@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { useLocale } from '@/composables/useLocale';
-import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
     AlertTriangle,
@@ -12,7 +12,6 @@ import {
     Lock,
     RefreshCw,
     Server,
-    ShieldAlert,
     TreeDeciduous,
     Wrench,
 } from 'lucide-vue-next';
@@ -137,34 +136,71 @@ const availableStatuses = [404, 403, 419, 500, 503];
 </script>
 
 <template>
-    <PublicLayout :title="`${errorDetails.code} - ${errorDetails.title}`" :has-hero="false">
-        <Head>
-            <title>{{ errorDetails.code }} - {{ errorDetails.title }} | Kumpulan Wargi Sukapura (KWS)</title>
-            <meta name="robots" content="noindex, nofollow" />
-        </Head>
+    <Head>
+        <title>{{ errorDetails.code }} - {{ errorDetails.title }} | Kumpulan Wargi Sukapura (KWS)</title>
+        <meta name="robots" content="noindex, nofollow" />
+    </Head>
 
-        <div class="relative min-h-[calc(100vh-16rem)] overflow-hidden py-12 sm:py-16 lg:py-20">
-            <!-- Background Radial Lighting / Glow Mesh (KWS Royal Emerald & Gold) -->
+    <!-- Standalone Dedicated Error Container (Tanpa AppNavbar & Tanpa AppFooter) -->
+    <div
+        class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#F8FAF7] text-zinc-900 antialiased selection:bg-[#F5B800] selection:text-[#1B4D20] transition-colors duration-500 ease-in-out dark:bg-zinc-950 dark:text-zinc-100"
+        style="
+            font-family:
+                'Plus Jakarta Sans',
+                -apple-system,
+                BlinkMacSystemFont,
+                'Segoe UI',
+                Roboto,
+                sans-serif;
+        "
+    >
+        <!-- Background Radial Lighting / Glow Mesh (KWS Royal Emerald & Gold) -->
+        <div
+            class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 blur-3xl"
+            aria-hidden="true"
+        >
             <div
-                class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 blur-3xl"
-                aria-hidden="true"
-            >
-                <div
-                    class="h-[32rem] w-[32rem] rounded-full bg-gradient-to-tr from-[#1B4D20]/40 via-[#F5B800]/25 to-emerald-600/20 opacity-70 transition-all duration-700 sm:h-[42rem] sm:w-[42rem]"
-                />
-            </div>
-
-            <!-- Geometric Grid Blueprint Overlay (Khas Silsilah Digital KWS) -->
-            <div
-                class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]"
-                aria-hidden="true"
+                class="h-[32rem] w-[32rem] rounded-full bg-gradient-to-tr from-[#1B4D20]/30 via-[#F5B800]/20 to-emerald-600/15 opacity-70 transition-all duration-700 sm:h-[44rem] sm:w-[44rem]"
             />
+        </div>
 
-            <div class="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <!-- Geometric Grid Blueprint Overlay (Khas Silsilah Digital KWS) -->
+        <div
+            class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]"
+            aria-hidden="true"
+        />
+
+        <!-- Top Minimal Utilities Bar (Brand Pill + Dark Mode Switcher - Bukan Navbar) -->
+        <header class="relative z-20 flex w-full items-center justify-between px-5 py-4 sm:px-8 sm:py-6">
+            <Link
+                href="/"
+                class="group inline-flex items-center gap-2.5 rounded-full border border-zinc-200/80 bg-white/80 px-3.5 py-1.5 text-xs font-bold shadow-xs backdrop-blur-md transition hover:border-[#1B4D20]/40 hover:bg-white dark:border-zinc-800/80 dark:bg-zinc-900/80 dark:hover:border-[#F5B800]/40 dark:hover:bg-zinc-900"
+                title="Kembali ke Beranda KWS"
+            >
+                <img
+                    src="/images/logo-kws.png?v=3"
+                    alt="Logo KWS"
+                    class="h-6 w-auto transition-transform group-hover:scale-105"
+                />
+                <span class="font-extrabold text-zinc-900 dark:text-zinc-100">KWS</span>
+                <span class="text-zinc-300 dark:text-zinc-700">•</span>
+                <span class="text-[11px] font-semibold text-zinc-500 transition-colors group-hover:text-[#1B4D20] dark:text-zinc-400 dark:group-hover:text-[#F5B800]">
+                    Kumpulan Wargi Sukapura
+                </span>
+            </Link>
+
+            <div class="flex items-center gap-2">
+                <ThemeToggle />
+            </div>
+        </header>
+
+        <!-- Main Centered Error Stage -->
+        <main class="relative z-10 flex flex-1 items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-4xl">
                 <div class="flex flex-col items-center text-center">
                     <!-- Top Royal Badge Capsule -->
                     <div
-                        class="inline-flex items-center gap-2 rounded-full border border-[#1B4D20]/30 bg-white/80 px-4 py-1.5 text-xs font-bold shadow-xs backdrop-blur-md transition-all duration-300 dark:border-[#F5B800]/30 dark:bg-zinc-900/80"
+                        class="inline-flex items-center gap-2 rounded-full border border-[#1B4D20]/30 bg-white/85 px-4 py-1.5 text-xs font-bold shadow-xs backdrop-blur-md transition-all duration-300 dark:border-[#F5B800]/30 dark:bg-zinc-900/85"
                     >
                         <span class="flex h-2 w-2 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800]" />
                         <span class="text-zinc-800 dark:text-zinc-200">
@@ -173,10 +209,10 @@ const availableStatuses = [404, 403, 419, 500, 503];
                     </div>
 
                     <!-- Visual Emblem & Dynamic Illustration Centerpiece -->
-                    <div class="relative mt-8 flex items-center justify-center">
+                    <div class="relative mt-6 flex items-center justify-center sm:mt-8">
                         <!-- Big Backdrop Watermark Status Code -->
                         <div
-                            class="select-none font-black tracking-tighter text-zinc-900/5 transition-all duration-500 dark:text-white/[0.04] text-[8rem] sm:text-[12rem] md:text-[16rem] lg:text-[18rem] leading-none"
+                            class="select-none font-black tracking-tighter text-zinc-900/5 transition-all duration-500 dark:text-white/[0.04] text-[7.5rem] sm:text-[11rem] md:text-[14rem] lg:text-[16rem] leading-none"
                             aria-hidden="true"
                         >
                             {{ errorDetails.code }}
@@ -187,7 +223,7 @@ const availableStatuses = [404, 403, 419, 500, 503];
                             class="absolute inset-0 flex items-center justify-center"
                         >
                             <div
-                                class="relative flex h-28 w-28 items-center justify-center rounded-3xl border border-white/60 bg-gradient-to-b from-white/95 to-zinc-100/90 shadow-[0_20px_50px_rgba(27,77,32,0.18)] backdrop-blur-xl transition-all duration-500 sm:h-36 sm:w-36 md:h-40 md:w-40 dark:border-zinc-700/80 dark:from-zinc-800/95 dark:to-zinc-900/90 dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+                                class="relative flex h-28 w-28 items-center justify-center rounded-3xl border border-white/70 bg-gradient-to-b from-white/95 to-zinc-100/90 shadow-[0_20px_50px_rgba(27,77,32,0.18)] backdrop-blur-xl transition-all duration-500 sm:h-36 sm:w-36 md:h-40 md:w-40 dark:border-zinc-700/80 dark:from-zinc-800/95 dark:to-zinc-900/90 dark:shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
                             >
                                 <!-- Ambient Inner Glow Ring -->
                                 <div
@@ -308,9 +344,9 @@ const availableStatuses = [404, 403, 419, 500, 503];
                         </Link>
                     </div>
 
-                    <!-- Helpful Footer Support Note -->
+                    <!-- Helpful Support Note -->
                     <div
-                        class="mt-12 flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-zinc-200/80 bg-white/60 px-5 py-3 text-xs text-zinc-600 shadow-xs backdrop-blur-sm dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:text-zinc-400"
+                        class="mt-10 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-zinc-200/80 bg-white/60 px-5 py-3 text-xs text-zinc-600 shadow-xs backdrop-blur-sm dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:text-zinc-400"
                     >
                         <span class="flex items-center gap-1.5 font-medium">
                             <HelpCircle class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]" />
@@ -326,8 +362,8 @@ const availableStatuses = [404, 403, 419, 500, 503];
                         </a>
                     </div>
 
-                    <!-- Interactive Error State Switcher (Memudahkan review pengujian oleh user/admin) -->
-                    <div class="mt-14 flex flex-col items-center gap-2 border-t border-zinc-200/60 pt-6 dark:border-zinc-800/60">
+                    <!-- Interactive Error State Switcher (Memudahkan review pengujian oleh pengembang/pengurus) -->
+                    <div class="mt-12 flex flex-col items-center gap-2 border-t border-zinc-200/60 pt-6 dark:border-zinc-800/60">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                             Pratinjau Kode Error Lainnya (Klik untuk Menguji):
                         </span>
@@ -350,6 +386,13 @@ const availableStatuses = [404, 403, 419, 500, 503];
                     </div>
                 </div>
             </div>
+        </main>
+
+        <!-- Subtle Bottom Watermark (Bukan Footer) -->
+        <div class="relative z-10 pb-5 pt-2 text-center">
+            <p class="text-[11px] font-medium tracking-wide text-zinc-400/80 dark:text-zinc-600">
+                Kumpulan Wargi Sukapura (1920) &bull; Sistem Silsilah Trah Digital
+            </p>
         </div>
-    </PublicLayout>
+    </div>
 </template>

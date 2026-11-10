@@ -268,9 +268,10 @@
             </div>
         </main>
 
-        <!-- Footer Bar -->
-        <footer class="kws-footer-bar">
-            &copy; {{ date('Y') }} Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.
-        </footer>
+        <!-- Subtle Bottom Text (Bukan Footer) -->
+        <div style="padding: 1.5rem; text-align: center; font-size: 0.75rem; color: #71717a;">
+            Kumpulan Wargi Sukapura (1920) &bull; Sistem Silsilah Trah Digital
+        </div>
     </body>
 </html>
+

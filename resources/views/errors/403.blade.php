@@ -12,3 +12,4 @@
 @endsection
 
 @section('message', __('Halaman ini memerlukan hak akses khusus pengurus atau verifikator trah Sukapura. Silakan masuk dengan akun yang berwenang.'))
+

@@ -12,3 +12,4 @@
 @endsection
 
 @section('message', __('Sesi interaksi atau token formulir keamanan Anda telah berakhir karena tidak ada aktivitas. Silakan muat ulang halaman untuk melanjutkan.'))
+

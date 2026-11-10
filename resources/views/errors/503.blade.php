@@ -11,3 +11,4 @@
 @endsection
 
 @section('message', __('Platform digital silsilah KWS sedang dalam pemeliharaan berkala untuk peningkatan performa dan keandalan data trah.'))
+

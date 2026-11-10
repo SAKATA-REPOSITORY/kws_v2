@@ -12,3 +12,4 @@
 @endsection
 
 @section('message', __('Halaman atau catatan silsilah yang Anda cari tidak dapat ditemukan, telah dipindahkan, atau tautan yang dimasukkan kurang tepat.'))
+

@@ -14,3 +14,4 @@
 @endsection
 
 @section('message', __('Terjadi kendala teknis pada server basis data silsilah KWS. Pengurus teknis kami sedang memeriksa dan menanganinya.'))
+
