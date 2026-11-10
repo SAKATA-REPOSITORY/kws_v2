@@ -252,6 +252,8 @@ const form = useForm({
 
         tree_root_badge:
             props.settings.tree_root_badge || 'Generasi 1 • Akar',
+        tree_root_photo:
+            props.settings.tree_root_photo || '',
         tree_root_name:
             props.settings.tree_root_name || 'Mbah Sukapura',
         tree_root_alias:
@@ -1726,6 +1728,35 @@ function submit() {
                                                 class="w-32 rounded-lg border border-zinc-300 bg-white px-2 py-0.5 text-[10px] font-bold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                             />
                                         </div>
+
+                                        <!-- Foto Avatar Leluhur -->
+                                        <div>
+                                            <label class="block text-[9px] font-bold text-zinc-600 dark:text-zinc-400">Foto Tokoh / Avatar Leluhur</label>
+                                            <div class="mt-1 flex items-center gap-2">
+                                                <div v-if="form.settings.tree_root_photo" class="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-2 ring-[#F5B800]">
+                                                    <img :src="form.settings.tree_root_photo" class="h-full w-full object-cover" />
+                                                </div>
+                                                <input
+                                                    v-model="form.settings.tree_root_photo"
+                                                    type="text"
+                                                    placeholder="URL Foto atau upload..."
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <label class="inline-flex cursor-pointer shrink-0 items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-100 px-2 py-1 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                    <Upload class="h-3 w-3" />
+                                                    <span v-if="isUploading === 'tree_root_photo'">...</span>
+                                                    <span v-else>Upload</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        class="hidden"
+                                                        :disabled="isUploading !== null"
+                                                        @change="(e) => uploadFile(e, 'tree_root_photo')"
+                                                    />
+                                                </label>
+                                            </div>
+                                        </div>
+
                                         <div class="grid grid-cols-2 gap-2">
                                             <div>
                                                 <label class="block text-[9px] font-bold text-zinc-600 dark:text-zinc-400">Nama Tokoh</label>
@@ -3362,6 +3393,38 @@ function submit() {
                                                 class="w-36 rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                             />
                                         </div>
+
+                                        <!-- Foto Tokoh / Avatar Leluhur -->
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Foto Tokoh / Avatar Leluhur (Mendukung Drag & Drop Langsung di Web)</label>
+                                            <div class="mt-1.5 flex items-center gap-3">
+                                                <div v-if="form.settings.tree_root_photo" class="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-amber-300 ring-2 ring-[#F5B800] shadow-sm">
+                                                    <img :src="form.settings.tree_root_photo" class="h-full w-full object-cover" />
+                                                </div>
+                                                <div v-else class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[#1B4D20] ring-2 ring-emerald-300 dark:bg-emerald-950 dark:text-emerald-300">
+                                                    <Crown class="h-5 w-5" />
+                                                </div>
+                                                <input
+                                                    v-model="form.settings.tree_root_photo"
+                                                    type="text"
+                                                    placeholder="URL Foto atau upload berkas foto..."
+                                                    class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <label class="inline-flex cursor-pointer shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                                    <Upload class="h-3.5 w-3.5" />
+                                                    <span v-if="isUploading === 'tree_root_photo'">...</span>
+                                                    <span v-else>Upload Foto</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        class="hidden"
+                                                        :disabled="isUploading !== null"
+                                                        @change="(e) => uploadFile(e, 'tree_root_photo')"
+                                                    />
+                                                </label>
+                                            </div>
+                                        </div>
+
                                         <div class="grid gap-3 sm:grid-cols-3">
                                             <div>
                                                 <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">Nama Tokoh</label>

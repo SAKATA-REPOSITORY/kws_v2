@@ -11,6 +11,7 @@ import {
     ArrowRight,
     ArrowUpRight,
     BookOpen,
+    Camera,
     CheckCircle2,
     ChevronDown,
     Crown,
@@ -32,6 +33,7 @@ import {
     Sparkles,
     Star,
     TreeDeciduous,
+    UploadCloud,
     Users,
     Video,
     X,
@@ -280,12 +282,207 @@ const openFaqIndex = ref<number | null>(null);
 const selectedMember = ref<FamilyMember | null>(null);
 const zoomLevel = ref(1);
 
+// ==========================================
+// TREE ROOT PHOTO DRAG & DROP / LIVE BUILDER
+// ==========================================
+const localRootPhoto = ref<string | null>(null);
+const isDraggingOverRoot = ref(false);
+const isUploadingRootPhoto = ref(false);
+const rootFileInputRef = ref<HTMLInputElement | null>(null);
+const treePhotoToast = ref<{
+    show: boolean;
+    type: 'success' | 'info' | 'error';
+    message: string;
+}>({
+    show: false,
+    type: 'success',
+    message: '',
+});
+let treeToastTimer: any = null;
+
+function showTreeToast(
+    message: string,
+    type: 'success' | 'info' | 'error' = 'success',
+) {
+    if (treeToastTimer) clearTimeout(treeToastTimer);
+    treePhotoToast.value = { show: true, type, message };
+    treeToastTimer = setTimeout(() => {
+        treePhotoToast.value.show = false;
+    }, 4500);
+}
+
+function onRootDragEnter(e: DragEvent) {
+    e.preventDefault();
+    isDraggingOverRoot.value = true;
+}
+
+function onRootDragOver(e: DragEvent) {
+    e.preventDefault();
+    if (!isDraggingOverRoot.value) {
+        isDraggingOverRoot.value = true;
+    }
+}
+
+function onRootDragLeave(e: DragEvent) {
+    e.preventDefault();
+    const rect = (e.currentTarget as HTMLElement)?.getBoundingClientRect();
+    if (rect) {
+        if (
+            e.clientX <= rect.left ||
+            e.clientX >= rect.right ||
+            e.clientY <= rect.top ||
+            e.clientY >= rect.bottom
+        ) {
+            isDraggingOverRoot.value = false;
+        }
+    } else {
+        isDraggingOverRoot.value = false;
+    }
+}
+
+function onRootDrop(e: DragEvent) {
+    e.preventDefault();
+    isDraggingOverRoot.value = false;
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+        handleRootPhotoFile(files[0]);
+    }
+}
+
+function triggerRootPhotoSelect() {
+    rootFileInputRef.value?.click();
+}
+
+function onRootFileInputChange(e: Event) {
+    const target = e.target as HTMLInputElement;
+    if (target.files && target.files.length > 0) {
+        handleRootPhotoFile(target.files[0]);
+        target.value = '';
+    }
+}
+
+async function handleRootPhotoFile(file: File) {
+    if (!file.type.startsWith('image/')) {
+        showTreeToast(
+            'Berkas harus berupa gambar (PNG, JPG, JPEG, WEBP, SVG, GIF).',
+            'error',
+        );
+        return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+        showTreeToast('Ukuran berkas gambar maksimal 25MB.', 'error');
+        return;
+    }
+
+    // 1. Optimistic 0ms local preview (WordPress live edit experience)
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        localRootPhoto.value = ev.target?.result as string;
+    };
+    reader.readAsDataURL(file);
+
+    // 2. Perform backend upload & persist
+    isUploadingRootPhoto.value = true;
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const uploadUrl =
+            typeof route === 'function'
+                ? route('superadmin.cms.uploadMedia')
+                : '/superadmin/cms/upload-media';
+
+        const uploadRes = await fetch(uploadUrl, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        if (!uploadRes.ok) {
+            if (uploadRes.status === 401 || uploadRes.status === 403) {
+                showTreeToast(
+                    'Pratinjau foto langsung aktif di halaman! Masuk ke Konsol Admin jika ingin menyimpan permanen ke database.',
+                    'info',
+                );
+                return;
+            }
+            throw new Error(`Upload returned status ${uploadRes.status}`);
+        }
+
+        const data = await uploadRes.json();
+        if (data.success && data.url) {
+            const photoUrl = data.url;
+            localRootPhoto.value = photoUrl;
+            customizerOverrides.value.tree_root_photo = photoUrl;
+
+            // Persist setting to backend database
+            const updateUrl =
+                typeof route === 'function'
+                    ? route('superadmin.cms.update')
+                    : '/superadmin/cms';
+
+            await fetch(updateUrl, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': xsrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    settings: {
+                        tree_root_photo: photoUrl,
+                    },
+                }),
+            });
+
+            // Keep parent CMS drawer in sync if running inside customizer iframe
+            if (
+                isCustomizer.value &&
+                typeof window !== 'undefined' &&
+                window.parent
+            ) {
+                window.parent.postMessage(
+                    {
+                        type: 'KWS_CMS_SETTINGS_UPDATE',
+                        settings: {
+                            tree_root_photo: photoUrl,
+                        },
+                    },
+                    '*',
+                );
+            }
+
+            showTreeToast(
+                'Foto leluhur berhasil diunggah & disimpan secara live ke website!',
+                'success',
+            );
+        } else {
+            showTreeToast(data.message || 'Gagal menyimpan foto.', 'error');
+        }
+    } catch (err) {
+        showTreeToast('Pratinjau foto langsung aktif di browser.', 'info');
+    } finally {
+        isUploadingRootPhoto.value = false;
+    }
+}
+
 const displayTree = computed<FamilyMember>(() => {
     return {
         ...demoTree,
         name: getSetting('tree_root_name', demoTree.name),
         alias: getSetting('tree_root_alias', demoTree.alias),
         spouse: getSetting('tree_root_spouse', demoTree.spouse),
+        photo:
+            localRootPhoto.value ||
+            getSetting('tree_root_photo', demoTree.photo || ''),
         children: [
             {
                 ...demoTree.children![0],
@@ -1592,29 +1789,129 @@ function onPreloaderFinished() {
                                 transformOrigin: 'top center',
                             }"
                         >
-                            <!-- Gen 1 Root Node -->
+                            <!-- Gen 1 Root Node (Live Drag & Drop Photo + Details) -->
                             <div class="flex flex-col items-center">
                                 <div
-                                    class="group/node w-60 cursor-pointer rounded-2xl border-2 border-[#1B4D20] bg-white p-4 text-center shadow-lg transition hover:-translate-y-1 hover:border-[#F5B800] hover:shadow-xl dark:border-[#52c25e] dark:bg-zinc-900"
+                                    class="group/node relative w-64 cursor-pointer rounded-2xl border-2 bg-white p-4 pt-5 text-center shadow-lg transition-all duration-200 dark:bg-zinc-900"
+                                    :class="[
+                                        isDraggingOverRoot
+                                            ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40 scale-[1.03] shadow-2xl'
+                                            : 'border-[#1B4D20] hover:-translate-y-1 hover:border-[#F5B800] hover:shadow-xl dark:border-[#52c25e]',
+                                    ]"
+                                    @dragenter="onRootDragEnter"
+                                    @dragover="onRootDragOver"
+                                    @dragleave="onRootDragLeave"
+                                    @drop="onRootDrop"
                                     @click="
                                         if (isCustomizer) notifyCustomizer('tree_nodes');
                                         openMemberDetail(displayTree);
                                     "
                                 >
-                                    <span
-                                        class="inline-block rounded-full bg-[#1B4D20] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F5B800]"
-                                    >
-                                        {{ getSetting('tree_root_badge', 'Generasi 1 • Akar') }}
-                                    </span>
+                                    <!-- Hidden File Input for Click-to-upload alternative -->
+                                    <input
+                                        ref="rootFileInputRef"
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/jpg,image/webp,image/gif,image/svg+xml"
+                                        class="hidden"
+                                        @change="onRootFileInputChange"
+                                    />
+
+                                    <!-- Real-time Drag and Drop Active Overlay (WordPress Style) -->
                                     <div
-                                        class="mt-2 text-base font-bold text-zinc-900 transition group-hover/node:text-[#1B4D20] dark:text-white dark:group-hover/node:text-[#F5B800]"
+                                        v-if="isDraggingOverRoot"
+                                        class="absolute inset-0 z-20 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#F5B800] bg-emerald-950/90 p-4 text-center text-white backdrop-blur-xs"
+                                    >
+                                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5B800] text-[#1B4D20] shadow-lg animate-bounce">
+                                            <UploadCloud class="h-6 w-6 stroke-[2.5]" />
+                                        </div>
+                                        <div class="mt-2 text-xs font-black text-[#F5B800]">
+                                            Lepaskan Foto di Sini
+                                        </div>
+                                        <div class="text-[10px] text-zinc-200">
+                                            Ganti foto leluhur secara langsung
+                                        </div>
+                                    </div>
+
+                                    <!-- Ancestor Photo Frame with Crown Badge & Camera Hover Trigger -->
+                                    <div class="relative mx-auto mb-3 flex w-fit justify-center">
+                                        <div
+                                            class="group/avatar relative h-20 w-20 overflow-hidden rounded-full border-2 border-white bg-gradient-to-br from-emerald-100 via-amber-50 to-emerald-200 shadow-md ring-4 ring-[#F5B800] ring-offset-2 ring-offset-white transition-transform duration-200 group-hover/node:scale-105 dark:border-zinc-800 dark:from-emerald-950 dark:via-zinc-800 dark:to-zinc-900 dark:ring-[#F5B800] dark:ring-offset-zinc-900"
+                                            :title="'Tarik & lepas foto ke sini atau klik untuk mengganti foto'"
+                                            @click.stop="triggerRootPhotoSelect"
+                                        >
+                                            <!-- Loaded Photo -->
+                                            <img
+                                                v-if="displayTree.photo"
+                                                :src="displayTree.photo"
+                                                :alt="displayTree.name"
+                                                class="h-full w-full object-cover transition duration-300"
+                                            />
+                                            <!-- Default Regal Ancestor Avatar Placeholder -->
+                                            <div
+                                                v-else
+                                                class="flex h-full w-full flex-col items-center justify-center text-[#1B4D20] dark:text-[#F5B800]"
+                                            >
+                                                <svg class="h-10 w-10 text-[#1B4D20]/75 dark:text-[#F5B800]/90" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z" />
+                                                </svg>
+                                            </div>
+
+                                            <!-- Uploading Spinner Overlay -->
+                                            <div
+                                                v-if="isUploadingRootPhoto"
+                                                class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 text-white backdrop-blur-xs"
+                                            >
+                                                <RefreshCw class="h-5 w-5 animate-spin text-[#F5B800]" />
+                                                <span class="mt-1 text-[8px] font-bold text-white">Menyimpan...</span>
+                                            </div>
+
+                                            <!-- Hover Camera Overlay (WordPress Live Edit feel) -->
+                                            <div
+                                                v-else
+                                                class="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-white opacity-0 transition-opacity duration-200 group-hover/avatar:opacity-100"
+                                            >
+                                                <Camera class="h-5 w-5 text-[#F5B800]" />
+                                                <span class="mt-0.5 text-[8px] font-bold uppercase tracking-wider text-white">
+                                                    Ganti Foto
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Royal Crown Badge at bottom-right corner of avatar -->
+                                        <div
+                                            class="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#1B4D20] text-[#F5B800] shadow-md ring-2 ring-white dark:ring-zinc-900"
+                                            title="Leluhur Utama • Akar Silsilah"
+                                        >
+                                            <Crown class="h-3.5 w-3.5 fill-[#F5B800]" />
+                                        </div>
+                                    </div>
+
+                                    <!-- Ancestor Name & Spouse Info -->
+                                    <div
+                                        class="text-base font-bold text-zinc-900 transition group-hover/node:text-[#1B4D20] dark:text-white dark:group-hover/node:text-[#F5B800]"
                                     >
                                         {{ displayTree.name }}
                                     </div>
                                     <div
-                                        class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
+                                        v-if="displayTree.spouse"
+                                        class="mt-0.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
                                     >
                                         Pasangan: {{ displayTree.spouse }}
+                                    </div>
+                                    <div
+                                        v-if="displayTree.alias"
+                                        class="text-[10px] text-zinc-400 dark:text-zinc-500"
+                                    >
+                                        {{ displayTree.alias }}
+                                    </div>
+
+                                    <!-- Drag & Drop Hint Helper Pill (Subtle WordPress style badge) -->
+                                    <div
+                                        class="mt-2.5 inline-flex items-center gap-1 rounded-full border border-dashed border-amber-300 bg-amber-50/70 px-2.5 py-0.5 text-[9px] font-medium text-amber-800 transition hover:bg-amber-100/90 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-300"
+                                        @click.stop="triggerRootPhotoSelect"
+                                    >
+                                        <Camera class="h-2.5 w-2.5 text-[#F5B800]" />
+                                        <span>Tarik & lepas foto di sini</span>
                                     </div>
                                 </div>
                                 <!-- Connector -->
@@ -2309,22 +2606,44 @@ function onPreloaderFinished() {
 
                 <!-- Modal Body -->
                 <div class="space-y-4 p-6 text-xs sm:text-sm">
-                    <div>
+                    <div class="flex items-center gap-3.5">
                         <div
-                            class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                            v-if="selectedMember.photo"
+                            class="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-[#1B4D20] ring-2 ring-[#F5B800] shadow-md dark:border-[#52c25e]"
                         >
-                            Nama Lengkap
+                            <img
+                                :src="selectedMember.photo"
+                                :alt="selectedMember.name"
+                                class="h-full w-full object-cover"
+                            />
                         </div>
                         <div
-                            class="text-lg font-extrabold text-zinc-900 dark:text-white"
+                            v-else
+                            class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-amber-100 text-[#1B4D20] ring-2 ring-[#F5B800] shadow-xs dark:from-emerald-950 dark:to-zinc-800 dark:text-[#F5B800]"
                         >
-                            {{ selectedMember.name }}
+                            <Crown
+                                v-if="selectedMember.generation === 1"
+                                class="h-7 w-7 fill-[#F5B800]"
+                            />
+                            <Users v-else class="h-6 w-6" />
                         </div>
-                        <div
-                            v-if="selectedMember.alias"
-                            class="text-xs font-semibold text-[#1B4D20] dark:text-[#F5B800]"
-                        >
-                            {{ selectedMember.alias }}
+                        <div>
+                            <div
+                                class="text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                            >
+                                Nama Lengkap
+                            </div>
+                            <div
+                                class="text-lg font-extrabold text-zinc-900 dark:text-white"
+                            >
+                                {{ selectedMember.name }}
+                            </div>
+                            <div
+                                v-if="selectedMember.alias"
+                                class="text-xs font-semibold text-[#1B4D20] dark:text-[#F5B800]"
+                            >
+                                {{ selectedMember.alias }}
+                            </div>
                         </div>
                     </div>
 
@@ -2421,6 +2740,55 @@ function onPreloaderFinished() {
 
         <!-- Floating Accessibility Mode Button (Bottom-Left) -->
         <AccessibilityWidget />
+
+        <!-- Floating Tree Photo Live Update Toast -->
+        <Transition
+            enter-active-class="transition duration-300 ease-out"
+            enter-from-class="translate-y-4 opacity-0 scale-95"
+            enter-to-class="translate-y-0 opacity-100 scale-100"
+            leave-active-class="transition duration-200 ease-in"
+            leave-from-class="translate-y-0 opacity-100 scale-100"
+            leave-to-class="translate-y-4 opacity-0 scale-95"
+        >
+            <div
+                v-if="treePhotoToast.show"
+                class="fixed bottom-6 right-6 z-50 flex max-w-md items-center gap-3 rounded-2xl border bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-md dark:bg-zinc-900/95"
+                :class="[
+                    treePhotoToast.type === 'error'
+                        ? 'border-red-300 text-red-700 dark:border-red-800 dark:text-red-300'
+                        : 'border-[#F5B800]/50 text-zinc-900 dark:text-white',
+                ]"
+            >
+                <div
+                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                    :class="[
+                        treePhotoToast.type === 'error'
+                            ? 'bg-red-100 text-red-600 dark:bg-red-950/60'
+                            : 'bg-[#1B4D20] text-[#F5B800]',
+                    ]"
+                >
+                    <CheckCircle2
+                        v-if="treePhotoToast.type === 'success'"
+                        class="h-5 w-5"
+                    />
+                    <Info
+                        v-else-if="treePhotoToast.type === 'info'"
+                        class="h-5 w-5"
+                    />
+                    <X v-else class="h-5 w-5" />
+                </div>
+                <div class="text-xs font-semibold leading-relaxed">
+                    {{ treePhotoToast.message }}
+                </div>
+                <button
+                    type="button"
+                    class="ml-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                    @click="treePhotoToast.show = false"
+                >
+                    <X class="h-4 w-4" />
+                </button>
+            </div>
+        </Transition>
     </div>
 </template>
 

@@ -4,6 +4,7 @@ export interface FamilyMember {
     alias?: string;
     gender: 'male' | 'female';
     generation: number;
+    photo?: string;
     birthDate?: string;
     birthPlace?: string;
     spouse?: string;
@@ -19,6 +20,7 @@ export const demoTree: FamilyMember = {
     alias: 'Generasi Pertama (Pendiri)',
     gender: 'male',
     generation: 1,
+    photo: '',
     birthDate: '1935',
     birthPlace: 'Sukapura',
     spouse: 'Ny. Sukapura',
