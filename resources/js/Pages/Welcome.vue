@@ -621,8 +621,8 @@ function onPreloaderFinished() {
                                     {{ getSetting('hero_title') }}
                                     <span
                                         v-if="getSetting('hero_title_accent')"
-                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.22em]"
-                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.22em;"
+                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
+                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.25em;"
                                     >
                                         {{ getSetting('hero_title_accent') }}
                                     </span>
@@ -633,8 +633,8 @@ function onPreloaderFinished() {
                                         t('hero_title_2')
                                     }}</span>
                                     <span
-                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.22em]"
-                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.22em;"
+                                        class="ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy decoration-continuous [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
+                                        style="text-decoration-skip-ink: none; -webkit-text-decoration-skip: none; text-underline-offset: 0.25em;"
                                         >{{ t('hero_title_accent') }}</span
                                     >
                                 </template>

@@ -44,7 +44,7 @@ html.a11y-high-contrast {
 .decoration-continuous {
     text-decoration-skip-ink: none !important;
     -webkit-text-decoration-skip: none !important;
-    text-underline-offset: 0.22em;
+    text-underline-offset: 0.25em;
 }
 
 /* Grayscale / Monochrome Mode */
