@@ -85,15 +85,19 @@ const submit = () => {
                         role="alert"
                     >
                         <div
-                            class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 shadow-xs dark:bg-emerald-950/80 dark:text-emerald-300"
+                            class="shadow-xs flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
                         >
                             <CheckCircle2 class="h-5 w-5" />
                         </div>
                         <div class="min-w-0 flex-1 pt-0.5">
-                            <p class="text-xs font-black tracking-tight text-emerald-800 dark:text-emerald-300">
+                            <p
+                                class="text-xs font-black tracking-tight text-emerald-800 dark:text-emerald-300"
+                            >
                                 Status Sesi
                             </p>
-                            <p class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                            <p
+                                class="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
+                            >
                                 {{ status }}
                             </p>
                         </div>
