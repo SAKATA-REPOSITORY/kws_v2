@@ -5,8 +5,6 @@ import AdminSidebar from '@/Components/AdminSidebar.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import {
     Check,
-    CheckCircle2,
-    Clock,
     Edit2,
     MessageSquareQuote,
     Plus,
@@ -59,9 +57,12 @@ const filteredTestimonials = computed(() => {
 const counts = computed(() => {
     return {
         all: props.testimonials.length,
-        pending: props.testimonials.filter((t) => t.status === 'pending').length,
-        approved: props.testimonials.filter((t) => t.status === 'approved').length,
-        rejected: props.testimonials.filter((t) => t.status === 'rejected').length,
+        pending: props.testimonials.filter((t) => t.status === 'pending')
+            .length,
+        approved: props.testimonials.filter((t) => t.status === 'approved')
+            .length,
+        rejected: props.testimonials.filter((t) => t.status === 'rejected')
+            .length,
     };
 });
 
@@ -153,7 +154,9 @@ function executeDelete() {
             :pending-testimonials="counts.pending"
         />
 
-        <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
+        <div
+            class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64"
+        >
             <AdminNavbar
                 title="Ulasan Testimoni Wargi"
                 subtitle="Moderasi dan kelola ulasan silaturahmi dzuriah wargi Sukapura."
@@ -163,7 +166,7 @@ function executeDelete() {
             <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
                 <!-- Top Toolbar -->
                 <div
-                    class="mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
+                    class="shadow-xs mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
                 >
                     <div class="flex items-center gap-3">
                         <div
@@ -173,7 +176,9 @@ function executeDelete() {
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h1 class="text-base font-black tracking-tight text-zinc-900 dark:text-white">
+                                <h1
+                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                                >
                                     Pusat Moderasi Testimoni
                                 </h1>
                                 <span
@@ -184,14 +189,15 @@ function executeDelete() {
                                 </span>
                             </div>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Setujui ulasan wargi untuk ditampilkan di kartu kutipan beranda.
+                                Setujui ulasan wargi untuk ditampilkan di kartu
+                                kutipan beranda.
                             </p>
                         </div>
                     </div>
 
                     <button
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
+                        class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
                         @click="openCreateModal"
                     >
                         <Plus class="h-4 w-4" />
@@ -200,19 +206,24 @@ function executeDelete() {
                 </div>
 
                 <!-- Status Filter Tabs -->
-                <div class="mb-6 flex items-center gap-2 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+                <div
+                    class="mb-6 flex items-center gap-2 border-b border-zinc-200 pb-3 dark:border-zinc-800"
+                >
                     <button
                         type="button"
                         class="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition"
                         :class="[
                             activeTab === 'all'
-                                ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                 : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800',
                         ]"
                         @click="activeTab = 'all'"
                     >
                         <span>Semua</span>
-                        <span class="rounded-full bg-black/10 px-1.5 py-0.2 text-[10px]">{{ counts.all }}</span>
+                        <span
+                            class="py-0.2 rounded-full bg-black/10 px-1.5 text-[10px]"
+                            >{{ counts.all }}</span
+                        >
                     </button>
 
                     <button
@@ -220,13 +231,15 @@ function executeDelete() {
                         class="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition"
                         :class="[
                             activeTab === 'pending'
-                                ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                 : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800',
                         ]"
                         @click="activeTab = 'pending'"
                     >
                         <span>Menunggu Tinjauan</span>
-                        <span class="rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[10px] text-amber-700 dark:text-amber-300">
+                        <span
+                            class="py-0.2 rounded-full bg-amber-500/20 px-1.5 text-[10px] text-amber-700 dark:text-amber-300"
+                        >
                             {{ counts.pending }}
                         </span>
                     </button>
@@ -236,13 +249,15 @@ function executeDelete() {
                         class="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition"
                         :class="[
                             activeTab === 'approved'
-                                ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                 : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800',
                         ]"
                         @click="activeTab = 'approved'"
                     >
                         <span>Disetujui</span>
-                        <span class="rounded-full bg-emerald-500/20 px-1.5 py-0.2 text-[10px] text-emerald-700 dark:text-emerald-300">
+                        <span
+                            class="py-0.2 rounded-full bg-emerald-500/20 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-300"
+                        >
                             {{ counts.approved }}
                         </span>
                     </button>
@@ -252,33 +267,43 @@ function executeDelete() {
                         class="flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition"
                         :class="[
                             activeTab === 'rejected'
-                                ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                 : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800',
                         ]"
                         @click="activeTab = 'rejected'"
                     >
                         <span>Ditolak</span>
-                        <span class="rounded-full bg-rose-500/20 px-1.5 py-0.2 text-[10px] text-rose-700 dark:text-rose-300">
+                        <span
+                            class="py-0.2 rounded-full bg-rose-500/20 px-1.5 text-[10px] text-rose-700 dark:text-rose-300"
+                        >
                             {{ counts.rejected }}
                         </span>
                     </button>
                 </div>
 
                 <!-- Testimonials Grid Cards -->
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div
+                    class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                >
                     <div
                         v-for="item in filteredTestimonials"
                         :key="item.id"
-                        class="flex flex-col justify-between rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-900"
+                        class="shadow-xs flex flex-col justify-between rounded-3xl border border-zinc-200/90 bg-white p-5 transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-900"
                     >
                         <div>
                             <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-1 text-[#F5B800]">
+                                <div
+                                    class="flex items-center gap-1 text-[#F5B800]"
+                                >
                                     <Star
                                         v-for="s in 5"
                                         :key="s"
                                         class="h-3.5 w-3.5"
-                                        :class="s <= item.rating ? 'fill-current' : 'text-zinc-300 dark:text-zinc-700'"
+                                        :class="
+                                            s <= item.rating
+                                                ? 'fill-current'
+                                                : 'text-zinc-300 dark:text-zinc-700'
+                                        "
                                     />
                                 </div>
 
@@ -288,27 +313,41 @@ function executeDelete() {
                                         item.status === 'approved'
                                             ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
                                             : item.status === 'pending'
-                                            ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                                            : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
+                                              ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                                              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
                                     ]"
                                 >
-                                    {{ item.status === 'approved' ? 'Disetujui' : item.status === 'pending' ? 'Menunggu' : 'Ditolak' }}
+                                    {{
+                                        item.status === 'approved'
+                                            ? 'Disetujui'
+                                            : item.status === 'pending'
+                                              ? 'Menunggu'
+                                              : 'Ditolak'
+                                    }}
                                 </span>
                             </div>
 
-                            <p class="mt-3 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
+                            <p
+                                class="mt-3 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300"
+                            >
                                 "{{ item.content }}"
                             </p>
                         </div>
 
-                        <div class="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                        <div
+                            class="mt-4 border-t border-zinc-100 pt-3 dark:border-zinc-800"
+                        >
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <p class="text-xs font-bold text-zinc-900 dark:text-white">
+                                    <p
+                                        class="text-xs font-bold text-zinc-900 dark:text-white"
+                                    >
                                         {{ item.author_name }}
                                     </p>
                                     <p class="text-[11px] text-zinc-400">
-                                        {{ item.author_role || 'Wargi Sukapura' }}
+                                        {{
+                                            item.author_role || 'Wargi Sukapura'
+                                        }}
                                     </p>
                                 </div>
 
@@ -360,8 +399,12 @@ function executeDelete() {
                     v-if="filteredTestimonials.length === 0"
                     class="rounded-3xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <MessageSquareQuote class="mx-auto h-10 w-10 text-zinc-300 dark:text-zinc-700" />
-                    <p class="mt-3 text-sm font-bold text-zinc-600 dark:text-zinc-400">
+                    <MessageSquareQuote
+                        class="mx-auto h-10 w-10 text-zinc-300 dark:text-zinc-700"
+                    />
+                    <p
+                        class="mt-3 text-sm font-bold text-zinc-600 dark:text-zinc-400"
+                    >
                         Tidak ada testimoni pada tab ini.
                     </p>
                 </div>
@@ -380,16 +423,24 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isModalOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
                     class="relative my-8 w-full max-w-lg rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
-                        <h2 class="text-base font-black text-zinc-900 dark:text-white">
-                            {{ isEditing ? 'Edit Ulasan Testimoni' : 'Tambah Testimoni Baru' }}
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800"
+                    >
+                        <h2
+                            class="text-base font-black text-zinc-900 dark:text-white"
+                        >
+                            {{
+                                isEditing
+                                    ? 'Edit Ulasan Testimoni'
+                                    : 'Tambah Testimoni Baru'
+                            }}
                         </h2>
                         <button
                             type="button"
@@ -402,7 +453,9 @@ function executeDelete() {
 
                     <form @submit.prevent="submitForm" class="mt-4 space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Nama Pengulas
                             </label>
                             <input
@@ -415,7 +468,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Trah / Peran Keturunan
                             </label>
                             <input
@@ -427,7 +482,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Isi Ulasan Testimoni
                             </label>
                             <textarea
@@ -441,37 +498,55 @@ function executeDelete() {
 
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Rating (Bintang 1-5)
                                 </label>
                                 <select
                                     v-model.number="form.rating"
                                     class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                 >
-                                    <option :value="5">⭐⭐⭐⭐⭐ (5 Bintang)</option>
-                                    <option :value="4">⭐⭐⭐⭐ (4 Bintang)</option>
-                                    <option :value="3">⭐⭐⭐ (3 Bintang)</option>
+                                    <option :value="5">
+                                        ⭐⭐⭐⭐⭐ (5 Bintang)
+                                    </option>
+                                    <option :value="4">
+                                        ⭐⭐⭐⭐ (4 Bintang)
+                                    </option>
+                                    <option :value="3">
+                                        ⭐⭐⭐ (3 Bintang)
+                                    </option>
                                     <option :value="2">⭐⭐ (2 Bintang)</option>
                                     <option :value="1">⭐ (1 Bintang)</option>
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
                                     Status Moderasi
                                 </label>
                                 <select
                                     v-model="form.status"
                                     class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                 >
-                                    <option value="approved">Disetujui (Approved)</option>
-                                    <option value="pending">Menunggu (Pending)</option>
-                                    <option value="rejected">Ditolak (Rejected)</option>
+                                    <option value="approved">
+                                        Disetujui (Approved)
+                                    </option>
+                                    <option value="pending">
+                                        Menunggu (Pending)
+                                    </option>
+                                    <option value="rejected">
+                                        Ditolak (Rejected)
+                                    </option>
                                 </select>
                             </div>
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-3 pt-2">
+                        <div
+                            class="mt-6 flex items-center justify-end gap-3 pt-2"
+                        >
                             <button
                                 type="button"
                                 class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -484,8 +559,15 @@ function executeDelete() {
                                 :disabled="form.processing"
                                 class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
                             >
-                                <RefreshCw v-if="form.processing" class="h-3.5 w-3.5 animate-spin" />
-                                <span>{{ isEditing ? 'Simpan Perubahan' : 'Tambah Testimoni' }}</span>
+                                <RefreshCw
+                                    v-if="form.processing"
+                                    class="h-3.5 w-3.5 animate-spin"
+                                />
+                                <span>{{
+                                    isEditing
+                                        ? 'Simpan Perubahan'
+                                        : 'Tambah Testimoni'
+                                }}</span>
                             </button>
                         </div>
                     </form>
@@ -503,21 +585,26 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isDeleteConfirmOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
-                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 text-center"
+                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40">
+                    <div
+                        class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40"
+                    >
                         <Trash2 class="h-6 w-6" />
                     </div>
-                    <h3 class="mt-4 text-base font-black text-zinc-900 dark:text-white">
+                    <h3
+                        class="mt-4 text-base font-black text-zinc-900 dark:text-white"
+                    >
                         Hapus Testimoni Ini?
                     </h3>
                     <p class="mt-1 text-xs text-zinc-500">
-                        Ulasan ini akan dihapus dari sistem dan tidak tampil lagi di web publik.
+                        Ulasan ini akan dihapus dari sistem dan tidak tampil
+                        lagi di web publik.
                     </p>
                     <div class="mt-6 flex items-center gap-3">
                         <button
@@ -540,4 +627,3 @@ function executeDelete() {
         </div>
     </Teleport>
 </template>
-
