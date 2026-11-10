@@ -54,7 +54,8 @@ const closeModal = () => {
                         Zona Bahaya: Hapus Akun
                     </h2>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                        Tindakan permanen yang akan menghapus profil dan seluruh data terkait dari sistem KWS.
+                        Tindakan permanen yang akan menghapus profil dan seluruh
+                        data terkait dari sistem KWS.
                     </p>
                 </div>
             </div>
@@ -65,17 +66,24 @@ const closeModal = () => {
                 class="rounded-2xl border border-rose-200/80 bg-rose-50/60 p-4 text-xs leading-relaxed text-rose-900 dark:border-rose-950/60 dark:bg-rose-950/30 dark:text-rose-200"
             >
                 <p>
-                    <strong>Peringatan Penting:</strong> Setelah akun Anda dihapus, semua sumber daya, hak akses otoritas, dan riwayat yang terkait akan terhapus secara permanen dari server. Tindakan ini tidak dapat dibatalkan.
+                    <strong>Peringatan Penting:</strong> Setelah akun Anda
+                    dihapus, semua sumber daya, hak akses otoritas, dan riwayat
+                    yang terkait akan terhapus secara permanen dari server.
+                    Tindakan ini tidak dapat dibatalkan.
                 </p>
-                <p v-if="currentUser?.role === 'superadmin'" class="mt-2 font-bold text-rose-700 dark:text-rose-300">
-                    Akun Anda saat ini memiliki peran Superadmin. Menghapus akun ini akan mencabut hak akses tertinggi ke sistem portal KWS.
+                <p
+                    v-if="currentUser?.role === 'superadmin'"
+                    class="mt-2 font-bold text-rose-700 dark:text-rose-300"
+                >
+                    Akun Anda saat ini memiliki peran Superadmin. Menghapus akun
+                    ini akan mencabut hak akses tertinggi ke sistem portal KWS.
                 </p>
             </div>
 
             <div>
                 <button
                     type="button"
-                    class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 dark:bg-rose-700 dark:hover:bg-rose-800"
+                    class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 dark:bg-rose-700 dark:hover:bg-rose-800"
                     @click="confirmUserDeletion"
                 >
                     <Trash2 class="h-4 w-4" />
@@ -87,7 +95,9 @@ const closeModal = () => {
         <!-- Confirmation Modal -->
         <Modal :show="confirmingUserDeletion" @close="closeModal">
             <div class="p-6 sm:p-7">
-                <div class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800">
+                <div
+                    class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800"
+                >
                     <div class="flex items-center gap-3">
                         <div
                             class="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400"
@@ -101,7 +111,8 @@ const closeModal = () => {
                                 Konfirmasi Penghapusan Akun
                             </h3>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Harap verifikasi kata sandi Anda untuk melanjutkan
+                                Harap verifikasi kata sandi Anda untuk
+                                melanjutkan
                             </p>
                         </div>
                     </div>
@@ -114,8 +125,12 @@ const closeModal = () => {
                     </button>
                 </div>
 
-                <p class="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                    Apakah Anda yakin ingin menghapus akun ini secara permanen? Seluruh data profil dan hak akses akan hilang. Masukkan kata sandi akun untuk mengonfirmasi.
+                <p
+                    class="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
+                >
+                    Apakah Anda yakin ingin menghapus akun ini secara permanen?
+                    Seluruh data profil dan hak akses akan hilang. Masukkan kata
+                    sandi akun untuk mengonfirmasi.
                 </p>
 
                 <div class="mt-4">
@@ -135,14 +150,19 @@ const closeModal = () => {
                             v-model="form.password"
                             type="password"
                             placeholder="Masukkan kata sandi untuk konfirmasi"
-                            class="w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-rose-500 focus:ring-1 focus:ring-rose-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2.5 pl-10 pr-4 text-xs font-medium text-zinc-900 transition focus:border-rose-500 focus:ring-1 focus:ring-rose-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             @keyup.enter="deleteUser"
                         />
                     </div>
-                    <InputError :message="form.errors.password" class="mt-1.5 text-xs" />
+                    <InputError
+                        :message="form.errors.password"
+                        class="mt-1.5 text-xs"
+                    />
                 </div>
 
-                <div class="mt-6 flex items-center justify-end gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                <div
+                    class="mt-6 flex items-center justify-end gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800"
+                >
                     <button
                         type="button"
                         class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
@@ -154,7 +174,7 @@ const closeModal = () => {
                     <button
                         type="button"
                         :disabled="form.processing"
-                        class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 disabled:opacity-50 dark:bg-rose-700 dark:hover:bg-rose-800"
+                        class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-700 disabled:opacity-50 dark:bg-rose-700 dark:hover:bg-rose-800"
                         @click="deleteUser"
                     >
                         <RefreshCw
