@@ -4,7 +4,6 @@ import AdminNavbar from '@/Components/AdminNavbar.vue';
 import AdminSidebar from '@/Components/AdminSidebar.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import {
-    CheckCircle2,
     Edit2,
     ExternalLink,
     HelpCircle,
@@ -140,9 +139,14 @@ function executeDelete() {
                 sans-serif;
         "
     >
-        <AdminSidebar v-model="isMobileSidebarOpen" active-item="superadmin.faq.index" />
+        <AdminSidebar
+            v-model="isMobileSidebarOpen"
+            active-item="superadmin.faq.index"
+        />
 
-        <div class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64">
+        <div
+            class="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-hidden lg:pl-64"
+        >
             <AdminNavbar
                 title="Tanya Jawab (FAQ)"
                 subtitle="Kelola butir tanya jawab, kategori, dan panduan bantuan yang tampil di halaman FAQ publik."
@@ -152,7 +156,7 @@ function executeDelete() {
             <main class="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
                 <!-- Top Toolbar -->
                 <div
-                    class="mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
+                    class="shadow-xs mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-zinc-200/90 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center"
                 >
                     <div class="flex items-center gap-3">
                         <div
@@ -162,15 +166,20 @@ function executeDelete() {
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
-                                <h1 class="text-base font-black tracking-tight text-zinc-900 dark:text-white">
+                                <h1
+                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                                >
                                     Pusat Kendali Tanya Jawab (FAQ)
                                 </h1>
-                                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                <span
+                                    class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                >
                                     {{ faqs.length }} Butir Terdaftar
                                 </span>
                             </div>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Seluruh pertanyaan ini terhubung langsung ke halaman FAQ wargi.
+                                Seluruh pertanyaan ini terhubung langsung ke
+                                halaman FAQ wargi.
                             </p>
                         </div>
                     </div>
@@ -179,7 +188,7 @@ function executeDelete() {
                         <a
                             href="/faq"
                             target="_blank"
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-bold text-zinc-700 shadow-2xs transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                         >
                             <span>Lihat di Web Publik</span>
                             <ExternalLink class="h-3 w-3 text-zinc-400" />
@@ -187,7 +196,7 @@ function executeDelete() {
 
                         <button
                             type="button"
-                            class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
+                            class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"
                             @click="openCreateModal"
                         >
                             <Plus class="h-4 w-4" />
@@ -197,7 +206,9 @@ function executeDelete() {
                 </div>
 
                 <!-- Filters & Search Bar -->
-                <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                    class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+                >
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button
                             v-for="cat in categories"
@@ -206,7 +217,7 @@ function executeDelete() {
                             class="rounded-xl px-3 py-1.5 text-xs font-bold transition"
                             :class="[
                                 activeCategory === cat
-                                    ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                    ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                     : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800',
                             ]"
                             @click="activeCategory = cat"
@@ -216,12 +227,14 @@ function executeDelete() {
                     </div>
 
                     <div class="relative w-full sm:w-72">
-                        <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                        <Search
+                            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                        />
                         <input
                             v-model="searchQuery"
                             type="text"
                             placeholder="Cari pertanyaan atau jawaban..."
-                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                            class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
                         />
                     </div>
                 </div>
@@ -231,26 +244,36 @@ function executeDelete() {
                     <div
                         v-for="faq in filteredFaqs"
                         :key="faq.id"
-                        class="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-xs transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-[#F5B800]/40 sm:flex-row sm:items-start"
+                        class="shadow-xs flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200/90 bg-white p-5 transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-[#F5B800]/40 sm:flex-row sm:items-start"
                     >
                         <div class="min-w-0 flex-1 space-y-1.5">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                <span
+                                    class="rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                >
                                     {{ faq.category }}
                                 </span>
-                                <span class="text-[10px] font-bold text-zinc-400">
+                                <span
+                                    class="text-[10px] font-bold text-zinc-400"
+                                >
                                     Urutan: #{{ faq.order }}
                                 </span>
                             </div>
-                            <h3 class="text-sm font-extrabold text-zinc-900 dark:text-white">
+                            <h3
+                                class="text-sm font-extrabold text-zinc-900 dark:text-white"
+                            >
                                 {{ faq.question }}
                             </h3>
-                            <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                            <p
+                                class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
+                            >
                                 {{ faq.answer }}
                             </p>
                         </div>
 
-                        <div class="flex flex-shrink-0 items-center gap-2 pt-1 sm:pt-0">
+                        <div
+                            class="flex flex-shrink-0 items-center gap-2 pt-1 sm:pt-0"
+                        >
                             <button
                                 type="button"
                                 class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
@@ -274,12 +297,17 @@ function executeDelete() {
                         v-if="filteredFaqs.length === 0"
                         class="rounded-3xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-zinc-900"
                     >
-                        <HelpCircle class="mx-auto h-10 w-10 text-zinc-300 dark:text-zinc-700" />
-                        <h3 class="mt-3 text-sm font-bold text-zinc-700 dark:text-zinc-300">
+                        <HelpCircle
+                            class="mx-auto h-10 w-10 text-zinc-300 dark:text-zinc-700"
+                        />
+                        <h3
+                            class="mt-3 text-sm font-bold text-zinc-700 dark:text-zinc-300"
+                        >
                             Tidak ada butir FAQ ditemukan
                         </h3>
                         <p class="mt-1 text-xs text-zinc-500">
-                            Coba sesuaikan kata kunci pencarian atau tambahkan FAQ baru.
+                            Coba sesuaikan kata kunci pencarian atau tambahkan
+                            FAQ baru.
                         </p>
                     </div>
                 </div>
@@ -298,16 +326,24 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isModalOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
                     class="relative my-8 w-full max-w-lg transform overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
-                        <h2 class="text-base font-black text-zinc-900 dark:text-white">
-                            {{ isEditing ? 'Edit Butir FAQ' : 'Tambah Butir FAQ Baru' }}
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800"
+                    >
+                        <h2
+                            class="text-base font-black text-zinc-900 dark:text-white"
+                        >
+                            {{
+                                isEditing
+                                    ? 'Edit Butir FAQ'
+                                    : 'Tambah Butir FAQ Baru'
+                            }}
                         </h2>
                         <button
                             type="button"
@@ -320,7 +356,9 @@ function executeDelete() {
 
                     <form @submit.prevent="submitForm" class="mt-4 space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Kategori
                             </label>
                             <select
@@ -328,7 +366,9 @@ function executeDelete() {
                                 class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                             >
                                 <option
-                                    v-for="cat in categories.filter((c) => c !== 'Semua')"
+                                    v-for="cat in categories.filter(
+                                        (c) => c !== 'Semua',
+                                    )"
                                     :key="cat"
                                     :value="cat"
                                 >
@@ -338,7 +378,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Pertanyaan
                             </label>
                             <input
@@ -351,7 +393,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Jawaban Penjelasan
                             </label>
                             <textarea
@@ -364,7 +408,9 @@ function executeDelete() {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Urutan Tampil (Order)
                             </label>
                             <input
@@ -374,7 +420,9 @@ function executeDelete() {
                             />
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-3 pt-2">
+                        <div
+                            class="mt-6 flex items-center justify-end gap-3 pt-2"
+                        >
                             <button
                                 type="button"
                                 class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -387,8 +435,15 @@ function executeDelete() {
                                 :disabled="form.processing"
                                 class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
                             >
-                                <RefreshCw v-if="form.processing" class="h-3.5 w-3.5 animate-spin" />
-                                <span>{{ isEditing ? 'Simpan Perubahan' : 'Tambah FAQ' }}</span>
+                                <RefreshCw
+                                    v-if="form.processing"
+                                    class="h-3.5 w-3.5 animate-spin"
+                                />
+                                <span>{{
+                                    isEditing
+                                        ? 'Simpan Perubahan'
+                                        : 'Tambah FAQ'
+                                }}</span>
                             </button>
                         </div>
                     </form>
@@ -406,21 +461,26 @@ function executeDelete() {
             aria-modal="true"
         >
             <div
-                class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                 @click="isDeleteConfirmOpen = false"
             />
             <div class="flex min-h-full items-center justify-center p-4">
                 <div
-                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 text-center"
+                    class="relative my-8 w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40">
+                    <div
+                        class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 dark:bg-rose-950/40"
+                    >
                         <Trash2 class="h-6 w-6" />
                     </div>
-                    <h3 class="mt-4 text-base font-black text-zinc-900 dark:text-white">
+                    <h3
+                        class="mt-4 text-base font-black text-zinc-900 dark:text-white"
+                    >
                         Hapus Butir FAQ?
                     </h3>
                     <p class="mt-1 text-xs text-zinc-500">
-                        Pertanyaan ini akan dihapus permanen dari daftar tanya jawab portal.
+                        Pertanyaan ini akan dihapus permanen dari daftar tanya
+                        jawab portal.
                     </p>
                     <div class="mt-6 flex items-center gap-3">
                         <button
@@ -443,4 +503,3 @@ function executeDelete() {
         </div>
     </Teleport>
 </template>
-
