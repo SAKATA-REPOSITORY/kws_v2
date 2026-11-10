@@ -193,12 +193,12 @@ function addTimelineItem() {
     });
 }
 
-function removeTimelineItem(index: number) {
+function removeTimelineItem(index: number | string) {
     if (form.settings.about_history_timeline.length <= 1) {
         alert('Minimal harus ada satu catatan linimasa sejarah.');
         return;
     }
-    form.settings.about_history_timeline.splice(index, 1);
+    form.settings.about_history_timeline.splice(Number(index), 1);
 }
 
 function addHeritageSite() {
@@ -210,12 +210,12 @@ function addHeritageSite() {
     });
 }
 
-function removeHeritageSite(index: number) {
+function removeHeritageSite(index: number | string) {
     if (form.settings.about_karuhun_sites.length <= 1) {
         alert('Minimal harus ada satu situs cagar budaya.');
         return;
     }
-    form.settings.about_karuhun_sites.splice(index, 1);
+    form.settings.about_karuhun_sites.splice(Number(index), 1);
 }
 
 function addPhilosophyItem() {
@@ -226,12 +226,12 @@ function addPhilosophyItem() {
     });
 }
 
-function removePhilosophyItem(index: number) {
+function removePhilosophyItem(index: number | string) {
     if (form.settings.about_cultural_values.length <= 1) {
         alert('Minimal harus ada satu falsafah.');
         return;
     }
-    form.settings.about_cultural_values.splice(index, 1);
+    form.settings.about_cultural_values.splice(Number(index), 1);
 }
 
 function addProgramItem() {
@@ -241,12 +241,12 @@ function addProgramItem() {
     });
 }
 
-function removeProgramItem(index: number) {
+function removeProgramItem(index: number | string) {
     if (form.settings.about_programs.length <= 1) {
         alert('Minimal harus ada satu program kerja.');
         return;
     }
-    form.settings.about_programs.splice(index, 1);
+    form.settings.about_programs.splice(Number(index), 1);
 }
 
 // Active Accordion Group in Inspector
@@ -4682,7 +4682,7 @@ function submit() {
                                                     <span
                                                         class="text-[10px] font-bold text-zinc-500"
                                                         >Tonggak #{{
-                                                            idx + 1
+                                                            Number(idx) + 1
                                                         }}</span
                                                     >
                                                     <button
@@ -4690,7 +4690,7 @@ function submit() {
                                                         class="text-rose-500 hover:text-rose-700"
                                                         @click="
                                                             removeTimelineItem(
-                                                                idx,
+                                                                Number(idx),
                                                             )
                                                         "
                                                     >
@@ -4857,7 +4857,7 @@ function submit() {
                                                     <span
                                                         class="text-[10px] font-bold text-zinc-500"
                                                         >Situs #{{
-                                                            idx + 1
+                                                            Number(idx) + 1
                                                         }}</span
                                                     >
                                                     <button
@@ -4865,7 +4865,7 @@ function submit() {
                                                         class="text-rose-500 hover:text-rose-700"
                                                         @click="
                                                             removeHeritageSite(
-                                                                idx,
+                                                                Number(idx),
                                                             )
                                                         "
                                                     >
@@ -5317,7 +5317,7 @@ function submit() {
                                                     <span
                                                         class="text-[10px] font-bold text-zinc-500"
                                                         >Falsafah #{{
-                                                            idx + 1
+                                                            Number(idx) + 1
                                                         }}</span
                                                     >
                                                     <button
@@ -5325,7 +5325,7 @@ function submit() {
                                                         class="text-rose-500 hover:text-rose-700"
                                                         @click="
                                                             removePhilosophyItem(
-                                                                idx,
+                                                                Number(idx),
                                                             )
                                                         "
                                                     >
@@ -5485,7 +5485,7 @@ function submit() {
                                                     <span
                                                         class="text-[10px] font-bold text-zinc-500"
                                                         >Program #{{
-                                                            idx + 1
+                                                            Number(idx) + 1
                                                         }}</span
                                                     >
                                                     <button
@@ -5493,7 +5493,7 @@ function submit() {
                                                         class="text-rose-500 hover:text-rose-700"
                                                         @click="
                                                             removeProgramItem(
-                                                                idx,
+                                                                Number(idx),
                                                             )
                                                         "
                                                     >
