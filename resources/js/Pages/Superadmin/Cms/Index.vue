@@ -1419,9 +1419,6 @@ function submit() {
                         <div
                             class="shadow-2xs inline-flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-1.5 text-xs font-bold text-[#1B4D20] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-[#52c25e]"
                         >
-                            <span
-                                class="flex h-2 w-2 animate-pulse rounded-full bg-emerald-500"
-                            ></span>
                             <Eye
                                 class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]"
                             />
