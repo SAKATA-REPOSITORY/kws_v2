@@ -387,7 +387,7 @@ function notifyCustomizer(key: string) {
             @click.stop="openFooterQuickEdit('brand', 'footer')"
         >
             <Pencil class="h-3.5 w-3.5" />
-            <span>Edit Footer (Live)</span>
+            <span>Edit Footer</span>
         </button>
 
         <footer
