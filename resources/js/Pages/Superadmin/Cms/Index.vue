@@ -3,7 +3,7 @@ import AdminFooter from '@/Components/AdminFooter.vue';
 import AdminNavbar from '@/Components/AdminNavbar.vue';
 import AdminSidebar from '@/Components/AdminSidebar.vue';
 import TipTapRichEditor from '@/Components/TipTapRichEditor.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { onClickOutside } from '@vueuse/core';
 import {
     Award,
@@ -62,6 +62,17 @@ const activeViewport = ref<'desktop' | 'tablet' | 'mobile'>('desktop');
 const activePreviewPage = ref<string>('/');
 const previewReloadKey = ref(1);
 const iframeRef = ref<HTMLIFrameElement | null>(null);
+
+const page = usePage();
+const cmsPreviewToken = computed(
+    () => (page.props.auth as any)?.cmsPreviewToken || '',
+);
+
+const previewQueryString = computed(() => {
+    return cmsPreviewToken.value
+        ? `kws_sec=${cmsPreviewToken.value}`
+        : 'live_customizer=1';
+});
 
 // Page Switcher Dropdown Configuration & State (Replacing Native Select & Windows Emojis)
 interface PreviewPageOption {
@@ -124,7 +135,7 @@ onClickOutside(pageDropdownRef, () => {
 
 function selectPreviewPage(val: string) {
     activePreviewPage.value = val;
-    iframeSrc.value = `${val}?live_customizer=1&preview_v=${previewReloadKey.value}`;
+    iframeSrc.value = `${val}?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
     isPageDropdownOpen.value = false;
     if (val === '/tentang-kami') {
         activeCmsTab.value = 'about';
@@ -156,7 +167,7 @@ function switchCmsTab(tab: 'landing' | 'about' | 'global') {
     if (tab === 'about') {
         if (activePreviewPage.value !== '/tentang-kami') {
             activePreviewPage.value = '/tentang-kami';
-            iframeSrc.value = `/tentang-kami?live_customizer=1&preview_v=${previewReloadKey.value}`;
+            iframeSrc.value = `/tentang-kami?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
         }
         if (
             !activeAccordion.value ||
@@ -167,7 +178,7 @@ function switchCmsTab(tab: 'landing' | 'about' | 'global') {
     } else if (tab === 'landing') {
         if (activePreviewPage.value !== '/') {
             activePreviewPage.value = '/';
-            iframeSrc.value = `/?live_customizer=1&preview_v=${previewReloadKey.value}`;
+            iframeSrc.value = `/?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
         }
         if (
             !activeAccordion.value ||
@@ -845,7 +856,7 @@ const form = useForm({
 
 // Full Preview URL with customizer query flag
 const iframeSrc = ref<string>(
-    `${activePreviewPage.value}?live_customizer=1&preview_v=${previewReloadKey.value}`,
+    `${activePreviewPage.value}?${previewQueryString.value}&preview_v=${previewReloadKey.value}`,
 );
 
 // Unsaved changes detector
@@ -901,7 +912,7 @@ function onIframeLoaded() {
 
 function reloadPreview() {
     previewReloadKey.value++;
-    iframeSrc.value = `${activePreviewPage.value}?live_customizer=1&preview_v=${previewReloadKey.value}`;
+    iframeSrc.value = `${activePreviewPage.value}?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
 }
 
 function resetToDefault() {
@@ -1241,7 +1252,7 @@ const fullPreviewUrl = computed(() => {
         typeof window !== 'undefined'
             ? window.location.origin
             : 'http://127.0.0.1:8000';
-    return `${origin}${activePreviewPage.value}?live_customizer=1`;
+    return `${origin}${activePreviewPage.value}?${previewQueryString.value}`;
 });
 
 function handleKeydown(e: KeyboardEvent) {
@@ -6627,9 +6638,12 @@ function submit() {
                                 >
                                     {{ realHost }}{{ activePreviewPage }}
                                 </span>
-                                <span class="text-[9px] text-zinc-400"
-                                    >?live_customizer=1</span
+                                <span
+                                    class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-400"
+                                    title="Token Sesi Editor Unik Superadmin"
                                 >
+                                    ?kws_sec={{ cmsPreviewToken || 'auth' }}
+                                </span>
                                 <a
                                     :href="fullPreviewUrl"
                                     target="_blank"

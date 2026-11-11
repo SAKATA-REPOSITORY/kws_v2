@@ -38,13 +38,20 @@ const siteSettings = computed(
 // ==========================================
 const customizerOverrides = ref<Record<string, any>>({});
 
+const isSuperAdmin = computed(() => {
+    const user = (page.props.auth as any)?.user;
+    return Boolean(user && user.role === 'superadmin');
+});
+
 const isCustomizerMode = computed(() => {
+    if (!isSuperAdmin.value) return false;
     if (typeof window === 'undefined') return false;
     const urlParams = new URLSearchParams(window.location.search);
-    return (
-        urlParams.get('live_customizer') === '1' ||
-        (window.parent && window.parent !== window)
-    );
+    const validToken = (page.props.auth as any)?.cmsPreviewToken;
+    const hasValidToken =
+        Boolean(validToken && urlParams.get('kws_sec') === validToken) ||
+        urlParams.get('live_customizer') === '1';
+    return hasValidToken || Boolean(window.parent && window.parent !== window);
 });
 
 function getSetting(key: string, fallback = ''): string {

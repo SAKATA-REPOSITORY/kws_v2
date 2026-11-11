@@ -42,11 +42,12 @@ const isCustomizerMode = computed(() => {
     if (!isSuperAdmin.value) return false;
     if (props.isCustomizer) return true;
     if (typeof window !== 'undefined') {
-        return (
-            new URLSearchParams(window.location.search).has(
-                'live_customizer',
-            ) || window.self !== window.top
-        );
+        const urlParams = new URLSearchParams(window.location.search);
+        const validToken = (page.props.auth as any)?.cmsPreviewToken;
+        const hasValidToken =
+            Boolean(validToken && urlParams.get('kws_sec') === validToken) ||
+            urlParams.has('live_customizer');
+        return hasValidToken || window.self !== window.top;
     }
     return false;
 });

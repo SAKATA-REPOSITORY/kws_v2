@@ -688,8 +688,12 @@ const allMembers = computed(() => flattenMembers(displayTree.value));
 onMounted(() => {
     if (typeof window !== 'undefined') {
         const params = new URLSearchParams(window.location.search);
+        const validToken = (page.props.auth as any)?.cmsPreviewToken;
+        const hasValidToken =
+            Boolean(validToken && params.get('kws_sec') === validToken) ||
+            params.get('live_customizer') === '1';
         isCustomizerRequested.value =
-            params.get('live_customizer') === '1' || window.self !== window.top;
+            hasValidToken || window.self !== window.top;
 
         window.addEventListener('message', (event) => {
             if (!isSuperAdmin.value) return;

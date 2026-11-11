@@ -33,10 +33,19 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $cmsToken = null;
+        if ($user && $user->role === 'superadmin') {
+            $sessionId = (string) $request->session()->getId();
+            $appKey = (string) config('app.key');
+            $cmsToken = substr(hash_hmac('sha256', "kws_cms_{$user->id}_{$sessionId}", $appKey), 0, 16);
+        }
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'cmsPreviewToken' => $cmsToken,
             ],
             'siteSettings' => Schema::hasTable('site_settings') ? SiteSetting::allKeyed() : [],
             'cmsCounts' => [
