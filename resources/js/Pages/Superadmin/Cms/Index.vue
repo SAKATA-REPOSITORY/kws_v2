@@ -1728,7 +1728,7 @@ function submit() {
                                 v-show="activeCmsTab === 'landing'"
                                 class="space-y-2"
                             >
-                                <!-- Accordion 0: Video Latar Belakang & Media File -->
+                                <!-- Accordion 1: Video Latar Belakang & Media File -->
                                 <div
                                     id="accordion-hero_video"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -1749,7 +1749,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >0. Video Latar Hero</span
+                                                >1. Video Latar Hero</span
                                             >
                                         </div>
                                         <ChevronDown
@@ -1857,7 +1857,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 1: Hero Banner & Headline -->
+                                <!-- Accordion 2: Hero Banner & Headline -->
                                 <div
                                     id="accordion-hero"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -1878,7 +1878,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >1. Judul & Deskripsi Hero</span
+                                                >2. Judul & Deskripsi Hero</span
                                             >
                                         </div>
                                         <ChevronDown
@@ -1955,7 +1955,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 2: Tombol Akses Cepat -->
+                                <!-- Accordion 3: Tombol Akses Cepat -->
                                 <div
                                     id="accordion-quick_access"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -1976,7 +1976,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >2. Tombol Akses Cepat</span
+                                                >3. Tombol Akses Cepat</span
                                             >
                                         </div>
                                         <ChevronDown
@@ -2091,7 +2091,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 3: Kartu Bintang & Pengalaman -->
+                                <!-- Accordion 4: Kartu Bintang & Pengalaman -->
                                 <div
                                     id="accordion-card"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -2112,7 +2112,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >3. Kartu Generasi (Kanan
+                                                >4. Kartu Generasi (Kanan
                                                 Bawah)</span
                                             >
                                         </div>
@@ -2196,7 +2196,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 4: 4 Bagan Statistik & Indikator Scroll -->
+                                <!-- Accordion 5: 4 Bagan Statistik & Indikator Scroll -->
                                 <div
                                     id="accordion-stats"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -2217,7 +2217,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >4. 4 Bagan Statistik &
+                                                >5. 4 Bagan Statistik &
                                                 Scroll</span
                                             >
                                         </div>
@@ -2380,7 +2380,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 4b: Pilar & Visi Editorial (Section Merawat Ikatan) -->
+                                <!-- Accordion 6: Pilar & Visi Editorial (Section Merawat Ikatan) -->
                                 <div
                                     id="accordion-intro"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -2401,7 +2401,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >4b. Pilar & Visi (Merawat
+                                                >6. Pilar & Visi (Merawat
                                                 Ikatan)</span
                                             >
                                         </div>
@@ -2628,7 +2628,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 4c: Pohon Silsilah (Diagram & Panduan) -->
+                                <!-- Accordion 7: Pohon Silsilah (Diagram & Panduan) -->
                                 <div
                                     id="accordion-tree"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -2649,7 +2649,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >4c. Pohon Silsilah (Diagram &
+                                                >7. Pohon Silsilah (Diagram &
                                                 Panduan)</span
                                             >
                                         </div>
@@ -3742,7 +3742,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 4d: Tanya Jawab (FAQ) & Layanan Anggota -->
+                                <!-- Accordion 8: Tanya Jawab (FAQ) & Layanan Anggota -->
                                 <div
                                     id="accordion-faq"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -3763,7 +3763,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >4d. Tanya Jawab (FAQ) &
+                                                >8. Tanya Jawab (FAQ) &
                                                 Layanan</span
                                             >
                                         </div>
@@ -4111,7 +4111,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 6: Kutipan Karuhun Dalem Sawidak -->
+                                <!-- Accordion 9: Kutipan Karuhun Dalem Sawidak -->
                                 <div
                                     id="accordion-dalem"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -4132,7 +4132,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >6. Kutipan Dalem Sawidak</span
+                                                >9. Kutipan Dalem Sawidak</span
                                             >
                                         </div>
                                         <ChevronDown
