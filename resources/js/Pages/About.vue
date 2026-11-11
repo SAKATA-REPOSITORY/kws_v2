@@ -25,7 +25,7 @@ import {
     Users,
     X,
 } from 'lucide-vue-next';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 
 const { t } = useLocale();
 const page = usePage();
@@ -70,6 +70,32 @@ function getSetting(key: string, fallback = ''): string {
     return fallback;
 }
 
+// ==========================================
+// 4 PRINSIP DASAR PENJAGAAN MARWAH
+// ==========================================
+const defaultKeyPrinciples = [
+    {
+        number: '1',
+        title: 'Satu Titik Temu Seluruh Dzuriah',
+        desc: 'Menjadi wadah berhimpun resmi bagi seluruh keturunan keluarga besar Sukapura tanpa membedakan status sosial, ekonomi, maupun wilayah domisili tinggal.',
+    },
+    {
+        number: '2',
+        title: 'Merawat Obor Silsilah Abadi',
+        desc: 'Mencegah terjadinya pareumeun obor (terputusnya rantai ingatan silsilah) melalui dokumentasi digital yang akurat, terstruktur, dan mudah ditelusuri.',
+    },
+    {
+        number: '3',
+        title: 'Menjaga Keaslian Sejarah Tasikmalaya',
+        desc: 'Mengawal orisinalitas narasi sejarah berdirinya Kadipaten Sukapura sejak 26 Juli 1632 sebagai akar peradaban Kabupaten dan Kota Tasikmalaya hari ini.',
+    },
+    {
+        number: '4',
+        title: 'Pengabdian Nyata untuk Masyarakat',
+        desc: 'Meneladani budi pekerti para leluhur kasukapuraan dalam memberikan sumbangsih positif bagi pendidikan, keagamaan, budaya, dan kemajuan bangsa.',
+    },
+];
+
 interface QuickEditField {
     key: string;
     label: string;
@@ -100,12 +126,14 @@ function notifyCustomizer(fieldKey: string) {
     }
 }
 
-function openQuickEdit(section: string) {
-    let focusKey = '';
+function openQuickEdit(section: string, targetKey?: string) {
+    let focusKey = targetKey || '';
 
     if (section === 'about_falsafah') {
         quickEditTitle.value = 'Falsafah Luhur & Ajaran Kasukapuraan';
-        focusKey = 'about_falsafah_title';
+        if (!focusKey) {
+            focusKey = 'about_falsafah_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_falsafah_title',
@@ -128,7 +156,9 @@ function openQuickEdit(section: string) {
         ];
     } else if (section === 'about_hero') {
         quickEditTitle.value = 'Header Hero & Fakta Utama';
-        focusKey = 'about_hero_title';
+        if (!focusKey) {
+            focusKey = 'about_hero_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_hero_title',
@@ -219,40 +249,107 @@ function openQuickEdit(section: string) {
             },
         ];
     } else if (section === 'about_principles') {
-        quickEditTitle.value = 'Makna Lambang Kasukapuraan';
-        focusKey = 'about_principles_title';
+        quickEditTitle.value = 'Hakikat & 4 Prinsip Kasukapuraan';
+        if (!focusKey) {
+            focusKey = 'about_principles_title';
+        }
         quickEditFields.value = [
-            {
-                key: 'about_principles_badge',
-                label: 'Badge Lambang',
-                type: 'text',
-                value: getSetting(
-                    'about_principles_badge',
-                    'Pusaka & Makna Visual',
-                ),
-            },
             {
                 key: 'about_principles_title',
                 label: 'Judul Seksi',
                 type: 'text',
                 value: getSetting(
                     'about_principles_title',
-                    'Makna Lambang Resmi KWS',
+                    'Hakikat & Makna Keberadaan Paguyuban KWS',
                 ),
             },
             {
                 key: 'about_principles_desc',
-                label: 'Deskripsi Pengantar',
+                label: 'Deskripsi / Ungkapan Falsafah Sunda',
                 type: 'textarea',
                 value: getSetting(
                     'about_principles_desc',
-                    'Setiap elemen visual dalam lambang resmi Kumpulan Wargi Sukapura sarat dengan filosofi ketakwaan, kepemimpinan luhur, dan kelestarian sejarah karuhun:',
+                    'Dalam kebudayaan masyarakat Sunda, mengenal asal-usul keluarga dan merawat hubungan kekerabatan adalah sebuah kewajiban moral yang sangat mendasar. Ungkapan klasik "Kudu nyaho ka indung bapa, nini aki, buyut, bao, jangga wareng, udeg-udeg, gantung siwur" menjadi ruh di balik berdirinya KWS.',
+                ),
+            },
+            {
+                key: 'about_p1_title',
+                label: 'Pilar 01 - Judul',
+                type: 'text',
+                value: getSetting(
+                    'about_p1_title',
+                    defaultKeyPrinciples[0].title,
+                ),
+            },
+            {
+                key: 'about_p1_desc',
+                label: 'Pilar 01 - Deskripsi',
+                type: 'textarea',
+                value: getSetting(
+                    'about_p1_desc',
+                    defaultKeyPrinciples[0].desc,
+                ),
+            },
+            {
+                key: 'about_p2_title',
+                label: 'Pilar 02 - Judul',
+                type: 'text',
+                value: getSetting(
+                    'about_p2_title',
+                    defaultKeyPrinciples[1].title,
+                ),
+            },
+            {
+                key: 'about_p2_desc',
+                label: 'Pilar 02 - Deskripsi',
+                type: 'textarea',
+                value: getSetting(
+                    'about_p2_desc',
+                    defaultKeyPrinciples[1].desc,
+                ),
+            },
+            {
+                key: 'about_p3_title',
+                label: 'Pilar 03 - Judul',
+                type: 'text',
+                value: getSetting(
+                    'about_p3_title',
+                    defaultKeyPrinciples[2].title,
+                ),
+            },
+            {
+                key: 'about_p3_desc',
+                label: 'Pilar 03 - Deskripsi',
+                type: 'textarea',
+                value: getSetting(
+                    'about_p3_desc',
+                    defaultKeyPrinciples[2].desc,
+                ),
+            },
+            {
+                key: 'about_p4_title',
+                label: 'Pilar 04 - Judul',
+                type: 'text',
+                value: getSetting(
+                    'about_p4_title',
+                    defaultKeyPrinciples[3].title,
+                ),
+            },
+            {
+                key: 'about_p4_desc',
+                label: 'Pilar 04 - Deskripsi',
+                type: 'textarea',
+                value: getSetting(
+                    'about_p4_desc',
+                    defaultKeyPrinciples[3].desc,
                 ),
             },
         ];
     } else if (section === 'about_history') {
         quickEditTitle.value = 'Linimasa Sejarah & Perjalanan Sukapura';
-        focusKey = 'about_history_title';
+        if (!focusKey) {
+            focusKey = 'about_history_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_history_title',
@@ -275,7 +372,9 @@ function openQuickEdit(section: string) {
         ];
     } else if (section === 'about_sites') {
         quickEditTitle.value = 'Makam & Petilasan Karuhun';
-        focusKey = 'about_sites_title';
+        if (!focusKey) {
+            focusKey = 'about_sites_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_sites_title',
@@ -298,7 +397,9 @@ function openQuickEdit(section: string) {
         ];
     } else if (section === 'about_visi_misi') {
         quickEditTitle.value = 'Visi & Misi Paguyuban';
-        focusKey = 'about_visi_title';
+        if (!focusKey) {
+            focusKey = 'about_visi_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_visi_title',
@@ -327,7 +428,9 @@ function openQuickEdit(section: string) {
         ];
     } else if (section === 'about_programs') {
         quickEditTitle.value = 'Program Kerja & Pemberdayaan';
-        focusKey = 'about_programs_title';
+        if (!focusKey) {
+            focusKey = 'about_programs_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_programs_title',
@@ -350,7 +453,9 @@ function openQuickEdit(section: string) {
         ];
     } else if (section === 'about_center') {
         quickEditTitle.value = 'Sekretariat & Graha Kasukapuraan';
-        focusKey = 'about_center_title';
+        if (!focusKey) {
+            focusKey = 'about_center_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_center_badge',
@@ -388,7 +493,9 @@ function openQuickEdit(section: string) {
         ];
     } else if (section === 'about_cta') {
         quickEditTitle.value = 'Bagian Ajakan Partisipasi (CTA)';
-        focusKey = 'about_cta_title';
+        if (!focusKey) {
+            focusKey = 'about_cta_title';
+        }
         quickEditFields.value = [
             {
                 key: 'about_cta_badge',
@@ -446,6 +553,17 @@ function openQuickEdit(section: string) {
 
     // 2. Buka popup modal in-place untuk pengeditan cepat
     showQuickEditModal.value = true;
+
+    // 3. Jika targetKey diberikan, otomatis scroll dan fokus ke input terkait di dalam modal
+    if (targetKey) {
+        nextTick(() => {
+            const el = document.getElementById('quick-' + targetKey);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus();
+            }
+        });
+    }
 }
 
 function onQuickFieldChange(key: string, value: string) {
@@ -701,31 +819,8 @@ const programs = computed(() => {
 });
 
 // ==========================================
-// 4 PRINSIP DASAR PENJAGAAN MARWAH
+// 4 PRINSIP DASAR PENJAGAAN MARWAH (COMPUTED)
 // ==========================================
-const defaultKeyPrinciples = [
-    {
-        number: '1',
-        title: 'Satu Titik Temu Seluruh Dzuriah',
-        desc: 'Menjadi wadah berhimpun resmi bagi seluruh keturunan keluarga besar Sukapura tanpa membedakan status sosial, ekonomi, maupun wilayah domisili tinggal.',
-    },
-    {
-        number: '2',
-        title: 'Merawat Obor Silsilah Abadi',
-        desc: 'Mencegah terjadinya pareumeun obor (terputusnya rantai ingatan silsilah) melalui dokumentasi digital yang akurat, terstruktur, dan mudah ditelusuri.',
-    },
-    {
-        number: '3',
-        title: 'Menjaga Keaslian Sejarah Tasikmalaya',
-        desc: 'Mengawal orisinalitas narasi sejarah berdirinya Kadipaten Sukapura sejak 26 Juli 1632 sebagai akar peradaban Kabupaten dan Kota Tasikmalaya hari ini.',
-    },
-    {
-        number: '4',
-        title: 'Pengabdian Nyata untuk Masyarakat',
-        desc: 'Meneladani budi pekerti para leluhur kasukapuraan dalam memberikan sumbangsih positif bagi pendidikan, keagamaan, budaya, dan kemajuan bangsa.',
-    },
-];
-
 const keyPrinciples = computed(() => [
     {
         number: '1',
@@ -1041,6 +1136,19 @@ const misiList = computed(() => [
                             v-for="p in keyPrinciples"
                             :key="p.number"
                             class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50 sm:p-6"
+                            :class="
+                                isCustomizerMode
+                                    ? 'cursor-pointer hover:ring-2 hover:ring-[#1B4D20] dark:hover:ring-[#F5B800]'
+                                    : ''
+                            "
+                            @click.stop="
+                                isCustomizerMode
+                                    ? openQuickEdit(
+                                          'about_principles',
+                                          'about_p' + p.number + '_title',
+                                      )
+                                    : null
+                            "
                         >
                             <!-- Watermark Number in Corner -->
                             <span
@@ -1057,11 +1165,34 @@ const misiList = computed(() => [
                                     >
                                         0{{ p.number }}
                                     </div>
-                                    <span
-                                        class="rounded-full border border-zinc-200/80 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400"
-                                    >
-                                        0{{ p.number }} / 04
-                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            title="Edit Pilar Ini"
+                                            @click.stop="
+                                                openQuickEdit(
+                                                    'about_principles',
+                                                    'about_p' +
+                                                        p.number +
+                                                        '_title',
+                                                )
+                                            "
+                                        >
+                                            <Pencil class="h-2.5 w-2.5" />
+                                            <span
+                                                >Edit Pilar 0{{
+                                                    p.number
+                                                }}</span
+                                            >
+                                        </button>
+                                        <span
+                                            class="rounded-full border border-zinc-200/80 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400"
+                                        >
+                                            0{{ p.number }} / 04
+                                        </span>
+                                    </div>
                                 </div>
 
                                 <h3
@@ -1789,6 +1920,27 @@ const misiList = computed(() => [
                             :key="field.key"
                             class="space-y-1.5"
                         >
+                            <div
+                                v-if="
+                                    field.key.startsWith('about_p') &&
+                                    field.key.endsWith('_title')
+                                "
+                                class="mt-2 flex items-center gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800"
+                            >
+                                <span
+                                    class="rounded-md bg-[#1B4D20]/10 px-2 py-0.5 text-[11px] font-black text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                                >
+                                    {{
+                                        field.key.includes('p1')
+                                            ? 'Pilar 01'
+                                            : field.key.includes('p2')
+                                              ? 'Pilar 02'
+                                              : field.key.includes('p3')
+                                                ? 'Pilar 03'
+                                                : 'Pilar 04'
+                                    }}
+                                </span>
+                            </div>
                             <label
                                 :for="'quick-' + field.key"
                                 class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
