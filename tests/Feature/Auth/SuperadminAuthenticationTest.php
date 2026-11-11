@@ -106,4 +106,69 @@ class SuperadminAuthenticationTest extends TestCase
 
         $response->assertRedirect(route('superadmin.dashboard'));
     }
+
+    public function test_superadmin_login_initializes_one_hour_session_expiry(): void
+    {
+        $superadmin = User::factory()->superadmin()->create([
+            'password' => bcrypt('PasswordKWS1920!'),
+        ]);
+
+        $response = $this->post('/superadmin/login', [
+            'email' => $superadmin->email,
+            'password' => 'PasswordKWS1920!',
+        ]);
+
+        $this->assertAuthenticatedAs($superadmin);
+        $response->assertSessionHas('admin_session_expires_at');
+        $expiresAt = session('admin_session_expires_at');
+        $this->assertGreaterThan(now()->timestamp, $expiresAt);
+        $this->assertLessThanOrEqual(now()->addHour()->timestamp, $expiresAt);
+    }
+
+    public function test_superadmin_session_is_valid_within_one_hour(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)
+            ->withSession([
+                'admin_session_expires_at' => now()->addMinutes(30)->timestamp,
+            ])
+            ->get('/superadmin/dashboard');
+
+        $response->assertStatus(200);
+    }
+
+    public function test_superadmin_session_automatically_expires_and_logs_out_after_one_hour(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        // Simulasi sesi yang telah berumur lebih dari 1 jam (expired)
+        $response = $this->actingAs($superadmin)
+            ->withSession([
+                'admin_session_expires_at' => now()->subMinute()->timestamp,
+            ])
+            ->get('/superadmin/dashboard');
+
+        $this->assertGuest();
+        $response->assertRedirect(route('superadmin.login'));
+        $response->assertSessionHas('status');
+        $response->assertSessionHas('session_expired', true);
+    }
+
+    public function test_superadmin_ajax_request_returns_unauthorized_when_one_hour_session_expires(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $response = $this->actingAs($superadmin)
+            ->withSession([
+                'admin_session_expires_at' => now()->subMinute()->timestamp,
+            ])
+            ->getJson('/superadmin/dashboard');
+
+        $this->assertGuest();
+        $response->assertStatus(401);
+        $response->assertJson([
+            'session_expired' => true,
+        ]);
+    }
 }

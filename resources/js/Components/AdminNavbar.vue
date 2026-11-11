@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import LanguageSelector from '@/Components/LanguageSelector.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
-import { Link } from '@inertiajs/vue3';
-import { ExternalLink, Menu, ShieldCheck } from 'lucide-vue-next';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { Clock, ExternalLink, Menu, ShieldCheck } from 'lucide-vue-next';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 export interface BreadcrumbItem {
     label: string;
@@ -44,6 +45,88 @@ function onHamburgerClick() {
     emit('toggleSidebar');
     emit('update:sidebarOpen', true);
 }
+
+const page = usePage();
+const adminSession = computed(
+    () =>
+        (
+            page.props.auth as {
+                adminSession?: {
+                    expiresAt: number;
+                    remainingSeconds: number;
+                    lifetimeSeconds: number;
+                };
+            }
+        )?.adminSession,
+);
+
+const secondsLeft = ref<number>(adminSession.value?.remainingSeconds ?? 3600);
+let timerInterval: ReturnType<typeof setInterval> | null = null;
+let hasAutoLoggedOut = false;
+
+function updateCountdown() {
+    if (!adminSession.value?.expiresAt) return;
+    const now = Math.floor(Date.now() / 1000);
+    const diff = Math.max(0, adminSession.value.expiresAt - now);
+    secondsLeft.value = diff;
+
+    if (diff <= 0 && !hasAutoLoggedOut) {
+        hasAutoLoggedOut = true;
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        triggerAutoLogout();
+    }
+}
+
+function triggerAutoLogout() {
+    if (typeof route === 'function' && route().has('superadmin.logout')) {
+        router.post(
+            route('superadmin.logout'),
+            {},
+            {
+                onFinish: () => {
+                    window.location.href = route('superadmin.login');
+                },
+            },
+        );
+    } else {
+        window.location.href = '/superadmin/login';
+    }
+}
+
+const formattedTimeLeft = computed(() => {
+    const s = secondsLeft.value;
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${m}m ${sec < 10 ? '0' : ''}${sec}s`;
+});
+
+const isSessionExpiringSoon = computed(() => {
+    return secondsLeft.value <= 300 && secondsLeft.value > 0;
+});
+
+watch(
+    () => adminSession.value?.expiresAt,
+    () => {
+        updateCountdown();
+    },
+);
+
+onMounted(() => {
+    if (adminSession.value?.expiresAt) {
+        updateCountdown();
+        timerInterval = setInterval(updateCountdown, 1000);
+    }
+});
+
+onUnmounted(() => {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+});
 </script>
 
 <template>
@@ -112,15 +195,38 @@ function onHamburgerClick() {
         <div class="flex items-center gap-2.5 sm:gap-3">
             <slot name="actions-left" />
 
-            <!-- Authenticated Session Status Badge -->
+            <!-- Authenticated Session Status Badge with Live 1-Hour Auto-Logout Timer -->
             <span
                 v-if="showStatusBadge"
-                class="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300 sm:inline-flex"
+                class="hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all duration-300 sm:inline-flex"
+                :class="[
+                    isSessionExpiringSoon
+                        ? 'animate-pulse border-amber-500/50 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300'
+                        : 'border-emerald-500/30 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300',
+                ]"
+                :title="
+                    adminSession?.expiresAt
+                        ? `Batas waktu sesi login superadmin: 1 jam. Sisa: ${formattedTimeLeft}. Akan logout otomatis demi keamanan.`
+                        : statusText
+                "
             >
+                <Clock
+                    v-if="adminSession?.expiresAt"
+                    class="h-3.5 w-3.5"
+                    :class="
+                        isSessionExpiringSoon
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-emerald-600 dark:text-emerald-400'
+                    "
+                />
                 <ShieldCheck
+                    v-else
                     class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                 />
-                <span>{{ statusText }}</span>
+                <span v-if="adminSession?.expiresAt">
+                    Sesi: {{ formattedTimeLeft }}
+                </span>
+                <span v-else>{{ statusText }}</span>
             </span>
 
             <!-- Language Selector (Dashboard Pill Variant) -->

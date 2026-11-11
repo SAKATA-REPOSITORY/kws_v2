@@ -63,13 +63,21 @@ function dismissToast() {
     activeToast.value = null;
 }
 
+function getStatusToastTitle(msg: string): string {
+    const lower = msg.toLowerCase();
+    if (lower.includes('berakhir') || lower.includes('kedaluwarsa')) {
+        return 'Sesi Kedaluwarsa (Batas 1 Jam)';
+    }
+    return 'Sesi Berhasil Diakhiri';
+}
+
 onMounted(() => {
     if (props.status) {
         showFloatingToast(
             'success',
-            'Sesi Berhasil Diakhiri',
+            getStatusToastTitle(props.status),
             props.status,
-            6000,
+            7000,
         );
     }
 });
@@ -80,9 +88,9 @@ watch(
         if (newVal) {
             showFloatingToast(
                 'success',
-                'Sesi Berhasil Diakhiri',
+                getStatusToastTitle(newVal),
                 newVal,
-                6000,
+                7000,
             );
         }
     },
