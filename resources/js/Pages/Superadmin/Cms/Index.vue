@@ -59,13 +59,13 @@ const isMobileSidebarOpen = ref(false);
 const activeViewport = ref<'desktop' | 'tablet' | 'mobile'>('desktop');
 
 // Current Page being previewed in the iframe
-const activePreviewPage = ref<'/' | '/tentang-kami' | '/galeri' | '/faq'>('/');
+const activePreviewPage = ref<string>('/');
 const previewReloadKey = ref(1);
 const iframeRef = ref<HTMLIFrameElement | null>(null);
 
 // Page Switcher Dropdown Configuration & State (Replacing Native Select & Windows Emojis)
 interface PreviewPageOption {
-    value: '/' | '/tentang-kami' | '/galeri' | '/faq';
+    value: string;
     title: string;
     label: string;
     badge: string;
@@ -122,8 +122,9 @@ onClickOutside(pageDropdownRef, () => {
     isPageDropdownOpen.value = false;
 });
 
-function selectPreviewPage(val: '/' | '/tentang-kami' | '/galeri' | '/faq') {
+function selectPreviewPage(val: string) {
     activePreviewPage.value = val;
+    iframeSrc.value = `${val}?live_customizer=1&preview_v=${previewReloadKey.value}`;
     isPageDropdownOpen.value = false;
     if (val === '/tentang-kami') {
         activeCmsTab.value = 'about';
@@ -155,6 +156,7 @@ function switchCmsTab(tab: 'landing' | 'about' | 'global') {
     if (tab === 'about') {
         if (activePreviewPage.value !== '/tentang-kami') {
             activePreviewPage.value = '/tentang-kami';
+            iframeSrc.value = `/tentang-kami?live_customizer=1&preview_v=${previewReloadKey.value}`;
         }
         if (
             !activeAccordion.value ||
@@ -165,6 +167,7 @@ function switchCmsTab(tab: 'landing' | 'about' | 'global') {
     } else if (tab === 'landing') {
         if (activePreviewPage.value !== '/') {
             activePreviewPage.value = '/';
+            iframeSrc.value = `/?live_customizer=1&preview_v=${previewReloadKey.value}`;
         }
         if (
             !activeAccordion.value ||
@@ -841,9 +844,9 @@ const form = useForm({
 });
 
 // Full Preview URL with customizer query flag
-const iframeSrc = computed(() => {
-    return `${activePreviewPage.value}?live_customizer=1&preview_v=${previewReloadKey.value}`;
-});
+const iframeSrc = ref<string>(
+    `${activePreviewPage.value}?live_customizer=1&preview_v=${previewReloadKey.value}`,
+);
 
 // Unsaved changes detector
 const unsavedChangesCount = computed(() => {
@@ -881,6 +884,16 @@ watch(
 );
 
 function onIframeLoaded() {
+    try {
+        const currentPath = iframeRef.value?.contentWindow?.location?.pathname;
+        if (currentPath) {
+            const cleanPath =
+                currentPath.split('?')[0].replace(/\/+$/, '') || '/';
+            activePreviewPage.value = cleanPath;
+        }
+    } catch {
+        // Silently ignore cross-origin access limitations
+    }
     setTimeout(() => {
         syncPreview();
     }, 250);
@@ -888,6 +901,7 @@ function onIframeLoaded() {
 
 function reloadPreview() {
     previewReloadKey.value++;
+    iframeSrc.value = `${activePreviewPage.value}?live_customizer=1&preview_v=${previewReloadKey.value}`;
 }
 
 function resetToDefault() {
@@ -955,6 +969,28 @@ async function uploadFile(event: Event, targetKey: keyof typeof form.settings) {
 }
 
 function handleMessageEvent(e: MessageEvent) {
+    if (e.data?.type === 'KWS_CMS_ROUTE_CHANGED' && e.data?.pathname) {
+        const rawPath = e.data.pathname as string;
+        const cleanPath = rawPath.split('?')[0].replace(/\/+$/, '') || '/';
+        activePreviewPage.value = cleanPath;
+
+        if (cleanPath === '/tentang-kami') {
+            activeCmsTab.value = 'about';
+            if (
+                !activeAccordion.value ||
+                !activeAccordion.value.startsWith('about_')
+            ) {
+                activeAccordion.value = 'about_hero';
+            }
+        } else if (cleanPath === '/') {
+            activeCmsTab.value = 'landing';
+        } else if (cleanPath === '/faq') {
+            activeCmsTab.value = 'landing';
+            activeAccordion.value = 'faq';
+        }
+        return;
+    }
+
     if (e.data?.type === 'KWS_CMS_SETTINGS_UPDATE' && e.data.settings) {
         Object.assign(form.settings, e.data.settings);
         return;

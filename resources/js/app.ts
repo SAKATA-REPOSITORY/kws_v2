@@ -5,14 +5,14 @@ import en from '../../lang/en.json';
 import id from '../../lang/id.json';
 import su from '../../lang/su.json';
 
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { i18nVue } from 'laravel-vue-i18n';
 import { createApp, DefineComponent, h } from 'vue';
+import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import AdminFooter from './Components/AdminFooter.vue';
 import AdminNavbar from './Components/AdminNavbar.vue';
 import AdminSidebar from './Components/AdminSidebar.vue';
-import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Kumpulan Wargi Sukapura';
 const siteSuffix = appName.includes('KWS') ? appName : `${appName} (KWS)`;
@@ -72,3 +72,45 @@ createInertiaApp({
         color: '#4B5563',
     },
 });
+
+// Synchronize preview route changes with parent CMS Live Customizer if running inside an iframe
+if (
+    typeof window !== 'undefined' &&
+    window.parent &&
+    window.parent !== window
+) {
+    const notifyParentRoute = (targetUrl?: string) => {
+        try {
+            const currentUrl =
+                targetUrl || window.location.pathname + window.location.search;
+            const parsedUrl = new URL(currentUrl, window.location.origin);
+            window.parent.postMessage(
+                {
+                    type: 'KWS_CMS_ROUTE_CHANGED',
+                    pathname: parsedUrl.pathname,
+                    search: parsedUrl.search,
+                    url: parsedUrl.pathname + parsedUrl.search,
+                },
+                '*',
+            );
+        } catch {
+            window.parent.postMessage(
+                {
+                    type: 'KWS_CMS_ROUTE_CHANGED',
+                    pathname: window.location.pathname,
+                    search: window.location.search,
+                    url: window.location.pathname + window.location.search,
+                },
+                '*',
+            );
+        }
+    };
+
+    notifyParentRoute();
+    router.on('navigate', (event: any) => {
+        notifyParentRoute(event?.detail?.page?.url);
+    });
+    window.addEventListener('popstate', () => {
+        notifyParentRoute();
+    });
+}
