@@ -23,12 +23,14 @@ import {
     History,
     Home,
     Image as ImageIcon,
+    Landmark,
     Laptop,
     Layers,
     LayoutTemplate,
     Library,
     Lock,
     Phone,
+    Pin,
     Plus,
     RefreshCw,
     RotateCcw,
@@ -4924,7 +4926,7 @@ function submit() {
                                     >
                                         <div class="flex items-center gap-2.5">
                                             <Landmark
-                                                class="h-4 w-4 text-emerald-700"
+                                                class="h-4 w-4 text-emerald-700 dark:text-emerald-400"
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
