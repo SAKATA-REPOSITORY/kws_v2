@@ -4,7 +4,7 @@ import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { useLocale } from '@/composables/useLocale';
 import { defaultMembers, type FamilyMember } from '@/data/familyData';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Menu, Search, Shield, X } from 'lucide-vue-next';
+import { Menu, Search, X } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 export type { FamilyMember };
@@ -560,18 +560,6 @@ defineExpose({
                         <LanguageSelector :is-navbar-light="isNavbarLight" />
                     </div>
 
-                    <!-- Authenticated Dashboard Link (Unified) -->
-                    <Link
-                        v-if="canLogin && $page.props.auth?.user"
-                        :href="route('dashboard')"
-                        data-tooltip-title="Konsol Admin & Silsilah"
-                        data-tooltip-desc="Buka konsol dashboard manajemen silsilah KWS."
-                        class="hidden items-center gap-1.5 rounded-full border border-[#F5B800]/50 bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-[#F5B800] shadow-md transition-all duration-300 hover:bg-[#123616] sm:inline-flex sm:px-4 sm:py-2 sm:text-sm"
-                    >
-                        <Shield class="h-3.5 w-3.5" />
-                        <span>Konsol Admin</span>
-                    </Link>
-
                     <!-- Mobile Menu Toggle Button -->
                     <button
                         type="button"
@@ -700,25 +688,6 @@ defineExpose({
                             {{ t('lang_title') }}
                         </span>
                         <LanguageSelector :is-navbar-light="isNavbarLight" />
-                    </div>
-
-                    <!-- Authenticated Dashboard Link (Unified) -->
-                    <div
-                        v-if="canLogin && $page.props.auth?.user"
-                        class="border-t pt-2"
-                        :class="
-                            isNavbarLight
-                                ? 'border-zinc-200'
-                                : 'border-white/10'
-                        "
-                    >
-                        <Link
-                            :href="route('dashboard')"
-                            class="flex w-full items-center justify-center gap-2 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] py-2 text-center text-xs font-bold text-[#F5B800] shadow-md"
-                        >
-                            <Shield class="h-3.5 w-3.5" />
-                            <span>Konsol Admin</span>
-                        </Link>
                     </div>
                 </div>
             </div>
