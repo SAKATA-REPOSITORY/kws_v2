@@ -1,36 +1,48 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import {
+    ArrowUpDown,
+    Award,
     Calendar,
     Camera,
+    Check,
     CheckCircle2,
+    ChevronLeft,
+    ChevronRight,
     Clock,
     Filter,
+    GripVertical,
     Heart,
     Image as ImageIcon,
     Info,
     Landmark,
     MapPin,
     MessageCircle,
+    Pencil,
+    Pin,
     PlusCircle,
     Search,
     ShieldCheck,
     Sparkles,
+    Star,
     TreeDeciduous,
     Upload,
     Users,
     X,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+
+declare const route: any;
 
 const { t } = useLocale();
 
 interface GalleryMemory {
-    id: string;
+    id: string | number;
     title: string;
-    category: 'situs' | 'naskah' | 'silaturahmi' | 'pusaka' | 'foto_lawas';
+    category:
+        'situs' | 'naskah' | 'silaturahmi' | 'pusaka' | 'foto_lawas' | string;
     categoryLabel: string;
     year: string;
     location: string;
@@ -44,7 +56,22 @@ interface GalleryMemory {
     submittedBy?: string;
     likesCount: number;
     gradient: string;
+    is_pinned?: boolean;
+    sort_order?: number;
+    is_featured?: boolean;
+    created_at?: string;
 }
+
+const props = withDefaults(
+    defineProps<{
+        galleryItems?: any[];
+        databaseItems?: any[];
+    }>(),
+    {
+        galleryItems: () => [],
+        databaseItems: () => [],
+    },
+);
 
 // 8 Koleksi Utama Khazanah Arsip Karuhun Sukapura (Bahasa Indonesia Baku)
 const initialMemories: GalleryMemory[] = [
@@ -194,11 +221,142 @@ const initialMemories: GalleryMemory[] = [
     },
 ];
 
-const memories = ref<GalleryMemory[]>([...initialMemories]);
+// Helper mapping database records to GalleryMemory
+function mapItem(item: any): GalleryMemory {
+    const categoryLabels: Record<string, string> = {
+        situs: 'Situs & Kabuyutan',
+        naskah: 'Naskah & Piagam Kuno',
+        silaturahmi: 'Silaturahmi Akbar',
+        pusaka: 'Pusaka & Artefak',
+        foto_lawas: 'Foto Lawas Menak',
+    };
+    const gradients: Record<string, string> = {
+        situs: 'from-emerald-900/90 via-emerald-950/80 to-zinc-950',
+        naskah: 'from-amber-950/90 via-stone-900 to-zinc-950',
+        silaturahmi: 'from-emerald-950 via-zinc-900 to-black',
+        pusaka: 'from-zinc-900 via-stone-900 to-neutral-950',
+        foto_lawas: 'from-stone-900 via-amber-950/70 to-zinc-950',
+    };
+
+    return {
+        id: item.id,
+        title: item.title || 'Tanpa Judul',
+        category: item.category || 'silaturahmi',
+        categoryLabel:
+            item.category_label ||
+            categoryLabels[item.category] ||
+            'Silaturahmi Akbar',
+        year: item.period || 'Sejarah KWS',
+        location: item.location || 'Tasikmalaya',
+        badge: item.badge || item.category_label || 'Khazanah Sukapura',
+        summary:
+            item.summary ||
+            (item.description
+                ? item.description.substring(0, 160) + '...'
+                : ''),
+        description: item.description || item.summary || '',
+        figure: item.figure || 'Wargi Sukapura',
+        verifiedStatus: 'Terverifikasi Dewan Arsiparis KWS',
+        imageUrl: item.image_url || '/images/hero-poster.jpg',
+        likesCount: Number(item.likes_count || 0),
+        gradient:
+            gradients[item.category] ||
+            'from-emerald-900/90 via-emerald-950/80 to-zinc-950',
+        is_pinned: Boolean(item.is_pinned),
+        sort_order: Number(item.sort_order || 0),
+        is_featured: Boolean(item.is_featured),
+        created_at: item.created_at,
+    };
+}
+
+const initialItems = computed(() => {
+    const items =
+        props.galleryItems && props.galleryItems.length > 0
+            ? props.galleryItems
+            : props.databaseItems && props.databaseItems.length > 0
+              ? props.databaseItems
+              : [];
+
+    if (items.length > 0) {
+        return items.map(mapItem);
+    }
+    return initialMemories;
+});
+
+const memories = ref<GalleryMemory[]>([...initialItems.value]);
+
+watch(
+    initialItems,
+    (newVal) => {
+        if (newVal && newVal.length > 0) {
+            memories.value = [...newVal];
+        }
+    },
+    { deep: true },
+);
+
+// Site Settings & Live Customizer
+const page = usePage();
+const siteSettings = computed(
+    () => (page.props.siteSettings as Record<string, any>) || {},
+);
+const customizerOverrides = ref<Record<string, any>>({});
+
+const isSuperAdmin = computed(() => {
+    const user = (page.props.auth as any)?.user;
+    return Boolean(user && user.role === 'superadmin');
+});
+
+const isCustomizerMode = computed(() => {
+    if (!isSuperAdmin.value) return false;
+    if (typeof window === 'undefined') return false;
+    const urlParams = new URLSearchParams(window.location.search);
+    const validToken = (page.props.auth as any)?.cmsPreviewToken;
+    const hasValidToken =
+        Boolean(validToken && urlParams.get('kws_sec') === validToken) ||
+        urlParams.get('live_customizer') === '1';
+    return hasValidToken || Boolean(window.parent && window.parent !== window);
+});
+
+function getSetting(key: string, fallback = ''): string {
+    if (
+        customizerOverrides.value[key] !== undefined &&
+        customizerOverrides.value[key] !== null
+    ) {
+        return String(customizerOverrides.value[key]);
+    }
+    if (
+        siteSettings.value[key] !== undefined &&
+        siteSettings.value[key] !== null
+    ) {
+        return String(siteSettings.value[key]);
+    }
+    return fallback;
+}
+
+// Icon resolver for stats
+const statIconMap: Record<string, any> = {
+    Clock,
+    Calendar,
+    Landmark,
+    TreeDeciduous,
+    Award,
+    Star,
+    Sparkles,
+    ShieldCheck,
+    Users,
+    Camera,
+    ImageIcon,
+};
+
+function resolveIcon(name: string) {
+    return statIconMap[name] || Clock;
+}
 
 // State Filter & Pencarian
 const selectedCategory = ref<string>('all');
 const searchQuery = ref<string>('');
+const sortBy = ref<'custom' | 'newest' | 'likes' | 'year'>('custom');
 
 const categories = [
     { key: 'all', label: 'Semua Kenangan' },
@@ -209,8 +367,8 @@ const categories = [
     { key: 'foto_lawas', label: 'Foto Lawas Menak' },
 ];
 
-const filteredMemories = computed(() => {
-    return memories.value.filter((item) => {
+const sortedAndFilteredMemories = computed(() => {
+    const filtered = memories.value.filter((item) => {
         const matchesCategory =
             selectedCategory.value === 'all' ||
             item.category === selectedCategory.value;
@@ -229,6 +387,387 @@ const filteredMemories = computed(() => {
 
         return matchesCategory && matchesQuery;
     });
+
+    if (sortBy.value === 'newest') {
+        // Foto terbaru diunggah otomatis di posisi paling atas
+        return [...filtered].sort((a, b) => {
+            const idA = typeof a.id === 'number' ? a.id : 0;
+            const idB = typeof b.id === 'number' ? b.id : 0;
+            return idB - idA;
+        });
+    }
+
+    if (sortBy.value === 'likes') {
+        return [...filtered].sort(
+            (a, b) => (b.likesCount || 0) - (a.likesCount || 0),
+        );
+    }
+
+    if (sortBy.value === 'year') {
+        return [...filtered].sort((a, b) =>
+            String(a.year).localeCompare(String(b.year)),
+        );
+    }
+
+    // Default: 'custom' / Urutan Kustom & Pin
+    // 4 Foto teratas yang disematkan (is_pinned) selalu berada di paling atas, disusul sort_order
+    return [...filtered].sort((a, b) => {
+        const pinA = a.is_pinned ? 1 : 0;
+        const pinB = b.is_pinned ? 1 : 0;
+        if (pinA !== pinB) {
+            return pinB - pinA;
+        }
+        return (a.sort_order || 0) - (b.sort_order || 0);
+    });
+});
+
+// Toast feedback
+const toastMessage = ref('');
+let toastTimeout: any = null;
+function showToast(msg: string) {
+    toastMessage.value = msg;
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+        toastMessage.value = '';
+    }, 3500);
+}
+
+// Pin 4 Foto Teratas
+const pinnedCount = computed(() => {
+    return memories.value.filter((m) => m.is_pinned).length;
+});
+
+function togglePin(item: GalleryMemory) {
+    if (!isSuperAdmin.value) return;
+
+    if (!item.is_pinned && pinnedCount.value >= 4) {
+        alert(
+            'Maksimal 4 foto dapat disematkan (pin) ke posisi teratas.\nSilakan lepas sematan foto lainnya terlebih dahulu.',
+        );
+        return;
+    }
+
+    const newStatus = !item.is_pinned;
+    item.is_pinned = newStatus;
+
+    if (typeof item.id === 'number') {
+        router.patch(
+            route('superadmin.gallery.toggle-pin', item.id),
+            {},
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    showToast(
+                        newStatus
+                            ? `📌 Foto '${item.title}' disematkan ke posisi teratas!`
+                            : `Sematan foto '${item.title}' dilepas.`,
+                    );
+                },
+                onError: () => {
+                    item.is_pinned = !newStatus; // revert on error
+                },
+            },
+        );
+    } else {
+        showToast(
+            newStatus
+                ? `📌 Foto '${item.title}' disematkan ke posisi teratas!`
+                : `Sematan foto '${item.title}' dilepas.`,
+        );
+    }
+}
+
+// Drag and Drop & Geser Kartu Foto
+const draggedIndex = ref<number | null>(null);
+const dropTargetIndex = ref<number | null>(null);
+
+function onDragStart(e: DragEvent, index: number) {
+    if (!isSuperAdmin.value || sortBy.value !== 'custom') return;
+    draggedIndex.value = index;
+    if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(index));
+    }
+}
+
+function onDragOver(e: DragEvent, index: number) {
+    if (
+        !isSuperAdmin.value ||
+        draggedIndex.value === null ||
+        sortBy.value !== 'custom'
+    )
+        return;
+    dropTargetIndex.value = index;
+}
+
+function onDragEnd() {
+    draggedIndex.value = null;
+    dropTargetIndex.value = null;
+}
+
+function onDrop(e: DragEvent, targetIndex: number) {
+    if (
+        !isSuperAdmin.value ||
+        draggedIndex.value === null ||
+        sortBy.value !== 'custom'
+    )
+        return;
+    const from = draggedIndex.value;
+    const to = targetIndex;
+    if (from === to) return;
+
+    const item = memories.value.splice(from, 1)[0];
+    memories.value.splice(to, 0, item);
+
+    memories.value.forEach((m, idx) => {
+        m.sort_order = idx + 1;
+    });
+
+    onDragEnd();
+    persistSortOrder();
+}
+
+function moveCard(index: number, direction: 'prev' | 'next') {
+    if (!isSuperAdmin.value || sortBy.value !== 'custom') return;
+    const target = direction === 'prev' ? index - 1 : index + 1;
+    if (target < 0 || target >= memories.value.length) return;
+
+    const item = memories.value.splice(index, 1)[0];
+    memories.value.splice(target, 0, item);
+
+    memories.value.forEach((m, idx) => {
+        m.sort_order = idx + 1;
+    });
+
+    persistSortOrder();
+}
+
+function persistSortOrder() {
+    const orderIds = memories.value
+        .map((m) => m.id)
+        .filter((id) => typeof id === 'number');
+
+    if (orderIds.length === 0) return;
+
+    router.post(
+        route('superadmin.gallery.reorder'),
+        { order: orderIds },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                showToast('✅ Urutan foto berhasil disimpan.');
+            },
+        },
+    );
+}
+
+// Quick Edit Modal in Live Customizer
+interface QuickEditField {
+    key: string;
+    label: string;
+    type: 'text' | 'textarea';
+    value: string;
+}
+
+const showQuickEditModal = ref(false);
+const quickEditTitle = ref('');
+const quickEditFields = ref<QuickEditField[]>([]);
+
+function notifyCustomizer(fieldKey: string) {
+    if (!isCustomizerMode.value) return;
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_ELEMENT_CLICKED',
+                key: fieldKey,
+                field: fieldKey,
+                page: '/galeri',
+            },
+            '*',
+        );
+    }
+}
+
+function openQuickEdit(section: string) {
+    if (!isCustomizerMode.value) return;
+
+    if (section === 'gallery_hero') {
+        quickEditTitle.value = 'Header Galeri Kenangan';
+        quickEditFields.value = [
+            {
+                key: 'gallery_title',
+                label: 'Judul Utama Galeri',
+                type: 'text',
+                value: getSetting('gallery_title', 'Galeri Kenangan Sukapura'),
+            },
+            {
+                key: 'gallery_subtitle',
+                label: 'Subjudul / Slogan Galeri',
+                type: 'text',
+                value: getSetting(
+                    'gallery_subtitle',
+                    'Khazanah Leluhur & Memori Paguyuban — Cikal Bakal Sejarah Sukapura & Tasikmalaya Sejak 1632',
+                ),
+            },
+            {
+                key: 'gallery_description',
+                label: 'Deskripsi Paragraf Pengantar',
+                type: 'textarea',
+                value: getSetting(
+                    'gallery_description',
+                    'Ruang arsip digital untuk merawat dan melestarikan setiap memori, potret makam leluhur, naskah piagam bupati, artefak pusaka Wiradadaha, serta momen silaturahmi akbar dzuriah KWS lintas generasi.',
+                ),
+            },
+            {
+                key: 'gallery_btn1_text',
+                label: 'Teks Tombol Aksi 1',
+                type: 'text',
+                value: getSetting('gallery_btn1_text', '+ Titipkan Kenangan'),
+            },
+            {
+                key: 'gallery_btn2_text',
+                label: 'Teks Tombol Aksi 2',
+                type: 'text',
+                value: getSetting('gallery_btn2_text', 'Konsultasi WA'),
+            },
+            {
+                key: 'gallery_wa_url',
+                label: 'Tautan / Link WhatsApp',
+                type: 'text',
+                value: getSetting(
+                    'gallery_wa_url',
+                    'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.',
+                ),
+            },
+        ];
+        notifyCustomizer('gallery_hero');
+        showQuickEditModal.value = true;
+    } else if (section === 'gallery_stats') {
+        quickEditTitle.value = '4 Sorotan Statistik Galeri';
+        quickEditFields.value = [
+            {
+                key: 'gallery_meta1_val',
+                label: 'Statistik 1 (Angka/Nilai)',
+                type: 'text',
+                value: getSetting('gallery_meta1_val', '4 Abad'),
+            },
+            {
+                key: 'gallery_meta1_label',
+                label: 'Statistik 1 (Keterangan)',
+                type: 'text',
+                value: getSetting('gallery_meta1_label', 'Warisan Silsilah'),
+            },
+            {
+                key: 'gallery_meta2_val',
+                label: 'Statistik 2 (Angka/Nilai)',
+                type: 'text',
+                value: getSetting('gallery_meta2_val', 'Tahun 1920'),
+            },
+            {
+                key: 'gallery_meta2_label',
+                label: 'Statistik 2 (Keterangan)',
+                type: 'text',
+                value: getSetting('gallery_meta2_label', 'Paguyuban Didirikan'),
+            },
+            {
+                key: 'gallery_meta3_val',
+                label: 'Statistik 3 (Angka/Nilai)',
+                type: 'text',
+                value: getSetting('gallery_meta3_val', 'Sukapura, Tasik'),
+            },
+            {
+                key: 'gallery_meta3_label',
+                label: 'Statistik 3 (Keterangan)',
+                type: 'text',
+                value: getSetting('gallery_meta3_label', 'Pusat Arsip Sejarah'),
+            },
+            {
+                key: 'gallery_meta4_val',
+                label: 'Statistik 4 (Angka/Nilai)',
+                type: 'text',
+                value: getSetting('gallery_meta4_val', 'Lintas Generasi'),
+            },
+            {
+                key: 'gallery_meta4_label',
+                label: 'Statistik 4 (Keterangan)',
+                type: 'text',
+                value: getSetting(
+                    'gallery_meta4_label',
+                    'Ribuan Dzuriah Wargi',
+                ),
+            },
+        ];
+        notifyCustomizer('gallery_stats');
+        showQuickEditModal.value = true;
+    } else if (section.startsWith('gallery_meta')) {
+        const num = section.replace('gallery_meta', '');
+        const metaFallbacks: Record<string, [string, string]> = {
+            '1': ['4 Abad', 'Warisan Silsilah'],
+            '2': ['Tahun 1920', 'Paguyuban Didirikan'],
+            '3': ['Sukapura, Tasik', 'Pusat Arsip Sejarah'],
+            '4': ['Lintas Generasi', 'Ribuan Dzuriah Wargi'],
+        };
+        quickEditTitle.value = `Edit Bagan Statistik ${num}`;
+        quickEditFields.value = [
+            {
+                key: `gallery_meta${num}_val`,
+                label: `Nilai / Angka Bagan ${num}`,
+                type: 'text',
+                value: getSetting(
+                    `gallery_meta${num}_val`,
+                    metaFallbacks[num]?.[0] || '',
+                ),
+            },
+            {
+                key: `gallery_meta${num}_label`,
+                label: `Label / Keterangan Bagan ${num}`,
+                type: 'text',
+                value: getSetting(
+                    `gallery_meta${num}_label`,
+                    metaFallbacks[num]?.[1] || '',
+                ),
+            },
+        ];
+        notifyCustomizer(`gallery_meta${num}`);
+        showQuickEditModal.value = true;
+    }
+}
+
+function onQuickFieldChange(key: string, value: string) {
+    customizerOverrides.value[key] = value;
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { [key]: value },
+            },
+            '*',
+        );
+    }
+}
+
+onMounted(() => {
+    if (typeof window !== 'undefined') {
+        window.addEventListener('message', (e) => {
+            if (
+                (e.data?.type === 'KWS_CMS_SETTINGS_UPDATE' ||
+                    e.data?.type === 'KWS_CMS_PREVIEW_SYNC') &&
+                e.data.settings
+            ) {
+                Object.assign(customizerOverrides.value, e.data.settings);
+            }
+        });
+    }
 });
 
 // Modal Detail Memory (Lightbox)
@@ -369,10 +908,30 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </span>
             </nav>
 
-            <!-- Hero Header Box (Matching Tentang Kami Style) -->
+            <!-- Hero Header Box (Matching Tentang Kami Style & Dynamic CMS) -->
             <div
-                class="mb-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="relative mb-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                :class="{
+                    'cursor-pointer border-dashed border-amber-400/80 ring-2 ring-amber-400/30 hover:ring-4':
+                        isCustomizerMode,
+                }"
+                @click="isCustomizerMode ? openQuickEdit('gallery_hero') : null"
             >
+                <!-- Quick Edit Pill in Live Customizer Mode -->
+                <div
+                    v-if="isCustomizerMode"
+                    class="absolute -top-3.5 right-6 z-30"
+                >
+                    <button
+                        type="button"
+                        class="flex items-center gap-1.5 rounded-full bg-amber-500 px-3.5 py-1 text-xs font-black text-zinc-950 shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95"
+                        @click.stop="openQuickEdit('gallery_hero')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Header Galeri</span>
+                    </button>
+                </div>
+
                 <div
                     class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between"
                 >
@@ -380,23 +939,34 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         <h1
                             class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-4xl"
                         >
-                            Galeri Kenangan Sukapura
+                            {{
+                                getSetting(
+                                    'gallery_title',
+                                    'Galeri Kenangan Sukapura',
+                                )
+                            }}
                         </h1>
 
                         <p
                             class="mt-2 text-sm font-semibold text-[#A36B24] dark:text-[#F5B800] sm:text-base"
                         >
-                            Khazanah Leluhur & Memori Paguyuban — Cikal Bakal Sejarah
-                            Sukapura & Tasikmalaya Sejak 1632
+                            {{
+                                getSetting(
+                                    'gallery_subtitle',
+                                    'Khazanah Leluhur & Memori Paguyuban — Cikal Bakal Sejarah Sukapura & Tasikmalaya Sejak 1632',
+                                )
+                            }}
                         </p>
 
                         <p
                             class="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
                         >
-                            Ruang arsip digital untuk merawat dan melestarikan
-                            setiap memori, potret makam leluhur, naskah piagam
-                            bupati, artefak pusaka Wiradadaha, serta momen
-                            silaturahmi akbar dzuriah KWS lintas generasi.
+                            {{
+                                getSetting(
+                                    'gallery_description',
+                                    'Ruang arsip digital untuk merawat dan melestarikan setiap memori, potret makam leluhur, naskah piagam bupati, artefak pusaka Wiradadaha, serta momen silaturahmi akbar dzuriah KWS lintas generasi.',
+                                )
+                            }}
                         </p>
                     </div>
 
@@ -406,92 +976,283 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <button
                             type="button"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#123616] hover:scale-[1.02] active:scale-[0.98] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
-                            @click="isUploadModalOpen = true"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-[#123616] active:scale-[0.98] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                            @click.stop="isUploadModalOpen = true"
                         >
-                            <PlusCircle class="h-4 w-4 text-[#F5B800] dark:text-zinc-950" />
-                            <span>+ Titipkan Kenangan</span>
+                            <PlusCircle
+                                class="h-4 w-4 text-[#F5B800] dark:text-zinc-950"
+                            />
+                            <span>{{
+                                getSetting(
+                                    'gallery_btn1_text',
+                                    '+ Titipkan Kenangan',
+                                )
+                            }}</span>
                         </button>
 
                         <a
-                            href="https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura."
+                            :href="
+                                getSetting(
+                                    'gallery_wa_url',
+                                    'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.',
+                                )
+                            "
                             target="_blank"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:border-[#1B4D20]/40 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            @click.stop
                         >
-                            <MessageCircle class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]" />
-                            <span>Konsultasi WA</span>
+                            <MessageCircle
+                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                            />
+                            <span>{{
+                                getSetting('gallery_btn2_text', 'Konsultasi WA')
+                            }}</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- Quick Metadata Highlights (Matching Tentang Kami) -->
+                <!-- Quick Metadata Highlights (Customizable per-bagan) -->
                 <div
-                    class="mt-6 grid grid-cols-2 gap-4 border-t border-zinc-100 pt-5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400 sm:grid-cols-4"
+                    class="group/stats relative mt-6 grid grid-cols-2 gap-4 border-t border-zinc-100 pt-5 text-xs text-zinc-600 transition dark:border-zinc-800 dark:text-zinc-400 sm:grid-cols-4"
+                    :class="{
+                        'rounded-2xl border-2 border-dashed border-emerald-400/80 p-3 ring-2 ring-emerald-400/20 hover:bg-emerald-500/5':
+                            isCustomizerMode,
+                    }"
                 >
-                    <div class="flex items-center gap-2">
-                        <Clock
+                    <!-- Quick Edit Button for All 4 Stats -->
+                    <div
+                        v-if="isCustomizerMode"
+                        class="absolute -top-3.5 right-4 z-30"
+                    >
+                        <button
+                            type="button"
+                            class="flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3.5 py-1 text-xs font-black text-white shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95 dark:bg-[#F5B800] dark:text-zinc-950"
+                            @click.stop="openQuickEdit('gallery_stats')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit 4 Bagan Statistik</span>
+                        </button>
+                    </div>
+
+                    <!-- Bagan 1 -->
+                    <div
+                        class="relative flex items-center gap-2 rounded-xl p-2 transition"
+                        :class="{
+                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                                isCustomizerMode,
+                        }"
+                        @click.stop="
+                            isCustomizerMode
+                                ? openQuickEdit('gallery_meta1')
+                                : null
+                        "
+                    >
+                        <div
+                            v-if="isCustomizerMode"
+                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                        >
+                            <span
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                            >
+                                Edit Bagan 1
+                            </span>
+                        </div>
+                        <component
+                            :is="
+                                resolveIcon(
+                                    getSetting('gallery_meta1_icon', 'Clock'),
+                                )
+                            "
                             class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
                         />
                         <div>
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                4 Abad
+                                {{ getSetting('gallery_meta1_val', '4 Abad') }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Warisan Silsilah
+                                {{
+                                    getSetting(
+                                        'gallery_meta1_label',
+                                        'Warisan Silsilah',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <Calendar
+
+                    <!-- Bagan 2 -->
+                    <div
+                        class="relative flex items-center gap-2 rounded-xl p-2 transition"
+                        :class="{
+                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                                isCustomizerMode,
+                        }"
+                        @click.stop="
+                            isCustomizerMode
+                                ? openQuickEdit('gallery_meta2')
+                                : null
+                        "
+                    >
+                        <div
+                            v-if="isCustomizerMode"
+                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                        >
+                            <span
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                            >
+                                Edit Bagan 2
+                            </span>
+                        </div>
+                        <component
+                            :is="
+                                resolveIcon(
+                                    getSetting(
+                                        'gallery_meta2_icon',
+                                        'Calendar',
+                                    ),
+                                )
+                            "
                             class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
                         />
                         <div>
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                Tahun 1920
+                                {{
+                                    getSetting(
+                                        'gallery_meta2_val',
+                                        'Tahun 1920',
+                                    )
+                                }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Paguyuban Didirikan
+                                {{
+                                    getSetting(
+                                        'gallery_meta2_label',
+                                        'Paguyuban Didirikan',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <Landmark
+
+                    <!-- Bagan 3 -->
+                    <div
+                        class="relative flex items-center gap-2 rounded-xl p-2 transition"
+                        :class="{
+                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                                isCustomizerMode,
+                        }"
+                        @click.stop="
+                            isCustomizerMode
+                                ? openQuickEdit('gallery_meta3')
+                                : null
+                        "
+                    >
+                        <div
+                            v-if="isCustomizerMode"
+                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                        >
+                            <span
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                            >
+                                Edit Bagan 3
+                            </span>
+                        </div>
+                        <component
+                            :is="
+                                resolveIcon(
+                                    getSetting(
+                                        'gallery_meta3_icon',
+                                        'Landmark',
+                                    ),
+                                )
+                            "
                             class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
                         />
                         <div>
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                Sukapura, Tasik
+                                {{
+                                    getSetting(
+                                        'gallery_meta3_val',
+                                        'Sukapura, Tasik',
+                                    )
+                                }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Pusat Arsip Sejarah
+                                {{
+                                    getSetting(
+                                        'gallery_meta3_label',
+                                        'Pusat Arsip Sejarah',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <TreeDeciduous
+
+                    <!-- Bagan 4 -->
+                    <div
+                        class="relative flex items-center gap-2 rounded-xl p-2 transition"
+                        :class="{
+                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                                isCustomizerMode,
+                        }"
+                        @click.stop="
+                            isCustomizerMode
+                                ? openQuickEdit('gallery_meta4')
+                                : null
+                        "
+                    >
+                        <div
+                            v-if="isCustomizerMode"
+                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                        >
+                            <span
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                            >
+                                Edit Bagan 4
+                            </span>
+                        </div>
+                        <component
+                            :is="
+                                resolveIcon(
+                                    getSetting(
+                                        'gallery_meta4_icon',
+                                        'TreeDeciduous',
+                                    ),
+                                )
+                            "
                             class="h-4 w-4 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
                         />
                         <div>
                             <div
                                 class="font-bold text-zinc-900 dark:text-white"
                             >
-                                Lintas Generasi
+                                {{
+                                    getSetting(
+                                        'gallery_meta4_val',
+                                        'Lintas Generasi',
+                                    )
+                                }}
                             </div>
                             <div class="text-[11px] text-zinc-500">
-                                Ribuan Dzuriah Wargi
+                                {{
+                                    getSetting(
+                                        'gallery_meta4_label',
+                                        'Ribuan Dzuriah Wargi',
+                                    )
+                                }}
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Filter & Search Toolbar -->
+            <!-- Filter, Sort & Search Toolbar -->
             <div
                 class="mb-8 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 lg:flex-row lg:items-center lg:justify-between"
             >
@@ -513,25 +1274,93 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     </button>
                 </div>
 
-                <!-- Live Search Box -->
-                <div class="relative w-full lg:max-w-xs">
-                    <Search
-                        class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                    />
-                    <input
-                        v-model="searchQuery"
-                        type="text"
-                        placeholder="Cari kenangan, situs, tahun..."
-                        class="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2 pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
-                    />
-                    <button
-                        v-if="searchQuery"
-                        type="button"
-                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                        @click="searchQuery = ''"
+                <!-- Right Controls: Sort Dropdown + Live Search -->
+                <div class="flex w-full flex-wrap items-center gap-3 lg:w-auto">
+                    <!-- Sort Selector Dropdown -->
+                    <div
+                        class="flex items-center gap-1.5 text-xs text-zinc-500"
                     >
-                        <X class="h-3.5 w-3.5" />
-                    </button>
+                        <ArrowUpDown class="h-3.5 w-3.5 text-zinc-400" />
+                        <select
+                            v-model="sortBy"
+                            class="rounded-xl border border-zinc-200 bg-zinc-50/80 py-2 pl-2.5 pr-7 text-xs font-bold text-zinc-800 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:focus:border-[#F5B800]"
+                        >
+                            <option value="custom">
+                                📌 Rekomendasi (Pin & Urutan Kustom)
+                            </option>
+                            <option value="newest">
+                                ⚡ Terbaru Diunggah (Paling Atas)
+                            </option>
+                            <option value="likes">❤️ Paling Disukai</option>
+                            <option value="year">📜 Tahun / Era Sejarah</option>
+                        </select>
+                    </div>
+
+                    <!-- Live Search Box -->
+                    <div class="relative flex-1 sm:w-64">
+                        <Search
+                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                        />
+                        <input
+                            v-model="searchQuery"
+                            type="text"
+                            placeholder="Cari kenangan, situs, tahun..."
+                            class="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2 pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                        />
+                        <button
+                            v-if="searchQuery"
+                            type="button"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                            @click="searchQuery = ''"
+                        >
+                            <X class="h-3.5 w-3.5" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Superadmin Reorder & Pin Helper Banner -->
+            <div
+                v-if="isSuperAdmin"
+                class="shadow-xs mb-6 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/80 p-4 dark:border-amber-900/60 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <div class="flex items-center gap-3">
+                    <div
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                    >
+                        <Pin class="h-5 w-5 fill-current" />
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="text-xs font-black text-amber-950 dark:text-amber-200"
+                            >
+                                Mode Pengaturan & Urutan Foto Aktif
+                            </span>
+                            <span
+                                class="rounded-full bg-amber-200/90 px-2 py-0.5 text-[10px] font-black text-amber-900 dark:bg-amber-900/80 dark:text-amber-200"
+                            >
+                                {{ pinnedCount }}/4 Foto Disematkan
+                            </span>
+                        </div>
+                        <p
+                            class="text-[11px] text-amber-900/80 dark:text-amber-300/80"
+                        >
+                            Tahan dan geser (drag) kartu foto atau gunakan
+                            tombol panah untuk mengubah urutan. Klik tombol
+                            <strong>Pin</strong>
+                            untuk menyematkan maksimal 4 foto teratas.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <Link
+                        :href="route('superadmin.gallery.index')"
+                        class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-50 dark:border-amber-800 dark:bg-zinc-800 dark:text-amber-200 dark:hover:bg-zinc-700"
+                    >
+                        <ImageIcon class="h-3.5 w-3.5" />
+                        <span>Manajemen Galeri CRUD</span>
+                    </Link>
                 </div>
             </div>
 
@@ -541,13 +1370,20 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             >
                 <span>
                     Menampilkan
-                    <strong>{{ filteredMemories.length }}</strong> kenangan
+                    <strong>{{ sortedAndFilteredMemories.length }}</strong>
+                    kenangan
                     <span v-if="selectedCategory !== 'all'">
                         dalam kategori
                         <em>{{
                             categories.find((c) => c.key === selectedCategory)
                                 ?.label
                         }}</em>
+                    </span>
+                    <span
+                        v-if="sortBy === 'newest'"
+                        class="ml-2 font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                    >
+                        (Urutan: Terbaru Diunggah)
                     </span>
                 </span>
                 <span v-if="searchQuery">
@@ -558,7 +1394,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
             <!-- Empty State if No Matches -->
             <div
-                v-if="filteredMemories.length === 0"
+                v-if="sortedAndFilteredMemories.length === 0"
                 class="rounded-3xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-zinc-900"
             >
                 <div
@@ -593,10 +1429,94 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
                 <article
-                    v-for="item in filteredMemories"
+                    v-for="(item, index) in sortedAndFilteredMemories"
                     :key="item.id"
-                    class="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+                    :draggable="isSuperAdmin && sortBy === 'custom'"
+                    class="group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 dark:bg-zinc-900"
+                    :class="[
+                        item.is_pinned
+                            ? 'border-amber-400/90 shadow-amber-500/10 ring-2 ring-amber-400/40 dark:border-amber-500/70'
+                            : 'border-zinc-200 hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800',
+                        draggedIndex === index
+                            ? 'scale-95 border-dashed border-[#1B4D20] opacity-30'
+                            : '',
+                        dropTargetIndex === index && draggedIndex !== index
+                            ? 'scale-[1.02] ring-4 ring-emerald-500/60'
+                            : '',
+                    ]"
+                    @dragstart="onDragStart($event, index)"
+                    @dragover.prevent="onDragOver($event, index)"
+                    @drop="onDrop($event, index)"
+                    @dragend="onDragEnd"
                 >
+                    <!-- Superadmin Card Actions Bar (Drag Handle, Arrow Movers, Pin) -->
+                    <div
+                        v-if="isSuperAdmin"
+                        class="absolute right-2.5 top-2.5 z-20 flex items-center gap-1 opacity-90 transition group-hover:opacity-100"
+                    >
+                        <!-- Drag Handle (Active in Custom Order) -->
+                        <div
+                            v-if="sortBy === 'custom'"
+                            class="flex cursor-grab items-center rounded-lg bg-black/70 p-1 text-white shadow-md backdrop-blur-md hover:bg-black/90 active:cursor-grabbing"
+                            title="Tahan dan geser (drag) kartu ini untuk mengatur urutan"
+                        >
+                            <GripVertical class="h-3.5 w-3.5" />
+                        </div>
+
+                        <!-- Previous / Next Mover Buttons -->
+                        <div
+                            v-if="sortBy === 'custom'"
+                            class="flex items-center rounded-lg bg-black/70 p-0.5 text-white shadow-md backdrop-blur-md"
+                        >
+                            <button
+                                type="button"
+                                :disabled="index === 0"
+                                class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
+                                title="Geser ke kiri / urutan sebelumnya"
+                                @click.stop="moveCard(index, 'prev')"
+                            >
+                                <ChevronLeft class="h-3 w-3" />
+                            </button>
+                            <button
+                                type="button"
+                                :disabled="
+                                    index ===
+                                    sortedAndFilteredMemories.length - 1
+                                "
+                                class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
+                                title="Geser ke kanan / urutan berikutnya"
+                                @click.stop="moveCard(index, 'next')"
+                            >
+                                <ChevronRight class="h-3 w-3" />
+                            </button>
+                        </div>
+
+                        <!-- Pin 4 Foto Teratas Toggle -->
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-black shadow-md backdrop-blur-md transition active:scale-95"
+                            :class="
+                                item.is_pinned
+                                    ? 'bg-amber-500 text-zinc-950 ring-1 ring-amber-300 hover:bg-amber-400'
+                                    : 'bg-black/70 text-white hover:bg-black/90'
+                            "
+                            :title="
+                                item.is_pinned
+                                    ? 'Klik untuk melepas sematan'
+                                    : 'Sematkan ke 4 Foto Teratas'
+                            "
+                            @click.stop="togglePin(item)"
+                        >
+                            <Pin
+                                class="h-3 w-3"
+                                :class="item.is_pinned ? 'fill-current' : ''"
+                            />
+                            <span>{{
+                                item.is_pinned ? 'Disematkan' : 'Pin'
+                            }}</span>
+                        </button>
+                    </div>
+
                     <!-- Visual Card Cover / Image / Gradient Banner -->
                     <div
                         class="relative h-48 w-full cursor-pointer overflow-hidden bg-zinc-100 dark:bg-zinc-800"
@@ -610,10 +1530,19 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
 
-                        <!-- Overlay Badge Pills -->
+                        <!-- Overlay Badge Pills (Top Left) -->
                         <div
                             class="absolute left-3 top-3 flex flex-wrap items-center gap-1.5"
                         >
+                            <!-- Pinned Badge Indicator -->
+                            <span
+                                v-if="item.is_pinned"
+                                class="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-0.5 text-[10px] font-black text-white shadow-md ring-1 ring-amber-300"
+                            >
+                                <Pin class="h-2.5 w-2.5 fill-current" />
+                                <span>Pilihan Utama</span>
+                            </span>
+
                             <span
                                 class="rounded-lg bg-[#1B4D20] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm"
                             >
@@ -627,8 +1556,11 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             </span>
                         </div>
 
-                        <!-- Year Pill on top right -->
-                        <div class="absolute right-3 top-3">
+                        <!-- Year Pill on top right (repositioned if superadmin action bar is visible) -->
+                        <div
+                            class="absolute right-3"
+                            :class="isSuperAdmin ? 'bottom-3' : 'top-3'"
+                        >
                             <span
                                 class="flex items-center gap-1 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-bold text-zinc-200 backdrop-blur-md"
                             >
@@ -1209,5 +2141,146 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </form>
             </div>
         </div>
+
+        <!-- Quick Edit Modal Popup for Live Customizer -->
+        <Teleport to="body">
+            <div
+                v-if="isCustomizerMode && showQuickEditModal"
+                class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+                role="dialog"
+                aria-modal="true"
+            >
+                <!-- Backdrop -->
+                <div
+                    class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
+                    @click="showQuickEditModal = false"
+                />
+
+                <!-- Modal Dialog Container -->
+                <div
+                    class="relative z-10 flex max-h-[85vh] w-full max-w-xl flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <!-- Modal Header -->
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 p-5 dark:border-zinc-800"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
+                            >
+                                <Pencil class="h-5 w-5" />
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3
+                                        class="text-sm font-extrabold text-zinc-900 dark:text-white"
+                                    >
+                                        {{ quickEditTitle }}
+                                    </h3>
+                                    <span
+                                        class="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 sm:inline-flex"
+                                    >
+                                        ✓ Editor Kiri Terbuka
+                                    </span>
+                                </div>
+                                <p
+                                    class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                >
+                                    Perubahan langsung tersinkronisasi ke
+                                    pratinjau dan inspektor CMS di sebelah kiri.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-xl p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            title="Tutup Modal"
+                            @click="showQuickEditModal = false"
+                        >
+                            <X class="h-4 w-4" />
+                        </button>
+                    </div>
+
+                    <!-- Modal Body (Form Inputs) -->
+                    <div class="space-y-4 overflow-y-auto p-5 text-left">
+                        <div
+                            v-for="field in quickEditFields"
+                            :key="field.key"
+                            class="space-y-1.5"
+                        >
+                            <label
+                                :for="'quick-' + field.key"
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                {{ field.label }}
+                            </label>
+                            <textarea
+                                v-if="field.type === 'textarea'"
+                                :id="'quick-' + field.key"
+                                v-model="field.value"
+                                rows="3"
+                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:outline-none focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]/20"
+                                @input="
+                                    onQuickFieldChange(field.key, field.value)
+                                "
+                            />
+                            <input
+                                v-else
+                                :id="'quick-' + field.key"
+                                v-model="field.value"
+                                type="text"
+                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-900 transition focus:border-[#1B4D20] focus:outline-none focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]/20"
+                                @input="
+                                    onQuickFieldChange(field.key, field.value)
+                                "
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div
+                        class="flex items-center justify-between border-t border-zinc-100 p-4 dark:border-zinc-800"
+                    >
+                        <button
+                            type="button"
+                            class="shadow-2xs rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            @click="showQuickEditModal = false"
+                        >
+                            Lanjutkan di Editor Kiri
+                        </button>
+                        <button
+                            type="button"
+                            class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="showQuickEditModal = false"
+                        >
+                            <Check class="h-3.5 w-3.5" />
+                            <span>Selesai & Simpan Pratinjau</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
+
+        <!-- Floating Toast Notification for Reorder & Pin -->
+        <Teleport to="body">
+            <transition
+                enter-active-class="transform ease-out duration-300 transition"
+                enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
+                enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
+                leave-active-class="transition ease-in duration-200"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
+            >
+                <div
+                    v-if="toastMessage"
+                    class="fixed bottom-6 right-6 z-[9999] flex items-center gap-2 rounded-2xl bg-[#1B4D20] px-4 py-3 text-xs font-bold text-white shadow-2xl ring-2 ring-emerald-400/40 dark:bg-[#F5B800] dark:text-zinc-950"
+                >
+                    <CheckCircle2
+                        class="h-4 w-4 text-[#F5B800] dark:text-zinc-950"
+                    />
+                    <span>{{ toastMessage }}</span>
+                </div>
+            </transition>
+        </Teleport>
     </PublicLayout>
 </template>

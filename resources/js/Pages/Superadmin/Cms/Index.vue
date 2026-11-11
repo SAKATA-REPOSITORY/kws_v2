@@ -146,11 +146,20 @@ function selectPreviewPage(val: string) {
         ) {
             activeAccordion.value = 'about_hero';
         }
+    } else if (val === '/galeri') {
+        activeCmsTab.value = 'gallery';
+        if (
+            !activeAccordion.value ||
+            !activeAccordion.value.startsWith('gallery_')
+        ) {
+            activeAccordion.value = 'gallery_hero';
+        }
     } else if (val === '/') {
         activeCmsTab.value = 'landing';
         if (
             !activeAccordion.value ||
-            activeAccordion.value.startsWith('about_')
+            activeAccordion.value.startsWith('about_') ||
+            activeAccordion.value.startsWith('gallery_')
         ) {
             activeAccordion.value = 'hero';
         }
@@ -160,10 +169,10 @@ function selectPreviewPage(val: string) {
     }
 }
 
-// Active Tab / Page Category in Customizer Inspector: 'landing' | 'about' | 'global'
-const activeCmsTab = ref<'landing' | 'about' | 'global'>('landing');
+// Active Tab / Page Category in Customizer Inspector: 'landing' | 'about' | 'gallery' | 'global'
+const activeCmsTab = ref<'landing' | 'about' | 'gallery' | 'global'>('landing');
 
-function switchCmsTab(tab: 'landing' | 'about' | 'global') {
+function switchCmsTab(tab: 'landing' | 'about' | 'gallery' | 'global') {
     activeCmsTab.value = tab;
     if (tab === 'about') {
         if (activePreviewPage.value !== '/tentang-kami') {
@@ -176,6 +185,17 @@ function switchCmsTab(tab: 'landing' | 'about' | 'global') {
         ) {
             activeAccordion.value = 'about_hero';
         }
+    } else if (tab === 'gallery') {
+        if (activePreviewPage.value !== '/galeri') {
+            activePreviewPage.value = '/galeri';
+            iframeSrc.value = `/galeri?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
+        }
+        if (
+            !activeAccordion.value ||
+            !activeAccordion.value.startsWith('gallery_')
+        ) {
+            activeAccordion.value = 'gallery_hero';
+        }
     } else if (tab === 'landing') {
         if (activePreviewPage.value !== '/') {
             activePreviewPage.value = '/';
@@ -183,7 +203,8 @@ function switchCmsTab(tab: 'landing' | 'about' | 'global') {
         }
         if (
             !activeAccordion.value ||
-            activeAccordion.value.startsWith('about_')
+            activeAccordion.value.startsWith('about_') ||
+            activeAccordion.value.startsWith('gallery_')
         ) {
             activeAccordion.value = 'hero';
         }
@@ -841,6 +862,43 @@ const form = useForm({
             props.settings.about_cta_btn2_text || 'Hubungi Pengurus KWS',
         about_cta_btn3_text:
             props.settings.about_cta_btn3_text || 'Pertanyaan Umum (FAQ)',
+
+        // ==========================================
+        // 13. HALAMAN GALERI KENANGAN
+        // ==========================================
+        gallery_title:
+            props.settings.gallery_title || 'Galeri Kenangan Sukapura',
+        gallery_subtitle:
+            props.settings.gallery_subtitle ||
+            'Khazanah Leluhur & Memori Paguyuban — Cikal Bakal Sejarah Sukapura & Tasikmalaya Sejak 1632',
+        gallery_description:
+            props.settings.gallery_description ||
+            'Ruang arsip digital untuk merawat dan melestarikan setiap memori, potret makam leluhur, naskah piagam bupati, artefak pusaka Wiradadaha, serta momen silaturahmi akbar dzuriah KWS lintas generasi.',
+        gallery_btn1_text:
+            props.settings.gallery_btn1_text || '+ Titipkan Kenangan',
+        gallery_btn2_text: props.settings.gallery_btn2_text || 'Konsultasi WA',
+        gallery_wa_url:
+            props.settings.gallery_wa_url ||
+            'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.',
+        gallery_meta1_val: props.settings.gallery_meta1_val || '4 Abad',
+        gallery_meta1_label:
+            props.settings.gallery_meta1_label || 'Warisan Silsilah',
+        gallery_meta1_icon: props.settings.gallery_meta1_icon || 'Clock',
+        gallery_meta2_val: props.settings.gallery_meta2_val || 'Tahun 1920',
+        gallery_meta2_label:
+            props.settings.gallery_meta2_label || 'Paguyuban Didirikan',
+        gallery_meta2_icon: props.settings.gallery_meta2_icon || 'Calendar',
+        gallery_meta3_val:
+            props.settings.gallery_meta3_val || 'Sukapura, Tasik',
+        gallery_meta3_label:
+            props.settings.gallery_meta3_label || 'Pusat Arsip Sejarah',
+        gallery_meta3_icon: props.settings.gallery_meta3_icon || 'Landmark',
+        gallery_meta4_val:
+            props.settings.gallery_meta4_val || 'Lintas Generasi',
+        gallery_meta4_label:
+            props.settings.gallery_meta4_label || 'Ribuan Dzuriah Wargi',
+        gallery_meta4_icon:
+            props.settings.gallery_meta4_icon || 'TreeDeciduous',
     },
 });
 
@@ -983,6 +1041,14 @@ function handleMessageEvent(e: MessageEvent) {
             ) {
                 activeAccordion.value = 'about_hero';
             }
+        } else if (cleanPath === '/galeri') {
+            activeCmsTab.value = 'gallery';
+            if (
+                !activeAccordion.value ||
+                !activeAccordion.value.startsWith('gallery_')
+            ) {
+                activeAccordion.value = 'gallery_hero';
+            }
         } else if (cleanPath === '/') {
             activeCmsTab.value = 'landing';
         } else if (cleanPath === '/faq') {
@@ -1072,6 +1138,18 @@ function handleMessageEvent(e: MessageEvent) {
             } else {
                 target = 'about_hero';
             }
+        } else if (key.startsWith('gallery_')) {
+            activeCmsTab.value = 'gallery';
+            if (activePreviewPage.value !== '/galeri') {
+                activePreviewPage.value = '/galeri';
+            }
+            if (key.startsWith('gallery_meta') || key === 'gallery_stats') {
+                target = 'gallery_stats';
+            } else if (key.startsWith('gallery_reorder')) {
+                target = 'gallery_reorder';
+            } else {
+                target = 'gallery_hero';
+            }
         } else if (
             key === 'footer' ||
             key.startsWith('footer_') ||
@@ -1142,6 +1220,18 @@ function handleMessageEvent(e: MessageEvent) {
                     key.startsWith('about_meta')
                 )
                     inputEl = document.getElementById('input-about_hero_title');
+                else if (
+                    key.startsWith('gallery_hero') ||
+                    key === 'gallery_hero'
+                )
+                    inputEl = document.getElementById('input-gallery_title');
+                else if (
+                    key.startsWith('gallery_meta') ||
+                    key === 'gallery_stats'
+                )
+                    inputEl = document.getElementById(
+                        'input-gallery_meta1_val',
+                    );
                 else if (key === 'hero_card')
                     inputEl = document.getElementById('input-hero_card_title');
                 else if (key === 'hero_quick_access')
@@ -1675,11 +1765,11 @@ function submit() {
                             class="border-b border-zinc-100 bg-zinc-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-900/60"
                         >
                             <div
-                                class="grid grid-cols-3 gap-1 rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/80"
+                                class="grid grid-cols-4 gap-1 rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/80"
                             >
                                 <button
                                     type="button"
-                                    class="flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-black transition-all"
+                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
                                     :class="
                                         activeCmsTab === 'landing'
                                             ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
@@ -1687,12 +1777,12 @@ function submit() {
                                     "
                                     @click="switchCmsTab('landing')"
                                 >
-                                    <Home class="h-3.5 w-3.5" />
+                                    <Home class="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                                     <span class="truncate">Landing</span>
                                 </button>
                                 <button
                                     type="button"
-                                    class="flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-black transition-all"
+                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
                                     :class="
                                         activeCmsTab === 'about'
                                             ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
@@ -1700,12 +1790,29 @@ function submit() {
                                     "
                                     @click="switchCmsTab('about')"
                                 >
-                                    <BookOpen class="h-3.5 w-3.5" />
+                                    <BookOpen
+                                        class="h-3 w-3 sm:h-3.5 sm:w-3.5"
+                                    />
                                     <span class="truncate">Tentang</span>
                                 </button>
                                 <button
                                     type="button"
-                                    class="flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-black transition-all"
+                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
+                                    :class="
+                                        activeCmsTab === 'gallery'
+                                            ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
+                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                                    "
+                                    @click="switchCmsTab('gallery')"
+                                >
+                                    <ImageIcon
+                                        class="h-3 w-3 sm:h-3.5 sm:w-3.5"
+                                    />
+                                    <span class="truncate">Galeri</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
                                     :class="
                                         activeCmsTab === 'global'
                                             ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
@@ -1713,7 +1820,9 @@ function submit() {
                                     "
                                     @click="switchCmsTab('global')"
                                 >
-                                    <Settings class="h-3.5 w-3.5" />
+                                    <Settings
+                                        class="h-3 w-3 sm:h-3.5 sm:w-3.5"
+                                    />
                                     <span class="truncate">Global</span>
                                 </button>
                             </div>
@@ -5839,6 +5948,595 @@ function submit() {
                                                     class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                 />
                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ======================================================== -->
+                            <!-- TAB: HALAMAN GALERI KENANGAN                             -->
+                            <!-- ======================================================== -->
+                            <div
+                                v-show="activeCmsTab === 'gallery'"
+                                class="space-y-2"
+                            >
+                                <!-- Accordion G1: Header & Deskripsi Galeri -->
+                                <div
+                                    id="accordion-gallery_hero"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'gallery_hero'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white hover:bg-zinc-50/50 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between p-3.5 text-left"
+                                        @click="
+                                            activeAccordion =
+                                                activeAccordion ===
+                                                'gallery_hero'
+                                                    ? ''
+                                                    : 'gallery_hero'
+                                        "
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <div
+                                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300"
+                                            >
+                                                <ImageIcon class="h-4 w-4" />
+                                            </div>
+                                            <div>
+                                                <h3
+                                                    class="text-xs font-black text-zinc-900 dark:text-white"
+                                                >
+                                                    1. Header & Deskripsi Galeri
+                                                </h3>
+                                                <p
+                                                    class="text-[10px] text-zinc-500"
+                                                >
+                                                    Judul, subjudul, deskripsi &
+                                                    tombol aksi
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span
+                                                class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                                            >
+                                                Header
+                                            </span>
+                                            <ChevronDown
+                                                class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                                :class="{
+                                                    'rotate-180':
+                                                        activeAccordion ===
+                                                        'gallery_hero',
+                                                }"
+                                            />
+                                        </div>
+                                    </button>
+
+                                    <div
+                                        v-show="
+                                            activeAccordion === 'gallery_hero'
+                                        "
+                                        class="space-y-3.5 border-t border-zinc-100 p-3.5 text-xs dark:border-zinc-800"
+                                    >
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-500"
+                                                >Judul Utama Halaman
+                                                Galeri</label
+                                            >
+                                            <input
+                                                id="input-gallery_title"
+                                                v-model="
+                                                    form.settings.gallery_title
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-500"
+                                                >Subjudul / Slogan Galeri</label
+                                            >
+                                            <input
+                                                id="input-gallery_subtitle"
+                                                v-model="
+                                                    form.settings
+                                                        .gallery_subtitle
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-500"
+                                                >Deskripsi Paragraf
+                                                Pengantar</label
+                                            >
+                                            <textarea
+                                                id="input-gallery_description"
+                                                v-model="
+                                                    form.settings
+                                                        .gallery_description
+                                                "
+                                                rows="3"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs leading-relaxed dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Tombol Aksi 1</label
+                                                >
+                                                <input
+                                                    id="input-gallery_btn1_text"
+                                                    v-model="
+                                                        form.settings
+                                                            .gallery_btn1_text
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Tombol Aksi 2</label
+                                                >
+                                                <input
+                                                    id="input-gallery_btn2_text"
+                                                    v-model="
+                                                        form.settings
+                                                            .gallery_btn2_text
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-500"
+                                                >Link WhatsApp Konsultasi</label
+                                            >
+                                            <input
+                                                id="input-gallery_wa_url"
+                                                v-model="
+                                                    form.settings.gallery_wa_url
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 font-mono text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Accordion G2: 4 Sorotan Statistik Galeri -->
+                                <div
+                                    id="accordion-gallery_stats"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'gallery_stats'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white hover:bg-zinc-50/50 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between p-3.5 text-left"
+                                        @click="
+                                            activeAccordion =
+                                                activeAccordion ===
+                                                'gallery_stats'
+                                                    ? ''
+                                                    : 'gallery_stats'
+                                        "
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <div
+                                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300"
+                                            >
+                                                <Award class="h-4 w-4" />
+                                            </div>
+                                            <div>
+                                                <h3
+                                                    class="text-xs font-black text-zinc-900 dark:text-white"
+                                                >
+                                                    2. 4 Sorotan Statistik
+                                                    Galeri
+                                                </h3>
+                                                <p
+                                                    class="text-[10px] text-zinc-500"
+                                                >
+                                                    Angka, label & ikon per
+                                                    bagan
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span
+                                                class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                                            >
+                                                4 Bagan
+                                            </span>
+                                            <ChevronDown
+                                                class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                                :class="{
+                                                    'rotate-180':
+                                                        activeAccordion ===
+                                                        'gallery_stats',
+                                                }"
+                                            />
+                                        </div>
+                                    </button>
+
+                                    <div
+                                        v-show="
+                                            activeAccordion === 'gallery_stats'
+                                        "
+                                        class="space-y-4 border-t border-zinc-100 p-3.5 text-xs dark:border-zinc-800"
+                                    >
+                                        <!-- Bagan 1 -->
+                                        <div
+                                            class="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40"
+                                        >
+                                            <div
+                                                class="mb-2 text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                                            >
+                                                Bagan 1 (Statistik Utama)
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Angka / Nilai</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta1_val"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta1_val
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Label /
+                                                        Keterangan</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta1_label"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta1_label
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div class="mt-2">
+                                                <IconPicker
+                                                    v-model="
+                                                        form.settings
+                                                            .gallery_meta1_icon
+                                                    "
+                                                    label="Ikon Bagan 1"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Bagan 2 -->
+                                        <div
+                                            class="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40"
+                                        >
+                                            <div
+                                                class="mb-2 text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                                            >
+                                                Bagan 2 (Tahun Pendirian)
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Angka / Nilai</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta2_val"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta2_val
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Label /
+                                                        Keterangan</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta2_label"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta2_label
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div class="mt-2">
+                                                <IconPicker
+                                                    v-model="
+                                                        form.settings
+                                                            .gallery_meta2_icon
+                                                    "
+                                                    label="Ikon Bagan 2"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Bagan 3 -->
+                                        <div
+                                            class="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40"
+                                        >
+                                            <div
+                                                class="mb-2 text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                                            >
+                                                Bagan 3 (Pusat Arsip)
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Angka / Nilai</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta3_val"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta3_val
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Label /
+                                                        Keterangan</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta3_label"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta3_label
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div class="mt-2">
+                                                <IconPicker
+                                                    v-model="
+                                                        form.settings
+                                                            .gallery_meta3_icon
+                                                    "
+                                                    label="Ikon Bagan 3"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Bagan 4 -->
+                                        <div
+                                            class="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40"
+                                        >
+                                            <div
+                                                class="mb-2 text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                                            >
+                                                Bagan 4 (Dzuriah Lintas
+                                                Generasi)
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Angka / Nilai</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta4_val"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta4_val
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Label /
+                                                        Keterangan</label
+                                                    >
+                                                    <input
+                                                        id="input-gallery_meta4_label"
+                                                        v-model="
+                                                            form.settings
+                                                                .gallery_meta4_label
+                                                        "
+                                                        type="text"
+                                                        class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div class="mt-2">
+                                                <IconPicker
+                                                    v-model="
+                                                        form.settings
+                                                            .gallery_meta4_icon
+                                                    "
+                                                    label="Ikon Bagan 4"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Accordion G3: Atur Urutan Foto & Pin 4 Teratas -->
+                                <div
+                                    id="accordion-gallery_reorder"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'gallery_reorder'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white hover:bg-zinc-50/50 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between p-3.5 text-left"
+                                        @click="
+                                            activeAccordion =
+                                                activeAccordion ===
+                                                'gallery_reorder'
+                                                    ? ''
+                                                    : 'gallery_reorder'
+                                        "
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <div
+                                                class="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/10 text-purple-800 dark:bg-purple-400/10 dark:text-purple-300"
+                                            >
+                                                <Pin
+                                                    class="h-4 w-4 fill-current"
+                                                />
+                                            </div>
+                                            <div>
+                                                <h3
+                                                    class="text-xs font-black text-zinc-900 dark:text-white"
+                                                >
+                                                    3. Urutan Foto & Pin 4
+                                                    Teratas
+                                                </h3>
+                                                <p
+                                                    class="text-[10px] text-zinc-500"
+                                                >
+                                                    Geser card langsung &
+                                                    sematkan 4 foto
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span
+                                                class="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-800 dark:bg-purple-950 dark:text-purple-300"
+                                            >
+                                                Interaktif
+                                            </span>
+                                            <ChevronDown
+                                                class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                                :class="{
+                                                    'rotate-180':
+                                                        activeAccordion ===
+                                                        'gallery_reorder',
+                                                }"
+                                            />
+                                        </div>
+                                    </button>
+
+                                    <div
+                                        v-show="
+                                            activeAccordion ===
+                                            'gallery_reorder'
+                                        "
+                                        class="space-y-3.5 border-t border-zinc-100 p-3.5 text-xs dark:border-zinc-800"
+                                    >
+                                        <div
+                                            class="rounded-xl bg-amber-50 p-3 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+                                        >
+                                            <div
+                                                class="flex items-center gap-1.5 font-bold"
+                                            >
+                                                <Sparkles
+                                                    class="h-4 w-4 text-amber-600 dark:text-amber-400"
+                                                />
+                                                <span
+                                                    >Fitur Pengurutan Langsung
+                                                    (Live Drag)</span
+                                                >
+                                            </div>
+                                            <p
+                                                class="mt-1 text-[11px] leading-relaxed text-amber-800/90 dark:text-amber-300/90"
+                                            >
+                                                Anda dapat langsung menggeser
+                                                kartu foto di jendela pratinjau
+                                                kanan dengan mouse (drag & drop)
+                                                atau tombol panah kiri/kanan.
+                                                Urutan akan tersimpan otomatis.
+                                            </p>
+                                        </div>
+
+                                        <div
+                                            class="rounded-xl bg-emerald-50 p-3 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+                                        >
+                                            <div
+                                                class="flex items-center gap-1.5 font-bold"
+                                            >
+                                                <Pin
+                                                    class="h-4 w-4 fill-current text-emerald-600 dark:text-emerald-400"
+                                                />
+                                                <span
+                                                    >Fitur Pin 4 Foto
+                                                    Teratas</span
+                                                >
+                                            </div>
+                                            <p
+                                                class="mt-1 text-[11px] leading-relaxed text-emerald-800/90 dark:text-emerald-300/90"
+                                            >
+                                                Klik tombol
+                                                <strong>Pin</strong> di atas
+                                                setiap kartu foto pada pratinjau
+                                                kanan. Maksimal 4 foto pilihan
+                                                utama akan diposisikan di paling
+                                                atas dengan lencana emas
+                                                <em>Pilihan Utama</em>.
+                                            </p>
+                                        </div>
+
+                                        <div class="pt-1">
+                                            <a
+                                                href="/superadmin/gallery"
+                                                target="_blank"
+                                                class="shadow-xs inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                                            >
+                                                <ExternalLink
+                                                    class="h-3.5 w-3.5"
+                                                />
+                                                <span
+                                                    >Buka Manajemen Data Galeri
+                                                    Lengkap</span
+                                                >
+                                            </a>
                                         </div>
                                     </div>
                                 </div>

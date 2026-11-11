@@ -108,4 +108,86 @@ class SuperadminGalleryManagementTest extends TestCase
 
         $response->assertForbidden();
     }
+
+    public function test_superadmin_can_toggle_pin_status(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $item = GalleryItem::factory()->create([
+            'title' => 'Item Untuk Di-pin',
+            'is_pinned' => false,
+        ]);
+
+        $response = $this->actingAs($superadmin)->patch("/superadmin/gallery/{$item->id}/toggle-pin");
+
+        $response->assertSessionHas('success');
+        $this->assertTrue($item->fresh()->is_pinned);
+
+        // Unpin
+        $response2 = $this->actingAs($superadmin)->patch("/superadmin/gallery/{$item->id}/toggle-pin");
+        $response2->assertSessionHas('success');
+        $this->assertFalse($item->fresh()->is_pinned);
+    }
+
+    public function test_superadmin_cannot_pin_more_than_four_items(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        // Create 4 pinned items
+        GalleryItem::factory()->count(4)->create([
+            'is_pinned' => true,
+        ]);
+
+        $fifthItem = GalleryItem::factory()->create([
+            'is_pinned' => false,
+            'title' => 'Item Kelima',
+        ]);
+
+        $response = $this->actingAs($superadmin)->patch("/superadmin/gallery/{$fifthItem->id}/toggle-pin");
+
+        $response->assertSessionHas('error');
+        $this->assertFalse($fifthItem->fresh()->is_pinned);
+    }
+
+    public function test_superadmin_can_reorder_gallery_items(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $itemA = GalleryItem::factory()->create(['sort_order' => 1]);
+        $itemB = GalleryItem::factory()->create(['sort_order' => 2]);
+        $itemC = GalleryItem::factory()->create(['sort_order' => 3]);
+
+        $response = $this->actingAs($superadmin)->post('/superadmin/gallery/reorder', [
+            'order' => [$itemC->id, $itemA->id, $itemB->id],
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertEquals(1, $itemC->fresh()->sort_order);
+        $this->assertEquals(2, $itemA->fresh()->sort_order);
+        $this->assertEquals(3, $itemB->fresh()->sort_order);
+    }
+
+    public function test_public_gallery_page_orders_by_pinned_and_sort_order(): void
+    {
+        GalleryItem::truncate();
+
+        $unpinnedA = GalleryItem::factory()->create([
+            'title' => 'Unpinned A',
+            'is_pinned' => false,
+            'sort_order' => 1,
+        ]);
+        $pinnedB = GalleryItem::factory()->create([
+            'title' => 'Pinned B',
+            'is_pinned' => true,
+            'sort_order' => 5,
+        ]);
+
+        $response = $this->get('/galeri');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('Gallery')
+            ->has('galleryItems', 2)
+            ->where('galleryItems.0.id', $pinnedB->id)
+            ->where('galleryItems.1.id', $unpinnedA->id)
+        );
+    }
 }

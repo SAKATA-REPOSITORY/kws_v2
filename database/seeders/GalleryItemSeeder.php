@@ -127,7 +127,9 @@ class GalleryItemSeeder extends Seeder
             ],
         ];
 
-        foreach ($items as $item) {
+        foreach ($items as $index => $item) {
+            $item['sort_order'] = $index + 1;
+            $item['is_pinned'] = $index < 4;
             GalleryItem::updateOrCreate(
                 ['title' => $item['title']],
                 $item

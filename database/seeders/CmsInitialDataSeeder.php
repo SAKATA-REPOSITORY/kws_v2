@@ -128,6 +128,31 @@ class CmsInitialDataSeeder extends Seeder
             ['key' => 'footer_privacy_label', 'group' => 'footer', 'value' => 'Kebijakan Privasi', 'type' => 'text', 'label' => 'Teks Kebijakan Privasi'],
             ['key' => 'footer_terms_label', 'group' => 'footer', 'value' => 'Ketentuan Layanan', 'type' => 'text', 'label' => 'Teks Ketentuan Layanan'],
 
+            // Halaman Galeri Kenangan
+            ['key' => 'gallery_title', 'group' => 'gallery', 'value' => 'Galeri Kenangan Sukapura', 'type' => 'text', 'label' => 'Judul Halaman Galeri'],
+            ['key' => 'gallery_subtitle', 'group' => 'gallery', 'value' => 'Khazanah Leluhur & Memori Paguyuban — Cikal Bakal Sejarah Sukapura & Tasikmalaya Sejak 1632', 'type' => 'text', 'label' => 'Subjudul Halaman Galeri'],
+            ['key' => 'gallery_description', 'group' => 'gallery', 'value' => 'Ruang arsip digital untuk merawat dan melestarikan setiap memori, potret makam leluhur, naskah piagam bupati, artefak pusaka Wiradadaha, serta momen silaturahmi akbar dzuriah KWS lintas generasi.', 'type' => 'textarea', 'label' => 'Deskripsi Halaman Galeri'],
+            ['key' => 'gallery_btn1_text', 'group' => 'gallery', 'value' => '+ Titipkan Kenangan', 'type' => 'text', 'label' => 'Teks Tombol Aksi 1'],
+            ['key' => 'gallery_btn2_text', 'group' => 'gallery', 'value' => 'Konsultasi WA', 'type' => 'text', 'label' => 'Teks Tombol Aksi 2'],
+            ['key' => 'gallery_wa_url', 'group' => 'gallery', 'value' => 'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.', 'type' => 'text', 'label' => 'Link WhatsApp Konsultasi'],
+
+            // 4 Sorotan Statistik Galeri
+            ['key' => 'gallery_meta1_val', 'group' => 'gallery', 'value' => '4 Abad', 'type' => 'text', 'label' => 'Statistik 1 Angka'],
+            ['key' => 'gallery_meta1_label', 'group' => 'gallery', 'value' => 'Warisan Silsilah', 'type' => 'text', 'label' => 'Statistik 1 Keterangan'],
+            ['key' => 'gallery_meta1_icon', 'group' => 'gallery', 'value' => 'Clock', 'type' => 'text', 'label' => 'Statistik 1 Ikon'],
+
+            ['key' => 'gallery_meta2_val', 'group' => 'gallery', 'value' => 'Tahun 1920', 'type' => 'text', 'label' => 'Statistik 2 Angka'],
+            ['key' => 'gallery_meta2_label', 'group' => 'gallery', 'value' => 'Paguyuban Didirikan', 'type' => 'text', 'label' => 'Statistik 2 Keterangan'],
+            ['key' => 'gallery_meta2_icon', 'group' => 'gallery', 'value' => 'Calendar', 'type' => 'text', 'label' => 'Statistik 2 Ikon'],
+
+            ['key' => 'gallery_meta3_val', 'group' => 'gallery', 'value' => 'Sukapura, Tasik', 'type' => 'text', 'label' => 'Statistik 3 Angka'],
+            ['key' => 'gallery_meta3_label', 'group' => 'gallery', 'value' => 'Pusat Arsip Sejarah', 'type' => 'text', 'label' => 'Statistik 3 Keterangan'],
+            ['key' => 'gallery_meta3_icon', 'group' => 'gallery', 'value' => 'Landmark', 'type' => 'text', 'label' => 'Statistik 3 Ikon'],
+
+            ['key' => 'gallery_meta4_val', 'group' => 'gallery', 'value' => 'Lintas Generasi', 'type' => 'text', 'label' => 'Statistik 4 Angka'],
+            ['key' => 'gallery_meta4_label', 'group' => 'gallery', 'value' => 'Ribuan Dzuriah Wargi', 'type' => 'text', 'label' => 'Statistik 4 Keterangan'],
+            ['key' => 'gallery_meta4_icon', 'group' => 'gallery', 'value' => 'TreeDeciduous', 'type' => 'text', 'label' => 'Statistik 4 Ikon'],
+
             // About Us Complex Sections (JSON)
             [
                 'key' => 'about_history_timeline',

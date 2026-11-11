@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
     'image_url',
     'likes_count',
     'is_featured',
+    'is_pinned',
+    'sort_order',
 ])]
 class GalleryItem extends Model
 {
@@ -36,6 +38,8 @@ class GalleryItem extends Model
         return [
             'likes_count' => 'integer',
             'is_featured' => 'boolean',
+            'is_pinned' => 'boolean',
+            'sort_order' => 'integer',
         ];
     }
 }

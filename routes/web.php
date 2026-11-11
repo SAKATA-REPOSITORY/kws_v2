@@ -79,8 +79,16 @@ Route::get('/about', function () {
 });
 
 Route::get('/galeri', function () {
+    $galleryItems = Schema::hasTable('gallery_items')
+        ? GalleryItem::orderByDesc('is_pinned')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get()
+        : [];
+
     return Inertia::render('Gallery', [
-        'databaseItems' => Schema::hasTable('gallery_items') ? GalleryItem::all() : [],
+        'galleryItems' => $galleryItems,
+        'databaseItems' => $galleryItems,
     ]);
 })->name('gallery');
 Route::get('/gallery', function () {
@@ -248,9 +256,11 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         // 5. Galeri Kenangan
         Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::post('/gallery', [GalleryController::class, 'store'])->name('gallery.store');
+        Route::post('/gallery/reorder', [GalleryController::class, 'reorder'])->name('gallery.reorder');
         Route::put('/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
         Route::delete('/gallery/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
         Route::patch('/gallery/{gallery}/toggle-featured', [GalleryController::class, 'toggleFeatured'])->name('gallery.toggle-featured');
+        Route::patch('/gallery/{gallery}/toggle-pin', [GalleryController::class, 'togglePin'])->name('gallery.toggle-pin');
 
         // 6. Ulasan Testimoni
         Route::get('/testimonials', [TestimonialManagementController::class, 'index'])->name('testimonials.index');

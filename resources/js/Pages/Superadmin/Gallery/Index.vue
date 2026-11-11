@@ -7,6 +7,7 @@ import {
     Edit2,
     ExternalLink,
     Image as ImageIcon,
+    Pin,
     Plus,
     RefreshCw,
     Search,
@@ -29,6 +30,8 @@ interface GalleryItem {
     figure?: string;
     image_url?: string;
     is_featured: boolean;
+    is_pinned?: boolean;
+    sort_order?: number;
 }
 
 const props = defineProps<{
@@ -133,6 +136,14 @@ function submitForm() {
 function toggleFeatured(item: GalleryItem) {
     router.patch(
         route('superadmin.gallery.toggle-featured', item.id),
+        {},
+        { preserveScroll: true },
+    );
+}
+
+function togglePin(item: GalleryItem) {
+    router.patch(
+        route('superadmin.gallery.toggle-pin', item.id),
         {},
         { preserveScroll: true },
     );
@@ -292,8 +303,14 @@ function executeDelete() {
                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                                 />
                                 <div
-                                    class="absolute left-2.5 top-2.5 flex items-center gap-1.5"
+                                    class="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5"
                                 >
+                                    <span
+                                        v-if="item.is_pinned"
+                                        class="rounded-lg bg-amber-500 px-2 py-0.5 text-[10px] font-black text-zinc-950 shadow-sm"
+                                    >
+                                        📌 Pilihan Utama
+                                    </span>
                                     <span
                                         class="backdrop-blur-xs rounded-lg bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white"
                                     >
@@ -302,28 +319,55 @@ function executeDelete() {
                                         }}
                                     </span>
                                 </div>
-                                <button
-                                    type="button"
-                                    class="backdrop-blur-xs absolute right-2.5 top-2.5 rounded-lg p-1.5 transition"
-                                    :class="
-                                        item.is_featured
-                                            ? 'bg-[#F5B800] text-zinc-950'
-                                            : 'bg-black/50 text-white hover:bg-black/80'
-                                    "
-                                    :title="
-                                        item.is_featured
-                                            ? 'Sorotan Beranda Aktif'
-                                            : 'Jadikan Sorotan'
-                                    "
-                                    @click="toggleFeatured(item)"
+                                <div
+                                    class="absolute right-2.5 top-2.5 flex items-center gap-1"
                                 >
-                                    <Star
-                                        class="h-3.5 w-3.5"
-                                        :class="{
-                                            'fill-current': item.is_featured,
-                                        }"
-                                    />
-                                </button>
+                                    <button
+                                        type="button"
+                                        class="backdrop-blur-xs rounded-lg p-1.5 transition"
+                                        :class="
+                                            item.is_pinned
+                                                ? 'bg-amber-500 text-zinc-950 shadow-md ring-1 ring-amber-300'
+                                                : 'bg-black/50 text-white hover:bg-black/80'
+                                        "
+                                        :title="
+                                            item.is_pinned
+                                                ? 'Lepas Sematan (Unpin)'
+                                                : 'Sematkan ke 4 Foto Teratas (Pin)'
+                                        "
+                                        @click="togglePin(item)"
+                                    >
+                                        <Pin
+                                            class="h-3.5 w-3.5"
+                                            :class="{
+                                                'fill-current': item.is_pinned,
+                                            }"
+                                        />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="backdrop-blur-xs rounded-lg p-1.5 transition"
+                                        :class="
+                                            item.is_featured
+                                                ? 'bg-[#F5B800] text-zinc-950'
+                                                : 'bg-black/50 text-white hover:bg-black/80'
+                                        "
+                                        :title="
+                                            item.is_featured
+                                                ? 'Sorotan Beranda Aktif'
+                                                : 'Jadikan Sorotan'
+                                        "
+                                        @click="toggleFeatured(item)"
+                                    >
+                                        <Star
+                                            class="h-3.5 w-3.5"
+                                            :class="{
+                                                'fill-current':
+                                                    item.is_featured,
+                                            }"
+                                        />
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="p-4">
