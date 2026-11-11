@@ -2,6 +2,7 @@
 import AdminFooter from '@/Components/AdminFooter.vue';
 import AdminNavbar from '@/Components/AdminNavbar.vue';
 import AdminSidebar from '@/Components/AdminSidebar.vue';
+import IconPicker from '@/Components/IconPicker.vue';
 import TipTapRichEditor from '@/Components/TipTapRichEditor.vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { onClickOutside } from '@vueuse/core';
@@ -267,17 +268,6 @@ function removeProgramItem(index: number | string) {
 const activeAccordion = ref<string>('hero_video');
 const isUploading = ref<string | null>(null);
 const uploadError = ref('');
-
-const introIconOptions = [
-    { value: 'tree', label: 'Pohon Silsilah' },
-    { value: 'book', label: 'Arsip & Naskah' },
-    { value: 'users', label: 'Ruang Wargi / Silaturahmi' },
-    { value: 'shield', label: 'Keamanan / Enkripsi' },
-    { value: 'crown', label: 'Kasepuhan / Adipati' },
-    { value: 'heart', label: 'Ikatan Kekerabatan' },
-    { value: 'sparkles', label: 'Khazanah Luhur' },
-    { value: 'star', label: 'Bintang Kehormatan' },
-];
 
 const showSuccessToast = ref(false);
 const toastMessage = ref('Seluruh konfigurasi web builder berhasil disimpan!');
@@ -2521,21 +2511,12 @@ function submit() {
                                                     class="text-[11px] font-bold text-zinc-900 dark:text-white"
                                                     >Kartu 1</span
                                                 >
-                                                <select
+                                                <IconPicker
                                                     v-model="
                                                         form.settings
                                                             .intro_card1_icon
                                                     "
-                                                    class="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                                >
-                                                    <option
-                                                        v-for="opt in introIconOptions"
-                                                        :key="opt.value"
-                                                        :value="opt.value"
-                                                    >
-                                                        {{ opt.label }}
-                                                    </option>
-                                                </select>
+                                                />
                                             </div>
                                             <div class="space-y-1.5">
                                                 <input
@@ -2572,21 +2553,12 @@ function submit() {
                                                     class="text-[11px] font-bold text-zinc-900 dark:text-white"
                                                     >Kartu 2</span
                                                 >
-                                                <select
+                                                <IconPicker
                                                     v-model="
                                                         form.settings
                                                             .intro_card2_icon
                                                     "
-                                                    class="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                                >
-                                                    <option
-                                                        v-for="opt in introIconOptions"
-                                                        :key="opt.value"
-                                                        :value="opt.value"
-                                                    >
-                                                        {{ opt.label }}
-                                                    </option>
-                                                </select>
+                                                />
                                             </div>
                                             <div class="space-y-1.5">
                                                 <input
@@ -2623,21 +2595,12 @@ function submit() {
                                                     class="text-[11px] font-bold text-zinc-900 dark:text-white"
                                                     >Kartu 3</span
                                                 >
-                                                <select
+                                                <IconPicker
                                                     v-model="
                                                         form.settings
                                                             .intro_card3_icon
                                                     "
-                                                    class="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                                >
-                                                    <option
-                                                        v-for="opt in introIconOptions"
-                                                        :key="opt.value"
-                                                        :value="opt.value"
-                                                    >
-                                                        {{ opt.label }}
-                                                    </option>
-                                                </select>
+                                                />
                                             </div>
                                             <div class="space-y-1.5">
                                                 <input

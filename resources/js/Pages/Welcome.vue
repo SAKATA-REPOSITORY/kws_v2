@@ -9,28 +9,49 @@ import { useLocale } from '@/composables/useLocale';
 import { demoTree, flattenMembers, type FamilyMember } from '@/data/familyData';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
+    Archive,
     ArrowRight,
     ArrowUpRight,
+    Award,
+    BadgeCheck,
     BookOpen,
+    Building2,
+    Calendar,
     CheckCircle2,
     ChevronDown,
+    Compass,
     Crown,
     ExternalLink,
+    Eye,
+    Feather,
+    Flag,
+    Flame,
+    Gem,
+    Globe,
     HeartHandshake,
     HelpCircle,
     History,
     Info,
+    Landmark,
     Layers,
+    Library,
+    Lock,
     Mail,
+    MapPin,
     MessageCircle,
+    Network,
     Pause,
     Pencil,
     Play,
+    Scale,
+    Scroll,
     Search,
     Shield,
+    ShieldCheck,
     Sparkles,
     Star,
     TreeDeciduous,
+    UserCheck,
     Users,
     Video,
     X,
@@ -323,22 +344,80 @@ function formatIntroDescription(desc: string): string {
     return desc.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 }
 
+function isCustomImage(val?: string): boolean {
+    if (!val) return false;
+    return (
+        val.startsWith('/') ||
+        val.startsWith('http://') ||
+        val.startsWith('https://') ||
+        val.startsWith('data:image/')
+    );
+}
+
 function getIntroIcon(icon: string) {
     switch (icon) {
         case 'book':
             return BookOpen;
         case 'users':
             return Users;
-        case 'shield':
-            return Shield;
-        case 'crown':
-            return Crown;
+        case 'user-check':
+            return UserCheck;
         case 'heart':
             return HeartHandshake;
+        case 'network':
+            return Network;
+        case 'crown':
+            return Crown;
+        case 'landmark':
+            return Landmark;
+        case 'history':
+            return History;
+        case 'scroll':
+            return Scroll;
+        case 'gem':
+            return Gem;
+        case 'award':
+            return Award;
+        case 'shield':
+            return Shield;
+        case 'shield-check':
+            return ShieldCheck;
         case 'sparkles':
             return Sparkles;
         case 'star':
             return Star;
+        case 'flame':
+            return Flame;
+        case 'compass':
+            return Compass;
+        case 'flag':
+            return Flag;
+        case 'scale':
+            return Scale;
+        case 'feather':
+            return Feather;
+        case 'map-pin':
+            return MapPin;
+        case 'building':
+            return Building2;
+        case 'library':
+            return Library;
+        case 'globe':
+            return Globe;
+        case 'calendar':
+            return Calendar;
+        case 'message-circle':
+            return MessageCircle;
+        case 'search':
+            return Search;
+        case 'lock':
+            return Lock;
+        case 'archive':
+            return Archive;
+        case 'badge-check':
+            return BadgeCheck;
+        case 'eye':
+            return Eye;
         case 'tree':
         default:
             return TreeDeciduous;
@@ -1969,14 +2048,25 @@ function onPreloaderFinished() {
                             Edit Kartu 1
                         </span>
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
+                            class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
+                            <img
+                                v-if="
+                                    isCustomImage(
+                                        getSetting('intro_card1_icon', 'tree'),
+                                    )
+                                "
+                                :src="getSetting('intro_card1_icon', 'tree')"
+                                class="h-6 w-6 object-contain"
+                                alt="Icon"
+                            />
                             <component
                                 :is="
                                     getIntroIcon(
                                         getSetting('intro_card1_icon', 'tree'),
                                     )
                                 "
+                                v-else
                                 class="h-5 w-5"
                             />
                         </div>
@@ -2020,14 +2110,25 @@ function onPreloaderFinished() {
                             Edit Kartu 2
                         </span>
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F5B800]/15 text-[#b88a00] transition-transform duration-300 group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                            class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-[#F5B800]/15 text-[#b88a00] transition-transform duration-300 group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                         >
+                            <img
+                                v-if="
+                                    isCustomImage(
+                                        getSetting('intro_card2_icon', 'book'),
+                                    )
+                                "
+                                :src="getSetting('intro_card2_icon', 'book')"
+                                class="h-6 w-6 object-contain"
+                                alt="Icon"
+                            />
                             <component
                                 :is="
                                     getIntroIcon(
                                         getSetting('intro_card2_icon', 'book'),
                                     )
                                 "
+                                v-else
                                 class="h-5 w-5"
                             />
                         </div>
@@ -2071,14 +2172,25 @@ function onPreloaderFinished() {
                             Edit Kartu 3
                         </span>
                         <div
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
+                            class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] transition-transform duration-300 group-hover:scale-110 dark:bg-[#1B4D20]/30 dark:text-[#52c25e]"
                         >
+                            <img
+                                v-if="
+                                    isCustomImage(
+                                        getSetting('intro_card3_icon', 'users'),
+                                    )
+                                "
+                                :src="getSetting('intro_card3_icon', 'users')"
+                                class="h-6 w-6 object-contain"
+                                alt="Icon"
+                            />
                             <component
                                 :is="
                                     getIntroIcon(
                                         getSetting('intro_card3_icon', 'users'),
                                     )
                                 "
+                                v-else
                                 class="h-5 w-5"
                             />
                         </div>
