@@ -128,17 +128,43 @@ const chartCanvas = ref<HTMLCanvasElement | null>(null);
 let chartInstance: ChartJS | null = null;
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
+function getEvenTimeString(date: Date = new Date()): string {
+    const d = new Date(date);
+    let sec = d.getSeconds();
+    if (sec % 2 !== 0) {
+        sec -= 1;
+    }
+    const h = String(d.getHours()).padStart(2, '0');
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const s = String(sec).padStart(2, '0');
+    return `${h}.${m}.${s}`;
+}
+
+function normalizeToEvenTimestamp(timeStr?: string): string {
+    if (!timeStr) return getEvenTimeString();
+    const parts = timeStr.trim().split(/[:.]/);
+    if (parts.length >= 3) {
+        const h = parts[0].padStart(2, '0');
+        const m = parts[1].padStart(2, '0');
+        let sec = parseInt(parts[2], 10);
+        if (isNaN(sec)) sec = 0;
+        if (sec % 2 !== 0) {
+            sec -= 1;
+        }
+        if (sec < 0) sec = 0;
+        const s = String(sec).padStart(2, '0');
+        return `${h}.${m}.${s}`;
+    }
+    return getEvenTimeString();
+}
+
 const liveData = ref<LiveMetricsData>({
     online_users: 0,
     desktop: 0,
     mobile: 0,
     tablet: 0,
     active_pages: [],
-    timestamp: new Date().toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-    }),
+    timestamp: getEvenTimeString(),
 });
 
 // Chart History Data (15 rolling time points) - Plain arrays (NOT Vue refs) to prevent Vue proxy breaking Chart.js internal mutation listeners
@@ -147,18 +173,15 @@ let chartValues: number[] = [];
 
 function initChartHistory() {
     const now = new Date();
+    if (now.getSeconds() % 2 !== 0) {
+        now.setSeconds(now.getSeconds() - 1);
+    }
     chartLabels = [];
     chartValues = [];
 
     for (let i = 14; i >= 0; i--) {
         const timePoint = new Date(now.getTime() - i * 2000);
-        chartLabels.push(
-            timePoint.toLocaleTimeString('id-ID', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-            }),
-        );
+        chartLabels.push(getEvenTimeString(timePoint));
         chartValues.push(0);
     }
 }
@@ -166,14 +189,7 @@ function initChartHistory() {
 function updateChartData(timestamp: string, onlineCount: number) {
     if (!chartInstance) return;
 
-    const formattedTime = (
-        timestamp ||
-        new Date().toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-        })
-    ).replace(/:/g, '.');
+    const formattedTime = normalizeToEvenTimestamp(timestamp);
 
     const count = Math.max(0, Number(onlineCount) || 0);
 
@@ -325,7 +341,7 @@ async function fetchLiveMetrics() {
 
         if (res.ok) {
             const data: LiveMetricsData = await res.json();
-            const formattedTime = (data.timestamp || '').replace(/:/g, '.');
+            const formattedTime = normalizeToEvenTimestamp(data.timestamp);
             data.timestamp = formattedTime || liveData.value.timestamp;
             liveData.value = data;
 
@@ -333,11 +349,7 @@ async function fetchLiveMetrics() {
         }
     } catch {
         // Fallback local heartbeat if network delay occurs
-        const nowTime = new Date().toLocaleTimeString('id-ID', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-        });
+        const nowTime = getEvenTimeString();
         liveData.value.timestamp = nowTime;
         updateChartData(nowTime, liveData.value.online_users);
     } finally {

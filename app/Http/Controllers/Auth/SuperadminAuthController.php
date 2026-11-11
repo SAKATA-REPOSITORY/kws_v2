@@ -155,13 +155,20 @@ class SuperadminAuthController extends Controller
 
         usort($activePages, fn ($a, $b) => $b['count'] <=> $a['count']);
 
+        $nowTime = now();
+        $second = (int) $nowTime->format('s');
+        if ($second % 2 !== 0) {
+            $second -= 1;
+        }
+        $evenTimestamp = $nowTime->format('H.i.').str_pad((string) $second, 2, '0', STR_PAD_LEFT);
+
         return response()->json([
             'online_users' => $totalOnline,
             'desktop' => $desktop,
             'mobile' => $mobile,
             'tablet' => $tablet,
             'active_pages' => $activePages,
-            'timestamp' => now()->format('H:i:s'),
+            'timestamp' => $evenTimestamp,
         ]);
     }
 
