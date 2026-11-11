@@ -915,7 +915,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
             <!-- Hero Header Box (Matching Tentang Kami Style & Dynamic CMS) -->
             <div
-                class="relative mb-8 overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="relative mb-8 rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 :class="{
                     'cursor-pointer border-dashed border-amber-400/80 ring-2 ring-amber-400/30 hover:ring-4':
                         isCustomizerMode,
