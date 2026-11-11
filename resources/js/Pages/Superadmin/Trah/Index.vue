@@ -122,7 +122,7 @@ function executeDelete() {
 </script>
 
 <template>
-    <Head title="Manajemen Trah Wargi - Superadmin KWS" />
+    <Head title="Trah Wargi" />
 
     <div
         class="flex min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"

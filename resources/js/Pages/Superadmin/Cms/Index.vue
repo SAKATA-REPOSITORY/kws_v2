@@ -1377,7 +1377,7 @@ function submit() {
 </script>
 
 <template>
-    <Head title="Live Web Builder & Customizer - Superadmin KWS" />
+    <Head title="Web Builder" />
 
     <div
         class="flex min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"

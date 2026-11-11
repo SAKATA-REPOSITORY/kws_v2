@@ -105,7 +105,7 @@ function submit() {
 </script>
 
 <template>
-    <Head title="Manajemen Tentang Kami - Superadmin KWS" />
+    <Head title="Tentang Kami" />
 
     <div
         class="flex min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"

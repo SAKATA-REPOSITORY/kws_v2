@@ -603,7 +603,7 @@ function deleteGallery() {
 </script>
 
 <template>
-    <Head title="Ringkasan & Analisis Website - Superadmin KWS" />
+    <Head title="Dashboard" />
 
     <div
         class="flex min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"

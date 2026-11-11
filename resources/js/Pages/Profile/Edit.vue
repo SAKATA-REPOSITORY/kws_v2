@@ -66,7 +66,7 @@ const joinedDate = computed(() => {
 </script>
 
 <template>
-    <Head title="Manajemen Profil & Akun - Superadmin KWS" />
+    <Head title="Profil Akun" />
 
     <div
         class="flex min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"

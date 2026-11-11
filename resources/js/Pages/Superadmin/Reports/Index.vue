@@ -94,7 +94,7 @@ function executeDelete() {
 </script>
 
 <template>
-    <Head title="Log Aktivitas & Masalah - Superadmin KWS" />
+    <Head title="Log Aktivitas" />
 
     <div
         class="flex min-h-screen bg-[#F8FAF7] text-zinc-900 antialiased transition-colors duration-500 dark:bg-zinc-950 dark:text-zinc-100"

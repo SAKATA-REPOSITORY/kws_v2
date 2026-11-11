@@ -14,8 +14,8 @@ import AdminFooter from './Components/AdminFooter.vue';
 import AdminNavbar from './Components/AdminNavbar.vue';
 import AdminSidebar from './Components/AdminSidebar.vue';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Kumpulan Wargi Sukapura';
-const siteSuffix = appName.includes('KWS') ? appName : `${appName} (KWS)`;
+const appName = import.meta.env.VITE_APP_NAME || 'KWS';
+const siteSuffix = 'KWS';
 
 const dictionaries: Record<string, any> = {
     id,
@@ -34,11 +34,21 @@ createInertiaApp({
             return `Beranda - ${siteSuffix}`;
         }
 
-        const cleanTitle = title
+        let cleanTitle = title
+            .replace(/\s*-\s*Superadmin\s*KWS/i, '')
+            .replace(/\s*-\s*Superadmin/i, '')
             .replace(/\s*-\s*Kumpulan Wargi Sukapura\s*(\(KWS\))?$/i, '')
             .replace(/\s*-\s*KWS\s*(\(1920\))?$/i, '')
             .replace(/\s*\(1920\)$/i, '')
             .trim();
+
+        // Shorten long dashboard titles so they fit cleanly in browser tabs without truncation
+        if (
+            cleanTitle === 'Ringkasan & Analisis Website' ||
+            cleanTitle === 'Ringkasan & Analisis'
+        ) {
+            cleanTitle = 'Dashboard';
+        }
 
         if (!cleanTitle || cleanTitle === 'Silsilah Kumpulan Wargi Sukapura') {
             return `Beranda - ${siteSuffix}`;
