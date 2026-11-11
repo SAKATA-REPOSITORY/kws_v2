@@ -960,8 +960,12 @@ function handleMessageEvent(e: MessageEvent) {
         return;
     }
 
-    if (e.data?.type === 'KWS_CMS_ELEMENT_CLICKED' && e.data.key) {
-        const key = e.data.key as string;
+    if (
+        (e.data?.type === 'KWS_CMS_ELEMENT_CLICKED' ||
+            e.data?.type === 'KWS_CMS_FIELD_FOCUS') &&
+        (e.data?.key || e.data?.field)
+    ) {
+        const key = (e.data.key || e.data.field) as string;
         let target = 'general';
         if (key === 'hero_video') target = 'hero_video';
         else if (
@@ -989,33 +993,48 @@ function handleMessageEvent(e: MessageEvent) {
             if (activePreviewPage.value !== '/tentang-kami') {
                 activePreviewPage.value = '/tentang-kami';
             }
-            if (key.startsWith('about_hero') || key.startsWith('about_meta'))
+            if (key.startsWith('about_hero') || key.startsWith('about_meta')) {
                 target = 'about_hero';
-            else if (
-                key.startsWith('about_p') ||
-                key.startsWith('about_principles')
-            )
+            } else if (
+                key.startsWith('about_programs') ||
+                key.startsWith('about_program')
+            ) {
+                target = 'about_programs';
+            } else if (
+                key.startsWith('about_principles') ||
+                key.startsWith('about_p1_') ||
+                key.startsWith('about_p2_') ||
+                key.startsWith('about_p3_') ||
+                key.startsWith('about_p4_') ||
+                key === 'about_principles_title' ||
+                key === 'about_principles_desc' ||
+                key === 'about_principles_badge'
+            ) {
                 target = 'about_principles';
-            else if (key.startsWith('about_history')) target = 'about_history';
-            else if (
+            } else if (key.startsWith('about_history')) {
+                target = 'about_history';
+            } else if (
                 key.startsWith('about_sites') ||
                 key.startsWith('about_karuhun')
-            )
+            ) {
                 target = 'about_sites';
-            else if (
+            } else if (
                 key.startsWith('about_visi') ||
                 key.startsWith('about_misi')
-            )
+            ) {
                 target = 'about_visi_misi';
-            else if (
+            } else if (
                 key.startsWith('about_falsafah') ||
                 key.startsWith('about_cultural')
-            )
+            ) {
                 target = 'about_falsafah';
-            else if (key.startsWith('about_program')) target = 'about_programs';
-            else if (key.startsWith('about_center')) target = 'about_center';
-            else if (key.startsWith('about_cta')) target = 'about_cta';
-            else target = 'about_hero';
+            } else if (key.startsWith('about_center')) {
+                target = 'about_center';
+            } else if (key.startsWith('about_cta')) {
+                target = 'about_cta';
+            } else {
+                target = 'about_hero';
+            }
         } else if (
             key === 'footer' ||
             key.startsWith('footer_') ||
@@ -1031,14 +1050,62 @@ function handleMessageEvent(e: MessageEvent) {
             if (accordionEl) {
                 accordionEl.scrollIntoView({
                     behavior: 'smooth',
-                    block: 'nearest',
+                    block: 'center',
                 });
             }
             let inputEl = document.getElementById(
                 `input-${key}`,
             ) as HTMLElement | null;
             if (!inputEl) {
-                if (key === 'hero_card')
+                if (
+                    key.startsWith('about_falsafah') ||
+                    key.startsWith('about_cultural')
+                )
+                    inputEl = document.getElementById(
+                        'input-about_falsafah_title',
+                    );
+                else if (
+                    key.startsWith('about_programs') ||
+                    key.startsWith('about_program')
+                )
+                    inputEl = document.getElementById(
+                        'input-about_programs_title',
+                    );
+                else if (
+                    key.startsWith('about_principles') ||
+                    key.startsWith('about_p')
+                )
+                    inputEl = document.getElementById(
+                        'input-about_principles_title',
+                    );
+                else if (key.startsWith('about_history'))
+                    inputEl = document.getElementById(
+                        'input-about_history_title',
+                    );
+                else if (
+                    key.startsWith('about_sites') ||
+                    key.startsWith('about_karuhun')
+                )
+                    inputEl = document.getElementById(
+                        'input-about_sites_title',
+                    );
+                else if (
+                    key.startsWith('about_visi') ||
+                    key.startsWith('about_misi')
+                )
+                    inputEl = document.getElementById('input-about_visi_title');
+                else if (key.startsWith('about_center'))
+                    inputEl = document.getElementById(
+                        'input-about_center_title',
+                    );
+                else if (key.startsWith('about_cta'))
+                    inputEl = document.getElementById('input-about_cta_title');
+                else if (
+                    key.startsWith('about_hero') ||
+                    key.startsWith('about_meta')
+                )
+                    inputEl = document.getElementById('input-about_hero_title');
+                else if (key === 'hero_card')
                     inputEl = document.getElementById('input-hero_card_title');
                 else if (key === 'hero_quick_access')
                     inputEl = document.getElementById(
@@ -1126,7 +1193,7 @@ function handleMessageEvent(e: MessageEvent) {
                     );
                 }, 1800);
             }
-        }, 120);
+        }, 150);
     }
 }
 

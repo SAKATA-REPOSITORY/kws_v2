@@ -7,6 +7,7 @@ import {
     BookOpen,
     Building2,
     Calendar,
+    Check,
     Compass,
     Flame,
     HeartHandshake,
@@ -22,6 +23,7 @@ import {
     ShieldCheck,
     TreeDeciduous,
     Users,
+    X,
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
@@ -61,6 +63,17 @@ function getSetting(key: string, fallback = ''): string {
     return fallback;
 }
 
+interface QuickEditField {
+    key: string;
+    label: string;
+    type: 'text' | 'textarea';
+    value: string;
+}
+
+const showQuickEditModal = ref(false);
+const quickEditTitle = ref('');
+const quickEditFields = ref<QuickEditField[]>([]);
+
 function notifyCustomizer(fieldKey: string) {
     if (!isCustomizerMode.value) return;
     if (
@@ -70,9 +83,380 @@ function notifyCustomizer(fieldKey: string) {
     ) {
         window.parent.postMessage(
             {
-                type: 'KWS_CMS_FIELD_FOCUS',
+                type: 'KWS_CMS_ELEMENT_CLICKED',
+                key: fieldKey,
                 field: fieldKey,
                 page: '/tentang-kami',
+            },
+            '*',
+        );
+    }
+}
+
+function openQuickEdit(section: string) {
+    let focusKey = '';
+
+    if (section === 'about_falsafah') {
+        quickEditTitle.value = 'Falsafah Luhur & Ajaran Kasukapuraan';
+        focusKey = 'about_falsafah_title';
+        quickEditFields.value = [
+            {
+                key: 'about_falsafah_title',
+                label: 'Judul Seksi',
+                type: 'text',
+                value: getSetting(
+                    'about_falsafah_title',
+                    'Falsafah Luhur & Ajaran Kasukapuraan',
+                ),
+            },
+            {
+                key: 'about_falsafah_desc',
+                label: 'Deskripsi Pengantar',
+                type: 'textarea',
+                value: getSetting(
+                    'about_falsafah_desc',
+                    'Nilai-nilai luhur budaya Sunda yang senantiasa menjadi pedoman tata perilaku seluruh wargi Sukapura dalam kehidupan bermasyarakat, berbangsa, dan beragama:',
+                ),
+            },
+        ];
+    } else if (section === 'about_hero') {
+        quickEditTitle.value = 'Header Hero & Fakta Utama';
+        focusKey = 'about_hero_title';
+        quickEditFields.value = [
+            {
+                key: 'about_hero_title',
+                label: 'Judul Hero',
+                type: 'text',
+                value: getSetting(
+                    'about_hero_title',
+                    'Menjaga Marwah Sejarah, Mempererat Silaturahmi Trah',
+                ),
+            },
+            {
+                key: 'about_hero_subtitle',
+                label: 'Sub-judul Hero',
+                type: 'text',
+                value: getSetting(
+                    'about_hero_subtitle',
+                    'Mengenal Kumpulan Wargi Sukapura (KWS)',
+                ),
+            },
+            {
+                key: 'about_hero_description',
+                label: 'Deskripsi Utama',
+                type: 'textarea',
+                value: getSetting(
+                    'about_hero_description',
+                    'Kumpulan Wargi Sukapura (KWS) adalah wadah paguyuban kekeluargaan dzuriah keturunan para Dalem Sukapura yang berakar dari trah Raden Tumenggung Wiradadaha I (Raden Ngabehi Wirawangsa, bupati pertama Sukapura sejak 1632 M). KWS resmi dihimpun kembali pada tahun 1920 dan terus mengabdi hingga kini lintas generasi.',
+                ),
+            },
+            {
+                key: 'about_meta1_val',
+                label: 'Fakta 1 - Nilai Angka',
+                type: 'text',
+                value: getSetting('about_meta1_val', '26 Juli 1632'),
+            },
+            {
+                key: 'about_meta1_label',
+                label: 'Fakta 1 - Label Keterangan',
+                type: 'text',
+                value: getSetting(
+                    'about_meta1_label',
+                    'Pengukuhan Kadipaten Sukapura',
+                ),
+            },
+            {
+                key: 'about_meta2_val',
+                label: 'Fakta 2 - Nilai Angka',
+                type: 'text',
+                value: getSetting('about_meta2_val', '1920'),
+            },
+            {
+                key: 'about_meta2_label',
+                label: 'Fakta 2 - Label Keterangan',
+                type: 'text',
+                value: getSetting(
+                    'about_meta2_label',
+                    'Himpunan Paguyuban KWS',
+                ),
+            },
+            {
+                key: 'about_meta3_val',
+                label: 'Fakta 3 - Nilai Angka',
+                type: 'text',
+                value: getSetting('about_meta3_val', '14+'),
+            },
+            {
+                key: 'about_meta3_label',
+                label: 'Fakta 3 - Label Keterangan',
+                type: 'text',
+                value: getSetting(
+                    'about_meta3_label',
+                    'Generasi Dzuriah Sukapura',
+                ),
+            },
+            {
+                key: 'about_meta4_val',
+                label: 'Fakta 4 - Nilai Angka',
+                type: 'text',
+                value: getSetting('about_meta4_val', 'Ribuan'),
+            },
+            {
+                key: 'about_meta4_label',
+                label: 'Fakta 4 - Label Keterangan',
+                type: 'text',
+                value: getSetting(
+                    'about_meta4_label',
+                    'Wargi Tersebar se-Nusantara',
+                ),
+            },
+        ];
+    } else if (section === 'about_principles') {
+        quickEditTitle.value = 'Makna Lambang Kasukapuraan';
+        focusKey = 'about_principles_title';
+        quickEditFields.value = [
+            {
+                key: 'about_principles_badge',
+                label: 'Badge Lambang',
+                type: 'text',
+                value: getSetting(
+                    'about_principles_badge',
+                    'Pusaka & Makna Visual',
+                ),
+            },
+            {
+                key: 'about_principles_title',
+                label: 'Judul Seksi',
+                type: 'text',
+                value: getSetting(
+                    'about_principles_title',
+                    'Makna Lambang Resmi KWS',
+                ),
+            },
+            {
+                key: 'about_principles_desc',
+                label: 'Deskripsi Pengantar',
+                type: 'textarea',
+                value: getSetting(
+                    'about_principles_desc',
+                    'Setiap elemen visual dalam lambang resmi Kumpulan Wargi Sukapura sarat dengan filosofi ketakwaan, kepemimpinan luhur, dan kelestarian sejarah karuhun:',
+                ),
+            },
+        ];
+    } else if (section === 'about_history') {
+        quickEditTitle.value = 'Linimasa Sejarah & Perjalanan Sukapura';
+        focusKey = 'about_history_title';
+        quickEditFields.value = [
+            {
+                key: 'about_history_title',
+                label: 'Judul Seksi',
+                type: 'text',
+                value: getSetting(
+                    'about_history_title',
+                    'Perjalanan Sukapura dari Abad ke Abad',
+                ),
+            },
+            {
+                key: 'about_history_desc',
+                label: 'Deskripsi Pengantar',
+                type: 'textarea',
+                value: getSetting(
+                    'about_history_desc',
+                    'Rangkaian peristiwa penting yang membentuk peradaban, kepemimpinan luhur para Dalem, hingga bertransformasi menjadi paguyuban dzuriah modern saat ini:',
+                ),
+            },
+        ];
+    } else if (section === 'about_sites') {
+        quickEditTitle.value = 'Makam & Petilasan Karuhun';
+        focusKey = 'about_sites_title';
+        quickEditFields.value = [
+            {
+                key: 'about_sites_title',
+                label: 'Judul Seksi',
+                type: 'text',
+                value: getSetting(
+                    'about_sites_title',
+                    'Situs Makam & Petilasan Karuhun Dalem',
+                ),
+            },
+            {
+                key: 'about_sites_desc',
+                label: 'Deskripsi Pengantar',
+                type: 'textarea',
+                value: getSetting(
+                    'about_sites_desc',
+                    'Lokasi peristirahatan para leluhur bupati Sukapura yang senantiasa diziarahi dan dirawat oleh keluarga besar dzuriah:',
+                ),
+            },
+        ];
+    } else if (section === 'about_visi_misi') {
+        quickEditTitle.value = 'Visi & Misi Paguyuban';
+        focusKey = 'about_visi_title';
+        quickEditFields.value = [
+            {
+                key: 'about_visi_title',
+                label: 'Judul Visi',
+                type: 'text',
+                value: getSetting('about_visi_title', 'Visi Luhur Paguyuban'),
+            },
+            {
+                key: 'about_visi_quote',
+                label: 'Kutipan Pernyataan Visi',
+                type: 'textarea',
+                value: getSetting(
+                    'about_visi_quote',
+                    'Menjadi wadah kekeluargaan dzuriah Sukapura yang kokoh, berakhlak mulia, berdaya guna, serta terdepan dalam merawat marwah sejarah leluhur dan memajukan kesejahteraan umat.',
+                ),
+            },
+            {
+                key: 'about_misi_title',
+                label: 'Judul Misi',
+                type: 'text',
+                value: getSetting(
+                    'about_misi_title',
+                    'Panca Misi Perjuangan KWS',
+                ),
+            },
+        ];
+    } else if (section === 'about_programs') {
+        quickEditTitle.value = 'Program Kerja & Pemberdayaan';
+        focusKey = 'about_programs_title';
+        quickEditFields.value = [
+            {
+                key: 'about_programs_title',
+                label: 'Judul Seksi',
+                type: 'text',
+                value: getSetting(
+                    'about_programs_title',
+                    'Program Kerja & Kegiatan Utama',
+                ),
+            },
+            {
+                key: 'about_programs_desc',
+                label: 'Deskripsi Pengantar',
+                type: 'textarea',
+                value: getSetting(
+                    'about_programs_desc',
+                    'Berbagai inisiatif berkelanjutan yang dijalankan pengurus KWS demi mempererat ukhuwah wargi dan menjaga kelestarian khazanah budaya:',
+                ),
+            },
+        ];
+    } else if (section === 'about_center') {
+        quickEditTitle.value = 'Sekretariat & Graha Kasukapuraan';
+        focusKey = 'about_center_title';
+        quickEditFields.value = [
+            {
+                key: 'about_center_badge',
+                label: 'Badge Gedung',
+                type: 'text',
+                value: getSetting(
+                    'about_center_badge',
+                    'Pusat Koordinasi & Arsip',
+                ),
+            },
+            {
+                key: 'about_center_title',
+                label: 'Judul Gedung',
+                type: 'text',
+                value: getSetting('about_center_title', 'Graha Kasukapuraan'),
+            },
+            {
+                key: 'about_center_desc',
+                label: 'Deskripsi Gedung',
+                type: 'textarea',
+                value: getSetting(
+                    'about_center_desc',
+                    'Pusat pelayanan administrasi keanggotaan dzuriah, preservasi arsip naskah kuno, serta ruang pertemuan silaturahmi wargi lintas cabang.',
+                ),
+            },
+            {
+                key: 'about_center_location',
+                label: 'Lokasi Sekretariat',
+                type: 'text',
+                value: getSetting(
+                    'about_center_location',
+                    'Tasikmalaya, Jawa Barat - Indonesia',
+                ),
+            },
+        ];
+    } else if (section === 'about_cta') {
+        quickEditTitle.value = 'Bagian Ajakan Partisipasi (CTA)';
+        focusKey = 'about_cta_title';
+        quickEditFields.value = [
+            {
+                key: 'about_cta_badge',
+                label: 'Badge Ajakan',
+                type: 'text',
+                value: getSetting(
+                    'about_cta_badge',
+                    'Pintu Terbuka Bagi Seluruh Dzuriah',
+                ),
+            },
+            {
+                key: 'about_cta_title',
+                label: 'Judul Ajakan',
+                type: 'text',
+                value: getSetting(
+                    'about_cta_title',
+                    'Bagian dari Keturunan Sukapura? Mari Terhubung!',
+                ),
+            },
+            {
+                key: 'about_cta_desc',
+                label: 'Deskripsi Ajakan',
+                type: 'textarea',
+                value: getSetting(
+                    'about_cta_desc',
+                    'Setiap tetes darah dan nama baik leluhur adalah amanah berharga. Daftarkan keluarga Anda untuk verifikasi silsilah resmi, hadir dalam silaturahmi akbar, atau kunjungi langsung sekretariat pusat.',
+                ),
+            },
+            {
+                key: 'about_cta_btn1_text',
+                label: 'Label Tombol 1 (Pohon Silsilah)',
+                type: 'text',
+                value: getSetting('about_cta_btn1_text', 'Buka Pohon Silsilah'),
+            },
+            {
+                key: 'about_cta_btn2_text',
+                label: 'Label Tombol 2 (Daftar / Registrasi)',
+                type: 'text',
+                value: getSetting(
+                    'about_cta_btn2_text',
+                    'Daftar Sebagai Wargi Baru',
+                ),
+            },
+            {
+                key: 'about_cta_btn3_text',
+                label: 'Label Tombol 3 (Kontak WhatsApp)',
+                type: 'text',
+                value: getSetting('about_cta_btn3_text', 'Hubungi Sekretariat'),
+            },
+        ];
+    }
+
+    // 1. Beritahu inspektor CMS di kolom kiri untuk membuka accordion & highlight input
+    notifyCustomizer(focusKey);
+
+    // 2. Buka popup modal in-place untuk pengeditan cepat
+    showQuickEditModal.value = true;
+}
+
+function onQuickFieldChange(key: string, value: string) {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        [key]: value,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    [key]: value,
+                },
             },
             '*',
         );
@@ -450,18 +834,14 @@ const misiList = computed(() => [
                         ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
                         : ''
                 "
-                @click="
-                    isCustomizerMode
-                        ? notifyCustomizer('about_hero_title')
-                        : null
-                "
+                @click="isCustomizerMode ? openQuickEdit('about_hero') : null"
             >
                 <!-- Customizer Edit Badge -->
                 <button
                     v-if="isCustomizerMode"
                     type="button"
                     class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                    @click.stop="notifyCustomizer('about_hero_title')"
+                    @click.stop="openQuickEdit('about_hero')"
                 >
                     <Pencil class="h-3 w-3" />
                     <span>Edit Header & Fakta</span>
@@ -613,7 +993,7 @@ const misiList = computed(() => [
                     "
                     @click="
                         isCustomizerMode
-                            ? notifyCustomizer('about_principles_title')
+                            ? openQuickEdit('about_principles')
                             : null
                     "
                 >
@@ -622,7 +1002,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_principles_title')"
+                        @click.stop="openQuickEdit('about_principles')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Hakikat & 4 Prinsip</span>
@@ -701,9 +1081,7 @@ const misiList = computed(() => [
                             : ''
                     "
                     @click="
-                        isCustomizerMode
-                            ? notifyCustomizer('about_history_title')
-                            : null
+                        isCustomizerMode ? openQuickEdit('about_history') : null
                     "
                 >
                     <!-- Customizer Edit Badge -->
@@ -711,7 +1089,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_history_title')"
+                        @click.stop="openQuickEdit('about_history')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Kronik Sejarah</span>
@@ -782,9 +1160,7 @@ const misiList = computed(() => [
                             : ''
                     "
                     @click="
-                        isCustomizerMode
-                            ? notifyCustomizer('about_sites_title')
-                            : null
+                        isCustomizerMode ? openQuickEdit('about_sites') : null
                     "
                 >
                     <!-- Customizer Edit Badge -->
@@ -792,7 +1168,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_sites_title')"
+                        @click.stop="openQuickEdit('about_sites')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Situs & Kabuyutan</span>
@@ -878,7 +1254,7 @@ const misiList = computed(() => [
                     "
                     @click="
                         isCustomizerMode
-                            ? notifyCustomizer('about_visi_title')
+                            ? openQuickEdit('about_visi_misi')
                             : null
                     "
                 >
@@ -887,7 +1263,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_visi_title')"
+                        @click.stop="openQuickEdit('about_visi_misi')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Visi & Misi</span>
@@ -986,7 +1362,7 @@ const misiList = computed(() => [
                     "
                     @click="
                         isCustomizerMode
-                            ? notifyCustomizer('about_falsafah_title')
+                            ? openQuickEdit('about_falsafah')
                             : null
                     "
                 >
@@ -995,7 +1371,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_falsafah_title')"
+                        @click.stop="openQuickEdit('about_falsafah')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Falsafah Luhur</span>
@@ -1064,7 +1440,7 @@ const misiList = computed(() => [
                     "
                     @click="
                         isCustomizerMode
-                            ? notifyCustomizer('about_programs_title')
+                            ? openQuickEdit('about_programs')
                             : null
                     "
                 >
@@ -1073,7 +1449,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_programs_title')"
+                        @click.stop="openQuickEdit('about_programs')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Program Kerja</span>
@@ -1139,9 +1515,7 @@ const misiList = computed(() => [
                             : ''
                     "
                     @click="
-                        isCustomizerMode
-                            ? notifyCustomizer('about_center_title')
-                            : null
+                        isCustomizerMode ? openQuickEdit('about_center') : null
                     "
                 >
                     <!-- Customizer Edit Badge -->
@@ -1149,7 +1523,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_center_title')"
+                        @click.stop="openQuickEdit('about_center')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Sekretariat Pusat</span>
@@ -1249,9 +1623,7 @@ const misiList = computed(() => [
                             : ''
                     "
                     @click="
-                        isCustomizerMode
-                            ? notifyCustomizer('about_cta_title')
-                            : null
+                        isCustomizerMode ? openQuickEdit('about_cta') : null
                     "
                 >
                     <!-- Customizer Edit Badge -->
@@ -1259,7 +1631,7 @@ const misiList = computed(() => [
                         v-if="isCustomizerMode"
                         type="button"
                         class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="notifyCustomizer('about_cta_title')"
+                        @click.stop="openQuickEdit('about_cta')"
                     >
                         <Pencil class="h-3 w-3" />
                         <span>Edit Banner CTA</span>
@@ -1343,5 +1715,124 @@ const misiList = computed(() => [
                 </div>
             </div>
         </div>
+
+        <!-- Quick Edit Modal Popup for Live Customizer -->
+        <Teleport to="body">
+            <div
+                v-if="isCustomizerMode && showQuickEditModal"
+                class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+                role="dialog"
+                aria-modal="true"
+            >
+                <!-- Backdrop -->
+                <div
+                    class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
+                    @click="showQuickEditModal = false"
+                />
+
+                <!-- Modal Dialog Container -->
+                <div
+                    class="relative z-10 flex max-h-[85vh] w-full max-w-xl flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <!-- Modal Header -->
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 p-5 dark:border-zinc-800"
+                    >
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
+                            >
+                                <Pencil class="h-5 w-5" />
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3
+                                        class="text-sm font-extrabold text-zinc-900 dark:text-white"
+                                    >
+                                        {{ quickEditTitle }}
+                                    </h3>
+                                    <span
+                                        class="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 sm:inline-flex"
+                                    >
+                                        ✓ Editor Kiri Terbuka
+                                    </span>
+                                </div>
+                                <p
+                                    class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                >
+                                    Perubahan di sini langsung tersinkronisasi
+                                    ke pratinjau dan inspektor di kiri.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-xl p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            title="Tutup Modal"
+                            @click="showQuickEditModal = false"
+                        >
+                            <X class="h-4 w-4" />
+                        </button>
+                    </div>
+
+                    <!-- Modal Body (Form Inputs) -->
+                    <div class="space-y-4 overflow-y-auto p-5 text-left">
+                        <div
+                            v-for="field in quickEditFields"
+                            :key="field.key"
+                            class="space-y-1.5"
+                        >
+                            <label
+                                :for="'quick-' + field.key"
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                {{ field.label }}
+                            </label>
+                            <textarea
+                                v-if="field.type === 'textarea'"
+                                :id="'quick-' + field.key"
+                                v-model="field.value"
+                                rows="3"
+                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:outline-none focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]/20"
+                                @input="
+                                    onQuickFieldChange(field.key, field.value)
+                                "
+                            />
+                            <input
+                                v-else
+                                :id="'quick-' + field.key"
+                                v-model="field.value"
+                                type="text"
+                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-900 transition focus:border-[#1B4D20] focus:outline-none focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]/20"
+                                @input="
+                                    onQuickFieldChange(field.key, field.value)
+                                "
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div
+                        class="flex items-center justify-between border-t border-zinc-100 p-4 dark:border-zinc-800"
+                    >
+                        <button
+                            type="button"
+                            class="shadow-2xs rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            @click="showQuickEditModal = false"
+                        >
+                            Lanjutkan di Editor Kiri
+                        </button>
+                        <button
+                            type="button"
+                            class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="showQuickEditModal = false"
+                        >
+                            <Check class="h-3.5 w-3.5" />
+                            <span>Selesai & Simpan Pratinjau</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
     </PublicLayout>
 </template>
