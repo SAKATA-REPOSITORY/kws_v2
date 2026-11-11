@@ -24,7 +24,6 @@ import {
     Pause,
     Pencil,
     Play,
-    RotateCcw,
     Search,
     Shield,
     Sparkles,
@@ -33,8 +32,6 @@ import {
     Users,
     Video,
     X,
-    ZoomIn,
-    ZoomOut,
 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
@@ -385,7 +382,6 @@ function focusNavbarSearch() {
 
 const openFaqIndex = ref<number | null>(null);
 const selectedMember = ref<FamilyMember | null>(null);
-const zoomLevel = ref(1);
 
 // ==========================================
 // TREE FAMILY PHOTO DRAG & DROP / LIVE BUILDER (WORDPRESS-STYLE)
@@ -826,22 +822,6 @@ function openMemberDetail(member: FamilyMember) {
 
 function closeMemberDetail() {
     selectedMember.value = null;
-}
-
-function zoomIn() {
-    if (zoomLevel.value < 1.4) {
-        zoomLevel.value = +(zoomLevel.value + 0.1).toFixed(1);
-    }
-}
-
-function zoomOut() {
-    if (zoomLevel.value > 0.7) {
-        zoomLevel.value = +(zoomLevel.value - 0.1).toFixed(1);
-    }
-}
-
-function resetZoom() {
-    zoomLevel.value = 1;
 }
 
 const shouldShowPreloader = ref(true);
@@ -2021,47 +2001,6 @@ function onPreloaderFinished() {
                                     )
                                 }}
                             </p>
-                        </div>
-
-                        <!-- Zoom Controls -->
-                        <div class="flex items-center gap-1.5">
-                            <button
-                                type="button"
-                                data-tree-zoom="out"
-                                data-tooltip-title="Perkecil Bagan Silsilah (-)"
-                                data-tooltip-desc="Perkecil skala tampilan bagan silsilah untuk melihat gambaran umum beberapa generasi."
-                                title="Perkecil"
-                                class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
-                                @click="zoomOut"
-                            >
-                                <ZoomOut class="h-4 w-4" />
-                            </button>
-                            <span
-                                class="px-1 text-xs font-bold text-zinc-600 dark:text-zinc-300"
-                                >{{ Math.round(zoomLevel * 100) }}%</span
-                            >
-                            <button
-                                type="button"
-                                data-tree-zoom="in"
-                                data-tooltip-title="Perbesar Bagan Silsilah (+)"
-                                data-tooltip-desc="Perbesar skala diagram agar nama wargi dan garis hubungan terlihat lebih besar dan detail."
-                                title="Perbesar"
-                                class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
-                                @click="zoomIn"
-                            >
-                                <ZoomIn class="h-4 w-4" />
-                            </button>
-                            <button
-                                type="button"
-                                data-tree-zoom="reset"
-                                data-tooltip-title="Atur Ulang Zoom (100%)"
-                                data-tooltip-desc="Kembalikan skala perbesaran pohon keluarga ke ukuran normal standar 100%."
-                                title="Reset Zoom"
-                                class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:p-2"
-                                @click="resetZoom"
-                            >
-                                <RotateCcw class="h-4 w-4" />
-                            </button>
                         </div>
                     </div>
 
