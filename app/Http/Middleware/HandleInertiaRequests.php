@@ -37,7 +37,7 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $cmsToken = null;
         $adminSession = null;
-        if ($user && $user->role === 'superadmin') {
+        if ($user && ($user->isSuperadmin() || (is_object($user->role) ? $user->role->value === 'superadmin' : $user->role === 'superadmin'))) {
             $sessionId = (string) $request->session()->getId();
             $appKey = (string) config('app.key');
             $cmsToken = substr(hash_hmac('sha256', "kws_cms_{$user->id}_{$sessionId}", $appKey), 0, 16);

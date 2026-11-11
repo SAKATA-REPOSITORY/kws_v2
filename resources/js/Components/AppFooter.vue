@@ -42,6 +42,7 @@ const isCustomizerMode = computed(() => {
     if (!isSuperAdmin.value) return false;
     if (props.isCustomizer) return true;
     if (typeof window !== 'undefined') {
+        if (window.self === window.top) return false;
         const urlParams = new URLSearchParams(window.location.search);
         const validToken = (page.props.auth as any)?.cmsPreviewToken;
         const hasValidToken =

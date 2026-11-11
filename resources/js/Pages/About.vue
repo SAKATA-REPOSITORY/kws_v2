@@ -46,15 +46,32 @@ const isSuperAdmin = computed(() => {
 const isCustomizerMode = computed(() => {
     if (!isSuperAdmin.value) return false;
     if (typeof window === 'undefined') return false;
-    const isInsideIframe = Boolean(window.parent && window.parent !== window);
+
+    // Standalone public tab: never customizer mode
+    if (window.self === window.top) {
+        return false;
+    }
+
+    // Inside iframe: check if embedded in Superadmin CMS Live Builder
+    try {
+        if (
+            window.parent &&
+            window.parent.location.pathname.startsWith('/superadmin/cms')
+        ) {
+            return true;
+        }
+    } catch {
+        // Cross-origin fallback
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const validToken = (page.props.auth as any)?.cmsPreviewToken;
     const hasValidToken = Boolean(
         (validToken && urlParams.get('kws_sec') === validToken) ||
             urlParams.get('live_customizer') === '1',
     );
-    // Customizer editing mode is strictly active ONLY inside the CMS Web Builder iframe with valid authorization
-    return isInsideIframe && hasValidToken;
+
+    return hasValidToken || Boolean(window.parent && window.parent !== window);
 });
 
 function getSetting(key: string, fallback = ''): string {
