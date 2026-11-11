@@ -440,7 +440,7 @@ const pinnedCount = computed(() => {
     return memories.value.filter((m) => m.is_pinned).length;
 });
 
-function togglePin(item: GalleryMemory) {
+async function togglePin(item: GalleryMemory) {
     if (!isCustomizerMode.value) return;
 
     if (!item.is_pinned && pinnedCount.value >= 4) {
@@ -454,30 +454,30 @@ function togglePin(item: GalleryMemory) {
     item.is_pinned = newStatus;
 
     if (typeof item.id === 'number') {
-        router.patch(
-            route('superadmin.gallery.toggle-pin', item.id),
-            {},
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => {
-                    showToast(
-                        newStatus
-                            ? `📌 Foto '${item.title}' disematkan ke posisi teratas!`
-                            : `Sematan foto '${item.title}' dilepas.`,
-                    );
+        try {
+            const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+            const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+            const togglePinUrl =
+                typeof route === 'function'
+                    ? route('superadmin.gallery.toggle-pin', item.id)
+                    : `/superadmin/gallery/${item.id}/toggle-pin`;
+
+            const res = await fetch(togglePinUrl, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': xsrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
                 },
-                onError: () => {
-                    item.is_pinned = !newStatus; // revert on error
-                },
-            },
-        );
-    } else {
-        showToast(
-            newStatus
-                ? `📌 Foto '${item.title}' disematkan ke posisi teratas!`
-                : `Sematan foto '${item.title}' dilepas.`,
-        );
+            });
+
+            if (!res.ok) {
+                item.is_pinned = !newStatus; // revert on error
+            }
+        } catch {
+            item.is_pinned = !newStatus; // revert on error
+        }
     }
 }
 
@@ -546,7 +546,7 @@ function moveCard(index: number, direction: 'prev' | 'next') {
     persistSortOrder();
 }
 
-function persistSortOrder() {
+async function persistSortOrder() {
     if (!isCustomizerMode.value) return;
 
     const orderIds = memories.value
@@ -555,17 +555,28 @@ function persistSortOrder() {
 
     if (orderIds.length === 0) return;
 
-    router.post(
-        route('superadmin.gallery.reorder'),
-        { order: orderIds },
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                showToast('✅ Urutan foto berhasil disimpan.');
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+        const reorderUrl =
+            typeof route === 'function'
+                ? route('superadmin.gallery.reorder')
+                : '/superadmin/gallery/reorder';
+
+        await fetch(reorderUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
             },
-        },
-    );
+            body: JSON.stringify({ order: orderIds }),
+        });
+        // Autosaved silently in background: no modal interruption or annoying popup
+    } catch (err) {
+        console.error('Gagal menyimpan urutan foto galeri:', err);
+    }
 }
 
 // Quick Edit Modal in Live Customizer

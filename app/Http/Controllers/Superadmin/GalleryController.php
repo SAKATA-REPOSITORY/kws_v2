@@ -163,7 +163,7 @@ class GalleryController extends Controller
             $pinnedCount = GalleryItem::where('is_pinned', true)->where('id', '!=', $gallery->id)->count();
             if ($pinnedCount >= 4) {
                 $errorMsg = 'Maksimal 4 foto dapat disematkan (pin) ke posisi teratas. Silakan lepas sematan foto lain terlebih dahulu.';
-                if ($request->wantsJson() || $request->ajax()) {
+                if (! $request->header('X-Inertia') && ($request->wantsJson() || $request->ajax())) {
                     return response()->json(['success' => false, 'message' => $errorMsg], 422);
                 }
 
@@ -176,7 +176,7 @@ class GalleryController extends Controller
             $msg = "Sematan foto '{$gallery->title}' berhasil dilepas.";
         }
 
-        if ($request->wantsJson() || $request->ajax()) {
+        if (! $request->header('X-Inertia') && ($request->wantsJson() || $request->ajax())) {
             return response()->json([
                 'success' => true,
                 'message' => $msg,
@@ -205,7 +205,7 @@ class GalleryController extends Controller
 
         $msg = 'Urutan foto galeri berhasil diperbarui dan disimpan.';
 
-        if ($request->wantsJson() || $request->ajax()) {
+        if (! $request->header('X-Inertia') && ($request->wantsJson() || $request->ajax())) {
             return response()->json([
                 'success' => true,
                 'message' => $msg,
