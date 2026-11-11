@@ -488,7 +488,7 @@ const form = useForm({
             props.settings.faq_cta_note ||
             'Verifikasi dilakukan bersama pengurus paguyuban KWS.',
 
-        // 7. Identitas & Slogan
+        // Global 1. Identitas & Slogan
         site_name: props.settings.site_name || 'Kumpulan Wargi Sukapura (KWS)',
         site_tagline:
             props.settings.site_tagline ||
@@ -514,7 +514,7 @@ const form = useForm({
             props.settings.dalem_figure_title ||
             'Bupati Sukapura I (Muharram 1042 H / 1632 M)',
 
-        // 9. Kontak & Sekretariat
+        // Global 2. Kontak & Sekretariat
         contact_address:
             props.settings.contact_address ||
             'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
@@ -526,7 +526,7 @@ const form = useForm({
             props.settings.contact_working_hours ||
             'Senin - Sabtu: 08.00 - 16.00 WIB',
 
-        // 10. Media Sosial
+        // Global 3. Media Sosial
         social_instagram:
             props.settings.social_instagram ||
             'https://instagram.com/wargisukapura',
@@ -537,7 +537,7 @@ const form = useForm({
             props.settings.social_facebook ||
             'https://facebook.com/paguyubansukapura',
 
-        // 11. Footer & Hak Cipta
+        // Global 4. Footer & Hak Cipta
         footer_brand_title: props.settings.footer_brand_title || 'KWS',
         footer_description:
             props.settings.footer_description ||
@@ -6551,7 +6551,7 @@ function submit() {
                                 v-show="activeCmsTab === 'global'"
                                 class="space-y-2"
                             >
-                                <!-- Accordion 5: Identitas & Slogan -->
+                                <!-- Accordion 1: Identitas & Slogan -->
                                 <div
                                     id="accordion-general"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -6572,7 +6572,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >5. Identitas & Logo Situs</span
+                                                >1. Identitas & Logo Situs</span
                                             >
                                         </div>
                                         <ChevronDown
@@ -6686,7 +6686,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 7: Kontak & Sekretariat -->
+                                <!-- Accordion 2: Kontak & Sekretariat -->
                                 <div
                                     id="accordion-contact"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -6707,7 +6707,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >7. Kontak & Sekretariat</span
+                                                >2. Kontak & Sekretariat</span
                                             >
                                         </div>
                                         <ChevronDown
@@ -6773,7 +6773,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 8: Media Sosial -->
+                                <!-- Accordion 3: Media Sosial -->
                                 <div
                                     id="accordion-social"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -6794,7 +6794,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >8. Media Sosial</span
+                                                >3. Media Sosial</span
                                             >
                                         </div>
                                         <ChevronDown
@@ -6857,7 +6857,7 @@ function submit() {
                                     </div>
                                 </div>
 
-                                <!-- Accordion 9: Footer & Hak Cipta -->
+                                <!-- Accordion 4: Footer & Hak Cipta -->
                                 <div
                                     id="accordion-footer"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -6878,7 +6878,7 @@ function submit() {
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >9. Footer & Hak Cipta</span
+                                                >4. Footer & Hak Cipta</span
                                             >
                                         </div>
                                         <ChevronDown
