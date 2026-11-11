@@ -1229,26 +1229,18 @@ function deleteGallery() {
                                     <!-- Item Info -->
                                     <div class="min-w-0 flex-1">
                                         <div
-                                            class="flex items-start justify-between gap-1"
+                                            class="flex items-start justify-between gap-2"
                                         >
-                                            <span
-                                                class="inline-block rounded-md border px-2 py-0.5 text-[9px] font-bold"
-                                                :class="
-                                                    getCategoryBadgeClass(
-                                                        item.category,
-                                                    )
-                                                "
+                                            <h4
+                                                class="line-clamp-2 text-xs font-bold leading-snug text-zinc-900 transition group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
+                                                :title="item.title"
                                             >
-                                                {{
-                                                    item.badge ||
-                                                    item.category_label ||
-                                                    'Khazanah Sukapura'
-                                                }}
-                                            </span>
+                                                {{ item.title }}
+                                            </h4>
 
                                             <!-- Action Buttons matching reference style -->
                                             <div
-                                                class="flex items-center gap-1 opacity-90 transition group-hover:opacity-100"
+                                                class="flex shrink-0 items-center gap-1 opacity-90 transition group-hover:opacity-100"
                                             >
                                                 <!-- Preview Button -->
                                                 <button
@@ -1295,13 +1287,6 @@ function deleteGallery() {
                                                 </button>
                                             </div>
                                         </div>
-
-                                        <h4
-                                            class="mt-1 line-clamp-2 text-xs font-bold leading-snug text-zinc-900 transition group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
-                                            :title="item.title"
-                                        >
-                                            {{ item.title }}
-                                        </h4>
 
                                         <p
                                             class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#1B4D20] dark:text-[#F5B800]"
