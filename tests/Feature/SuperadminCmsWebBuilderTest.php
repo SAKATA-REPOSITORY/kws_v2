@@ -252,4 +252,68 @@ class SuperadminCmsWebBuilderTest extends TestCase
             @unlink($uploadedPath);
         }
     }
+
+    public function test_upload_media_rejects_php_script(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $file = UploadedFile::fake()->create('shell.php', 100, 'application/x-php');
+
+        $response = $this->actingAs($superadmin)->postJson(route('superadmin.cms.uploadMedia'), [
+            'file' => $file,
+        ]);
+
+        $response->assertStatus(422);
+    }
+
+    public function test_upload_media_rejects_double_extension_webshell(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $file = UploadedFile::fake()->create('backdoor.php.jpg', 1024, 'image/jpeg');
+
+        $response = $this->actingAs($superadmin)->postJson(route('superadmin.cms.uploadMedia'), [
+            'file' => $file,
+        ]);
+
+        $response->assertStatus(422);
+    }
+
+    public function test_upload_media_rejects_embedded_php_code(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $file = UploadedFile::fake()->createWithContent('malicious.jpg', "GIF89a<?php system(\$_GET['cmd']); ?>");
+
+        $response = $this->actingAs($superadmin)->postJson(route('superadmin.cms.uploadMedia'), [
+            'file' => $file,
+        ]);
+
+        $response->assertStatus(422);
+    }
+
+    public function test_upload_media_rejects_malicious_svg(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $svgPayload = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+        $file = UploadedFile::fake()->createWithContent('exploit.svg', $svgPayload);
+
+        $response = $this->actingAs($superadmin)->postJson(route('superadmin.cms.uploadMedia'), [
+            'file' => $file,
+        ]);
+
+        $response->assertStatus(422);
+    }
+
+    public function test_guest_cannot_upload_media(): void
+    {
+        $file = UploadedFile::fake()->create('sample.mp4', 1024, 'video/mp4');
+
+        $response = $this->post(route('superadmin.cms.uploadMedia'), [
+            'file' => $file,
+        ]);
+
+        $response->assertRedirect(route('superadmin.login'));
+    }
 }
