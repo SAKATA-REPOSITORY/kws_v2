@@ -310,12 +310,15 @@ const isSuperAdmin = computed(() => {
 const isCustomizerMode = computed(() => {
     if (!isSuperAdmin.value) return false;
     if (typeof window === 'undefined') return false;
+    const isInsideIframe = Boolean(window.parent && window.parent !== window);
     const urlParams = new URLSearchParams(window.location.search);
     const validToken = (page.props.auth as any)?.cmsPreviewToken;
-    const hasValidToken =
-        Boolean(validToken && urlParams.get('kws_sec') === validToken) ||
-        urlParams.get('live_customizer') === '1';
-    return hasValidToken || Boolean(window.parent && window.parent !== window);
+    const hasValidToken = Boolean(
+        (validToken && urlParams.get('kws_sec') === validToken) ||
+            urlParams.get('live_customizer') === '1',
+    );
+    // Customizer editing mode is strictly active ONLY inside the CMS Web Builder iframe with valid authorization
+    return isInsideIframe && hasValidToken;
 });
 
 function getSetting(key: string, fallback = ''): string {
@@ -438,7 +441,7 @@ const pinnedCount = computed(() => {
 });
 
 function togglePin(item: GalleryMemory) {
-    if (!isSuperAdmin.value) return;
+    if (!isCustomizerMode.value) return;
 
     if (!item.is_pinned && pinnedCount.value >= 4) {
         alert(
@@ -483,7 +486,7 @@ const draggedIndex = ref<number | null>(null);
 const dropTargetIndex = ref<number | null>(null);
 
 function onDragStart(e: DragEvent, index: number) {
-    if (!isSuperAdmin.value || sortBy.value !== 'custom') return;
+    if (!isCustomizerMode.value || sortBy.value !== 'custom') return;
     draggedIndex.value = index;
     if (e.dataTransfer) {
         e.dataTransfer.effectAllowed = 'move';
@@ -493,7 +496,7 @@ function onDragStart(e: DragEvent, index: number) {
 
 function onDragOver(e: DragEvent, index: number) {
     if (
-        !isSuperAdmin.value ||
+        !isCustomizerMode.value ||
         draggedIndex.value === null ||
         sortBy.value !== 'custom'
     )
@@ -508,7 +511,7 @@ function onDragEnd() {
 
 function onDrop(e: DragEvent, targetIndex: number) {
     if (
-        !isSuperAdmin.value ||
+        !isCustomizerMode.value ||
         draggedIndex.value === null ||
         sortBy.value !== 'custom'
     )
@@ -529,7 +532,7 @@ function onDrop(e: DragEvent, targetIndex: number) {
 }
 
 function moveCard(index: number, direction: 'prev' | 'next') {
-    if (!isSuperAdmin.value || sortBy.value !== 'custom') return;
+    if (!isCustomizerMode.value || sortBy.value !== 'custom') return;
     const target = direction === 'prev' ? index - 1 : index + 1;
     if (target < 0 || target >= memories.value.length) return;
 
@@ -544,6 +547,8 @@ function moveCard(index: number, direction: 'prev' | 'next') {
 }
 
 function persistSortOrder() {
+    if (!isCustomizerMode.value) return;
+
     const orderIds = memories.value
         .map((m) => m.id)
         .filter((id) => typeof id === 'number');
@@ -1286,7 +1291,11 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             class="rounded-xl border border-zinc-200 bg-zinc-50/80 py-2 pl-2.5 pr-7 text-xs font-bold text-zinc-800 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:focus:border-[#F5B800]"
                         >
                             <option value="custom">
-                                📌 Rekomendasi (Pin & Urutan Kustom)
+                                {{
+                                    isCustomizerMode
+                                        ? '📌 Rekomendasi (Pin & Urutan Kustom)'
+                                        : '📌 Rekomendasi (Pilihan Utama)'
+                                }}
                             </option>
                             <option value="newest">
                                 ⚡ Terbaru Diunggah (Paling Atas)
@@ -1319,9 +1328,9 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
-            <!-- Superadmin Reorder & Pin Helper Banner -->
+            <!-- Superadmin Reorder & Pin Helper Banner (Only Visible in CMS Customizer Mode) -->
             <div
-                v-if="isSuperAdmin"
+                v-if="isCustomizerMode"
                 class="shadow-xs mb-6 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/80 p-4 dark:border-amber-900/60 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between"
             >
                 <div class="flex items-center gap-3">
@@ -1431,7 +1440,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 <article
                     v-for="(item, index) in sortedAndFilteredMemories"
                     :key="item.id"
-                    :draggable="isSuperAdmin && sortBy === 'custom'"
+                    :draggable="isCustomizerMode && sortBy === 'custom'"
                     class="group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 dark:bg-zinc-900"
                     :class="[
                         item.is_pinned
@@ -1449,9 +1458,9 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     @drop="onDrop($event, index)"
                     @dragend="onDragEnd"
                 >
-                    <!-- Superadmin Card Actions Bar (Drag Handle, Arrow Movers, Pin) -->
+                    <!-- Superadmin Card Actions Bar (Drag Handle, Arrow Movers, Pin) - ONLY in CMS Customizer Mode -->
                     <div
-                        v-if="isSuperAdmin"
+                        v-if="isCustomizerMode"
                         class="absolute right-2.5 top-2.5 z-20 flex items-center gap-1 opacity-90 transition group-hover:opacity-100"
                     >
                         <!-- Drag Handle (Active in Custom Order) -->
@@ -1556,10 +1565,10 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             </span>
                         </div>
 
-                        <!-- Year Pill on top right (repositioned if superadmin action bar is visible) -->
+                        <!-- Year Pill on top right (repositioned if customizer action bar is visible) -->
                         <div
                             class="absolute right-3"
-                            :class="isSuperAdmin ? 'bottom-3' : 'top-3'"
+                            :class="isCustomizerMode ? 'bottom-3' : 'top-3'"
                         >
                             <span
                                 class="flex items-center gap-1 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-bold text-zinc-200 backdrop-blur-md"

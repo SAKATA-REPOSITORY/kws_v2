@@ -46,12 +46,15 @@ const isSuperAdmin = computed(() => {
 const isCustomizerMode = computed(() => {
     if (!isSuperAdmin.value) return false;
     if (typeof window === 'undefined') return false;
+    const isInsideIframe = Boolean(window.parent && window.parent !== window);
     const urlParams = new URLSearchParams(window.location.search);
     const validToken = (page.props.auth as any)?.cmsPreviewToken;
-    const hasValidToken =
-        Boolean(validToken && urlParams.get('kws_sec') === validToken) ||
-        urlParams.get('live_customizer') === '1';
-    return hasValidToken || Boolean(window.parent && window.parent !== window);
+    const hasValidToken = Boolean(
+        (validToken && urlParams.get('kws_sec') === validToken) ||
+            urlParams.get('live_customizer') === '1',
+    );
+    // Customizer editing mode is strictly active ONLY inside the CMS Web Builder iframe with valid authorization
+    return isInsideIframe && hasValidToken;
 });
 
 function getSetting(key: string, fallback = ''): string {

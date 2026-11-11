@@ -819,8 +819,9 @@ onMounted(() => {
         const hasValidToken =
             Boolean(validToken && params.get('kws_sec') === validToken) ||
             params.get('live_customizer') === '1';
-        isCustomizerRequested.value =
-            hasValidToken || window.self !== window.top;
+        isCustomizerRequested.value = Boolean(
+            hasValidToken && window.self !== window.top,
+        );
 
         window.addEventListener('message', (event) => {
             if (!isSuperAdmin.value) return;
