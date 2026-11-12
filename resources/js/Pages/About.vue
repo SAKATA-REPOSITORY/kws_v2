@@ -268,15 +268,17 @@ function openQuickEdit(section: string, targetKey?: string) {
                 ),
             },
         ];
-    } else if (section === 'about_principles') {
-        quickEditTitle.value = 'Hakikat & 4 Prinsip Kasukapuraan';
-        if (!focusKey) {
-            focusKey = 'about_principles_title';
-        }
+    } else if (
+        section === 'about_hakikat' ||
+        (section === 'about_principles' &&
+            (!targetKey || targetKey.startsWith('about_principles')))
+    ) {
+        quickEditTitle.value = 'Hakikat & Makna Keberadaan KWS';
+        focusKey = targetKey || 'about_principles_title';
         quickEditFields.value = [
             {
                 key: 'about_principles_title',
-                label: 'Judul Seksi',
+                label: 'Judul Hakikat',
                 type: 'text',
                 value: getSetting(
                     'about_principles_title',
@@ -292,76 +294,34 @@ function openQuickEdit(section: string, targetKey?: string) {
                     'Dalam kebudayaan masyarakat Sunda, mengenal asal-usul keluarga dan merawat hubungan kekerabatan adalah sebuah kewajiban moral yang sangat mendasar. Ungkapan klasik "Kudu nyaho ka indung bapa, nini aki, buyut, bao, jangga wareng, udeg-udeg, gantung siwur" menjadi ruh di balik berdirinya KWS.',
                 ),
             },
+        ];
+    } else if (
+        section.startsWith('about_p') ||
+        (targetKey && targetKey.startsWith('about_p'))
+    ) {
+        const rawKey = targetKey || section;
+        const match = rawKey.match(/about_p([1-4])/);
+        const num = match ? parseInt(match[1], 10) : 1;
+        const idx = Math.max(0, Math.min(3, num - 1));
+        quickEditTitle.value = `Edit Prinsip 0${num}`;
+        focusKey = targetKey || `about_p${num}_title`;
+        quickEditFields.value = [
             {
-                key: 'about_p1_title',
-                label: 'Pilar 01 - Judul',
+                key: `about_p${num}_title`,
+                label: `Prinsip 0${num} - Judul`,
                 type: 'text',
                 value: getSetting(
-                    'about_p1_title',
-                    defaultKeyPrinciples[0].title,
+                    `about_p${num}_title`,
+                    defaultKeyPrinciples[idx].title,
                 ),
             },
             {
-                key: 'about_p1_desc',
-                label: 'Pilar 01 - Deskripsi',
+                key: `about_p${num}_desc`,
+                label: `Prinsip 0${num} - Deskripsi`,
                 type: 'textarea',
                 value: getSetting(
-                    'about_p1_desc',
-                    defaultKeyPrinciples[0].desc,
-                ),
-            },
-            {
-                key: 'about_p2_title',
-                label: 'Pilar 02 - Judul',
-                type: 'text',
-                value: getSetting(
-                    'about_p2_title',
-                    defaultKeyPrinciples[1].title,
-                ),
-            },
-            {
-                key: 'about_p2_desc',
-                label: 'Pilar 02 - Deskripsi',
-                type: 'textarea',
-                value: getSetting(
-                    'about_p2_desc',
-                    defaultKeyPrinciples[1].desc,
-                ),
-            },
-            {
-                key: 'about_p3_title',
-                label: 'Pilar 03 - Judul',
-                type: 'text',
-                value: getSetting(
-                    'about_p3_title',
-                    defaultKeyPrinciples[2].title,
-                ),
-            },
-            {
-                key: 'about_p3_desc',
-                label: 'Pilar 03 - Deskripsi',
-                type: 'textarea',
-                value: getSetting(
-                    'about_p3_desc',
-                    defaultKeyPrinciples[2].desc,
-                ),
-            },
-            {
-                key: 'about_p4_title',
-                label: 'Pilar 04 - Judul',
-                type: 'text',
-                value: getSetting(
-                    'about_p4_title',
-                    defaultKeyPrinciples[3].title,
-                ),
-            },
-            {
-                key: 'about_p4_desc',
-                label: 'Pilar 04 - Deskripsi',
-                type: 'textarea',
-                value: getSetting(
-                    'about_p4_desc',
-                    defaultKeyPrinciples[3].desc,
+                    `about_p${num}_desc`,
+                    defaultKeyPrinciples[idx].desc,
                 ),
             },
         ];
@@ -1107,49 +1067,55 @@ const misiList = computed(() => [
             <div class="mt-8 space-y-8 sm:space-y-10">
                 <!-- Section 1: Hakikat & Peran Luhur KWS -->
                 <section
-                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
-                    :class="
-                        isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
-                    "
-                    @click="
-                        isCustomizerMode
-                            ? openQuickEdit('about_principles')
-                            : null
-                    "
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Customizer Edit Badge -->
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="openQuickEdit('about_principles')"
+                    <!-- Hakikat Header Block (Diedit tersendiri: Edit Hakikat) -->
+                    <div
+                        class="relative rounded-2xl p-4 transition-all"
+                        :class="
+                            isCustomizerMode
+                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openQuickEdit('about_hakikat')
+                                : null
+                        "
                     >
-                        <Pencil class="h-3 w-3" />
-                        <span>Edit Hakikat & 4 Prinsip</span>
-                    </button>
+                        <!-- Customizer Edit Badge: Edit Hakikat -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click.stop="openQuickEdit('about_hakikat')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Hakikat</span>
+                        </button>
 
-                    <h2
-                        class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                    >
-                        {{
-                            getSetting(
-                                'about_principles_title',
-                                'Hakikat & Makna Keberadaan Paguyuban KWS',
-                            )
-                        }}
-                    </h2>
-                    <p
-                        class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                    >
-                        {{
-                            getSetting(
-                                'about_principles_desc',
-                                'Dalam kebudayaan masyarakat Sunda, mengenal asal-usul keluarga dan merawat hubungan kekerabatan adalah sebuah kewajiban moral yang sangat mendasar. Ungkapan klasik "Kudu nyaho ka indung bapa, nini aki, buyut, bao, jangga wareng, udeg-udeg, gantung siwur" menjadi ruh di balik berdirinya KWS.',
-                            )
-                        }}
-                    </p>
+                        <h2
+                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            :class="isCustomizerMode ? 'pr-28' : ''"
+                        >
+                            {{
+                                getSetting(
+                                    'about_principles_title',
+                                    'Hakikat & Makna Keberadaan Paguyuban KWS',
+                                )
+                            }}
+                        </h2>
+                        <p
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
+                        >
+                            {{
+                                getSetting(
+                                    'about_principles_desc',
+                                    'Dalam kebudayaan masyarakat Sunda, mengenal asal-usul keluarga dan merawat hubungan kekerabatan adalah sebuah kewajiban moral yang sangat mendasar. Ungkapan klasik "Kudu nyaho ka indung bapa, nini aki, buyut, bao, jangga wareng, udeg-udeg, gantung siwur" menjadi ruh di balik berdirinya KWS.',
+                                )
+                            }}
+                        </p>
+                    </div>
 
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
                         <div
@@ -1163,10 +1129,7 @@ const misiList = computed(() => [
                             "
                             @click.stop="
                                 isCustomizerMode
-                                    ? openQuickEdit(
-                                          'about_principles',
-                                          'about_p' + p.number + '_title',
-                                      )
+                                    ? openQuickEdit('about_p' + p.number)
                                     : null
                             "
                         >
@@ -1190,19 +1153,16 @@ const misiList = computed(() => [
                                             v-if="isCustomizerMode"
                                             type="button"
                                             class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                            title="Edit Pilar Ini"
+                                            title="Edit Prinsip Ini"
                                             @click.stop="
                                                 openQuickEdit(
-                                                    'about_principles',
-                                                    'about_p' +
-                                                        p.number +
-                                                        '_title',
+                                                    'about_p' + p.number,
                                                 )
                                             "
                                         >
                                             <Pencil class="h-2.5 w-2.5" />
                                             <span
-                                                >Edit Pilar 0{{
+                                                >Edit Prinsip 0{{
                                                     p.number
                                                 }}</span
                                             >

@@ -1106,11 +1106,13 @@ function handleMessageEvent(e: MessageEvent) {
             ) {
                 target = 'about_programs';
             } else if (
+                key.startsWith('about_hakikat') ||
                 key.startsWith('about_principles') ||
-                key.startsWith('about_p1_') ||
-                key.startsWith('about_p2_') ||
-                key.startsWith('about_p3_') ||
-                key.startsWith('about_p4_') ||
+                key.startsWith('about_p1') ||
+                key.startsWith('about_p2') ||
+                key.startsWith('about_p3') ||
+                key.startsWith('about_p4') ||
+                key.startsWith('about_p') ||
                 key === 'about_principles_title' ||
                 key === 'about_principles_desc' ||
                 key === 'about_principles_badge'
@@ -1188,8 +1190,17 @@ function handleMessageEvent(e: MessageEvent) {
                     inputEl = document.getElementById(
                         'input-about_programs_title',
                     );
+                else if (key.startsWith('about_p1'))
+                    inputEl = document.getElementById('input-about_p1_title');
+                else if (key.startsWith('about_p2'))
+                    inputEl = document.getElementById('input-about_p2_title');
+                else if (key.startsWith('about_p3'))
+                    inputEl = document.getElementById('input-about_p3_title');
+                else if (key.startsWith('about_p4'))
+                    inputEl = document.getElementById('input-about_p4_title');
                 else if (
                     key.startsWith('about_principles') ||
+                    key.startsWith('about_hakikat') ||
                     key.startsWith('about_p')
                 )
                     inputEl = document.getElementById(
