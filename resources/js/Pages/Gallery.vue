@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     ArrowDown,
     ArrowUp,
@@ -406,7 +406,7 @@ const isCustomizerMode = computed(() => {
     const validToken = (page.props.auth as any)?.cmsPreviewToken;
     const hasValidToken = Boolean(
         (validToken && urlParams.get('kws_sec') === validToken) ||
-            urlParams.get('live_customizer') === '1',
+        urlParams.get('live_customizer') === '1',
     );
 
     return hasValidToken || Boolean(window.parent && window.parent !== window);
@@ -648,6 +648,12 @@ async function togglePin(item: GalleryMemory) {
 
             if (!res.ok) {
                 item.is_pinned = !newStatus; // revert on error
+            } else {
+                showToast(
+                    newStatus
+                        ? 'Foto berhasil disematkan (pin) ke posisi teratas'
+                        : 'Sematan foto telah dilepas',
+                );
             }
         } catch {
             item.is_pinned = !newStatus; // revert on error
@@ -1111,7 +1117,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 <!-- Quick Edit Pill in Live Customizer Mode -->
                 <div
                     v-if="isCustomizerMode"
-                    class="absolute -top-3.5 right-6 z-30 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
+                    class="pointer-events-none absolute -top-3.5 right-6 z-30 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
                 >
                     <button
                         type="button"
@@ -1221,7 +1227,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
+                            class="pointer-events-none absolute -top-2 right-1 inline-flex opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
@@ -1269,7 +1275,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
+                            class="pointer-events-none absolute -top-2 right-1 inline-flex opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
@@ -1325,7 +1331,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
+                            class="pointer-events-none absolute -top-2 right-1 inline-flex opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
@@ -1381,7 +1387,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
+                            class="pointer-events-none absolute -top-2 right-1 inline-flex opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
@@ -1427,11 +1433,11 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             <!-- Section Stepper Bar (Navigasi Langsung Antar-Section: Galeri Foto <-> Titipkan Kenangan) -->
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div
-                    class="inline-flex rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
+                    class="shadow-2xs inline-flex rounded-2xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-800 dark:bg-zinc-900"
                 >
                     <button
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950"
+                        class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white dark:bg-[#F5B800] dark:text-zinc-950"
                         @click="scrollToGalleryTop"
                     >
                         <ImageIcon class="h-4 w-4" />
@@ -1568,7 +1574,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
             <!-- Active Results Counter & Top Pagination Bar -->
             <div
-                class="mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                class="shadow-2xs mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between sm:p-4"
             >
                 <div
                     class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
@@ -1618,7 +1624,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         <button
                             type="button"
                             :disabled="currentPage === 1"
-                            class="inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             title="Halaman Sebelumnya"
                             @click="goToPage(currentPage - 1)"
                         >
@@ -1633,7 +1639,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             class="h-8 min-w-[32px] rounded-xl px-2 text-xs font-bold transition"
                             :class="[
                                 currentPage === page
-                                    ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                    ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                     : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
                             ]"
                             @click="goToPage(page)"
@@ -1644,7 +1650,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         <button
                             type="button"
                             :disabled="currentPage === totalPages"
-                            class="inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             title="Halaman Selanjutnya"
                             @click="goToPage(currentPage + 1)"
                         >
@@ -1700,10 +1706,10 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             <div
                 v-else
                 id="gallery-memories-grid"
-                class="scroll-mt-24 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                class="grid scroll-mt-24 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
                 <article
-                    v-for="(item, index) in paginatedMemories"
+                    v-for="item in paginatedMemories"
                     :key="item.id"
                     :draggable="isCustomizerMode && sortBy === 'custom'"
                     class="group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 dark:bg-zinc-900"
@@ -1714,12 +1720,15 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         draggedIndex === getGlobalMemoryIndex(item)
                             ? 'scale-95 border-dashed border-[#1B4D20] opacity-30'
                             : '',
-                        dropTargetIndex === getGlobalMemoryIndex(item) && draggedIndex !== getGlobalMemoryIndex(item)
+                        dropTargetIndex === getGlobalMemoryIndex(item) &&
+                        draggedIndex !== getGlobalMemoryIndex(item)
                             ? 'scale-[1.02] ring-4 ring-emerald-500/60'
                             : '',
                     ]"
                     @dragstart="onDragStart($event, getGlobalMemoryIndex(item))"
-                    @dragover.prevent="onDragOver($event, getGlobalMemoryIndex(item))"
+                    @dragover.prevent="
+                        onDragOver($event, getGlobalMemoryIndex(item))
+                    "
                     @drop="onDrop($event, getGlobalMemoryIndex(item))"
                     @dragend="onDragEnd"
                 >
@@ -1747,7 +1756,9 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                                 :disabled="getGlobalMemoryIndex(item) === 0"
                                 class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
                                 title="Geser ke kiri / urutan sebelumnya"
-                                @click.stop="moveCard(getGlobalMemoryIndex(item), 'prev')"
+                                @click.stop="
+                                    moveCard(getGlobalMemoryIndex(item), 'prev')
+                                "
                             >
                                 <ChevronLeft class="h-3 w-3" />
                             </button>
@@ -1759,7 +1770,9 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                                 "
                                 class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
                                 title="Geser ke kanan / urutan berikutnya"
-                                @click.stop="moveCard(getGlobalMemoryIndex(item), 'next')"
+                                @click.stop="
+                                    moveCard(getGlobalMemoryIndex(item), 'next')
+                                "
                             >
                                 <ChevronRight class="h-3 w-3" />
                             </button>
@@ -1939,7 +1952,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             >
                 <!-- Pagination Toolbar (Strictly 8 Foto per Halaman) -->
                 <div
-                    class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row"
+                    class="shadow-xs flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row"
                 >
                     <!-- Left: Counter (Strictly 8 Foto per Halaman) -->
                     <div
@@ -1973,7 +1986,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         <button
                             type="button"
                             :disabled="currentPage === 1"
-                            class="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             @click="goToPage(currentPage - 1)"
                         >
                             <ChevronLeft class="h-3.5 w-3.5" />
@@ -1988,7 +2001,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                                 class="h-8 min-w-[32px] rounded-xl px-2 text-xs font-bold transition"
                                 :class="[
                                     currentPage === page
-                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                        ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
                                         : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
                                 ]"
                                 @click="goToPage(page)"
@@ -1999,7 +2012,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
                         <button
                             type="button"
-                            class="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             @click="goToPage(currentPage + 1)"
                         >
                             <span>{{
