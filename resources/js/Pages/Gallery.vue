@@ -1107,7 +1107,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 class="relative mb-8 rounded-3xl p-6 shadow-xl transition-all duration-200 sm:p-10"
                 :class="[
                     isCustomizerMode
-                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                         : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90',
                 ]"
                 @click="isCustomizerMode ? openQuickEdit('gallery_hero') : null"
@@ -1115,7 +1115,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 <!-- Quick Edit Pill in Live Customizer Mode -->
                 <div
                     v-if="isCustomizerMode"
-                    class="absolute -top-3.5 right-6 z-30"
+                    class="absolute -top-3.5 right-6 z-30 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                 >
                     <button
                         type="button"
@@ -1214,7 +1214,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
+                            'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1225,7 +1225,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex"
+                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
@@ -1262,7 +1262,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
+                            'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1273,7 +1273,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex"
+                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
@@ -1318,7 +1318,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
+                            'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1329,7 +1329,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex"
+                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
@@ -1374,7 +1374,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
+                            'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1385,7 +1385,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 inline-flex"
+                            class="absolute -top-2 right-1 inline-flex opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <span
                                 class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"

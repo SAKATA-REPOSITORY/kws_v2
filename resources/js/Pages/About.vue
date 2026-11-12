@@ -913,7 +913,7 @@ const misiList = computed(() => [
                 class="relative overflow-hidden rounded-3xl p-6 shadow-xl sm:p-10"
                 :class="
                     isCustomizerMode
-                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                         : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                 "
                 @click="isCustomizerMode ? openQuickEdit('about_hero') : null"
@@ -922,7 +922,7 @@ const misiList = computed(() => [
                 <button
                     v-if="isCustomizerMode"
                     type="button"
-                    class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                    class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                     @click.stop="openQuickEdit('about_hero')"
                 >
                     <Pencil class="h-3 w-3" />
@@ -1074,7 +1074,7 @@ const misiList = computed(() => [
                         class="relative rounded-2xl p-4 transition-all"
                         :class="
                             isCustomizerMode
-                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                 : ''
                         "
                         @click="
@@ -1087,7 +1087,7 @@ const misiList = computed(() => [
                         <button
                             v-if="isCustomizerMode"
                             type="button"
-                            class="absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                             @click.stop="openQuickEdit('about_hakikat')"
                         >
                             <Pencil class="h-3 w-3" />
@@ -1152,7 +1152,7 @@ const misiList = computed(() => [
                                         <button
                                             v-if="isCustomizerMode"
                                             type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                                             title="Edit Prinsip Ini"
                                             @click.stop="
                                                 openQuickEdit(
@@ -1195,7 +1195,7 @@ const misiList = computed(() => [
                     class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
@@ -1206,7 +1206,7 @@ const misiList = computed(() => [
                     <button
                         v-if="isCustomizerMode"
                         type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         @click.stop="openQuickEdit('about_history')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -1274,7 +1274,7 @@ const misiList = computed(() => [
                     class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
@@ -1285,7 +1285,7 @@ const misiList = computed(() => [
                     <button
                         v-if="isCustomizerMode"
                         type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         @click.stop="openQuickEdit('about_sites')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -1367,7 +1367,7 @@ const misiList = computed(() => [
                     class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
@@ -1380,7 +1380,7 @@ const misiList = computed(() => [
                     <button
                         v-if="isCustomizerMode"
                         type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         @click.stop="openQuickEdit('about_visi_misi')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -1475,7 +1475,7 @@ const misiList = computed(() => [
                     class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
@@ -1488,7 +1488,7 @@ const misiList = computed(() => [
                     <button
                         v-if="isCustomizerMode"
                         type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         @click.stop="openQuickEdit('about_falsafah')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -1553,7 +1553,7 @@ const misiList = computed(() => [
                     class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
@@ -1566,7 +1566,7 @@ const misiList = computed(() => [
                     <button
                         v-if="isCustomizerMode"
                         type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         @click.stop="openQuickEdit('about_programs')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -1629,7 +1629,7 @@ const misiList = computed(() => [
                     class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
@@ -1640,7 +1640,7 @@ const misiList = computed(() => [
                     <button
                         v-if="isCustomizerMode"
                         type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         @click.stop="openQuickEdit('about_center')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -1737,7 +1737,7 @@ const misiList = computed(() => [
                     class="relative overflow-hidden rounded-3xl p-6 text-center shadow-xl sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : 'border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900'
                     "
                     @click="
@@ -1748,7 +1748,7 @@ const misiList = computed(() => [
                     <button
                         v-if="isCustomizerMode"
                         type="button"
-                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         @click.stop="openQuickEdit('about_cta')"
                     >
                         <Pencil class="h-3 w-3" />

@@ -1043,6 +1043,7 @@ function onPreloaderFinished() {
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
                 class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
+                :class="isCustomizer ? 'group/hero' : ''"
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
@@ -1058,11 +1059,11 @@ function onPreloaderFinished() {
                     :overlay-opacity="getSetting('hero_overlay_opacity', '75')"
                 />
 
-                <!-- In Customizer Mode: Hotspot Button for Editing Background Video -->
+                <!-- In Customizer Mode: Hotspot Button for Editing Background Video (Muncul saat hover hero) -->
                 <button
                     v-if="isCustomizer"
                     type="button"
-                    class="absolute right-5 top-24 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/80 px-3 py-1.5 text-xs font-bold text-amber-300 shadow-xl backdrop-blur-md transition hover:bg-black hover:text-white"
+                    class="absolute right-5 top-24 z-30 inline-flex items-center gap-1.5 rounded-full border border-amber-400/60 bg-black/80 px-3 py-1.5 text-xs font-bold text-amber-300 shadow-xl backdrop-blur-md opacity-0 group-hover/hero:opacity-100 transition-all duration-200 pointer-events-none group-hover/hero:pointer-events-auto hover:bg-black hover:text-white"
                     @click.stop="notifyCustomizer('hero_video')"
                 >
                     <Video class="h-3.5 w-3.5" />
@@ -1095,14 +1096,14 @@ function onPreloaderFinished() {
                             class="relative"
                             :class="[
                                 isCustomizer
-                                    ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
+                                    ? 'group/hero-title cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
                                     : '',
                             ]"
                             @click="notifyCustomizer('hero_title')"
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
+                                class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20 opacity-0 group-hover/hero-title:opacity-100 transition-all duration-200 pointer-events-none group-hover/hero-title:pointer-events-auto"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
                                 Edit Judul
@@ -1178,14 +1179,14 @@ function onPreloaderFinished() {
                                 class="relative inline-block"
                                 :class="[
                                     isCustomizer
-                                        ? 'group cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
+                                        ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
                                         : '',
                                 ]"
                                 @click="notifyCustomizer('hero_description')"
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
+                                    class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20 opacity-0 group-hover/hero-desc:opacity-100 transition-all duration-200 pointer-events-none group-hover/hero-desc:pointer-events-auto"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Deskripsi
@@ -1204,14 +1205,14 @@ function onPreloaderFinished() {
                                 class="mt-3.5 sm:mt-4"
                                 :class="[
                                     isCustomizer
-                                        ? 'group/qa cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-3 transition hover:bg-[#F5B800]/20'
+                                        ? 'group/qa relative cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-3 transition hover:bg-[#F5B800]/20'
                                         : '',
                                 ]"
                                 @click="notifyCustomizer('hero_quick_access')"
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
+                                    class="absolute -top-3 left-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20 opacity-0 group-hover/qa:opacity-100 transition-all duration-200 pointer-events-none group-hover/qa:pointer-events-auto"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Tombol Akses Cepat
@@ -1323,7 +1324,7 @@ function onPreloaderFinished() {
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
+                                    class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20 opacity-0 group-hover/rc:opacity-100 transition-all duration-200 pointer-events-none group-hover/rc:pointer-events-auto"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Kartu Rating
@@ -1413,14 +1414,14 @@ function onPreloaderFinished() {
                         class="mt-3 flex flex-col items-center justify-center text-center sm:mt-4"
                         :class="
                             isCustomizer
-                                ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2 transition hover:bg-[#F5B800]/20'
+                                ? 'group/scroll cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2 transition hover:bg-[#F5B800]/20'
                                 : ''
                         "
                         @click="notifyCustomizer('hero_scroll')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md ring-1 ring-black/20"
+                            class="mb-1 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md ring-1 ring-black/20 opacity-0 group-hover/scroll:opacity-100 transition-all duration-200 pointer-events-none group-hover/scroll:pointer-events-auto"
                         >
                             <Pencil class="h-2 w-2" />
                             Edit Scroll
@@ -1484,7 +1485,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col1:opacity-100 transition-all duration-200 pointer-events-none group-hover/col1:pointer-events-auto"
                                 title="Edit Bagan 1"
                                 @click.stop="openStatsQuickEdit(1)"
                             >
@@ -1526,7 +1527,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col2:opacity-100 transition-all duration-200 pointer-events-none group-hover/col2:pointer-events-auto"
                                 title="Edit Bagan 2"
                                 @click.stop="openStatsQuickEdit(2)"
                             >
@@ -1566,7 +1567,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col3:opacity-100 transition-all duration-200 pointer-events-none group-hover/col3:pointer-events-auto"
                                 title="Edit Bagan 3"
                                 @click.stop="openStatsQuickEdit(3)"
                             >
@@ -1606,7 +1607,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col4:opacity-100 transition-all duration-200 pointer-events-none group-hover/col4:pointer-events-auto"
                                 title="Edit Bagan 4"
                                 @click.stop="openStatsQuickEdit(4)"
                             >
@@ -2007,7 +2008,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/intro-title:opacity-100 transition-all duration-200 pointer-events-none group-hover/intro-title:pointer-events-auto"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Judul & Aksen
@@ -2034,7 +2035,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/intro-desc:opacity-100 transition-all duration-200 pointer-events-none group-hover/intro-desc:pointer-events-auto"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Deskripsi Editorial
@@ -2067,7 +2068,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 1
@@ -2129,7 +2130,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 2
@@ -2191,7 +2192,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 3
@@ -2282,7 +2283,7 @@ function onPreloaderFinished() {
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
                                 Edit Header Silsilah
@@ -2328,7 +2329,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="absolute -top-3 right-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="absolute -top-3 right-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Panduan Diagram
@@ -2506,7 +2507,7 @@ function onPreloaderFinished() {
                     <button
                         v-if="isCustomizer"
                         type="button"
-                        class="absolute -top-3.5 left-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="absolute -top-3.5 left-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/faq-hdr:opacity-100 transition-all duration-200 pointer-events-none group-hover/faq-hdr:pointer-events-auto"
                         @click="openFaqQuickEdit('faq_title')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -2663,7 +2664,7 @@ function onPreloaderFinished() {
                         <button
                             v-if="isCustomizer"
                             type="button"
-                            class="absolute -top-3.5 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="absolute -top-3.5 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white shadow-md hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/faq-cta:opacity-100 transition-all duration-200 pointer-events-none group-hover/faq-cta:pointer-events-auto"
                             @click="openFaqQuickEdit('faq_cta_title')"
                         >
                             <Pencil class="h-3 w-3" />
