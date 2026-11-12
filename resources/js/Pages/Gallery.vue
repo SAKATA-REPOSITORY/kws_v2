@@ -2,10 +2,12 @@
 import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import { onClickOutside } from '@vueuse/core';
 import {
     ArrowDown,
     ArrowUp,
     Award,
+    BookOpen,
     Calendar,
     Camera,
     Check,
@@ -452,14 +454,38 @@ const selectedCategory = ref<string>('all');
 const searchQuery = ref<string>('');
 const sortBy = ref<'custom' | 'newest' | 'likes' | 'year'>('custom');
 
+const isCategoryDropdownOpen = ref(false);
+const categoryDropdownRef = ref<HTMLElement | null>(null);
+
+onClickOutside(categoryDropdownRef, () => {
+    isCategoryDropdownOpen.value = false;
+});
+
 const categories = [
-    { key: 'all', label: 'Semua Kenangan' },
-    { key: 'situs', label: 'Situs & Kabuyutan' },
-    { key: 'naskah', label: 'Naskah & Piagam' },
-    { key: 'silaturahmi', label: 'Silaturahmi Akbar' },
-    { key: 'pusaka', label: 'Pusaka & Artefak' },
-    { key: 'foto_lawas', label: 'Foto Lawas Menak' },
+    { key: 'all', label: 'Semua Kenangan', icon: Sparkles },
+    { key: 'situs', label: 'Situs & Kabuyutan', icon: Landmark },
+    { key: 'naskah', label: 'Naskah & Piagam', icon: BookOpen },
+    { key: 'silaturahmi', label: 'Silaturahmi Akbar', icon: Users },
+    { key: 'pusaka', label: 'Pusaka & Artefak', icon: ShieldCheck },
+    { key: 'foto_lawas', label: 'Foto Lawas Menak', icon: Camera },
 ];
+
+const currentCategoryItem = computed(() => {
+    return (
+        categories.find((cat) => cat.key === selectedCategory.value) ||
+        categories[0]
+    );
+});
+
+function selectCategory(key: string) {
+    selectedCategory.value = key;
+    isCategoryDropdownOpen.value = false;
+}
+
+function getCategoryCount(catKey: string): number {
+    if (catKey === 'all') return memories.value.length;
+    return memories.value.filter((m) => m.category === catKey).length;
+}
 
 const sortedAndFilteredMemories = computed(() => {
     const filtered = memories.value.filter((item) => {
@@ -1476,30 +1502,141 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             <div
                 class="mb-6 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row sm:items-center sm:justify-between"
             >
-                <!-- Category Select Dropdown (Kebawah, menggantikan tombol per poin) -->
+                <!-- Category Select Dropdown (Custom Dropdown Mewah & Responsif) -->
                 <div class="flex w-full items-center gap-2.5 sm:w-auto">
                     <div
                         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
                     >
                         <Filter class="h-4 w-4" />
                     </div>
-                    <div class="relative w-full sm:w-64">
-                        <select
-                            id="category-select"
-                            v-model="selectedCategory"
-                            class="w-full cursor-pointer appearance-none rounded-xl border border-zinc-200 bg-zinc-50/90 py-2.5 pl-3.5 pr-10 text-xs font-bold text-zinc-800 transition hover:border-zinc-300 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                    <div
+                        ref="categoryDropdownRef"
+                        class="relative w-full select-none sm:w-64"
+                        @keydown.esc="isCategoryDropdownOpen = false"
+                    >
+                        <!-- Trigger Capsule Button -->
+                        <button
+                            type="button"
+                            class="flex w-full cursor-pointer items-center justify-between rounded-xl border py-2.5 pl-3.5 pr-3 text-xs font-bold transition-all duration-200 focus:outline-none"
+                            :class="[
+                                isCategoryDropdownOpen
+                                    ? 'border-[#1B4D20] bg-white text-[#1B4D20] shadow-sm ring-2 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:bg-zinc-800 dark:text-[#F5B800] dark:ring-[#F5B800]/20'
+                                    : 'border-zinc-200 bg-zinc-50/90 text-zinc-800 hover:border-zinc-300 hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-700/80',
+                            ]"
+                            :aria-expanded="isCategoryDropdownOpen"
+                            aria-label="Pilih Kategori Galeri"
+                            @click="
+                                isCategoryDropdownOpen = !isCategoryDropdownOpen
+                            "
                         >
-                            <option
-                                v-for="cat in categories"
-                                :key="cat.key"
-                                :value="cat.key"
+                            <div class="flex items-center gap-2 truncate">
+                                <component
+                                    :is="currentCategoryItem.icon"
+                                    class="h-3.5 w-3.5 shrink-0"
+                                    :class="[
+                                        isCategoryDropdownOpen
+                                            ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                            : 'text-zinc-500 dark:text-zinc-400',
+                                    ]"
+                                />
+                                <span class="truncate">{{
+                                    currentCategoryItem.label
+                                }}</span>
+                            </div>
+                            <div
+                                class="flex shrink-0 items-center gap-1.5 pl-1"
                             >
-                                {{ cat.label }}
-                            </option>
-                        </select>
-                        <ChevronDown
-                            class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400"
-                        />
+                                <span
+                                    class="rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                                    :class="[
+                                        isCategoryDropdownOpen
+                                            ? 'bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]'
+                                            : 'bg-zinc-200/80 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300',
+                                    ]"
+                                >
+                                    {{ getCategoryCount(selectedCategory) }}
+                                </span>
+                                <ChevronDown
+                                    class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                    :class="{
+                                        'rotate-180 text-[#1B4D20] dark:text-[#F5B800]':
+                                            isCategoryDropdownOpen,
+                                    }"
+                                />
+                            </div>
+                        </button>
+
+                        <!-- Custom Dropdown Menu Popover -->
+                        <Transition
+                            enter-active-class="transition duration-150 ease-out"
+                            enter-from-class="transform -translate-y-1 scale-95 opacity-0"
+                            enter-to-class="transform translate-y-0 scale-100 opacity-100"
+                            leave-active-class="transition duration-100 ease-in"
+                            leave-from-class="transform translate-y-0 scale-100 opacity-100"
+                            leave-to-class="transform -translate-y-1 scale-95 opacity-0"
+                        >
+                            <div
+                                v-if="isCategoryDropdownOpen"
+                                class="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[260px] rounded-2xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:border-zinc-800/90 dark:bg-zinc-900/95"
+                                role="listbox"
+                                aria-label="Daftar Kategori Galeri"
+                            >
+                                <div
+                                    class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+                                >
+                                    Kategori Kenangan
+                                </div>
+                                <div class="flex flex-col gap-0.5">
+                                    <button
+                                        v-for="cat in categories"
+                                        :key="cat.key"
+                                        type="button"
+                                        role="option"
+                                        :aria-selected="
+                                            selectedCategory === cat.key
+                                        "
+                                        class="flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-150"
+                                        :class="[
+                                            selectedCategory === cat.key
+                                                ? 'bg-[#1B4D20] font-bold text-white shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]'
+                                                : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white',
+                                        ]"
+                                        @click="selectCategory(cat.key)"
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <component
+                                                :is="cat.icon"
+                                                class="h-3.5 w-3.5 shrink-0"
+                                                :class="[
+                                                    selectedCategory === cat.key
+                                                        ? 'text-white dark:text-[#1B4D20]'
+                                                        : 'text-zinc-400 dark:text-zinc-500',
+                                                ]"
+                                            />
+                                            <span>{{ cat.label }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span
+                                                class="rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                                                :class="[
+                                                    selectedCategory === cat.key
+                                                        ? 'bg-white/20 text-white dark:bg-[#1B4D20]/20 dark:text-[#1B4D20]'
+                                                        : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400',
+                                                ]"
+                                            >
+                                                {{ getCategoryCount(cat.key) }}
+                                            </span>
+                                            <Check
+                                                v-if="
+                                                    selectedCategory === cat.key
+                                                "
+                                                class="h-3.5 w-3.5 shrink-0 text-white dark:text-[#1B4D20]"
+                                            />
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </Transition>
                     </div>
                 </div>
 
