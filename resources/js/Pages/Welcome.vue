@@ -1314,11 +1314,11 @@ function onPreloaderFinished() {
                             class="flex justify-start lg:col-span-5 lg:justify-end"
                         >
                             <div
-                                class="relative w-full max-w-sm rounded-2xl border bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
+                                class="relative w-full max-w-sm rounded-2xl bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
                                 :class="[
                                     isCustomizer
                                         ? 'group/rc cursor-pointer border-2 border-dashed border-[#F5B800] bg-zinc-950/90'
-                                        : 'border-white/20',
+                                        : 'border border-white/20',
                                 ]"
                                 @click="notifyCustomizer('hero_card')"
                             >
@@ -1467,14 +1467,18 @@ function onPreloaderFinished() {
                     class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white/95 shadow-md backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-xl"
                 >
                     <div
-                        class="grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0"
+                        :class="
+                            isCustomizer
+                                ? 'grid grid-cols-2 gap-2.5 p-2 text-zinc-900 dark:text-white md:grid-cols-4 md:gap-3'
+                                : 'grid grid-cols-2 divide-y divide-zinc-200 text-zinc-900 dark:divide-zinc-800/80 dark:text-white md:grid-cols-4 md:divide-x md:divide-y-0'
+                        "
                     >
                         <!-- Bagan 1: Anggota Keluarga -->
                         <div
                             class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col1 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    ? 'group/col1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
                                     : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
@@ -1516,7 +1520,7 @@ function onPreloaderFinished() {
                             class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col2 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    ? 'group/col2 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
                                     : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
@@ -1556,7 +1560,7 @@ function onPreloaderFinished() {
                             class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col3 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    ? 'group/col3 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
                                     : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
@@ -1596,7 +1600,7 @@ function onPreloaderFinished() {
                             class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col4 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    ? 'group/col4 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
                                     : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
@@ -2549,11 +2553,11 @@ function onPreloaderFinished() {
 
                     <a
                         :href="getSetting('faq_btn_url', '/faq')"
-                        class="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-[#1B4D20] hover:text-[#F5B800] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-[#F5B800] dark:hover:text-[#1B4D20] sm:text-sm"
+                        class="inline-flex flex-shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold shadow-sm transition sm:text-sm"
                         :class="
                             isCustomizer
-                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/40'
-                                : ''
+                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 hover:bg-emerald-100/60 text-[#1B4D20] dark:border-[#52c25e] dark:bg-emerald-950/40 dark:text-[#52c25e]'
+                                : 'border border-zinc-200 bg-white text-zinc-800 hover:border-[#1B4D20] hover:bg-[#1B4D20] hover:text-[#F5B800] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-[#F5B800] dark:hover:text-[#1B4D20]'
                         "
                         @click="
                             isCustomizer
