@@ -5,7 +5,7 @@ import {
     Check,
     Crown,
     GitBranch,
-    GripVertical,
+    Hand,
     Maximize2,
     Minimize2,
     Move,
@@ -76,10 +76,13 @@ const zoomLevel = ref<number>(1);
 const isFullscreen = ref<boolean>(false);
 const connectorStyle = ref<'orthogonal' | 'bezier'>('orthogonal'); // 'orthogonal' (Draw.io siku) atau 'bezier' (lengkung halus)
 
-// Dragging Node State
-const activeDraggingNodeId = ref<number | string | null>(null);
-const dragStartPos = { x: 0, y: 0 };
-const nodeInitialPos = { x: 0, y: 0 };
+// Canvas Panning State (Geser Halaman Pohon Silsilah via Hand Cursor Grab/Grabbing)
+const isPanning = ref(false);
+let panStartX = 0;
+let panStartY = 0;
+let panScrollLeft = 0;
+let panScrollTop = 0;
+let panDistance = 0;
 
 // Drop Foto Drag & Drop State
 const draggingOverMemberId = ref<number | string | null>(null);
@@ -369,54 +372,72 @@ const edges = computed<FlowEdge[]>(() => {
 });
 
 /**
- * Handle Dragging Node (Pointer Event 60fps)
+ * Handle Canvas Panning (Geser Halaman Pohon Silsilah 60fps dengan Model Cursor Tangan)
  */
-function onNodePointerDown(e: PointerEvent, node: FlowNode) {
-    if (!canEdit.value) return;
+function onCanvasPointerDown(e: PointerEvent) {
+    // Hanya tangani klik kiri / primary touch
+    if (e.button !== 0) return;
 
-    // Jangan drag jika klik tombol aksi dalam node
+    // Jangan geser halaman jika sedang mengklik tombol aksi, link, atau form control
     const target = e.target as HTMLElement;
     if (
         target.closest('button') ||
         target.closest('input') ||
-        target.closest('.no-drag')
+        target.closest('select') ||
+        target.closest('a') ||
+        target.closest('.no-pan')
     ) {
         return;
     }
 
-    activeDraggingNodeId.value = node.id;
-    dragStartPos.x = e.clientX;
-    dragStartPos.y = e.clientY;
-    nodeInitialPos.x = node.x;
-    nodeInitialPos.y = node.y;
+    if (!canvasRef.value) return;
 
-    window.addEventListener('pointermove', onNodePointerMove);
-    window.addEventListener('pointerup', onNodePointerUp);
+    isPanning.value = true;
+    panDistance = 0;
+    panStartX = e.clientX;
+    panStartY = e.clientY;
+    panScrollLeft = canvasRef.value.scrollLeft;
+    panScrollTop = canvasRef.value.scrollTop;
+
+    window.addEventListener('pointermove', onCanvasPointerMove, {
+        passive: false,
+    });
+    window.addEventListener('pointerup', onCanvasPointerUp);
+    window.addEventListener('pointercancel', onCanvasPointerUp);
 }
 
-function onNodePointerMove(e: PointerEvent) {
-    if (!activeDraggingNodeId.value) return;
+function onCanvasPointerMove(e: PointerEvent) {
+    if (!isPanning.value || !canvasRef.value) return;
 
-    const currentZoom = zoomLevel.value || 1;
-    const dx = (e.clientX - dragStartPos.x) / currentZoom;
-    const dy = (e.clientY - dragStartPos.y) / currentZoom;
+    const dx = e.clientX - panStartX;
+    const dy = e.clientY - panStartY;
+    panDistance = Math.hypot(dx, dy);
 
-    const node = nodeMap.value.get(activeDraggingNodeId.value);
-    if (!node) return;
+    // Cegah highlight teks atau seleksi saat menggeser diagram
+    e.preventDefault();
 
-    // Batasi dalam canvas agar tidak hilang
-    node.x = Math.max(20, Math.min(1800, nodeInitialPos.x + dx));
-    node.y = Math.max(20, Math.min(1400, nodeInitialPos.y + dy));
+    canvasRef.value.scrollLeft = panScrollLeft - dx;
+    canvasRef.value.scrollTop = panScrollTop - dy;
 }
 
-function onNodePointerUp() {
-    if (activeDraggingNodeId.value) {
-        activeDraggingNodeId.value = null;
-        savePositions();
+function onCanvasPointerUp() {
+    if (!isPanning.value) return;
+    isPanning.value = false;
+
+    window.removeEventListener('pointermove', onCanvasPointerMove);
+    window.removeEventListener('pointerup', onCanvasPointerUp);
+    window.removeEventListener('pointercancel', onCanvasPointerUp);
+}
+
+watch(isPanning, (val) => {
+    if (typeof document !== 'undefined') {
+        if (val) {
+            document.body.classList.add('select-none', '!cursor-grabbing');
+        } else {
+            document.body.classList.remove('select-none', '!cursor-grabbing');
+        }
     }
-    window.removeEventListener('pointermove', onNodePointerMove);
-    window.removeEventListener('pointerup', onNodePointerUp);
-}
+});
 
 /**
  * Susun Otomatis kembali ke struktur Tree simetris
@@ -713,6 +734,11 @@ function onNodeDrop(e: DragEvent, node: FlowNode) {
  * Klik Kartu Node untuk Buka Biodata
  */
 function handleNodeClick(node: FlowNode) {
+    // Jika baru saja menggeser kanvas halaman (pergerakan > 5px), abaikan klik agar tidak memicu modal
+    if (panDistance > 5) {
+        return;
+    }
+
     const familyObj: FamilyMember = {
         id: typeof node.id === 'number' ? node.id : 999,
         name: node.name,
@@ -728,11 +754,25 @@ function handleNodeClick(node: FlowNode) {
 
 onMounted(() => {
     loadNodes();
+    setTimeout(() => {
+        if (canvasRef.value) {
+            // Posisikan awal kanvas agar akar silsilah (Mbah Sukapura) berada di tengah viewport
+            const rootNodeX = 620 + 125;
+            canvasRef.value.scrollLeft = Math.max(
+                0,
+                rootNodeX - canvasRef.value.clientWidth / 2,
+            );
+        }
+    }, 100);
 });
 
 onUnmounted(() => {
-    window.removeEventListener('pointermove', onNodePointerMove);
-    window.removeEventListener('pointerup', onNodePointerUp);
+    window.removeEventListener('pointermove', onCanvasPointerMove);
+    window.removeEventListener('pointerup', onCanvasPointerUp);
+    window.removeEventListener('pointercancel', onCanvasPointerUp);
+    if (typeof document !== 'undefined') {
+        document.body.classList.remove('select-none', '!cursor-grabbing');
+    }
 });
 </script>
 
@@ -747,25 +787,19 @@ onUnmounted(() => {
         >
             <!-- Left: Add New Member Palette (Bisa di-Drag atau di-Klik) -->
             <div class="flex items-center gap-2">
-                <!-- Draggable Template Pill (Draw.io style drag-to-canvas) -->
-                <div
+                <!-- Add New Member Button -->
+                <button
                     v-if="canEdit"
-                    draggable="true"
-                    title="Tarik & jatuhkan kartu ini ke kanvas untuk menambah anggota keluarga baru"
-                    class="shadow-xs group inline-flex cursor-grab items-center gap-2 rounded-xl border border-dashed border-[#1B4D20] bg-emerald-50/80 px-3 py-1.5 text-xs font-bold text-[#1B4D20] transition hover:bg-emerald-100 hover:shadow-md active:cursor-grabbing dark:border-[#52c25e] dark:bg-emerald-950/40 dark:text-[#52c25e]"
-                    @dragstart="onPaletteDragStart"
+                    type="button"
+                    title="Tambah anggota keluarga baru ke pohon silsilah"
+                    class="no-pan shadow-xs group inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#1B4D20] bg-emerald-50/80 px-3 py-1.5 text-xs font-bold text-[#1B4D20] transition hover:bg-emerald-100 hover:shadow-md active:scale-95 dark:border-[#52c25e] dark:bg-emerald-950/40 dark:text-[#52c25e]"
                     @click="openAddNodeModal()"
                 >
                     <Plus
                         class="h-4 w-4 transition-transform group-hover:scale-125"
                     />
-                    <span>Tarik / + Anggota Baru</span>
-                    <span
-                        class="rounded-md bg-[#1B4D20] px-1.5 py-0.5 text-[9px] text-white dark:bg-[#52c25e] dark:text-zinc-950"
-                    >
-                        Drag ke Kanvas
-                    </span>
-                </div>
+                    <span>+ Anggota Baru</span>
+                </button>
 
                 <!-- Toggle Gaya Alur Konektor (Siku / Lengkung) -->
                 <div
@@ -880,14 +914,25 @@ onUnmounted(() => {
             </div>
         </div>
 
-        <!-- DRAW.IO INTERACTIVE CANVAS WORKSPACE -->
+        <!-- DRAW.IO INTERACTIVE CANVAS WORKSPACE (MODEL CURSOR TANGAN & GESER HALAMAN) -->
         <div
             ref="canvasRef"
             class="relative h-[650px] w-full select-none overflow-auto bg-[#F8FAF7] transition-colors dark:bg-zinc-950"
-            :class="[isFullscreen ? 'h-[calc(100vh-80px)]' : '']"
+            :class="[
+                isFullscreen ? 'h-[calc(100vh-80px)]' : '',
+                isPanning ? 'cursor-grabbing select-none' : 'cursor-grab',
+            ]"
+            @pointerdown="onCanvasPointerDown"
             @dragover="canEdit ? onCanvasDragOver($event) : null"
             @drop="canEdit ? onCanvasDrop($event) : null"
         >
+            <!-- Navigation Helper Badge (Bottom Left) -->
+            <div
+                class="pointer-events-none absolute bottom-4 left-4 z-20 hidden items-center gap-2 rounded-full border border-zinc-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-zinc-700 shadow-md backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-200 sm:flex"
+            >
+                <Hand class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
+                <span>Klik & geser untuk menggerakkan diagram</span>
+            </div>
             <!-- Canvas Grid Blueprint Background (Draw.io Grid Matrix) -->
             <div
                 class="pointer-events-none absolute inset-0 min-h-[1500px] min-w-[2000px] bg-[linear-gradient(to_right,#80808018_1px,transparent_1px),linear-gradient(to_bottom,#80808018_1px,transparent_1px)] bg-[size:24px_24px]"
@@ -990,7 +1035,7 @@ onUnmounted(() => {
                     </g>
                 </svg>
 
-                <!-- DRAGGABLE NODES LAYER (KARTU ANGGOTA KELUARGA BEBAS DIGESER) -->
+                <!-- FAMILY TREE NODES LAYER (MODEL CURSOR TANGAN & KLIK DETAIL) -->
                 <div
                     v-for="node in nodes"
                     :key="node.id"
@@ -999,11 +1044,9 @@ onUnmounted(() => {
                         node.generation === 1
                             ? 'border-[#1B4D20] ring-4 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
                             : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
-                        canEdit && activeDraggingNodeId === node.id
-                            ? 'z-30 scale-[1.03] cursor-grabbing shadow-2xl ring-4 ring-[#F5B800]/50'
-                            : canEdit
-                              ? 'z-10 cursor-grab hover:z-20'
-                              : 'z-10 cursor-pointer hover:z-20 hover:scale-[1.01]',
+                        isPanning
+                            ? 'cursor-grabbing select-none'
+                            : 'cursor-grab hover:scale-[1.01]',
                         canEditPhoto && draggingOverMemberId === node.id
                             ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40'
                             : '',
@@ -1014,9 +1057,6 @@ onUnmounted(() => {
                         width: `${node.width}px`,
                         minHeight: `${node.height}px`,
                     }"
-                    @pointerdown="
-                        canEdit ? onNodePointerDown($event, node) : null
-                    "
                     @dragenter="
                         canEditPhoto ? onNodeDragEnter($event, node) : null
                     "
@@ -1029,29 +1069,21 @@ onUnmounted(() => {
                     @drop="canEditPhoto ? onNodeDrop($event, node) : null"
                     @click="handleNodeClick(node)"
                 >
-                    <!-- Top Move Handle Bar & Quick Action Icons (Draw.io style) -->
+                    <!-- Top Move Handle Bar & Quick Action Icons -->
                     <div
                         class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/80 px-2.5 py-1 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/60"
                     >
                         <div
                             class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                            :title="
-                                canEdit
-                                    ? 'Tahan & geser untuk memindahkan posisi kartu'
-                                    : undefined
-                            "
+                            title="Tingkat Generasi Silsilah"
                         >
-                            <GripVertical
-                                v-if="canEdit"
-                                class="h-3 w-3 text-zinc-400"
-                            />
-                            <span>Gen {{ node.generation }}</span>
+                            <span class="rounded bg-zinc-200/80 px-1.5 py-0.5 text-[8.5px] font-extrabold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">GEN {{ node.generation }}</span>
                         </div>
 
                         <!-- Action Buttons on Card (Only in Customizer Edit Mode) -->
                         <div
                             v-if="canEdit"
-                            class="no-drag flex items-center gap-1"
+                            class="no-pan flex items-center gap-1"
                         >
                             <!-- Quick Add Child (+ Anak) -->
                             <button
