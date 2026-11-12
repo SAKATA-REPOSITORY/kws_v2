@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { type FamilyMember } from '@/data/familyData';
 import {
+    ArrowDown,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
     Camera,
     Check,
     Crown,
     GitBranch,
     Hand,
+    Info,
     Maximize2,
     Minimize2,
     Move,
@@ -83,6 +88,15 @@ let panStartY = 0;
 let panScrollLeft = 0;
 let panScrollTop = 0;
 let panDistance = 0;
+let hasMoved = false;
+let justFinishedPanning = false;
+let panTimer: any = null;
+
+// Node Selection & Keyboard Arrow Movement State (Superadmin)
+const selectedNodeId = ref<number | string | null>(null);
+const selectedNode = computed(() =>
+    nodes.value.find((n) => n.id === selectedNodeId.value) || null,
+);
 
 // Drop Foto Drag & Drop State
 const draggingOverMemberId = ref<number | string | null>(null);
@@ -393,6 +407,7 @@ function onCanvasPointerDown(e: PointerEvent) {
     if (!canvasRef.value) return;
 
     isPanning.value = true;
+    hasMoved = false;
     panDistance = 0;
     panStartX = e.clientX;
     panStartY = e.clientY;
@@ -413,6 +428,10 @@ function onCanvasPointerMove(e: PointerEvent) {
     const dy = e.clientY - panStartY;
     panDistance = Math.hypot(dx, dy);
 
+    if (panDistance > 3) {
+        hasMoved = true;
+    }
+
     // Cegah highlight teks atau seleksi saat menggeser diagram
     e.preventDefault();
 
@@ -424,9 +443,105 @@ function onCanvasPointerUp() {
     if (!isPanning.value) return;
     isPanning.value = false;
 
+    if (hasMoved) {
+        justFinishedPanning = true;
+        if (panTimer) clearTimeout(panTimer);
+        panTimer = setTimeout(() => {
+            justFinishedPanning = false;
+            hasMoved = false;
+        }, 250);
+    }
+
     window.removeEventListener('pointermove', onCanvasPointerMove);
     window.removeEventListener('pointerup', onCanvasPointerUp);
     window.removeEventListener('pointercancel', onCanvasPointerUp);
+}
+
+function onCanvasClick(e: MouseEvent) {
+    if (hasMoved || justFinishedPanning || panDistance > 3) return;
+    const target = e.target as HTMLElement;
+    // Jika klik pada kanvas kosong (bukan kartu silsilah atau kontrol), deselect node
+    if (!target.closest('.family-tree-node') && !target.closest('.no-pan')) {
+        selectedNodeId.value = null;
+    }
+}
+
+/**
+ * Handle Arrow Keys Keyboard Navigation untuk Menggeser Posisi Node Secara Perlahan
+ */
+function onKeyDown(e: KeyboardEvent) {
+    if (!canEdit.value) return;
+
+    // Abaikan jika fokus sedang berada pada input form, textarea, select, dsb.
+    const activeEl = document.activeElement as HTMLElement | null;
+    if (
+        activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+            activeEl.tagName === 'TEXTAREA' ||
+            activeEl.tagName === 'SELECT' ||
+            activeEl.isContentEditable)
+    ) {
+        return;
+    }
+
+    // Abaikan jika modal sedang terbuka
+    if (isAddModalOpen.value) {
+        return;
+    }
+
+    // Jika tombol Escape ditekan, deselect node
+    if (e.key === 'Escape') {
+        selectedNodeId.value = null;
+        return;
+    }
+
+    // Jika tidak ada node yang dipilih, abaikan
+    if (!selectedNodeId.value) return;
+
+    if (
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight'
+    ) {
+        // Cegah halaman web ikut terscroll ke atas/bawah/kiri/kanan
+        e.preventDefault();
+
+        // Tentukan kecepatan/langkah geser:
+        // Default: 5px (geser perlahan & presisi sesuai permintaan user)
+        // Shift + Panah: 20px (geser lebih cepat)
+        // Alt + Panah: 1px (geser mikro / ultra presisi)
+        let step = 5;
+        if (e.shiftKey) step = 20;
+        if (e.altKey) step = 1;
+
+        nudgeSelectedNode(
+            e.key === 'ArrowUp'
+                ? 'up'
+                : e.key === 'ArrowDown'
+                  ? 'down'
+                  : e.key === 'ArrowLeft'
+                    ? 'left'
+                    : 'right',
+            step,
+        );
+    }
+}
+
+function nudgeSelectedNode(
+    direction: 'up' | 'down' | 'left' | 'right',
+    step = 5,
+) {
+    if (!canEdit.value || !selectedNodeId.value) return;
+    const node = nodes.value.find((n) => n.id === selectedNodeId.value);
+    if (!node) return;
+
+    if (direction === 'up') node.y = Math.max(20, node.y - step);
+    if (direction === 'down') node.y = node.y + step;
+    if (direction === 'left') node.x = Math.max(20, node.x - step);
+    if (direction === 'right') node.x = node.x + step;
+
+    savePositions();
 }
 
 watch(isPanning, (val) => {
@@ -731,14 +846,35 @@ function onNodeDrop(e: DragEvent, node: FlowNode) {
 }
 
 /**
- * Klik Kartu Node untuk Buka Biodata
+ * Klik Kartu Node
+ * - Jika sedang menggeser kanvas (pan / gesture geser), abaikan klik sepenuhnya ("geser ya geser").
+ * - Jika mode superadmin (canEdit): HANYA MEMILIH kartu agar siap digeser secara perlahan dengan arrow keyboard.
+ *   Pop up edit HANYA terbuka jika tombol pensil Edit diklik!
+ * - Jika mode publik: buka modal Biodata Anggota Keluarga.
  */
 function handleNodeClick(node: FlowNode) {
-    // Jika baru saja menggeser kanvas halaman (pergerakan > 5px), abaikan klik agar tidak memicu modal
-    if (panDistance > 5) {
+    // 1. Jika baru saja menggeser kanvas halaman (pan) atau mouse bergerak, abaikan klik sama sekali
+    if (hasMoved || justFinishedPanning || panDistance > 3) {
         return;
     }
 
+    // 2. Di mode superadmin (canEdit):
+    //    Klik kartu HANYA untuk MEMILIH kartu agar bisa digeser dengan tombol panah keyboard.
+    //    TIDAK membuka pop up biodata atau edit. Pop up edit hanya muncul saat tombol Edit diklik!
+    if (canEdit.value) {
+        selectedNodeId.value = node.id;
+        return;
+    }
+
+    // 3. Di mode publik (pengunjung biasa):
+    //    Klik kartu untuk membuka modal Biodata Anggota Keluarga
+    previewMemberBiodata(node);
+}
+
+/**
+ * Eksplisit Pratinjau Biodata Anggota
+ */
+function previewMemberBiodata(node: FlowNode) {
     const familyObj: FamilyMember = {
         id: typeof node.id === 'number' ? node.id : 999,
         name: node.name,
@@ -754,6 +890,7 @@ function handleNodeClick(node: FlowNode) {
 
 onMounted(() => {
     loadNodes();
+    window.addEventListener('keydown', onKeyDown);
     setTimeout(() => {
         if (canvasRef.value) {
             // Posisikan awal kanvas agar akar silsilah (Mbah Sukapura) berada di tengah viewport
@@ -767,9 +904,11 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('pointermove', onCanvasPointerMove);
     window.removeEventListener('pointerup', onCanvasPointerUp);
     window.removeEventListener('pointercancel', onCanvasPointerUp);
+    if (panTimer) clearTimeout(panTimer);
     if (typeof document !== 'undefined') {
         document.body.classList.remove('select-none', '!cursor-grabbing');
     }
@@ -923,6 +1062,7 @@ onUnmounted(() => {
                 isPanning ? 'cursor-grabbing select-none' : 'cursor-grab',
             ]"
             @pointerdown="onCanvasPointerDown"
+            @click="onCanvasClick"
             @dragover="canEdit ? onCanvasDragOver($event) : null"
             @drop="canEdit ? onCanvasDrop($event) : null"
         >
@@ -1032,14 +1172,18 @@ onUnmounted(() => {
                 <div
                     v-for="node in nodes"
                     :key="node.id"
-                    class="absolute flex flex-col rounded-2xl border-2 bg-white text-center shadow-md transition-shadow hover:shadow-xl dark:bg-zinc-900"
+                    class="family-tree-node absolute flex flex-col rounded-2xl border-2 bg-white text-center shadow-md transition-all hover:shadow-xl dark:bg-zinc-900"
                     :class="[
-                        node.generation === 1
-                            ? 'border-[#1B4D20] ring-4 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
-                            : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
+                        canEdit && selectedNodeId === node.id
+                            ? 'border-emerald-600 ring-4 ring-emerald-500/50 shadow-2xl scale-[1.02] z-30 dark:border-[#F5B800] dark:ring-[#F5B800]/50'
+                            : node.generation === 1
+                              ? 'border-[#1B4D20] ring-4 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
+                              : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
                         isPanning
                             ? 'cursor-grabbing select-none'
-                            : 'cursor-grab hover:scale-[1.01]',
+                            : canEdit && selectedNodeId === node.id
+                              ? 'cursor-move'
+                              : 'cursor-grab hover:scale-[1.01]',
                         canEditPhoto && draggingOverMemberId === node.id
                             ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40'
                             : '',
@@ -1062,6 +1206,57 @@ onUnmounted(() => {
                     @drop="canEditPhoto ? onNodeDrop($event, node) : null"
                     @click="handleNodeClick(node)"
                 >
+                    <!-- Selected Card Arrow Nudge Controller (Muncul saat kartu dipilih untuk navigasi panah keyboard) -->
+                    <div
+                        v-if="canEdit && selectedNodeId === node.id"
+                        class="no-pan absolute -top-10 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-xl border border-emerald-500 bg-white px-2 py-0.5 shadow-xl dark:border-emerald-500 dark:bg-zinc-800"
+                    >
+                        <span class="flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300">
+                            <Move class="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                            Geser:
+                        </span>
+                        <button
+                            type="button"
+                            class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            title="Geser ke Atas (↑ Panah Atas Keyboard)"
+                            @click.stop="nudgeSelectedNode('up')"
+                        >
+                            <ArrowUp class="h-3 w-3" />
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            title="Geser ke Bawah (↓ Panah Bawah Keyboard)"
+                            @click.stop="nudgeSelectedNode('down')"
+                        >
+                            <ArrowDown class="h-3 w-3" />
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            title="Geser ke Kiri (← Panah Kiri Keyboard)"
+                            @click.stop="nudgeSelectedNode('left')"
+                        >
+                            <ArrowLeft class="h-3 w-3" />
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            title="Geser ke Kanan (→ Panah Kanan Keyboard)"
+                            @click.stop="nudgeSelectedNode('right')"
+                        >
+                            <ArrowRight class="h-3 w-3" />
+                        </button>
+                        <button
+                            type="button"
+                            class="ml-1 rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-700"
+                            title="Selesai / Batal Pilih (Esc)"
+                            @click.stop="selectedNodeId = null"
+                        >
+                            <X class="h-3 w-3" />
+                        </button>
+                    </div>
+
                     <!-- Top Move Handle Bar & Quick Action Icons -->
                     <div
                         class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/80 px-2.5 py-1 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/60"
@@ -1078,6 +1273,16 @@ onUnmounted(() => {
                             v-if="canEdit"
                             class="no-pan flex items-center gap-1"
                         >
+                            <!-- Pratinjau Biodata (Hanya jika ingin melihat pop up biodata secara eksplisit) -->
+                            <button
+                                type="button"
+                                class="rounded-md p-1 text-zinc-400 transition hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950/60 dark:hover:text-blue-400"
+                                title="Lihat pratinjau biodata anggota ini"
+                                @click.stop="previewMemberBiodata(node)"
+                            >
+                                <Info class="h-3 w-3" />
+                            </button>
+
                             <!-- Quick Add Child (+ Anak) -->
                             <button
                                 type="button"
@@ -1094,11 +1299,11 @@ onUnmounted(() => {
                                 <Plus class="h-3 w-3" />
                             </button>
 
-                            <!-- Edit Node -->
+                            <!-- Edit Node Pop Up (Pop up HANYA terbuka saat tombol Edit pensil diklik) -->
                             <button
                                 type="button"
-                                class="rounded-md p-1 text-zinc-400 transition hover:bg-amber-50 hover:text-amber-700 dark:hover:bg-amber-950/60 dark:hover:text-[#F5B800]"
-                                title="Edit data anggota ini"
+                                class="rounded-md p-1 text-amber-600 transition hover:bg-amber-100 hover:text-amber-800 dark:text-[#F5B800] dark:hover:bg-amber-950/60"
+                                title="Edit data anggota ini (Buka Pop Up Edit)"
                                 @click.stop="openEditNodeModal(node)"
                             >
                                 <Pencil class="h-3 w-3" />
@@ -1214,12 +1419,35 @@ onUnmounted(() => {
             class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 bg-white/95 px-4 py-2 text-xs text-zinc-600 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/95 dark:text-zinc-400 sm:px-6"
         >
             <div class="flex items-center gap-2 font-medium">
-                <Hand class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
-                <span>Klik & geser area kanvas untuk menggerakkan tampilan silsilah</span>
+                <template v-if="canEdit && selectedNode">
+                    <span
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+                    >
+                        <Move class="h-3 w-3" />
+                        Terpilih: {{ selectedNode.name }}
+                    </span>
+                    <span class="text-zinc-700 dark:text-zinc-300">
+                        Gunakan tombol panah keyboard (<strong>↑ ↓ ← →</strong>) untuk menggeser perlahan • Shift = cepat • Alt = mikro • Esc = selesai
+                    </span>
+                </template>
+                <template v-else>
+                    <Hand class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
+                    <span>
+                        {{
+                            canEdit
+                                ? 'Klik kartu untuk memilih & geser dengan keyboard panah • Klik tombol Pensil untuk edit pop up'
+                                : 'Klik & geser area kanvas untuk menggerakkan tampilan silsilah'
+                        }}
+                    </span>
+                </template>
             </div>
             <div
                 class="flex items-center gap-3 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400"
             >
+                <span v-if="selectedNode && canEdit">
+                    Posisi: X: {{ Math.round(selectedNode.x) }}px, Y: {{ Math.round(selectedNode.y) }}px
+                </span>
+                <span v-if="selectedNode && canEdit">•</span>
                 <span>Skala: {{ Math.round(zoomLevel * 100) }}%</span>
                 <span>•</span>
                 <span>Total: {{ nodes.length }} Anggota Terhubung</span>
