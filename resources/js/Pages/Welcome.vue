@@ -1489,7 +1489,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col1:opacity-100 transition-all duration-200 pointer-events-none group-hover/col1:pointer-events-auto"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col1:opacity-100 transition-all duration-200 pointer-events-none group-hover/col1:pointer-events-auto"
                                 title="Edit Bagan 1"
                                 @click.stop="openStatsQuickEdit(1)"
                             >
@@ -1531,7 +1531,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col2:opacity-100 transition-all duration-200 pointer-events-none group-hover/col2:pointer-events-auto"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col2:opacity-100 transition-all duration-200 pointer-events-none group-hover/col2:pointer-events-auto"
                                 title="Edit Bagan 2"
                                 @click.stop="openStatsQuickEdit(2)"
                             >
@@ -1571,7 +1571,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col3:opacity-100 transition-all duration-200 pointer-events-none group-hover/col3:pointer-events-auto"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col3:opacity-100 transition-all duration-200 pointer-events-none group-hover/col3:pointer-events-auto"
                                 title="Edit Bagan 3"
                                 @click.stop="openStatsQuickEdit(3)"
                             >
@@ -1611,7 +1611,7 @@ function onPreloaderFinished() {
                             <button
                                 v-if="isCustomizer"
                                 type="button"
-                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col4:opacity-100 transition-all duration-200 pointer-events-none group-hover/col4:pointer-events-auto"
+                                class="shadow-xs absolute bottom-1.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover/col4:opacity-100 transition-all duration-200 pointer-events-none group-hover/col4:pointer-events-auto"
                                 title="Edit Bagan 4"
                                 @click.stop="openStatsQuickEdit(4)"
                             >
@@ -2287,7 +2287,7 @@ function onPreloaderFinished() {
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
+                                class="absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
                                 Edit Header Silsilah
@@ -2333,7 +2333,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="absolute -top-3 right-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
+                            class="absolute -top-3 right-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20] opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Panduan Diagram
