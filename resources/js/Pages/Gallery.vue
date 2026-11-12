@@ -517,8 +517,7 @@ const sortedAndFilteredMemories = computed(() => {
 
 // ==================== PAGINATION & SECTION NAVIGATION ====================
 const currentPage = ref<number>(1);
-const perPage = ref<number>(8); // Default 8 gambar per halaman (grid 4 kolom x 2 baris)
-const perPageOptions = [8, 9, 12, 16];
+const perPage = ref<number>(8); // Tetap 8 gambar per halaman (grid 4 kolom x 2 baris)
 
 const totalMemoriesCount = computed(
     () => sortedAndFilteredMemories.value.length,
@@ -568,12 +567,9 @@ function goToPage(page: number) {
     if (page >= 1 && page <= totalPages.value) {
         currentPage.value = page;
         scrollToGalleryTop();
+    } else if (page > totalPages.value) {
+        scrollToNextSection();
     }
-}
-
-function setPerPage(count: number) {
-    perPage.value = count;
-    currentPage.value = 1;
 }
 
 function scrollToNextSection() {
@@ -1428,9 +1424,51 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
+            <!-- Section Stepper Bar (Navigasi Langsung Antar-Section: Galeri Foto <-> Titipkan Kenangan) -->
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div
+                    class="inline-flex rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950"
+                        @click="scrollToGalleryTop"
+                    >
+                        <ImageIcon class="h-4 w-4" />
+                        <span>Section 1: Arsip & Galeri Kenangan</span>
+                        <span
+                            class="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold dark:bg-black/20"
+                        >
+                            8 Foto / Hal
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                        @click="scrollToNextSection"
+                    >
+                        <Camera class="h-4 w-4" />
+                        <span>Section 2: Titipkan Kenangan Keluarga</span>
+                        <ArrowDown class="h-3.5 w-3.5" />
+                    </button>
+                </div>
+
+                <div
+                    v-if="totalPages > 1"
+                    class="hidden items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-400 sm:flex"
+                >
+                    <span
+                        class="rounded-lg bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800"
+                    >
+                        Halaman {{ currentPage }} dari {{ totalPages }} (8 foto
+                        per halaman)
+                    </span>
+                </div>
+            </div>
+
             <!-- Filter & Search Toolbar -->
             <div
-                class="mb-8 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row sm:items-center sm:justify-between"
+                class="mb-6 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row sm:items-center sm:justify-between"
             >
                 <!-- Category Select Dropdown (Kebawah, menggantikan tombol per poin) -->
                 <div class="flex w-full items-center gap-2.5 sm:w-auto">
@@ -1528,39 +1566,103 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
-            <!-- Active Results Counter & Pagination Info -->
+            <!-- Active Results Counter & Top Pagination Bar -->
             <div
-                class="mb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+                class="mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between sm:p-4"
             >
-                <div class="flex items-center gap-2">
+                <div
+                    class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
+                >
                     <span>
                         Menampilkan
-                        <strong class="font-bold text-zinc-800 dark:text-zinc-200">
-                            {{ totalMemoriesCount > 0 ? `${pageStartIndex}–${pageEndIndex}` : 0 }}
+                        <strong class="font-bold text-zinc-900 dark:text-white">
+                            {{
+                                totalMemoriesCount > 0
+                                    ? `${pageStartIndex}–${pageEndIndex}`
+                                    : 0
+                            }}
                         </strong>
                         dari total
-                        <strong class="font-bold text-zinc-800 dark:text-zinc-200">
+                        <strong class="font-bold text-zinc-900 dark:text-white">
                             {{ totalMemoriesCount }}
                         </strong>
                         kenangan
-                        <span v-if="selectedCategory !== 'all'">
-                            dalam kategori
-                            <em>{{
-                                categories.find((c) => c.key === selectedCategory)
-                                    ?.label
-                            }}</em>
-                        </span>
                     </span>
                     <span
-                        v-if="totalPages > 1"
-                        class="rounded-md bg-zinc-100 px-2 py-0.5 font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                        class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
                     >
-                        Halaman {{ currentPage }} dari {{ totalPages }}
+                        8 foto per halaman
+                    </span>
+                    <span
+                        v-if="selectedCategory !== 'all'"
+                        class="text-zinc-500"
+                    >
+                        • Kategori:
+                        <em>{{
+                            categories.find((c) => c.key === selectedCategory)
+                                ?.label
+                        }}</em>
+                    </span>
+                    <span
+                        v-if="searchQuery"
+                        class="font-medium text-emerald-700 dark:text-[#F5B800]"
+                    >
+                        • Cari: "<em>{{ searchQuery }}</em
+                        >"
                     </span>
                 </div>
-                <span v-if="searchQuery" class="font-medium text-emerald-700 dark:text-[#F5B800]">
-                    Pencarian: "<em>{{ searchQuery }}</em>"
-                </span>
+
+                <!-- Top Page Navigation & Jump to Section 2 -->
+                <div class="flex items-center gap-2">
+                    <div v-if="totalPages > 1" class="flex items-center gap-1">
+                        <button
+                            type="button"
+                            :disabled="currentPage === 1"
+                            class="inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            title="Halaman Sebelumnya"
+                            @click="goToPage(currentPage - 1)"
+                        >
+                            <ChevronLeft class="h-3.5 w-3.5" />
+                            <span class="hidden sm:inline">Sebelumnya</span>
+                        </button>
+
+                        <button
+                            v-for="page in visiblePages"
+                            :key="page"
+                            type="button"
+                            class="h-8 min-w-[32px] rounded-xl px-2 text-xs font-bold transition"
+                            :class="[
+                                currentPage === page
+                                    ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
+                            ]"
+                            @click="goToPage(page)"
+                        >
+                            {{ page }}
+                        </button>
+
+                        <button
+                            type="button"
+                            :disabled="currentPage === totalPages"
+                            class="inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            title="Halaman Selanjutnya"
+                            @click="goToPage(currentPage + 1)"
+                        >
+                            <span class="hidden sm:inline">Selanjutnya</span>
+                            <ChevronRight class="h-3.5 w-3.5" />
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900"
+                        title="Langsung ke Section 2: Titipkan Kenangan Keluarga"
+                        @click="scrollToNextSection"
+                    >
+                        <span>Ke Section 2</span>
+                        <ArrowDown class="h-3.5 w-3.5" />
+                    </button>
+                </div>
             </div>
 
             <!-- Empty State if No Matches -->
@@ -1835,13 +1937,13 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 v-if="sortedAndFilteredMemories.length > 0"
                 class="mt-10 flex flex-col gap-6"
             >
-                <!-- Pagination Toolbar -->
+                <!-- Pagination Toolbar (Strictly 8 Foto per Halaman) -->
                 <div
                     class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row"
                 >
-                    <!-- Left: Counter & Per-Page Selector (8, 9, 12, 16) -->
+                    <!-- Left: Counter (Strictly 8 Foto per Halaman) -->
                     <div
-                        class="flex flex-wrap items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400"
+                        class="flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400"
                     >
                         <span>
                             Menampilkan
@@ -1860,32 +1962,10 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         </span>
 
                         <span
-                            class="hidden text-zinc-300 dark:text-zinc-700 sm:inline"
+                            class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
                         >
-                            |
+                            8 foto per halaman
                         </span>
-
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-zinc-500">Per halaman:</span>
-                            <div
-                                class="inline-flex rounded-xl bg-zinc-100 p-0.5 dark:bg-zinc-800"
-                            >
-                                <button
-                                    v-for="opt in perPageOptions"
-                                    :key="opt"
-                                    type="button"
-                                    class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
-                                    :class="[
-                                        perPage === opt
-                                            ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
-                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white',
-                                    ]"
-                                    @click="setPerPage(opt)"
-                                >
-                                    {{ opt }}
-                                </button>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Right: Numbered Page Navigation Buttons -->
@@ -1897,7 +1977,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             @click="goToPage(currentPage - 1)"
                         >
                             <ChevronLeft class="h-3.5 w-3.5" />
-                            <span class="hidden sm:inline">Sebelumnya</span>
+                            <span>Sebelumnya</span>
                         </button>
 
                         <div class="flex items-center gap-1">
@@ -1919,55 +1999,77 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
                         <button
                             type="button"
-                            :disabled="currentPage === totalPages"
-                            class="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             @click="goToPage(currentPage + 1)"
                         >
-                            <span class="hidden sm:inline">Selanjutnya</span>
-                            <ChevronRight class="h-3.5 w-3.5" />
+                            <span>{{
+                                currentPage === totalPages
+                                    ? 'Ke Section 2'
+                                    : 'Selanjutnya'
+                            }}</span>
+                            <ChevronRight
+                                v-if="currentPage < totalPages"
+                                class="h-3.5 w-3.5"
+                            />
+                            <ArrowDown v-else class="h-3.5 w-3.5" />
                         </button>
                     </div>
                 </div>
 
                 <!-- Next Section Navigation Card ("Pagination ke section selanjutnya") -->
                 <div
-                    class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 via-emerald-50/30 to-amber-50/50 p-4 transition hover:border-emerald-300 dark:border-emerald-900/60 dark:from-emerald-950/30 dark:via-zinc-900/40 dark:to-amber-950/20 sm:flex-row"
+                    class="flex flex-col items-center justify-between gap-4 rounded-2xl border-2 border-emerald-300 bg-gradient-to-r from-emerald-50 via-white to-amber-50/60 p-5 shadow-sm transition hover:border-emerald-400 dark:border-emerald-800 dark:from-emerald-950/40 dark:via-zinc-900/60 dark:to-amber-950/30 sm:flex-row"
                 >
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3.5">
                         <div
-                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-800 dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md dark:bg-[#F5B800] dark:text-zinc-950"
                         >
-                            <Camera class="h-5 w-5" />
+                            <Camera class="h-6 w-6" />
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
                                 <span
-                                    class="rounded-md bg-emerald-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white dark:bg-[#F5B800] dark:text-zinc-950"
+                                    class="rounded-md bg-emerald-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white dark:bg-[#F5B800] dark:text-zinc-950"
                                 >
-                                    Section 2
+                                    Pagination Antar-Bagian
                                 </span>
                                 <h4
-                                    class="text-xs font-bold text-zinc-900 dark:text-white sm:text-sm"
+                                    class="text-sm font-bold text-zinc-900 dark:text-white sm:text-base"
                                 >
-                                    Lanjut ke Bagian Selanjutnya: Titipkan Kenangan Keluarga
+                                    Lanjut ke Section 2: Titipkan Kenangan
+                                    Keluarga
                                 </h4>
                             </div>
                             <p
-                                class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
+                                class="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400"
                             >
-                                Punya foto leluhur, makam keramat, atau naskah piagam kuno? Titipkan pada khazanah arsip resmi KWS.
+                                Selesai melihat foto di Section 1? Anda dapat
+                                membuka halaman berikutnya atau langsung
+                                melompat ke formulir Section 2.
                             </p>
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720] sm:w-auto"
-                        @click="scrollToNextSection"
-                    >
-                        <span>Menuju Section 2</span>
-                        <ArrowDown class="h-3.5 w-3.5 animate-bounce" />
-                    </button>
+                    <div class="flex w-full items-center gap-2 sm:w-auto">
+                        <button
+                            v-if="currentPage < totalPages"
+                            type="button"
+                            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 sm:flex-none"
+                            @click="goToPage(currentPage + 1)"
+                        >
+                            <span>Hal {{ currentPage + 1 }} (8 Foto)</span>
+                            <ChevronRight class="h-3.5 w-3.5" />
+                        </button>
+
+                        <button
+                            type="button"
+                            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720] sm:flex-none"
+                            @click="scrollToNextSection"
+                        >
+                            <span>Lanjut ke Section 2</span>
+                            <ArrowDown class="h-4 w-4 animate-bounce" />
+                        </button>
+                    </div>
                 </div>
             </div>
 
