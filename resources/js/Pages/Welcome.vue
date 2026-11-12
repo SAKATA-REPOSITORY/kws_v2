@@ -2004,17 +2004,17 @@ function onPreloaderFinished() {
             <section id="about-kws" class="py-16 sm:py-20 lg:py-24">
                 <div class="grid items-center gap-6 lg:grid-cols-12 lg:gap-10">
                     <div
-                        class="lg:col-span-5"
+                        class="relative lg:col-span-5"
                         :class="[
                             isCustomizer
-                                ? 'group/intro-title cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                ? 'group/intro-title cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3.5 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                 : '',
                         ]"
                         @click="notifyCustomizer('intro_title')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="pointer-events-none mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover/intro-title:pointer-events-auto group-hover/intro-title:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover/intro-title:pointer-events-auto group-hover/intro-title:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Judul & Aksen
@@ -2031,17 +2031,17 @@ function onPreloaderFinished() {
                         </h2>
                     </div>
                     <div
-                        class="lg:col-span-7"
+                        class="relative lg:col-span-7"
                         :class="[
                             isCustomizer
-                                ? 'group/intro-desc cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                ? 'group/intro-desc cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3.5 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                 : '',
                         ]"
                         @click="notifyCustomizer('intro_desc')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="pointer-events-none mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover/intro-desc:pointer-events-auto group-hover/intro-desc:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover/intro-desc:pointer-events-auto group-hover/intro-desc:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Deskripsi Editorial
@@ -2064,7 +2064,7 @@ function onPreloaderFinished() {
                 <div class="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
                     <!-- Kartu 1: Struktur Silsilah -->
                     <div
-                        class="group flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
+                        class="group relative flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
                         :class="[
                             isCustomizer
                                 ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
@@ -2074,7 +2074,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="pointer-events-none mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 1
@@ -2126,7 +2126,7 @@ function onPreloaderFinished() {
 
                     <!-- Kartu 2: Arsip Kisah & Riwayat -->
                     <div
-                        class="group flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
+                        class="group relative flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
                         :class="[
                             isCustomizer
                                 ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
@@ -2136,7 +2136,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="pointer-events-none mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 2
@@ -2188,7 +2188,7 @@ function onPreloaderFinished() {
 
                     <!-- Kartu 3: Ruang Silaturahmi Digital -->
                     <div
-                        class="group flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
+                        class="group relative flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
                         :class="[
                             isCustomizer
                                 ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
@@ -2198,7 +2198,7 @@ function onPreloaderFinished() {
                     >
                         <span
                             v-if="isCustomizer"
-                            class="pointer-events-none mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 3
