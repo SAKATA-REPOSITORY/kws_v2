@@ -1047,27 +1047,8 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
                 <!-- Quick Metadata Highlights (Customizable per-bagan) -->
                 <div
-                    class="group/stats relative mt-6 grid grid-cols-2 gap-4 border-t border-zinc-100 pt-5 text-xs text-zinc-600 transition dark:border-zinc-800 dark:text-zinc-400 sm:grid-cols-4"
-                    :class="{
-                        'rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 p-3 dark:border-[#52c25e] dark:bg-emerald-950/30':
-                            isCustomizerMode,
-                    }"
+                    class="relative mt-6 grid grid-cols-2 gap-4 border-t border-zinc-100 pt-5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400 sm:grid-cols-4"
                 >
-                    <!-- Quick Edit Button for All 4 Stats -->
-                    <div
-                        v-if="isCustomizerMode"
-                        class="absolute -top-3.5 right-4 z-30"
-                    >
-                        <button
-                            type="button"
-                            class="flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3.5 py-1 text-xs font-black text-white shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95 dark:bg-[#F5B800] dark:text-zinc-950"
-                            @click.stop="openQuickEdit('gallery_stats')"
-                        >
-                            <Pencil class="h-3 w-3" />
-                            <span>Edit 4 Bagan Statistik</span>
-                        </button>
-                    </div>
-
                     <!-- Bagan 1 -->
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"

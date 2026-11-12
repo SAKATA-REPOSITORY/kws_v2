@@ -1227,10 +1227,11 @@ function handleMessageEvent(e: MessageEvent) {
                     key === 'gallery_hero'
                 )
                     inputEl = document.getElementById('input-gallery_title');
-                else if (
-                    key.startsWith('gallery_meta') ||
-                    key === 'gallery_stats'
-                )
+                else if (key.startsWith('gallery_meta'))
+                    inputEl =
+                        document.getElementById(`input-${key}_val`) ||
+                        document.getElementById('input-gallery_meta1_val');
+                else if (key === 'gallery_stats')
                     inputEl = document.getElementById(
                         'input-gallery_meta1_val',
                     );
