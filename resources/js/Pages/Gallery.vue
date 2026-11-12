@@ -3,7 +3,8 @@ import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
-    ArrowUpDown,
+    ArrowDown,
+    ArrowUp,
     Award,
     Calendar,
     Camera,
@@ -218,6 +219,78 @@ const initialMemories: GalleryMemory[] = [
         imageUrl: '/images/hero-poster.jpg',
         likesCount: 194,
         gradient: 'from-[#1B4D20]/90 via-emerald-950 to-zinc-900',
+    },
+    {
+        id: 'mem-9',
+        title: 'Kompleks Makam Keramat Pasir Baganjing (Sukaraja)',
+        category: 'situs',
+        categoryLabel: 'Situs & Kabuyutan',
+        year: '1654 Masehi',
+        location: 'Situs Keramat Baganjing, Sukaraja, Tasikmalaya',
+        badge: 'Situs & Kabuyutan',
+        summary:
+            'Situs cagar budaya makam para leluhur Dinasti Wiradadaha di perbukitan Sukaraja yang asri dan khidmat.',
+        description:
+            'Tempat peristirahatan abadi para leluhur Sukapura yang menjadi tujuan ziarah keturunan dzuriah dalam menjaga hubungan batin dengan sejarah asal-usul keluarga besar.',
+        figure: 'Para Sesepuh & Karuhun Sukapura',
+        verifiedStatus: 'Terverifikasi Dewan Arsiparis KWS',
+        imageUrl: '/images/hero-poster.jpg',
+        likesCount: 112,
+        gradient: 'from-emerald-900/90 via-emerald-950 to-zinc-950',
+    },
+    {
+        id: 'mem-10',
+        title: 'Bale Kasepuhan & Gedung Pusaka Sukapura',
+        category: 'situs',
+        categoryLabel: 'Situs & Kabuyutan',
+        year: '1920 - Sekarang',
+        location: 'Jl. Mayor Elang Subandar No. 1920, Tasikmalaya',
+        badge: 'Pusat Paguyuban',
+        summary:
+            'Pusat pertemuan sesepuh wargi Sukapura dan penyimpanan dokumen otentik silsilah keluarga.',
+        description:
+            'Gedung bersejarah tempat berhimpunnya para dewan kasepuhan KWS dalam memelihara keutuhan trah dan melayani penelusuran garis keturunan wargi.',
+        figure: 'Pengurus Pusat & Dewan Kasepuhan KWS',
+        verifiedStatus: 'Arsip Resmi Paguyuban',
+        imageUrl: '/images/logo-kws.png',
+        likesCount: 134,
+        gradient: 'from-[#1B4D20]/90 via-emerald-950 to-zinc-950',
+    },
+    {
+        id: 'mem-11',
+        title: 'Naskah Piagam Raden Subamanggala (1723 M)',
+        category: 'naskah',
+        categoryLabel: 'Naskah & Piagam Kuno',
+        year: 'Tahun 1723 Masehi',
+        location: 'Bale Khazanah Manuskrip KWS',
+        badge: 'Naskah Kuno',
+        summary:
+            'Manuskrip aksara Sunda kuno berisi amanah kepemimpinan dan aturan kekerabatan kasukapuraan.',
+        description:
+            'Dokumen arsip otentik peninggalan era keadipatian yang menjabarkan petuah leluhur tentang budi pekerti luhur, persaudaraan, dan kepedulian sosial.',
+        figure: 'Raden Subamanggala & Panitera Praja',
+        verifiedStatus: 'Khazanah Manuskrip Kuno',
+        imageUrl: '/images/hero-poster.jpg',
+        likesCount: 108,
+        gradient: 'from-amber-950/90 via-stone-900 to-zinc-950',
+    },
+    {
+        id: 'mem-12',
+        title: 'Pedang Pusaka Kasukapuraan & Keris Kyai Naga',
+        category: 'pusaka',
+        categoryLabel: 'Pusaka & Artefak',
+        year: 'Abad ke-18',
+        location: 'Khazanah Pusaka Kadipaten Sukapura',
+        badge: 'Pusaka & Artefak',
+        summary:
+            'Artefak pusaka bersejarah berlambang keteguhan menjaga keadilan dan kehormatan keluarga wargi.',
+        description:
+            'Koleksi pusaka leluhur dengan bilah pamor istimewa yang diwariskan turun-temurun sebagai amanah sejarah dan identitas luhur Sukapura.',
+        figure: 'Para Dalem Wiradadaha Sukapura',
+        verifiedStatus: 'Pusaka Terverifikasi KWS',
+        imageUrl: '/images/logo-kws.png',
+        likesCount: 156,
+        gradient: 'from-zinc-900 via-stone-900 to-neutral-950',
     },
 ];
 
@@ -439,6 +512,93 @@ const sortedAndFilteredMemories = computed(() => {
         }
         return (a.sort_order || 0) - (b.sort_order || 0);
     });
+});
+
+// ==================== PAGINATION & SECTION NAVIGATION ====================
+const currentPage = ref<number>(1);
+const perPage = ref<number>(8); // Default 8 gambar per halaman (grid 4 kolom x 2 baris)
+const perPageOptions = [8, 9, 12, 16];
+
+const totalMemoriesCount = computed(
+    () => sortedAndFilteredMemories.value.length,
+);
+
+const totalPages = computed(() =>
+    Math.max(1, Math.ceil(totalMemoriesCount.value / perPage.value)),
+);
+
+const paginatedMemories = computed(() => {
+    const start = (currentPage.value - 1) * perPage.value;
+    return sortedAndFilteredMemories.value.slice(start, start + perPage.value);
+});
+
+const pageStartIndex = computed(() => {
+    if (totalMemoriesCount.value === 0) return 0;
+    return (currentPage.value - 1) * perPage.value + 1;
+});
+
+const pageEndIndex = computed(() => {
+    return Math.min(
+        currentPage.value * perPage.value,
+        totalMemoriesCount.value,
+    );
+});
+
+const visiblePages = computed(() => {
+    const total = totalPages.value;
+    const current = currentPage.value;
+    if (total <= 5) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    if (current <= 3) {
+        return [1, 2, 3, 4, 5];
+    }
+    if (current >= total - 2) {
+        return [total - 4, total - 3, total - 2, total - 1, total];
+    }
+    return [current - 2, current - 1, current, current + 1, current + 2];
+});
+
+function getGlobalMemoryIndex(item: GalleryMemory): number {
+    return memories.value.findIndex((m) => m.id === item.id);
+}
+
+function goToPage(page: number) {
+    if (page >= 1 && page <= totalPages.value) {
+        currentPage.value = page;
+        scrollToGalleryTop();
+    }
+}
+
+function setPerPage(count: number) {
+    perPage.value = count;
+    currentPage.value = 1;
+}
+
+function scrollToNextSection() {
+    const target = document.getElementById('section-kirim-kenangan');
+    if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function scrollToGalleryTop() {
+    const el = document.getElementById('gallery-memories-grid');
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+// Reset halaman ketika filter kategori atau query pencarian berubah
+watch([selectedCategory, searchQuery], () => {
+    currentPage.value = 1;
+});
+
+// Pastikan currentPage selalu valid ketika totalPages berubah
+watch(totalPages, (newTotal) => {
+    if (currentPage.value > newTotal) {
+        currentPage.value = Math.max(1, newTotal);
+    }
 });
 
 // Toast feedback
@@ -1289,42 +1449,17 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     </button>
                 </div>
 
-                <!-- Right Controls: Sort Dropdown + Live Search -->
-                <div class="flex w-full flex-wrap items-center gap-3 lg:w-auto">
-                    <!-- Sort Selector Dropdown -->
-                    <div
-                        class="flex items-center gap-1.5 text-xs text-zinc-500"
-                    >
-                        <ArrowUpDown class="h-3.5 w-3.5 text-zinc-400" />
-                        <select
-                            v-model="sortBy"
-                            class="rounded-xl border border-zinc-200 bg-zinc-50/80 py-2 pl-2.5 pr-7 text-xs font-bold text-zinc-800 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:focus:border-[#F5B800]"
-                        >
-                            <option value="custom">
-                                {{
-                                    isCustomizerMode
-                                        ? '📌 Rekomendasi (Pin & Urutan Kustom)'
-                                        : '📌 Rekomendasi (Pilihan Utama)'
-                                }}
-                            </option>
-                            <option value="newest">
-                                ⚡ Terbaru Diunggah (Paling Atas)
-                            </option>
-                            <option value="likes">❤️ Paling Disukai</option>
-                            <option value="year">📜 Tahun / Era Sejarah</option>
-                        </select>
-                    </div>
-
-                    <!-- Live Search Box -->
-                    <div class="relative flex-1 sm:w-64">
+                <!-- Right Controls: Live Search Box Only (Sort dropdown removed per user request) -->
+                <div class="w-full sm:w-72 md:w-80">
+                    <div class="relative w-full">
                         <Search
                             class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
                         />
                         <input
                             v-model="searchQuery"
                             type="text"
-                            placeholder="Cari kenangan, situs, tahun..."
-                            class="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2 pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                            placeholder="Cari kenangan, situs, tokoh, tahun..."
+                            class="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2.5 pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                         />
                         <button
                             v-if="searchQuery"
@@ -1383,31 +1518,38 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
-            <!-- Active Results Counter -->
+            <!-- Active Results Counter & Pagination Info -->
             <div
-                class="mb-6 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400"
+                class="mb-6 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400"
             >
-                <span>
-                    Menampilkan
-                    <strong>{{ sortedAndFilteredMemories.length }}</strong>
-                    kenangan
-                    <span v-if="selectedCategory !== 'all'">
-                        dalam kategori
-                        <em>{{
-                            categories.find((c) => c.key === selectedCategory)
-                                ?.label
-                        }}</em>
+                <div class="flex items-center gap-2">
+                    <span>
+                        Menampilkan
+                        <strong class="font-bold text-zinc-800 dark:text-zinc-200">
+                            {{ totalMemoriesCount > 0 ? `${pageStartIndex}–${pageEndIndex}` : 0 }}
+                        </strong>
+                        dari total
+                        <strong class="font-bold text-zinc-800 dark:text-zinc-200">
+                            {{ totalMemoriesCount }}
+                        </strong>
+                        kenangan
+                        <span v-if="selectedCategory !== 'all'">
+                            dalam kategori
+                            <em>{{
+                                categories.find((c) => c.key === selectedCategory)
+                                    ?.label
+                            }}</em>
+                        </span>
                     </span>
                     <span
-                        v-if="sortBy === 'newest'"
-                        class="ml-2 font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                        v-if="totalPages > 1"
+                        class="rounded-md bg-zinc-100 px-2 py-0.5 font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                     >
-                        (Urutan: Terbaru Diunggah)
+                        Halaman {{ currentPage }} dari {{ totalPages }}
                     </span>
-                </span>
-                <span v-if="searchQuery">
-                    Pencarian: "<em>{{ searchQuery }}</em
-                    >"
+                </div>
+                <span v-if="searchQuery" class="font-medium text-emerald-700 dark:text-[#F5B800]">
+                    Pencarian: "<em>{{ searchQuery }}</em>"
                 </span>
             </div>
 
@@ -1445,10 +1587,11 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             <!-- Memory Grid Cards -->
             <div
                 v-else
-                class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                id="gallery-memories-grid"
+                class="scroll-mt-24 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             >
                 <article
-                    v-for="(item, index) in sortedAndFilteredMemories"
+                    v-for="(item, index) in paginatedMemories"
                     :key="item.id"
                     :draggable="isCustomizerMode && sortBy === 'custom'"
                     class="group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 dark:bg-zinc-900"
@@ -1456,16 +1599,16 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         item.is_pinned
                             ? 'border-amber-400/90 shadow-amber-500/10 ring-2 ring-amber-400/40 dark:border-amber-500/70'
                             : 'border-zinc-200 hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800',
-                        draggedIndex === index
+                        draggedIndex === getGlobalMemoryIndex(item)
                             ? 'scale-95 border-dashed border-[#1B4D20] opacity-30'
                             : '',
-                        dropTargetIndex === index && draggedIndex !== index
+                        dropTargetIndex === getGlobalMemoryIndex(item) && draggedIndex !== getGlobalMemoryIndex(item)
                             ? 'scale-[1.02] ring-4 ring-emerald-500/60'
                             : '',
                     ]"
-                    @dragstart="onDragStart($event, index)"
-                    @dragover.prevent="onDragOver($event, index)"
-                    @drop="onDrop($event, index)"
+                    @dragstart="onDragStart($event, getGlobalMemoryIndex(item))"
+                    @dragover.prevent="onDragOver($event, getGlobalMemoryIndex(item))"
+                    @drop="onDrop($event, getGlobalMemoryIndex(item))"
                     @dragend="onDragEnd"
                 >
                     <!-- Superadmin Card Actions Bar (Drag Handle, Arrow Movers, Pin) - ONLY in CMS Customizer Mode -->
@@ -1489,22 +1632,22 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         >
                             <button
                                 type="button"
-                                :disabled="index === 0"
+                                :disabled="getGlobalMemoryIndex(item) === 0"
                                 class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
                                 title="Geser ke kiri / urutan sebelumnya"
-                                @click.stop="moveCard(index, 'prev')"
+                                @click.stop="moveCard(getGlobalMemoryIndex(item), 'prev')"
                             >
                                 <ChevronLeft class="h-3 w-3" />
                             </button>
                             <button
                                 type="button"
                                 :disabled="
-                                    index ===
-                                    sortedAndFilteredMemories.length - 1
+                                    getGlobalMemoryIndex(item) ===
+                                    memories.length - 1
                                 "
                                 class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
                                 title="Geser ke kanan / urutan berikutnya"
-                                @click.stop="moveCard(index, 'next')"
+                                @click.stop="moveCard(getGlobalMemoryIndex(item), 'next')"
                             >
                                 <ChevronRight class="h-3 w-3" />
                             </button>
@@ -1677,10 +1820,175 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </article>
             </div>
 
+            <!-- Pagination Controls & Jump to Next Section Bar -->
+            <div
+                v-if="sortedAndFilteredMemories.length > 0"
+                class="mt-10 flex flex-col gap-6"
+            >
+                <!-- Pagination Toolbar -->
+                <div
+                    class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row"
+                >
+                    <!-- Left: Counter & Per-Page Selector (8, 9, 12, 16) -->
+                    <div
+                        class="flex flex-wrap items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400"
+                    >
+                        <span>
+                            Menampilkan
+                            <strong
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                {{ pageStartIndex }}–{{ pageEndIndex }}
+                            </strong>
+                            dari
+                            <strong
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                {{ totalMemoriesCount }}
+                            </strong>
+                            kenangan
+                        </span>
+
+                        <span
+                            class="hidden text-zinc-300 dark:text-zinc-700 sm:inline"
+                        >
+                            |
+                        </span>
+
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-zinc-500">Per halaman:</span>
+                            <div
+                                class="inline-flex rounded-xl bg-zinc-100 p-0.5 dark:bg-zinc-800"
+                            >
+                                <button
+                                    v-for="opt in perPageOptions"
+                                    :key="opt"
+                                    type="button"
+                                    class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
+                                    :class="[
+                                        perPage === opt
+                                            ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white',
+                                    ]"
+                                    @click="setPerPage(opt)"
+                                >
+                                    {{ opt }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Numbered Page Navigation Buttons -->
+                    <div class="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            :disabled="currentPage === 1"
+                            class="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            @click="goToPage(currentPage - 1)"
+                        >
+                            <ChevronLeft class="h-3.5 w-3.5" />
+                            <span class="hidden sm:inline">Sebelumnya</span>
+                        </button>
+
+                        <div class="flex items-center gap-1">
+                            <button
+                                v-for="page in visiblePages"
+                                :key="page"
+                                type="button"
+                                class="h-8 min-w-[32px] rounded-xl px-2 text-xs font-bold transition"
+                                :class="[
+                                    currentPage === page
+                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
+                                ]"
+                                @click="goToPage(page)"
+                            >
+                                {{ page }}
+                            </button>
+                        </div>
+
+                        <button
+                            type="button"
+                            :disabled="currentPage === totalPages"
+                            class="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            @click="goToPage(currentPage + 1)"
+                        >
+                            <span class="hidden sm:inline">Selanjutnya</span>
+                            <ChevronRight class="h-3.5 w-3.5" />
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Next Section Navigation Card ("Pagination ke section selanjutnya") -->
+                <div
+                    class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 via-emerald-50/30 to-amber-50/50 p-4 transition hover:border-emerald-300 dark:border-emerald-900/60 dark:from-emerald-950/30 dark:via-zinc-900/40 dark:to-amber-950/20 sm:flex-row"
+                >
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-800 dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
+                        >
+                            <Camera class="h-5 w-5" />
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="rounded-md bg-emerald-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white dark:bg-[#F5B800] dark:text-zinc-950"
+                                >
+                                    Section 2
+                                </span>
+                                <h4
+                                    class="text-xs font-bold text-zinc-900 dark:text-white sm:text-sm"
+                                >
+                                    Lanjut ke Bagian Selanjutnya: Titipkan Kenangan Keluarga
+                                </h4>
+                            </div>
+                            <p
+                                class="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400"
+                            >
+                                Punya foto leluhur, makam keramat, atau naskah piagam kuno? Titipkan pada khazanah arsip resmi KWS.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720] sm:w-auto"
+                        @click="scrollToNextSection"
+                    >
+                        <span>Menuju Section 2</span>
+                        <ArrowDown class="h-3.5 w-3.5 animate-bounce" />
+                    </button>
+                </div>
+            </div>
+
             <!-- Section 2: Banner Kirim Kenangan Keluarga (Matching Tentang Kami Style) -->
             <div
-                class="mt-16 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                id="section-kirim-kenangan"
+                class="mt-16 scroll-mt-24 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
+                <div
+                    class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4 dark:border-zinc-800"
+                >
+                    <div class="flex items-center gap-2">
+                        <span
+                            class="rounded-md bg-emerald-700 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:bg-[#F5B800] dark:text-zinc-950"
+                        >
+                            Section 2 dari 2
+                        </span>
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">
+                            Khazanah & Partisipasi Dzuriah
+                        </span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                        @click="scrollToGalleryTop"
+                    >
+                        <ArrowUp class="h-3.5 w-3.5" />
+                        <span>Kembali ke Galeri Foto (Section 1)</span>
+                    </button>
+                </div>
                 <div class="grid items-center gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
                         <div
