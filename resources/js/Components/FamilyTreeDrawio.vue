@@ -778,7 +778,7 @@ onUnmounted(() => {
 
 <template>
     <div
-        class="relative flex flex-col rounded-3xl border border-zinc-200/90 bg-[#F8FAF7] shadow-lg transition-all dark:border-zinc-800 dark:bg-zinc-950"
+        class="relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/90 bg-[#F8FAF7] shadow-lg transition-all dark:border-zinc-800 dark:bg-zinc-950"
         :class="[isFullscreen ? 'fixed inset-4 z-[9999] shadow-2xl' : '']"
     >
         <!-- Top Draw.io Workspace Toolbar -->
@@ -926,13 +926,6 @@ onUnmounted(() => {
             @dragover="canEdit ? onCanvasDragOver($event) : null"
             @drop="canEdit ? onCanvasDrop($event) : null"
         >
-            <!-- Navigation Helper Badge (Bottom Left) -->
-            <div
-                class="pointer-events-none absolute bottom-4 left-4 z-20 hidden items-center gap-2 rounded-full border border-zinc-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-zinc-700 shadow-md backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-200 sm:flex"
-            >
-                <Hand class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
-                <span>Klik & geser untuk menggerakkan diagram</span>
-            </div>
             <!-- Canvas Grid Blueprint Background (Draw.io Grid Matrix) -->
             <div
                 class="pointer-events-none absolute inset-0 min-h-[1500px] min-w-[2000px] bg-[linear-gradient(to_right,#80808018_1px,transparent_1px),linear-gradient(to_bottom,#80808018_1px,transparent_1px)] bg-[size:24px_24px]"
@@ -1213,6 +1206,23 @@ onUnmounted(() => {
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Bottom Status & Navigation Bar (Di luar kanvas sehingga tidak pernah menutupi kartu atau diagram) -->
+        <div
+            class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 bg-white/95 px-4 py-2 text-xs text-zinc-600 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/95 dark:text-zinc-400 sm:px-6"
+        >
+            <div class="flex items-center gap-2 font-medium">
+                <Hand class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
+                <span>Klik & geser area kanvas untuk menggerakkan tampilan silsilah</span>
+            </div>
+            <div
+                class="flex items-center gap-3 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400"
+            >
+                <span>Skala: {{ Math.round(zoomLevel * 100) }}%</span>
+                <span>•</span>
+                <span>Total: {{ nodes.length }} Anggota Terhubung</span>
             </div>
         </div>
 
