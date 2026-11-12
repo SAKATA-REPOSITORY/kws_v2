@@ -10,6 +10,7 @@ import {
     Camera,
     Check,
     CheckCircle2,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
     Clock,
@@ -1427,26 +1428,35 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
-            <!-- Filter, Sort & Search Toolbar -->
+            <!-- Filter & Search Toolbar -->
             <div
-                class="mb-8 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 lg:flex-row lg:items-center lg:justify-between"
+                class="mb-8 flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row sm:items-center sm:justify-between"
             >
-                <!-- Category Tabs -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button
-                        v-for="cat in categories"
-                        :key="cat.key"
-                        type="button"
-                        class="rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200"
-                        :class="[
-                            selectedCategory === cat.key
-                                ? 'bg-[#1B4D20] text-white shadow-md dark:bg-[#F5B800] dark:text-zinc-950'
-                                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700/80',
-                        ]"
-                        @click="selectedCategory = cat.key"
+                <!-- Category Select Dropdown (Kebawah, menggantikan tombol per poin) -->
+                <div class="flex w-full items-center gap-2.5 sm:w-auto">
+                    <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
                     >
-                        {{ cat.label }}
-                    </button>
+                        <Filter class="h-4 w-4" />
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <select
+                            id="category-select"
+                            v-model="selectedCategory"
+                            class="w-full cursor-pointer appearance-none rounded-xl border border-zinc-200 bg-zinc-50/90 py-2.5 pl-3.5 pr-10 text-xs font-bold text-zinc-800 transition hover:border-zinc-300 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                        >
+                            <option
+                                v-for="cat in categories"
+                                :key="cat.key"
+                                :value="cat.key"
+                            >
+                                {{ cat.label }}
+                            </option>
+                        </select>
+                        <ChevronDown
+                            class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400"
+                        />
+                    </div>
                 </div>
 
                 <!-- Right Controls: Live Search Box Only (Sort dropdown removed per user request) -->
