@@ -337,11 +337,37 @@ function updateFaqQuickForm() {
 // EDITORIAL INTRO HELPERS & ICON MAPPING
 // ==========================================
 const defaultIntroDesc =
-    'Di <strong>Kumpulan Wargi Sukapura (KWS)</strong>, kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.';
+    'Di <strong class="font-bold text-zinc-900 dark:text-white">Kumpulan Wargi Sukapura (KWS)</strong>, kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.';
 
 function formatIntroDescription(desc: string): string {
     if (!desc) return defaultIntroDesc;
-    return desc.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+    let formatted = desc;
+
+    // Convert markdown **text** to styled strong tag
+    formatted = formatted.replace(
+        /\*\*(.*?)\*\*/g,
+        '<strong class="font-bold text-zinc-900 dark:text-white">$1</strong>',
+    );
+
+    // Ensure any existing <strong> tags have proper contrast and font-bold styling
+    formatted = formatted.replace(
+        /<strong(?:\s+[^>]*)?>(.*?)<\/strong>/gi,
+        '<strong class="font-bold text-zinc-900 dark:text-white">$1</strong>',
+    );
+
+    // Auto-bold fallback if "Kumpulan Wargi Sukapura (KWS)" is present without strong tags
+    if (
+        formatted.includes('Kumpulan Wargi Sukapura (KWS)') &&
+        !formatted.includes('<strong')
+    ) {
+        formatted = formatted.replace(
+            'Kumpulan Wargi Sukapura (KWS)',
+            '<strong class="font-bold text-zinc-900 dark:text-white">Kumpulan Wargi Sukapura (KWS)</strong>',
+        );
+    }
+
+    return formatted;
 }
 
 function isCustomImage(val?: string): boolean {
@@ -2007,14 +2033,14 @@ function onPreloaderFinished() {
                         class="relative lg:col-span-5"
                         :class="[
                             isCustomizer
-                                ? 'group/intro-title cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3.5 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3.5 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                 : '',
                         ]"
                         @click="notifyCustomizer('intro_title')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover/intro-title:pointer-events-auto group-hover/intro-title:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Judul & Aksen
@@ -2034,14 +2060,14 @@ function onPreloaderFinished() {
                         class="relative lg:col-span-7"
                         :class="[
                             isCustomizer
-                                ? 'group/intro-desc cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3.5 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3.5 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                 : '',
                         ]"
                         @click="notifyCustomizer('intro_desc')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover/intro-desc:pointer-events-auto group-hover/intro-desc:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="pointer-events-none absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Deskripsi Editorial

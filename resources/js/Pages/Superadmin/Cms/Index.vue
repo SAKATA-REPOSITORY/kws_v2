@@ -358,7 +358,7 @@ const form = useForm({
         intro_title_accent: props.settings.intro_title_accent || 'Abadi!',
         intro_description:
             props.settings.intro_description ||
-            'Di Kumpulan Wargi Sukapura (KWS), kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.',
+            'Di **Kumpulan Wargi Sukapura (KWS)**, kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.',
 
         intro_card1_icon: props.settings.intro_card1_icon || 'tree',
         intro_card1_title:

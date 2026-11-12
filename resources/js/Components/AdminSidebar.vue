@@ -21,7 +21,6 @@ import {
     RefreshCw,
     Scroll,
     Settings,
-    Shield,
     TreeDeciduous,
     User,
     UserCheck,
@@ -143,7 +142,8 @@ function submitProfile() {
     profileForm.patch(route('profile.update'), {
         preserveScroll: true,
         onSuccess: () => {
-            profileSuccessMessage.value = 'Data profil Superadmin berhasil diperbarui!';
+            profileSuccessMessage.value =
+                'Data profil Superadmin berhasil diperbarui!';
             setTimeout(() => {
                 profileSuccessMessage.value = '';
             }, 3500);
@@ -156,7 +156,8 @@ function submitPassword() {
         preserveScroll: true,
         onSuccess: () => {
             passwordForm.reset();
-            passwordSuccessMessage.value = 'Kata sandi akun Superadmin berhasil diperbarui!';
+            passwordSuccessMessage.value =
+                'Kata sandi akun Superadmin berhasil diperbarui!';
             setTimeout(() => {
                 passwordSuccessMessage.value = '';
             }, 3500);
@@ -309,7 +310,7 @@ function executeLogout() {
     >
         <div
             v-if="modelValue"
-            class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+            class="backdrop-blur-xs fixed inset-0 z-40 bg-black/50 lg:hidden"
             aria-hidden="true"
             @click="close"
         />
@@ -318,11 +319,7 @@ function executeLogout() {
     <!-- Fixed Full-Height Sidebar Component -->
     <aside
         class="fixed inset-y-0 left-0 z-40 flex h-screen w-64 flex-col border-r border-zinc-200/90 bg-white transition-transform duration-300 dark:border-zinc-800 dark:bg-zinc-900 lg:translate-x-0"
-        :class="
-            modelValue
-                ? 'translate-x-0 shadow-2xl'
-                : '-translate-x-full'
-        "
+        :class="modelValue ? 'translate-x-0 shadow-2xl' : '-translate-x-full'"
         aria-label="Admin Navigation Sidebar"
     >
         <!-- Sidebar Header: Brand Logo & Title (Non-clickable, pure identity) -->
@@ -370,7 +367,10 @@ function executeLogout() {
                     :href="route('dashboard')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition"
                     :class="[
-                        isCurrent('superadmin.dashboard', '/superadmin/dashboard')
+                        isCurrent(
+                            'superadmin.dashboard',
+                            '/superadmin/dashboard',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -379,7 +379,10 @@ function executeLogout() {
                     <LayoutDashboard
                         class="h-4 w-4"
                         :class="[
-                            isCurrent('superadmin.dashboard', '/superadmin/dashboard')
+                            isCurrent(
+                                'superadmin.dashboard',
+                                '/superadmin/dashboard',
+                            )
                                 ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                 : 'text-zinc-500 dark:text-zinc-400',
                         ]"
@@ -399,7 +402,10 @@ function executeLogout() {
                     :href="route('superadmin.silsilah.index')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('superadmin.silsilah.index', '/superadmin/silsilah')
+                        isCurrent(
+                            'superadmin.silsilah.index',
+                            '/superadmin/silsilah',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -408,7 +414,10 @@ function executeLogout() {
                     <TreeDeciduous
                         class="h-4 w-4"
                         :class="[
-                            isCurrent('superadmin.silsilah.index', '/superadmin/silsilah')
+                            isCurrent(
+                                'superadmin.silsilah.index',
+                                '/superadmin/silsilah',
+                            )
                                 ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                 : 'text-emerald-600',
                         ]"
@@ -428,7 +437,10 @@ function executeLogout() {
                     <Users
                         class="h-4 w-4"
                         :class="[
-                            isCurrent('superadmin.trah.index', '/superadmin/trah')
+                            isCurrent(
+                                'superadmin.trah.index',
+                                '/superadmin/trah',
+                            )
                                 ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                 : 'text-[#F5B800]',
                         ]"
@@ -448,7 +460,10 @@ function executeLogout() {
                     :href="route('superadmin.gallery.index')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('superadmin.gallery.index', '/superadmin/galeri')
+                        isCurrent(
+                            'superadmin.gallery.index',
+                            '/superadmin/galeri',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -457,7 +472,10 @@ function executeLogout() {
                     <ImageIcon
                         class="h-4 w-4"
                         :class="[
-                            isCurrent('superadmin.gallery.index', '/superadmin/galeri')
+                            isCurrent(
+                                'superadmin.gallery.index',
+                                '/superadmin/galeri',
+                            )
                                 ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                 : 'text-blue-500',
                         ]"
@@ -468,7 +486,10 @@ function executeLogout() {
                     :href="route('superadmin.testimonials.index')"
                     class="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('superadmin.testimonials.index', '/superadmin/testimoni')
+                        isCurrent(
+                            'superadmin.testimonials.index',
+                            '/superadmin/testimoni',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -478,7 +499,10 @@ function executeLogout() {
                         <MessageSquareQuote
                             class="h-4 w-4"
                             :class="[
-                                isCurrent('superadmin.testimonials.index', '/superadmin/testimoni')
+                                isCurrent(
+                                    'superadmin.testimonials.index',
+                                    '/superadmin/testimoni',
+                                )
                                     ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                     : 'text-amber-500',
                             ]"
@@ -516,7 +540,10 @@ function executeLogout() {
                     :href="route('superadmin.about.index')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('superadmin.about.index', '/superadmin/tentang-kami')
+                        isCurrent(
+                            'superadmin.about.index',
+                            '/superadmin/tentang-kami',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -525,7 +552,10 @@ function executeLogout() {
                     <Info
                         class="h-4 w-4"
                         :class="[
-                            isCurrent('superadmin.about.index', '/superadmin/tentang-kami')
+                            isCurrent(
+                                'superadmin.about.index',
+                                '/superadmin/tentang-kami',
+                            )
                                 ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                 : 'text-teal-500',
                         ]"
@@ -545,7 +575,10 @@ function executeLogout() {
                     :href="route('superadmin.categories.index')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('superadmin.categories.index', '/superadmin/kategori')
+                        isCurrent(
+                            'superadmin.categories.index',
+                            '/superadmin/kategori',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -554,7 +587,10 @@ function executeLogout() {
                     <Layers
                         class="h-4 w-4"
                         :class="[
-                            isCurrent('superadmin.categories.index', '/superadmin/kategori')
+                            isCurrent(
+                                'superadmin.categories.index',
+                                '/superadmin/kategori',
+                            )
                                 ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                 : 'text-indigo-500',
                         ]"
@@ -565,7 +601,10 @@ function executeLogout() {
                     :href="route('superadmin.manuscripts.index')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('superadmin.manuscripts.index', '/superadmin/naskah')
+                        isCurrent(
+                            'superadmin.manuscripts.index',
+                            '/superadmin/naskah',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -574,7 +613,10 @@ function executeLogout() {
                     <Scroll
                         class="h-4 w-4"
                         :class="[
-                            isCurrent('superadmin.manuscripts.index', '/superadmin/naskah')
+                            isCurrent(
+                                'superadmin.manuscripts.index',
+                                '/superadmin/naskah',
+                            )
                                 ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                 : 'text-rose-500',
                         ]"
@@ -622,7 +664,10 @@ function executeLogout() {
                     :href="route('superadmin.reports.index')"
                     class="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
-                        isCurrent('superadmin.reports.index', '/superadmin/laporan')
+                        isCurrent(
+                            'superadmin.reports.index',
+                            '/superadmin/laporan',
+                        )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
                             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
                     ]"
@@ -632,7 +677,10 @@ function executeLogout() {
                         <AlertCircle
                             class="h-4 w-4"
                             :class="[
-                                isCurrent('superadmin.reports.index', '/superadmin/laporan')
+                                isCurrent(
+                                    'superadmin.reports.index',
+                                    '/superadmin/laporan',
+                                )
                                     ? 'text-[#1B4D20] dark:text-[#F5B800]'
                                     : 'text-rose-500',
                             ]"
@@ -650,7 +698,9 @@ function executeLogout() {
         </div>
 
         <!-- Sidebar Footer: Superadmin User Profile (Clickable for Profile Management) -->
-        <div class="flex-shrink-0 border-t border-zinc-100 p-3 dark:border-zinc-800">
+        <div
+            class="flex-shrink-0 border-t border-zinc-100 p-3 dark:border-zinc-800"
+        >
             <div
                 class="flex items-center justify-between rounded-xl bg-zinc-50 p-2.5 transition-colors dark:bg-zinc-800/60"
             >
@@ -663,7 +713,7 @@ function executeLogout() {
                     @click="openProfileModal"
                 >
                     <div
-                        class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#1B4D20] text-xs font-black text-[#F5B800] shadow-xs transition group-hover:scale-105 group-hover:shadow-md dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                        class="shadow-xs flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#1B4D20] text-xs font-black text-[#F5B800] transition group-hover:scale-105 group-hover:shadow-md dark:bg-[#F5B800] dark:text-[#1B4D20]"
                     >
                         {{ userInitial }}
                     </div>
@@ -678,7 +728,9 @@ function executeLogout() {
                                 class="h-3 w-3 flex-shrink-0 text-zinc-400 opacity-0 transition-opacity group-hover:opacity-100"
                             />
                         </div>
-                        <p class="truncate text-[10px] text-zinc-400 dark:text-zinc-500">
+                        <p
+                            class="truncate text-[10px] text-zinc-400 dark:text-zinc-500"
+                        >
                             {{ userHandle }} • Kelola Profil
                         </p>
                     </div>
@@ -721,7 +773,7 @@ function executeLogout() {
             >
                 <div
                     v-show="isProfileModalOpen"
-                    class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                    class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                     aria-hidden="true"
                     @click="isProfileModalOpen = false"
                 />
@@ -741,354 +793,417 @@ function executeLogout() {
                         v-show="isProfileModalOpen"
                         class="relative my-8 w-full max-w-lg transform overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
                     >
-                    <!-- Modal Header -->
-                    <div
-                        class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-800/40"
-                    >
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F5B800]/40 bg-[#1B4D20] text-[#F5B800] shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                            >
-                                <Crown class="h-5 w-5" />
-                            </div>
-                            <div>
-                                <h2
-                                    id="modal-profile-title"
-                                    class="text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                        <!-- Modal Header -->
+                        <div
+                            class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-800/40"
+                        >
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#F5B800]/40 bg-[#1B4D20] text-[#F5B800] shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                 >
-                                    Manajemen Profil Superadmin
-                                </h2>
-                                <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                    Pusat kendali akun otoritas & kredensial sistem KWS
-                                </p>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            class="rounded-xl p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                            aria-label="Tutup Modal"
-                            @click="isProfileModalOpen = false"
-                        >
-                            <X class="h-5 w-5" />
-                        </button>
-                    </div>
-
-                    <!-- Modal Body Container -->
-                    <div class="max-h-[75vh] overflow-y-auto p-6 space-y-6">
-                        <!-- Identity Card Preview -->
-                        <div
-                            class="flex items-center gap-4 rounded-2xl border border-[#1B4D20]/15 bg-gradient-to-r from-emerald-50/50 via-white to-amber-50/30 p-4 dark:border-zinc-700/80 dark:from-zinc-800/80 dark:via-zinc-800/50 dark:to-zinc-800/80"
-                        >
-                            <div
-                                class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#1B4D20] text-lg font-black text-[#F5B800] shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                            >
-                                {{ userInitial }}
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3
-                                        class="truncate text-sm font-extrabold text-zinc-900 dark:text-white"
-                                    >
-                                        {{ userDisplayName }}
-                                    </h3>
-                                    <span
-                                        class="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-400/30 dark:bg-amber-950/50 dark:text-amber-300"
-                                    >
-                                        <Crown class="h-2.5 w-2.5" />
-                                        <span>SUPERADMIN</span>
-                                    </span>
-                                    <span
-                                        class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-950/50 dark:text-emerald-300"
-                                    >
-                                        <CheckCircle2 class="h-2.5 w-2.5" />
-                                        <span>Terverifikasi</span>
-                                    </span>
+                                    <Crown class="h-5 w-5" />
                                 </div>
-                                <p class="truncate text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                                    {{ userEmail }}
-                                </p>
+                                <div>
+                                    <h2
+                                        id="modal-profile-title"
+                                        class="text-base font-black tracking-tight text-zinc-900 dark:text-white"
+                                    >
+                                        Manajemen Profil Superadmin
+                                    </h2>
+                                    <p
+                                        class="text-xs text-zinc-500 dark:text-zinc-400"
+                                    >
+                                        Pusat kendali akun otoritas & kredensial
+                                        sistem KWS
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-
-                        <!-- Tab Controls -->
-                        <div
-                            class="flex items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-800/80"
-                        >
                             <button
                                 type="button"
-                                class="flex-1 rounded-lg py-2 text-xs font-bold transition"
-                                :class="[
-                                    activeProfileTab === 'info'
-                                        ? 'bg-white text-[#1B4D20] shadow-xs dark:bg-zinc-700 dark:text-[#F5B800]'
-                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200',
-                                ]"
-                                @click="activeProfileTab = 'info'"
+                                class="rounded-xl p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                                aria-label="Tutup Modal"
+                                @click="isProfileModalOpen = false"
                             >
-                                Informasi Akun
-                            </button>
-                            <button
-                                type="button"
-                                class="flex-1 rounded-lg py-2 text-xs font-bold transition"
-                                :class="[
-                                    activeProfileTab === 'security'
-                                        ? 'bg-white text-[#1B4D20] shadow-xs dark:bg-zinc-700 dark:text-[#F5B800]'
-                                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200',
-                                ]"
-                                @click="activeProfileTab = 'security'"
-                            >
-                                Keamanan & Sandi
+                                <X class="h-5 w-5" />
                             </button>
                         </div>
 
-                        <!-- TAB 1: INFORMASI AKUN (PROFILE FORM) -->
-                        <div v-show="activeProfileTab === 'info'">
-                            <!-- Success Alert -->
+                        <!-- Modal Body Container -->
+                        <div class="max-h-[75vh] space-y-6 overflow-y-auto p-6">
+                            <!-- Identity Card Preview -->
                             <div
-                                v-if="profileSuccessMessage"
-                                class="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                class="flex items-center gap-4 rounded-2xl border border-[#1B4D20]/15 bg-gradient-to-r from-emerald-50/50 via-white to-amber-50/30 p-4 dark:border-zinc-700/80 dark:from-zinc-800/80 dark:via-zinc-800/50 dark:to-zinc-800/80"
                             >
-                                <CheckCircle2 class="h-4 w-4 flex-shrink-0" />
-                                <span>{{ profileSuccessMessage }}</span>
+                                <div
+                                    class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[#1B4D20] text-lg font-black text-[#F5B800] shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                >
+                                    {{ userInitial }}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div
+                                        class="flex flex-wrap items-center gap-2"
+                                    >
+                                        <h3
+                                            class="truncate text-sm font-extrabold text-zinc-900 dark:text-white"
+                                        >
+                                            {{ userDisplayName }}
+                                        </h3>
+                                        <span
+                                            class="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-400/30 dark:bg-amber-950/50 dark:text-amber-300"
+                                        >
+                                            <Crown class="h-2.5 w-2.5" />
+                                            <span>SUPERADMIN</span>
+                                        </span>
+                                        <span
+                                            class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                        >
+                                            <CheckCircle2 class="h-2.5 w-2.5" />
+                                            <span>Terverifikasi</span>
+                                        </span>
+                                    </div>
+                                    <p
+                                        class="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400"
+                                    >
+                                        {{ userEmail }}
+                                    </p>
+                                </div>
                             </div>
 
-                            <form @submit.prevent="submitProfile" class="space-y-4">
-                                <!-- Name Input -->
-                                <div>
-                                    <label
-                                        for="superadmin_profile_name"
-                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                                    >
-                                        Nama Lengkap Superadmin
-                                    </label>
-                                    <div class="relative mt-1.5">
-                                        <User
-                                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                                        />
-                                        <input
-                                            id="superadmin_profile_name"
-                                            v-model="profileForm.name"
-                                            type="text"
-                                            required
-                                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            placeholder="Nama lengkap"
-                                        />
-                                    </div>
-                                    <p
-                                        v-if="profileForm.errors.name"
-                                        class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
-                                    >
-                                        {{ profileForm.errors.name }}
-                                    </p>
-                                </div>
-
-                                <!-- Email Input -->
-                                <div>
-                                    <label
-                                        for="superadmin_profile_email"
-                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                                    >
-                                        Alamat Email Resmi
-                                    </label>
-                                    <div class="relative mt-1.5">
-                                        <Mail
-                                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                                        />
-                                        <input
-                                            id="superadmin_profile_email"
-                                            v-model="profileForm.email"
-                                            type="email"
-                                            required
-                                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            placeholder="email@kws.id"
-                                        />
-                                    </div>
-                                    <p
-                                        v-if="profileForm.errors.email"
-                                        class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
-                                    >
-                                        {{ profileForm.errors.email }}
-                                    </p>
-                                </div>
-
-                                <!-- Action Button -->
-                                <div class="pt-2 flex justify-end">
-                                    <button
-                                        type="submit"
-                                        :disabled="profileForm.processing"
-                                        class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
-                                    >
-                                        <RefreshCw
-                                            v-if="profileForm.processing"
-                                            class="h-3.5 w-3.5 animate-spin"
-                                        />
-                                        <span>Simpan Perubahan Profil</span>
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <!-- TAB 2: KEAMANAN & KATA SANDI (PASSWORD FORM) -->
-                        <div v-show="activeProfileTab === 'security'">
-                            <!-- Success Alert -->
+                            <!-- Tab Controls -->
                             <div
-                                v-if="passwordSuccessMessage"
-                                class="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                class="flex items-center rounded-xl border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-800/80"
                             >
-                                <CheckCircle2 class="h-4 w-4 flex-shrink-0" />
-                                <span>{{ passwordSuccessMessage }}</span>
+                                <button
+                                    type="button"
+                                    class="flex-1 rounded-lg py-2 text-xs font-bold transition"
+                                    :class="[
+                                        activeProfileTab === 'info'
+                                            ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
+                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200',
+                                    ]"
+                                    @click="activeProfileTab = 'info'"
+                                >
+                                    Informasi Akun
+                                </button>
+                                <button
+                                    type="button"
+                                    class="flex-1 rounded-lg py-2 text-xs font-bold transition"
+                                    :class="[
+                                        activeProfileTab === 'security'
+                                            ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
+                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200',
+                                    ]"
+                                    @click="activeProfileTab = 'security'"
+                                >
+                                    Keamanan & Sandi
+                                </button>
                             </div>
 
-                            <form @submit.prevent="submitPassword" class="space-y-4">
-                                <!-- Current Password -->
-                                <div>
-                                    <label
-                                        for="superadmin_current_password"
-                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                                    >
-                                        Kata Sandi Saat Ini
-                                    </label>
-                                    <div class="relative mt-1.5">
-                                        <Lock
-                                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                                        />
-                                        <input
-                                            id="superadmin_current_password"
-                                            v-model="passwordForm.current_password"
-                                            :type="showCurrentPassword ? 'text' : 'password'"
-                                            required
-                                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-10 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            placeholder="••••••••"
-                                        />
-                                        <button
-                                            type="button"
-                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                                            @click="showCurrentPassword = !showCurrentPassword"
-                                        >
-                                            <EyeOff v-if="showCurrentPassword" class="h-4 w-4" />
-                                            <Eye v-else class="h-4 w-4" />
-                                        </button>
-                                    </div>
-                                    <p
-                                        v-if="passwordForm.errors.current_password"
-                                        class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
-                                    >
-                                        {{ passwordForm.errors.current_password }}
-                                    </p>
+                            <!-- TAB 1: INFORMASI AKUN (PROFILE FORM) -->
+                            <div v-show="activeProfileTab === 'info'">
+                                <!-- Success Alert -->
+                                <div
+                                    v-if="profileSuccessMessage"
+                                    class="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                >
+                                    <CheckCircle2
+                                        class="h-4 w-4 flex-shrink-0"
+                                    />
+                                    <span>{{ profileSuccessMessage }}</span>
                                 </div>
 
-                                <!-- New Password -->
-                                <div>
-                                    <label
-                                        for="superadmin_new_password"
-                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                                    >
-                                        Kata Sandi Baru
-                                    </label>
-                                    <div class="relative mt-1.5">
-                                        <KeyRound
-                                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                                        />
-                                        <input
-                                            id="superadmin_new_password"
-                                            v-model="passwordForm.password"
-                                            :type="showNewPassword ? 'text' : 'password'"
-                                            required
-                                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-10 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            placeholder="Minimal 8 karakter"
-                                        />
-                                        <button
-                                            type="button"
-                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                                            @click="showNewPassword = !showNewPassword"
+                                <form
+                                    @submit.prevent="submitProfile"
+                                    class="space-y-4"
+                                >
+                                    <!-- Name Input -->
+                                    <div>
+                                        <label
+                                            for="superadmin_profile_name"
+                                            class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
                                         >
-                                            <EyeOff v-if="showNewPassword" class="h-4 w-4" />
-                                            <Eye v-else class="h-4 w-4" />
+                                            Nama Lengkap Superadmin
+                                        </label>
+                                        <div class="relative mt-1.5">
+                                            <User
+                                                class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                                            />
+                                            <input
+                                                id="superadmin_profile_name"
+                                                v-model="profileForm.name"
+                                                type="text"
+                                                required
+                                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                placeholder="Nama lengkap"
+                                            />
+                                        </div>
+                                        <p
+                                            v-if="profileForm.errors.name"
+                                            class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+                                        >
+                                            {{ profileForm.errors.name }}
+                                        </p>
+                                    </div>
+
+                                    <!-- Email Input -->
+                                    <div>
+                                        <label
+                                            for="superadmin_profile_email"
+                                            class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                        >
+                                            Alamat Email Resmi
+                                        </label>
+                                        <div class="relative mt-1.5">
+                                            <Mail
+                                                class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                                            />
+                                            <input
+                                                id="superadmin_profile_email"
+                                                v-model="profileForm.email"
+                                                type="email"
+                                                required
+                                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-3 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                placeholder="email@kws.id"
+                                            />
+                                        </div>
+                                        <p
+                                            v-if="profileForm.errors.email"
+                                            class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+                                        >
+                                            {{ profileForm.errors.email }}
+                                        </p>
+                                    </div>
+
+                                    <!-- Action Button -->
+                                    <div class="flex justify-end pt-2">
+                                        <button
+                                            type="submit"
+                                            :disabled="profileForm.processing"
+                                            class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                                        >
+                                            <RefreshCw
+                                                v-if="profileForm.processing"
+                                                class="h-3.5 w-3.5 animate-spin"
+                                            />
+                                            <span>Simpan Perubahan Profil</span>
                                         </button>
                                     </div>
-                                    <p
-                                        v-if="passwordForm.errors.password"
-                                        class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
-                                    >
-                                        {{ passwordForm.errors.password }}
-                                    </p>
+                                </form>
+                            </div>
+
+                            <!-- TAB 2: KEAMANAN & KATA SANDI (PASSWORD FORM) -->
+                            <div v-show="activeProfileTab === 'security'">
+                                <!-- Success Alert -->
+                                <div
+                                    v-if="passwordSuccessMessage"
+                                    class="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                >
+                                    <CheckCircle2
+                                        class="h-4 w-4 flex-shrink-0"
+                                    />
+                                    <span>{{ passwordSuccessMessage }}</span>
                                 </div>
 
-                                <!-- Confirm New Password -->
-                                <div>
-                                    <label
-                                        for="superadmin_confirm_password"
-                                        class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                                    >
-                                        Konfirmasi Kata Sandi Baru
-                                    </label>
-                                    <div class="relative mt-1.5">
-                                        <KeyRound
-                                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
-                                        />
-                                        <input
-                                            id="superadmin_confirm_password"
-                                            v-model="passwordForm.password_confirmation"
-                                            :type="showConfirmPassword ? 'text' : 'password'"
-                                            required
-                                            class="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-10 text-xs font-medium text-zinc-900 shadow-2xs transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                            placeholder="Ulangi kata sandi baru"
-                                        />
-                                        <button
-                                            type="button"
-                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-                                            @click="showConfirmPassword = !showConfirmPassword"
+                                <form
+                                    @submit.prevent="submitPassword"
+                                    class="space-y-4"
+                                >
+                                    <!-- Current Password -->
+                                    <div>
+                                        <label
+                                            for="superadmin_current_password"
+                                            class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
                                         >
-                                            <EyeOff v-if="showConfirmPassword" class="h-4 w-4" />
-                                            <Eye v-else class="h-4 w-4" />
+                                            Kata Sandi Saat Ini
+                                        </label>
+                                        <div class="relative mt-1.5">
+                                            <Lock
+                                                class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                                            />
+                                            <input
+                                                id="superadmin_current_password"
+                                                v-model="
+                                                    passwordForm.current_password
+                                                "
+                                                :type="
+                                                    showCurrentPassword
+                                                        ? 'text'
+                                                        : 'password'
+                                                "
+                                                required
+                                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-10 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                placeholder="••••••••"
+                                            />
+                                            <button
+                                                type="button"
+                                                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                                                @click="
+                                                    showCurrentPassword =
+                                                        !showCurrentPassword
+                                                "
+                                            >
+                                                <EyeOff
+                                                    v-if="showCurrentPassword"
+                                                    class="h-4 w-4"
+                                                />
+                                                <Eye v-else class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <p
+                                            v-if="
+                                                passwordForm.errors
+                                                    .current_password
+                                            "
+                                            class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+                                        >
+                                            {{
+                                                passwordForm.errors
+                                                    .current_password
+                                            }}
+                                        </p>
+                                    </div>
+
+                                    <!-- New Password -->
+                                    <div>
+                                        <label
+                                            for="superadmin_new_password"
+                                            class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                        >
+                                            Kata Sandi Baru
+                                        </label>
+                                        <div class="relative mt-1.5">
+                                            <KeyRound
+                                                class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                                            />
+                                            <input
+                                                id="superadmin_new_password"
+                                                v-model="passwordForm.password"
+                                                :type="
+                                                    showNewPassword
+                                                        ? 'text'
+                                                        : 'password'
+                                                "
+                                                required
+                                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-10 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                placeholder="Minimal 8 karakter"
+                                            />
+                                            <button
+                                                type="button"
+                                                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                                                @click="
+                                                    showNewPassword =
+                                                        !showNewPassword
+                                                "
+                                            >
+                                                <EyeOff
+                                                    v-if="showNewPassword"
+                                                    class="h-4 w-4"
+                                                />
+                                                <Eye v-else class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <p
+                                            v-if="passwordForm.errors.password"
+                                            class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+                                        >
+                                            {{ passwordForm.errors.password }}
+                                        </p>
+                                    </div>
+
+                                    <!-- Confirm New Password -->
+                                    <div>
+                                        <label
+                                            for="superadmin_confirm_password"
+                                            class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                        >
+                                            Konfirmasi Kata Sandi Baru
+                                        </label>
+                                        <div class="relative mt-1.5">
+                                            <KeyRound
+                                                class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                                            />
+                                            <input
+                                                id="superadmin_confirm_password"
+                                                v-model="
+                                                    passwordForm.password_confirmation
+                                                "
+                                                :type="
+                                                    showConfirmPassword
+                                                        ? 'text'
+                                                        : 'password'
+                                                "
+                                                required
+                                                class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-10 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                placeholder="Ulangi kata sandi baru"
+                                            />
+                                            <button
+                                                type="button"
+                                                class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                                                @click="
+                                                    showConfirmPassword =
+                                                        !showConfirmPassword
+                                                "
+                                            >
+                                                <EyeOff
+                                                    v-if="showConfirmPassword"
+                                                    class="h-4 w-4"
+                                                />
+                                                <Eye v-else class="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                        <p
+                                            v-if="
+                                                passwordForm.errors
+                                                    .password_confirmation
+                                            "
+                                            class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+                                        >
+                                            {{
+                                                passwordForm.errors
+                                                    .password_confirmation
+                                            }}
+                                        </p>
+                                    </div>
+
+                                    <!-- Action Button -->
+                                    <div class="flex justify-end pt-2">
+                                        <button
+                                            type="submit"
+                                            :disabled="passwordForm.processing"
+                                            class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                                        >
+                                            <RefreshCw
+                                                v-if="passwordForm.processing"
+                                                class="h-3.5 w-3.5 animate-spin"
+                                            />
+                                            <span>Perbarui Kata Sandi</span>
                                         </button>
                                     </div>
-                                    <p
-                                        v-if="passwordForm.errors.password_confirmation"
-                                        class="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400"
-                                    >
-                                        {{ passwordForm.errors.password_confirmation }}
-                                    </p>
-                                </div>
-
-                                <!-- Action Button -->
-                                <div class="pt-2 flex justify-end">
-                                    <button
-                                        type="submit"
-                                        :disabled="passwordForm.processing"
-                                        class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
-                                    >
-                                        <RefreshCw
-                                            v-if="passwordForm.processing"
-                                            class="h-3.5 w-3.5 animate-spin"
-                                        />
-                                        <span>Perbarui Kata Sandi</span>
-                                    </button>
-                                </div>
-                            </form>
+                                </form>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Modal Footer -->
-                    <div
-                        class="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-800/40"
-                    >
-                        <Link
-                            :href="route('profile.edit')"
-                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 transition hover:text-[#1B4D20] dark:text-zinc-400 dark:hover:text-[#F5B800]"
-                            @click="isProfileModalOpen = false"
+                        <!-- Modal Footer -->
+                        <div
+                            class="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-800/40"
                         >
-                            <span>Buka Halaman Profil Penuh</span>
-                            <ExternalLink class="h-3.5 w-3.5" />
-                        </Link>
+                            <Link
+                                :href="route('profile.edit')"
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 transition hover:text-[#1B4D20] dark:text-zinc-400 dark:hover:text-[#F5B800]"
+                                @click="isProfileModalOpen = false"
+                            >
+                                <span>Buka Halaman Profil Penuh</span>
+                                <ExternalLink class="h-3.5 w-3.5" />
+                            </Link>
 
-                        <button
-                            type="button"
-                            class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                            @click="isProfileModalOpen = false"
-                        >
-                            Tutup
-                        </button>
-                    </div>
+                            <button
+                                type="button"
+                                class="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                @click="isProfileModalOpen = false"
+                            >
+                                Tutup
+                            </button>
+                        </div>
                     </div>
                 </Transition>
             </div>
@@ -1118,7 +1233,7 @@ function executeLogout() {
             >
                 <div
                     v-show="isLogoutModalOpen"
-                    class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+                    class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
                     aria-hidden="true"
                     @click="cancelLogout"
                 />
@@ -1136,7 +1251,7 @@ function executeLogout() {
                 >
                     <div
                         v-show="isLogoutModalOpen"
-                        class="relative my-8 w-full max-w-md transform overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl transition-all text-center dark:border-zinc-800 dark:bg-zinc-900"
+                        class="relative my-8 w-full max-w-md transform overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 text-center shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-900"
                     >
                         <!-- Close button top-right -->
                         <button
@@ -1163,8 +1278,13 @@ function executeLogout() {
                         >
                             Konfirmasi Keluar Sesi?
                         </h3>
-                        <p class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                            Apakah Anda yakin ingin keluar dari konsol Superadmin? Seluruh sesi otentikasi akan diakhiri demi menjaga keamanan data silsilah dan kredensial akun Anda.
+                        <p
+                            class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400"
+                        >
+                            Apakah Anda yakin ingin keluar dari konsol
+                            Superadmin? Seluruh sesi otentikasi akan diakhiri
+                            demi menjaga keamanan data silsilah dan kredensial
+                            akun Anda.
                         </p>
 
                         <!-- Active Account Identity Preview -->
@@ -1172,7 +1292,7 @@ function executeLogout() {
                             class="mt-5 flex items-center gap-3 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-3 text-left dark:border-zinc-800 dark:bg-zinc-800/50"
                         >
                             <div
-                                class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#1B4D20] text-xs font-black text-[#F5B800] shadow-xs dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="shadow-xs flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#1B4D20] text-xs font-black text-[#F5B800] dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 {{ userInitial }}
                             </div>
@@ -1189,7 +1309,9 @@ function executeLogout() {
                                         Sesi Aktif
                                     </span>
                                 </div>
-                                <p class="truncate text-[11px] text-zinc-400 dark:text-zinc-500">
+                                <p
+                                    class="truncate text-[11px] text-zinc-400 dark:text-zinc-500"
+                                >
                                     {{ userEmail }}
                                 </p>
                             </div>
@@ -1208,14 +1330,18 @@ function executeLogout() {
                             <button
                                 type="button"
                                 :disabled="isLoggingOut"
-                                class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-98 disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500"
+                                class="shadow-xs active:scale-98 inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700 disabled:opacity-50 dark:bg-rose-600 dark:hover:bg-rose-500"
                                 @click="executeLogout"
                             >
                                 <RefreshCw
                                     v-if="isLoggingOut"
                                     class="h-3.5 w-3.5 animate-spin"
                                 />
-                                <span>{{ isLoggingOut ? 'Mengakhiri Sesi...' : 'Ya, Keluar Sesi' }}</span>
+                                <span>{{
+                                    isLoggingOut
+                                        ? 'Mengakhiri Sesi...'
+                                        : 'Ya, Keluar Sesi'
+                                }}</span>
                             </button>
                         </div>
                     </div>

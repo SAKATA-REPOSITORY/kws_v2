@@ -94,8 +94,8 @@ let panTimer: any = null;
 
 // Node Selection & Keyboard Arrow Movement State (Superadmin)
 const selectedNodeId = ref<number | string | null>(null);
-const selectedNode = computed(() =>
-    nodes.value.find((n) => n.id === selectedNodeId.value) || null,
+const selectedNode = computed(
+    () => nodes.value.find((n) => n.id === selectedNodeId.value) || null,
 );
 
 // Drop Foto Drag & Drop State
@@ -1175,7 +1175,7 @@ onUnmounted(() => {
                     class="family-tree-node absolute flex flex-col rounded-2xl border-2 bg-white text-center shadow-md transition-all hover:shadow-xl dark:bg-zinc-900"
                     :class="[
                         canEdit && selectedNodeId === node.id
-                            ? 'border-emerald-600 ring-4 ring-emerald-500/50 shadow-2xl scale-[1.02] z-30 dark:border-[#F5B800] dark:ring-[#F5B800]/50'
+                            ? 'z-30 scale-[1.02] border-emerald-600 shadow-2xl ring-4 ring-emerald-500/50 dark:border-[#F5B800] dark:ring-[#F5B800]/50'
                             : node.generation === 1
                               ? 'border-[#1B4D20] ring-4 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
                               : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
@@ -1209,10 +1209,14 @@ onUnmounted(() => {
                     <!-- Selected Card Arrow Nudge Controller (Muncul saat kartu dipilih untuk navigasi panah keyboard) -->
                     <div
                         v-if="canEdit && selectedNodeId === node.id"
-                        class="no-pan absolute -top-10 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-xl border border-emerald-500 bg-white px-2 py-0.5 shadow-xl dark:border-emerald-500 dark:bg-zinc-800"
+                        class="no-pan absolute -top-10 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-emerald-500 bg-white px-2 py-0.5 shadow-xl dark:border-emerald-500 dark:bg-zinc-800"
                     >
-                        <span class="flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300">
-                            <Move class="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                        <span
+                            class="flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300"
+                        >
+                            <Move
+                                class="h-3 w-3 text-emerald-600 dark:text-emerald-400"
+                            />
                             Geser:
                         </span>
                         <button
@@ -1265,7 +1269,10 @@ onUnmounted(() => {
                             class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                             title="Tingkat Generasi Silsilah"
                         >
-                            <span class="rounded bg-zinc-200/80 px-1.5 py-0.5 text-[8.5px] font-extrabold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">GEN {{ node.generation }}</span>
+                            <span
+                                class="rounded bg-zinc-200/80 px-1.5 py-0.5 text-[8.5px] font-extrabold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200"
+                                >GEN {{ node.generation }}</span
+                            >
                         </div>
 
                         <!-- Action Buttons on Card (Only in Customizer Edit Mode) -->
@@ -1427,11 +1434,15 @@ onUnmounted(() => {
                         Terpilih: {{ selectedNode.name }}
                     </span>
                     <span class="text-zinc-700 dark:text-zinc-300">
-                        Gunakan tombol panah keyboard (<strong>↑ ↓ ← →</strong>) untuk menggeser perlahan • Shift = cepat • Alt = mikro • Esc = selesai
+                        Gunakan tombol panah keyboard (<strong>↑ ↓ ← →</strong>)
+                        untuk menggeser perlahan • Shift = cepat • Alt = mikro •
+                        Esc = selesai
                     </span>
                 </template>
                 <template v-else>
-                    <Hand class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]" />
+                    <Hand
+                        class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]"
+                    />
                     <span>
                         {{
                             canEdit
@@ -1445,7 +1456,8 @@ onUnmounted(() => {
                 class="flex items-center gap-3 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400"
             >
                 <span v-if="selectedNode && canEdit">
-                    Posisi: X: {{ Math.round(selectedNode.x) }}px, Y: {{ Math.round(selectedNode.y) }}px
+                    Posisi: X: {{ Math.round(selectedNode.x) }}px, Y:
+                    {{ Math.round(selectedNode.y) }}px
                 </span>
                 <span v-if="selectedNode && canEdit">•</span>
                 <span>Skala: {{ Math.round(zoomLevel * 100) }}%</span>
