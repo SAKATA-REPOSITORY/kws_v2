@@ -943,11 +943,12 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
 
             <!-- Hero Header Box (Matching Tentang Kami Style & Dynamic CMS) -->
             <div
-                class="relative mb-8 rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
-                :class="{
-                    'cursor-pointer border-dashed border-amber-400/80 ring-2 ring-amber-400/30 hover:ring-4':
-                        isCustomizerMode,
-                }"
+                class="relative mb-8 rounded-3xl p-6 shadow-xl transition-all duration-200 sm:p-10"
+                :class="[
+                    isCustomizerMode
+                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90',
+                ]"
                 @click="isCustomizerMode ? openQuickEdit('gallery_hero') : null"
             >
                 <!-- Quick Edit Pill in Live Customizer Mode -->
@@ -1048,7 +1049,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 <div
                     class="group/stats relative mt-6 grid grid-cols-2 gap-4 border-t border-zinc-100 pt-5 text-xs text-zinc-600 transition dark:border-zinc-800 dark:text-zinc-400 sm:grid-cols-4"
                     :class="{
-                        'rounded-2xl border-2 border-dashed border-emerald-400/80 p-3 ring-2 ring-emerald-400/20 hover:bg-emerald-500/5':
+                        'rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 p-3 dark:border-[#52c25e] dark:bg-emerald-950/30':
                             isCustomizerMode,
                     }"
                 >
@@ -1071,7 +1072,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1082,10 +1083,10 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                            class="absolute -top-2 right-1 inline-flex"
                         >
                             <span
-                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 Edit Bagan 1
                             </span>
@@ -1119,7 +1120,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1130,10 +1131,10 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                            class="absolute -top-2 right-1 inline-flex"
                         >
                             <span
-                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 Edit Bagan 2
                             </span>
@@ -1175,7 +1176,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1186,10 +1187,10 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                            class="absolute -top-2 right-1 inline-flex"
                         >
                             <span
-                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 Edit Bagan 3
                             </span>
@@ -1231,7 +1232,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <div
                         class="relative flex items-center gap-2 rounded-xl p-2 transition"
                         :class="{
-                            'cursor-pointer border border-dashed border-emerald-500/50 hover:bg-white hover:ring-2 hover:ring-emerald-400/50 dark:hover:bg-zinc-800':
+                            'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-white hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-zinc-800':
                                 isCustomizerMode,
                         }"
                         @click.stop="
@@ -1242,10 +1243,10 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     >
                         <div
                             v-if="isCustomizerMode"
-                            class="absolute -top-2 right-1 hidden group-hover/stats:block"
+                            class="absolute -top-2 right-1 inline-flex"
                         >
                             <span
-                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white"
+                                class="shadow-xs rounded bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 Edit Bagan 4
                             </span>

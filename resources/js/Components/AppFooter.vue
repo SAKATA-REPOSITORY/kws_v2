@@ -406,7 +406,7 @@ function notifyCustomizer(key: string) {
                         class="group/brand relative rounded-2xl transition lg:col-span-5"
                         :class="
                             isCustomizerMode
-                                ? 'border border-dashed border-transparent p-2 hover:border-[#F5B800]/50 hover:bg-white/5'
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
                                 : ''
                         "
                     >
@@ -414,7 +414,7 @@ function notifyCustomizer(key: string) {
                         <button
                             v-if="isCustomizerMode"
                             type="button"
-                            class="absolute -top-3 left-2 z-20 hidden items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md group-hover/brand:inline-flex"
+                            class="absolute -top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md ring-1 ring-black/20"
                             @click.stop="
                                 openFooterQuickEdit('brand', 'site_logo_url')
                             "
@@ -574,10 +574,10 @@ function notifyCustomizer(key: string) {
 
                     <!-- Site Map Links (100% Synced with Navbar) -->
                     <div
-                        class="rounded-2xl transition lg:col-span-3"
+                        class="group/nav relative rounded-2xl transition lg:col-span-3"
                         :class="
                             isCustomizerMode
-                                ? 'cursor-pointer p-2 hover:bg-white/5'
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
                                 : ''
                         "
                         @click="
@@ -586,6 +586,17 @@ function notifyCustomizer(key: string) {
                                 : null
                         "
                     >
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="absolute -top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md ring-1 ring-black/20"
+                            @click.stop="
+                                openFooterQuickEdit('nav', 'footer_nav_title')
+                            "
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            <span>Edit Navigasi</span>
+                        </button>
                         <div
                             class="text-xs font-bold uppercase tracking-wider text-[#F5B800]"
                         >
@@ -656,10 +667,10 @@ function notifyCustomizer(key: string) {
 
                     <!-- Contact Column -->
                     <div
-                        class="rounded-2xl transition lg:col-span-4"
+                        class="group/contact relative rounded-2xl transition lg:col-span-4"
                         :class="
                             isCustomizerMode
-                                ? 'cursor-pointer p-2 hover:bg-white/5'
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
                                 : ''
                         "
                         @click="
@@ -671,6 +682,20 @@ function notifyCustomizer(key: string) {
                                 : null
                         "
                     >
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="absolute -top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md ring-1 ring-black/20"
+                            @click.stop="
+                                openFooterQuickEdit(
+                                    'contact',
+                                    'footer_contact_title',
+                                )
+                            "
+                        >
+                            <Pencil class="h-2.5 w-2.5" />
+                            <span>Edit Kontak</span>
+                        </button>
                         <div
                             class="text-xs font-bold uppercase tracking-wider text-[#F5B800]"
                         >
@@ -726,10 +751,10 @@ function notifyCustomizer(key: string) {
 
                 <!-- Bottom Copyright Bar -->
                 <div
-                    class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#123616] pt-6 text-xs text-zinc-300 transition dark:border-white/10 dark:text-zinc-400 sm:flex-row"
+                    class="relative mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#123616] pt-6 text-xs text-zinc-300 transition dark:border-white/10 dark:text-zinc-400 sm:flex-row"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer rounded-xl p-2 hover:bg-white/5'
+                            ? 'cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
                             : ''
                     "
                     @click="
@@ -738,6 +763,17 @@ function notifyCustomizer(key: string) {
                             : null
                     "
                 >
+                    <button
+                        v-if="isCustomizerMode"
+                        type="button"
+                        class="absolute -top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md ring-1 ring-black/20"
+                        @click.stop="
+                            openFooterQuickEdit('legal', 'footer_copyright')
+                        "
+                    >
+                        <Pencil class="h-2.5 w-2.5" />
+                        <span>Edit Hak Cipta</span>
+                    </button>
                     <p class="notranslate" translate="no">
                         {{
                             getSetting(

@@ -1095,14 +1095,14 @@ function onPreloaderFinished() {
                             class="relative"
                             :class="[
                                 isCustomizer
-                                    ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/70 p-2 transition hover:bg-[#F5B800]/10'
+                                    ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
                                     : '',
                             ]"
                             @click="notifyCustomizer('hero_title')"
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                                class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
                                 Edit Judul
@@ -1178,14 +1178,14 @@ function onPreloaderFinished() {
                                 class="relative inline-block"
                                 :class="[
                                     isCustomizer
-                                        ? 'group cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800]/70 p-2 transition hover:bg-[#F5B800]/10'
+                                        ? 'group cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
                                         : '',
                                 ]"
                                 @click="notifyCustomizer('hero_description')"
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                                    class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Deskripsi
@@ -1204,14 +1204,14 @@ function onPreloaderFinished() {
                                 class="mt-3.5 sm:mt-4"
                                 :class="[
                                     isCustomizer
-                                        ? 'group/qa cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/60 p-2.5 transition hover:bg-[#F5B800]/10'
+                                        ? 'group/qa cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-3 transition hover:bg-[#F5B800]/20'
                                         : '',
                                 ]"
                                 @click="notifyCustomizer('hero_quick_access')"
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="mb-1 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/qa:inline-flex"
+                                    class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Tombol Akses Cepat
@@ -1313,17 +1313,17 @@ function onPreloaderFinished() {
                             class="flex justify-start lg:col-span-5 lg:justify-end"
                         >
                             <div
-                                class="relative w-full max-w-sm rounded-2xl border border-white/20 bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
+                                class="relative w-full max-w-sm rounded-2xl border bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
                                 :class="[
                                     isCustomizer
-                                        ? 'group/rc cursor-pointer border-2 border-dashed border-[#F5B800]/70'
-                                        : '',
+                                        ? 'group/rc cursor-pointer border-2 border-dashed border-[#F5B800] bg-zinc-950/90'
+                                        : 'border-white/20',
                                 ]"
                                 @click="notifyCustomizer('hero_card')"
                             >
                                 <span
                                     v-if="isCustomizer"
-                                    class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/rc:inline-flex"
+                                    class="absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] shadow-md ring-1 ring-black/20"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     Edit Kartu Rating
@@ -1413,11 +1413,18 @@ function onPreloaderFinished() {
                         class="mt-3 flex flex-col items-center justify-center text-center sm:mt-4"
                         :class="
                             isCustomizer
-                                ? 'cursor-pointer hover:opacity-80'
+                                ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2 transition hover:bg-[#F5B800]/20'
                                 : ''
                         "
                         @click="notifyCustomizer('hero_scroll')"
                     >
+                        <span
+                            v-if="isCustomizer"
+                            class="mb-1 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md ring-1 ring-black/20"
+                        >
+                            <Pencil class="h-2 w-2" />
+                            Edit Scroll
+                        </span>
                         <a
                             href="#pohon-keluarga"
                             class="group inline-flex flex-col items-center gap-1 transition hover:opacity-95"
@@ -1463,11 +1470,11 @@ function onPreloaderFinished() {
                     >
                         <!-- Bagan 1: Anggota Keluarga -->
                         <div
-                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col1 cursor-pointer transition-all hover:bg-amber-400/10 hover:ring-2 hover:ring-inset hover:ring-[#F5B800]'
-                                    : ''
+                                    ? 'group/col1 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
                                 isCustomizer ? openStatsQuickEdit(1) : null
@@ -1505,11 +1512,11 @@ function onPreloaderFinished() {
 
                         <!-- Bagan 2: Data Terverifikasi -->
                         <div
-                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col2 cursor-pointer transition-all hover:bg-amber-400/10 hover:ring-2 hover:ring-inset hover:ring-[#F5B800]'
-                                    : ''
+                                    ? 'group/col2 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
                                 isCustomizer ? openStatsQuickEdit(2) : null
@@ -1545,11 +1552,11 @@ function onPreloaderFinished() {
 
                         <!-- Bagan 3: Tingkat Generasi -->
                         <div
-                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col3 cursor-pointer transition-all hover:bg-amber-400/10 hover:ring-2 hover:ring-inset hover:ring-[#F5B800]'
-                                    : ''
+                                    ? 'group/col3 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
                                 isCustomizer ? openStatsQuickEdit(3) : null
@@ -1585,11 +1592,11 @@ function onPreloaderFinished() {
 
                         <!-- Bagan 4: Tahun Warisan Sejarah -->
                         <div
-                            class="relative p-3.5 text-center transition hover:bg-zinc-50 dark:hover:bg-zinc-800/40 sm:p-4"
+                            class="relative p-3.5 text-center transition sm:p-4"
                             :class="
                                 isCustomizer
-                                    ? 'group/col4 cursor-pointer transition-all hover:bg-amber-400/10 hover:ring-2 hover:ring-inset hover:ring-[#F5B800]'
-                                    : ''
+                                    ? 'group/col4 m-1 cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 transition-all hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
                             "
                             @click.stop="
                                 isCustomizer ? openStatsQuickEdit(4) : null
@@ -1993,14 +2000,14 @@ function onPreloaderFinished() {
                         class="lg:col-span-5"
                         :class="[
                             isCustomizer
-                                ? 'group/intro-title cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/70 p-2.5 transition hover:bg-[#F5B800]/10'
+                                ? 'group/intro-title cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                 : '',
                         ]"
                         @click="notifyCustomizer('intro_title')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/intro-title:inline-flex"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Judul & Aksen
@@ -2020,14 +2027,14 @@ function onPreloaderFinished() {
                         class="lg:col-span-7"
                         :class="[
                             isCustomizer
-                                ? 'group/intro-desc cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800]/70 p-2.5 transition hover:bg-[#F5B800]/10'
+                                ? 'group/intro-desc cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                 : '',
                         ]"
                         @click="notifyCustomizer('intro_desc')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover/intro-desc:inline-flex"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Deskripsi Editorial
@@ -2050,17 +2057,17 @@ function onPreloaderFinished() {
                 <div class="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-5">
                     <!-- Kartu 1: Struktur Silsilah -->
                     <div
-                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#1B4D20]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
                         :class="[
                             isCustomizer
-                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800]/60 hover:bg-[#F5B800]/10'
-                                : '',
+                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : 'border border-zinc-200/90 bg-white/90 hover:border-[#1B4D20]/60 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900',
                         ]"
                         @click="notifyCustomizer('intro_card1')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 1
@@ -2112,17 +2119,17 @@ function onPreloaderFinished() {
 
                     <!-- Kartu 2: Arsip Kisah & Riwayat -->
                     <div
-                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#F5B800]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
                         :class="[
                             isCustomizer
-                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800]/60 hover:bg-[#F5B800]/10'
-                                : '',
+                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : 'border border-zinc-200/90 bg-white/90 hover:border-[#F5B800]/60 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900',
                         ]"
                         @click="notifyCustomizer('intro_card2')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 2
@@ -2174,17 +2181,17 @@ function onPreloaderFinished() {
 
                     <!-- Kartu 3: Ruang Silaturahmi Digital -->
                     <div
-                        class="group flex flex-col items-center rounded-3xl border border-zinc-200/90 bg-white/90 p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:border-[#1B4D20]/60 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900 sm:p-6"
+                        class="group flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
                         :class="[
                             isCustomizer
-                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800]/60 hover:bg-[#F5B800]/10'
-                                : '',
+                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : 'border border-zinc-200/90 bg-white/90 hover:border-[#1B4D20]/60 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:bg-zinc-900',
                         ]"
                         @click="notifyCustomizer('intro_card3')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="mb-1.5 hidden items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] shadow-md group-hover:inline-flex"
+                            class="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Kartu 3
@@ -2268,14 +2275,14 @@ function onPreloaderFinished() {
                         <div
                             :class="[
                                 isCustomizer
-                                    ? 'group relative cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20]/50 p-2.5 transition hover:border-[#1B4D20] hover:bg-[#1B4D20]/5 dark:border-[#52c25e]/50 dark:hover:bg-[#52c25e]/10'
+                                    ? 'group relative cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                                     : '',
                             ]"
                             @click="notifyCustomizer('tree_header')"
                         >
                             <span
                                 v-if="isCustomizer"
-                                class="absolute -right-2 -top-3 z-20 hidden items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-black text-white shadow-md group-hover:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                class="absolute -top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                             >
                                 <Pencil class="h-2.5 w-2.5" />
                                 Edit Header Silsilah
@@ -2311,17 +2318,17 @@ function onPreloaderFinished() {
 
                     <!-- Guide Instructions Card -->
                     <div
-                        class="mt-5 rounded-2xl border border-[#1B4D20]/20 bg-[#EEF3EE]/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/70 sm:p-5"
+                        class="mt-5 rounded-2xl p-4 sm:p-5"
                         :class="[
                             isCustomizer
-                                ? 'group relative cursor-pointer border-2 border-dashed border-[#1B4D20]/60 transition hover:bg-[#EEF3EE] dark:border-[#52c25e]/60'
-                                : '',
+                                ? 'group relative cursor-pointer border-2 border-dashed border-[#1B4D20] bg-[#EEF3EE] transition hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-zinc-900'
+                                : 'border border-[#1B4D20]/20 bg-[#EEF3EE]/80 dark:border-zinc-800 dark:bg-zinc-900/70',
                         ]"
                         @click="notifyCustomizer('tree_guide')"
                     >
                         <span
                             v-if="isCustomizer"
-                            class="absolute -top-3 right-4 z-20 hidden items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-black text-white shadow-md group-hover:inline-flex dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            class="absolute -top-3 right-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/50 transition hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         >
                             <Pencil class="h-2.5 w-2.5" />
                             Edit Panduan Diagram
@@ -2491,7 +2498,7 @@ function onPreloaderFinished() {
                     class="relative mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
                     :class="[
                         isCustomizer
-                            ? 'group/faq-hdr rounded-2xl border-2 border-dashed border-[#1B4D20]/40 p-4 transition hover:bg-[#1B4D20]/5 dark:border-[#52c25e]/40'
+                            ? 'group/faq-hdr rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 transition hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
                             : '',
                     ]"
                 >
@@ -2544,7 +2551,7 @@ function onPreloaderFinished() {
                         class="inline-flex flex-shrink-0 items-center gap-2 rounded-full border border-zinc-200 bg-white px-5 py-2.5 text-xs font-bold text-zinc-800 shadow-sm transition hover:border-[#1B4D20] hover:bg-[#1B4D20] hover:text-[#F5B800] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-[#F5B800] dark:hover:bg-[#F5B800] dark:hover:text-[#1B4D20] sm:text-sm"
                         :class="
                             isCustomizer
-                                ? 'cursor-pointer hover:ring-2 hover:ring-[#1B4D20]'
+                                ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/40'
                                 : ''
                         "
                         @click="
@@ -2664,11 +2671,11 @@ function onPreloaderFinished() {
                         </button>
 
                         <div
-                            class="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-2xl sm:p-7"
+                            class="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-6 shadow-xl transition-all duration-300 dark:shadow-2xl sm:p-7"
                             :class="[
                                 isCustomizer
-                                    ? 'cursor-pointer hover:border-[#1B4D20] hover:ring-2 hover:ring-[#1B4D20]/20 dark:hover:border-[#F5B800]'
-                                    : '',
+                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                    : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90',
                             ]"
                             @click="
                                 isCustomizer

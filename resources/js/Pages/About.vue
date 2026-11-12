@@ -950,11 +950,11 @@ const misiList = computed(() => [
 
             <!-- Hero Header Box -->
             <div
-                class="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="relative overflow-hidden rounded-3xl p-6 shadow-xl sm:p-10"
                 :class="
                     isCustomizerMode
-                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                        : ''
+                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                 "
                 @click="isCustomizerMode ? openQuickEdit('about_hero') : null"
             >
@@ -1107,11 +1107,11 @@ const misiList = computed(() => [
             <div class="mt-8 space-y-8 sm:space-y-10">
                 <!-- Section 1: Hakikat & Peran Luhur KWS -->
                 <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
                         isCustomizerMode
@@ -1155,11 +1155,11 @@ const misiList = computed(() => [
                         <div
                             v-for="p in keyPrinciples"
                             :key="p.number"
-                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-all duration-300 hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50 sm:p-6"
+                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
                             :class="
                                 isCustomizerMode
-                                    ? 'cursor-pointer hover:ring-2 hover:ring-[#1B4D20] dark:hover:ring-[#F5B800]'
-                                    : ''
+                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-white hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50'
                             "
                             @click.stop="
                                 isCustomizerMode
@@ -1232,11 +1232,11 @@ const misiList = computed(() => [
 
                 <!-- Section 2: Kronik Sejarah Kadipaten Sukapura (1632 - Masa Kini) -->
                 <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
                         isCustomizerMode ? openQuickEdit('about_history') : null
@@ -1311,11 +1311,11 @@ const misiList = computed(() => [
 
                 <!-- Section 3: Situs Makam Leluhur & Cagar Budaya (Kabuyutan) -->
                 <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
                         isCustomizerMode ? openQuickEdit('about_sites') : null
@@ -1404,11 +1404,11 @@ const misiList = computed(() => [
 
                 <!-- Section 4: Visi & Misi Paguyuban -->
                 <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
                         isCustomizerMode
@@ -1512,11 +1512,11 @@ const misiList = computed(() => [
 
                 <!-- Section 5: Falsafah Luhur Kasukapuraan -->
                 <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
                         isCustomizerMode
@@ -1590,11 +1590,11 @@ const misiList = computed(() => [
 
                 <!-- Section 6: Pilar Program Kerja Paguyuban -->
                 <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
                         isCustomizerMode
@@ -1666,11 +1666,11 @@ const misiList = computed(() => [
 
                 <!-- Section 7: Pusat Paguyuban Tunggal Sukapura -->
                 <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                     "
                     @click="
                         isCustomizerMode ? openQuickEdit('about_center') : null
@@ -1774,11 +1774,11 @@ const misiList = computed(() => [
 
                 <!-- Section 8: Bottom CTA Card -->
                 <div
-                    class="relative overflow-hidden rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 text-center shadow-xl dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-10"
+                    class="relative overflow-hidden rounded-3xl p-6 text-center shadow-xl sm:p-10"
                     :class="
                         isCustomizerMode
-                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20]/50 hover:bg-[#1B4D20]/5 dark:border-[#F5B800]/50'
-                            : ''
+                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                            : 'border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900'
                     "
                     @click="
                         isCustomizerMode ? openQuickEdit('about_cta') : null
