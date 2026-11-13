@@ -109,6 +109,10 @@ let nodeDragDistance = 0;
 let hasDraggedNode = false;
 let justFinishedNodeDrag = false;
 let nodeDragTimer: any = null;
+let nodeDragRafId: number | null = null;
+let pendingDragX = 0;
+let pendingDragY = 0;
+let nudgeSaveTimer: any = null;
 
 // Drop Foto Drag & Drop State
 const draggingOverMemberId = ref<number | string | null>(null);
@@ -288,6 +292,16 @@ function savePositions() {
     } catch {
         // Abaikan galat penyimpanan storage
     }
+}
+
+/**
+ * Simpan posisi node secara debounced agar tombol panah dan keyboard tidak lag
+ */
+function debouncedSavePositions() {
+    if (nudgeSaveTimer) clearTimeout(nudgeSaveTimer);
+    nudgeSaveTimer = setTimeout(() => {
+        savePositions();
+    }, 200);
 }
 
 /**
@@ -521,11 +535,11 @@ function onKeyDown(e: KeyboardEvent) {
         e.preventDefault();
 
         // Tentukan kecepatan/langkah geser:
-        // Default: 5px (geser perlahan & presisi sesuai permintaan user)
-        // Shift + Panah: 20px (geser lebih cepat)
+        // Default: 10px (geser cepat & presisi tanpa delay)
+        // Shift + Panah: 25px (geser lebih cepat)
         // Alt + Panah: 1px (geser mikro / ultra presisi)
-        let step = 5;
-        if (e.shiftKey) step = 20;
+        let step = 10;
+        if (e.shiftKey) step = 25;
         if (e.altKey) step = 1;
 
         nudgeSelectedNode(
@@ -543,7 +557,7 @@ function onKeyDown(e: KeyboardEvent) {
 
 function nudgeSelectedNode(
     direction: 'up' | 'down' | 'left' | 'right',
-    step = 5,
+    step = 10,
 ) {
     if (!canEdit.value || !selectedNodeId.value) return;
     const node = nodes.value.find((n) => n.id === selectedNodeId.value);
@@ -554,7 +568,7 @@ function nudgeSelectedNode(
     if (direction === 'left') node.x = Math.max(20, node.x - step);
     if (direction === 'right') node.x = node.x + step;
 
-    savePositions();
+    debouncedSavePositions();
 }
 
 /**
@@ -586,6 +600,8 @@ function onNodePointerDown(e: PointerEvent, node: FlowNode) {
     dragStartMouseY = e.clientY;
     nodeInitialX = node.x;
     nodeInitialY = node.y;
+    pendingDragX = node.x;
+    pendingDragY = node.y;
     nodeDragDistance = 0;
     hasDraggedNode = false;
 
@@ -607,21 +623,48 @@ function onNodePointerMove(e: PointerEvent) {
     if (nodeDragDistance > 3) {
         hasDraggedNode = true;
         // Cegah seleksi teks browser atau gesture scroll bawaan
-        e.preventDefault();
+        if (e.cancelable) {
+            e.preventDefault();
+        }
     }
 
-    const node = nodes.value.find((n) => n.id === activeDraggingNodeId.value);
-    if (!node) return;
+    pendingDragX = Math.max(20, Math.round(nodeInitialX + dx));
+    pendingDragY = Math.max(20, Math.round(nodeInitialY + dy));
 
-    // Update posisi real-time dengan batas minimal canvas 20px
-    node.x = Math.max(20, Math.round(nodeInitialX + dx));
-    node.y = Math.max(20, Math.round(nodeInitialY + dy));
+    // Sinkronkan pembaruan koordinat 60fps-144fps monitor dengan requestAnimationFrame tanpa delay
+    if (!nodeDragRafId) {
+        nodeDragRafId = requestAnimationFrame(() => {
+            nodeDragRafId = null;
+            if (!activeDraggingNodeId.value) return;
+            const node = nodes.value.find(
+                (n) => n.id === activeDraggingNodeId.value,
+            );
+            if (node) {
+                node.x = pendingDragX;
+                node.y = pendingDragY;
+            }
+        });
+    }
 }
 
 function onNodePointerUp() {
+    if (nodeDragRafId) {
+        cancelAnimationFrame(nodeDragRafId);
+        nodeDragRafId = null;
+    }
+
     if (!activeDraggingNodeId.value) return;
 
     if (hasDraggedNode) {
+        // Terapkan koordinat akhir secara instan
+        const node = nodes.value.find(
+            (n) => n.id === activeDraggingNodeId.value,
+        );
+        if (node) {
+            node.x = pendingDragX;
+            node.y = pendingDragY;
+        }
+
         savePositions();
         justFinishedNodeDrag = true;
         if (nodeDragTimer) clearTimeout(nodeDragTimer);
@@ -1013,6 +1056,11 @@ onUnmounted(() => {
     window.removeEventListener('pointermove', onNodePointerMove);
     window.removeEventListener('pointerup', onNodePointerUp);
     window.removeEventListener('pointercancel', onNodePointerUp);
+    if (nodeDragRafId) cancelAnimationFrame(nodeDragRafId);
+    if (nudgeSaveTimer) {
+        clearTimeout(nudgeSaveTimer);
+        savePositions();
+    }
     if (panTimer) clearTimeout(panTimer);
     if (nodeDragTimer) clearTimeout(nodeDragTimer);
     if (typeof document !== 'undefined') {
@@ -1278,22 +1326,22 @@ onUnmounted(() => {
                 <div
                     v-for="node in nodes"
                     :key="node.id"
-                    class="family-tree-node absolute flex flex-col rounded-2xl border-2 bg-white text-center shadow-md transition-all hover:shadow-xl dark:bg-zinc-900"
+                    class="family-tree-node absolute flex flex-col rounded-2xl border-2 bg-white text-center shadow-md transition-[border-color,box-shadow,background-color] duration-150 hover:shadow-xl dark:bg-zinc-900"
                     :class="[
                         canEdit && selectedNodeId === node.id
-                            ? 'z-30 scale-[1.02] border-emerald-600 shadow-2xl ring-4 ring-emerald-500/50 dark:border-[#F5B800] dark:ring-[#F5B800]/50'
+                            ? 'z-30 border-emerald-600 shadow-2xl ring-4 ring-emerald-500/50 !transition-none dark:border-[#F5B800] dark:ring-[#F5B800]/50'
                             : node.generation === 1
                               ? 'border-[#1B4D20] ring-4 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:ring-[#F5B800]/20'
                               : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
                         isPanning
                             ? 'cursor-grabbing select-none'
                             : activeDraggingNodeId === node.id
-                              ? 'z-50 cursor-grabbing select-none'
+                              ? 'z-50 cursor-grabbing select-none !transition-none'
                               : canEdit && selectedNodeId === node.id
-                                ? 'cursor-grab active:cursor-grabbing'
+                                ? 'cursor-grab !transition-none active:cursor-grabbing'
                                 : canEdit
-                                  ? 'cursor-grab hover:scale-[1.01]'
-                                  : 'cursor-pointer hover:scale-[1.01]',
+                                  ? 'cursor-grab'
+                                  : 'cursor-pointer',
                         canEditPhoto && draggingOverMemberId === node.id
                             ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40'
                             : '',
@@ -1337,7 +1385,7 @@ onUnmounted(() => {
                             type="button"
                             class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
                             title="Geser ke Atas (↑ Panah Atas Keyboard)"
-                            @click.stop="nudgeSelectedNode('up')"
+                            @click.stop="nudgeSelectedNode('up', 10)"
                         >
                             <ArrowUp class="h-3 w-3" />
                         </button>
@@ -1345,7 +1393,7 @@ onUnmounted(() => {
                             type="button"
                             class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
                             title="Geser ke Bawah (↓ Panah Bawah Keyboard)"
-                            @click.stop="nudgeSelectedNode('down')"
+                            @click.stop="nudgeSelectedNode('down', 10)"
                         >
                             <ArrowDown class="h-3 w-3" />
                         </button>
@@ -1353,7 +1401,7 @@ onUnmounted(() => {
                             type="button"
                             class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
                             title="Geser ke Kiri (← Panah Kiri Keyboard)"
-                            @click.stop="nudgeSelectedNode('left')"
+                            @click.stop="nudgeSelectedNode('left', 10)"
                         >
                             <ArrowLeft class="h-3 w-3" />
                         </button>
@@ -1361,7 +1409,7 @@ onUnmounted(() => {
                             type="button"
                             class="rounded p-1 text-zinc-700 hover:bg-emerald-100 hover:text-emerald-900 dark:text-zinc-200 dark:hover:bg-zinc-700"
                             title="Geser ke Kanan (→ Panah Kanan Keyboard)"
-                            @click.stop="nudgeSelectedNode('right')"
+                            @click.stop="nudgeSelectedNode('right', 10)"
                         >
                             <ArrowRight class="h-3 w-3" />
                         </button>
