@@ -7,6 +7,8 @@ import {
     ExternalLink,
     Eye,
     EyeOff,
+    HelpCircle,
+    Image as ImageIcon,
     KeyRound,
     Layers,
     LayoutDashboard,
@@ -394,6 +396,32 @@ function executeLogout() {
                     Manajemen Konten
                 </p>
                 <Link
+                    :href="route('superadmin.gallery.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent(
+                            'superadmin.gallery.index',
+                            '/superadmin/galeri',
+                        )
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
+                    @click="handleLinkClick"
+                >
+                    <ImageIcon
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent(
+                                'superadmin.gallery.index',
+                                '/superadmin/galeri',
+                            )
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-blue-500',
+                        ]"
+                    />
+                    <span>Galeri Kenangan</span>
+                </Link>
+                <Link
                     :href="route('superadmin.testimonials.index')"
                     class="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
@@ -426,6 +454,26 @@ function executeLogout() {
                     >
                         {{ pendingTestimonialsCount }}
                     </span>
+                </Link>
+                <Link
+                    :href="route('superadmin.faq.index')"
+                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    :class="[
+                        isCurrent('superadmin.faq.index', '/superadmin/faq')
+                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                    ]"
+                    @click="handleLinkClick"
+                >
+                    <HelpCircle
+                        class="h-4 w-4"
+                        :class="[
+                            isCurrent('superadmin.faq.index', '/superadmin/faq')
+                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                : 'text-purple-500',
+                        ]"
+                    />
+                    <span>Tanya Jawab (FAQ)</span>
                 </Link>
             </div>
 
