@@ -1490,8 +1490,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     <span
                         class="rounded-lg bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800"
                     >
-                        Halaman {{ currentPage }} dari {{ totalPages }} (8 foto
-                        per halaman)
+                        Halaman {{ currentPage }} dari {{ totalPages }}
                     </span>
                 </div>
             </div>
@@ -1728,11 +1727,6 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             {{ totalMemoriesCount }}
                         </strong>
                         kenangan
-                    </span>
-                    <span
-                        class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
-                    >
-                        8 foto per halaman
                     </span>
                     <span
                         v-if="selectedCategory !== 'all'"
@@ -2107,12 +2101,6 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                                 {{ totalMemoriesCount }}
                             </strong>
                             kenangan
-                        </span>
-
-                        <span
-                            class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300"
-                        >
-                            8 foto per halaman
                         </span>
                     </div>
 
