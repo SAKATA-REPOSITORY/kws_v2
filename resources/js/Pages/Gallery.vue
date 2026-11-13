@@ -1608,51 +1608,6 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
-            <!-- Superadmin Reorder & Pin Helper Banner (Only Visible in CMS Customizer Mode) -->
-            <div
-                v-if="isCustomizerMode"
-                class="shadow-xs mb-6 flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/80 p-4 dark:border-amber-900/60 dark:bg-amber-950/40 sm:flex-row sm:items-center sm:justify-between"
-            >
-                <div class="flex items-center gap-3">
-                    <div
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-300"
-                    >
-                        <Pin class="h-5 w-5 fill-current" />
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span
-                                class="text-xs font-black text-amber-950 dark:text-amber-200"
-                            >
-                                Mode Pengaturan & Urutan Foto Aktif
-                            </span>
-                            <span
-                                class="rounded-full bg-amber-200/90 px-2 py-0.5 text-[10px] font-black text-amber-900 dark:bg-amber-900/80 dark:text-amber-200"
-                            >
-                                {{ pinnedCount }}/4 Foto Disematkan
-                            </span>
-                        </div>
-                        <p
-                            class="text-[11px] text-amber-900/80 dark:text-amber-300/80"
-                        >
-                            Tahan dan geser (drag) kartu foto atau gunakan
-                            tombol panah untuk mengubah urutan. Klik tombol
-                            <strong>Pin</strong>
-                            untuk menyematkan maksimal 4 foto teratas.
-                        </p>
-                    </div>
-                </div>
-                <div class="flex shrink-0 items-center gap-2">
-                    <Link
-                        :href="route('superadmin.gallery.index')"
-                        class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:bg-amber-50 dark:border-amber-800 dark:bg-zinc-800 dark:text-amber-200 dark:hover:bg-zinc-700"
-                    >
-                        <ImageIcon class="h-3.5 w-3.5" />
-                        <span>Manajemen Galeri CRUD</span>
-                    </Link>
-                </div>
-            </div>
-
             <!-- Active Results Counter & Top Pagination Bar -->
             <div
                 class="shadow-2xs mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between sm:p-4"
