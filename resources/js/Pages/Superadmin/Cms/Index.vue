@@ -919,13 +919,36 @@ const iframeSrc = ref<string>(
     `${activePreviewPage.value}?${previewQueryString.value}&preview_v=${previewReloadKey.value}`,
 );
 
+// Baseline of saved settings (snapshot taken at load and updated upon successful save/reset)
+const savedBaseline = ref<Record<string, any>>(
+    JSON.parse(JSON.stringify(form.settings)),
+);
+
+function isSettingEqual(a: any, b: any): boolean {
+    if (a === b) return true;
+    if (
+        (a === undefined || a === null || a === '') &&
+        (b === undefined || b === null || b === '')
+    ) {
+        return true;
+    }
+    if (typeof a === 'object' || typeof b === 'object') {
+        try {
+            return JSON.stringify(a) === JSON.stringify(b);
+        } catch {
+            return false;
+        }
+    }
+    return String(a ?? '').trim() === String(b ?? '').trim();
+}
+
 // Unsaved changes detector
 const unsavedChangesCount = computed(() => {
     let count = 0;
     const current = form.settings as Record<string, any>;
-    const initial = props.settings as Record<string, any>;
+    const baseline = savedBaseline.value as Record<string, any>;
     for (const key of Object.keys(current)) {
-        if (current[key] !== (initial[key] ?? '')) {
+        if (!isSettingEqual(current[key], baseline[key])) {
             count++;
         }
     }
@@ -976,13 +999,13 @@ function reloadPreview() {
 }
 
 function resetToDefault() {
-    const initial = props.settings as Record<string, any>;
-    for (const key of Object.keys(form.settings)) {
-        if (key in initial) {
-            (form.settings as any)[key] = initial[key];
-        }
+    const baseline = savedBaseline.value as Record<string, any>;
+    for (const key of Object.keys(baseline)) {
+        (form.settings as any)[key] = JSON.parse(JSON.stringify(baseline[key]));
     }
-    toastMessage.value = 'Perubahan editor telah dikembalikan ke kondisi awal.';
+    syncPreview();
+    toastMessage.value =
+        'Perubahan editor telah dikembalikan ke kondisi tersimpan.';
     showSuccessToast.value = true;
     setTimeout(() => {
         showSuccessToast.value = false;
@@ -1388,6 +1411,7 @@ function submit() {
     form.put(route('superadmin.cms.update'), {
         preserveScroll: true,
         onSuccess: () => {
+            savedBaseline.value = JSON.parse(JSON.stringify(form.settings));
             toastMessage.value =
                 'Perubahan Web Builder berhasil disimpan dan langsung aktif di situs publik!';
             showSuccessToast.value = true;
@@ -1398,6 +1422,14 @@ function submit() {
         },
     });
 }
+
+watch(
+    () => props.settings,
+    () => {
+        savedBaseline.value = JSON.parse(JSON.stringify(form.settings));
+    },
+    { deep: true },
+);
 </script>
 
 <template>
