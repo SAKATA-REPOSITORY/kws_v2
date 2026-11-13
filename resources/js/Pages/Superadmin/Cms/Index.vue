@@ -120,9 +120,22 @@ const previewPages: PreviewPageOption[] = [
         description: 'Pusat bantuan & tanya jawab anggota',
         icon: HelpCircle,
     },
+    {
+        value: 'global',
+        title: 'Pengaturan Global',
+        label: 'Pengaturan Global',
+        badge: 'Sistem',
+        description: 'Identitas, logo, kontak & footer',
+        icon: Settings,
+    },
 ];
 
 const selectedPreviewPage = computed(() => {
+    if (activeCmsTab.value === 'global') {
+        return (
+            previewPages.find((p) => p.value === 'global') || previewPages[0]
+        );
+    }
     return (
         previewPages.find((p) => p.value === activePreviewPage.value) ||
         previewPages[0]
@@ -137,6 +150,18 @@ onClickOutside(pageDropdownRef, () => {
 });
 
 function selectPreviewPage(val: string) {
+    if (val === 'global') {
+        activeCmsTab.value = 'global';
+        if (
+            !['general', 'contact', 'social', 'footer'].includes(
+                activeAccordion.value || '',
+            )
+        ) {
+            activeAccordion.value = 'general';
+        }
+        isPageDropdownOpen.value = false;
+        return;
+    }
     activePreviewPage.value = val;
     iframeSrc.value = `${val}?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
     isPageDropdownOpen.value = false;
@@ -173,53 +198,6 @@ function selectPreviewPage(val: string) {
 
 // Active Tab / Page Category in Customizer Inspector: 'landing' | 'about' | 'gallery' | 'global'
 const activeCmsTab = ref<'landing' | 'about' | 'gallery' | 'global'>('landing');
-
-function switchCmsTab(tab: 'landing' | 'about' | 'gallery' | 'global') {
-    activeCmsTab.value = tab;
-    if (tab === 'about') {
-        if (activePreviewPage.value !== '/tentang-kami') {
-            activePreviewPage.value = '/tentang-kami';
-            iframeSrc.value = `/tentang-kami?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
-        }
-        if (
-            !activeAccordion.value ||
-            !activeAccordion.value.startsWith('about_')
-        ) {
-            activeAccordion.value = 'about_hero';
-        }
-    } else if (tab === 'gallery') {
-        if (activePreviewPage.value !== '/galeri') {
-            activePreviewPage.value = '/galeri';
-            iframeSrc.value = `/galeri?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
-        }
-        if (
-            !activeAccordion.value ||
-            !activeAccordion.value.startsWith('gallery_')
-        ) {
-            activeAccordion.value = 'gallery_hero';
-        }
-    } else if (tab === 'landing') {
-        if (activePreviewPage.value !== '/') {
-            activePreviewPage.value = '/';
-            iframeSrc.value = `/?${previewQueryString.value}&preview_v=${previewReloadKey.value}`;
-        }
-        if (
-            !activeAccordion.value ||
-            activeAccordion.value.startsWith('about_') ||
-            activeAccordion.value.startsWith('gallery_')
-        ) {
-            activeAccordion.value = 'hero';
-        }
-    } else if (tab === 'global') {
-        if (
-            !['general', 'contact', 'social', 'footer'].includes(
-                activeAccordion.value || '',
-            )
-        ) {
-            activeAccordion.value = 'general';
-        }
-    }
-}
 
 // Array Management Helpers for Halaman Tentang Kami
 function addTimelineItem() {
@@ -1803,74 +1781,6 @@ function submit() {
                             >
                                 ● Klik Elemen di Kanan
                             </span>
-                        </div>
-
-                        <!-- Menu Mode Switcher Tabs (Landing Page vs Tentang Kami vs Global) -->
-                        <div
-                            class="border-b border-zinc-100 bg-zinc-50/80 p-2 dark:border-zinc-800 dark:bg-zinc-900/60"
-                        >
-                            <div
-                                class="grid grid-cols-4 gap-1 rounded-2xl bg-zinc-200/60 p-1 dark:bg-zinc-800/80"
-                            >
-                                <button
-                                    type="button"
-                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
-                                    :class="
-                                        activeCmsTab === 'landing'
-                                            ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
-                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                                    "
-                                    @click="switchCmsTab('landing')"
-                                >
-                                    <Home class="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                                    <span class="truncate">Landing</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
-                                    :class="
-                                        activeCmsTab === 'about'
-                                            ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
-                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                                    "
-                                    @click="switchCmsTab('about')"
-                                >
-                                    <BookOpen
-                                        class="h-3 w-3 sm:h-3.5 sm:w-3.5"
-                                    />
-                                    <span class="truncate">Tentang</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
-                                    :class="
-                                        activeCmsTab === 'gallery'
-                                            ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
-                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                                    "
-                                    @click="switchCmsTab('gallery')"
-                                >
-                                    <ImageIcon
-                                        class="h-3 w-3 sm:h-3.5 sm:w-3.5"
-                                    />
-                                    <span class="truncate">Galeri</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-black transition-all sm:text-[11px]"
-                                    :class="
-                                        activeCmsTab === 'global'
-                                            ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-700 dark:text-[#F5B800]'
-                                            : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
-                                    "
-                                    @click="switchCmsTab('global')"
-                                >
-                                    <Settings
-                                        class="h-3 w-3 sm:h-3.5 sm:w-3.5"
-                                    />
-                                    <span class="truncate">Global</span>
-                                </button>
-                            </div>
                         </div>
 
                         <!-- Accordion List with Scroll -->
