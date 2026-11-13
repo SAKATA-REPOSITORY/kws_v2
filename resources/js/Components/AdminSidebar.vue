@@ -18,7 +18,6 @@ import {
     MessageSquareQuote,
     PhoneCall,
     RefreshCw,
-    Scroll,
     Settings,
     User,
     UserCheck,
@@ -509,32 +508,6 @@ function executeLogout() {
                         ]"
                     />
                     <span>Kategori & Cabang Silsilah</span>
-                </Link>
-                <Link
-                    :href="route('superadmin.manuscripts.index')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
-                    :class="[
-                        isCurrent(
-                            'superadmin.manuscripts.index',
-                            '/superadmin/naskah',
-                        )
-                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
-                    ]"
-                    @click="handleLinkClick"
-                >
-                    <Scroll
-                        class="h-4 w-4"
-                        :class="[
-                            isCurrent(
-                                'superadmin.manuscripts.index',
-                                '/superadmin/naskah',
-                            )
-                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
-                                : 'text-rose-500',
-                        ]"
-                    />
-                    <span>Naskah & Piagam</span>
                 </Link>
                 <Link
                     :href="route('superadmin.cms.index')"
