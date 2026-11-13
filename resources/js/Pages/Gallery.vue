@@ -2152,14 +2152,8 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             >
                 <div class="grid items-center gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
-                        <div
-                            class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20]/10 px-3 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
-                        >
-                            <Camera class="h-4 w-4" />
-                            <span>Pelestarian Kenangan Dzuriah</span>
-                        </div>
                         <h2
-                            class="mt-3 text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-3xl"
+                            class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-3xl"
                         >
                             Apakah Anda Memiliki Foto Leluhur atau Dokumen
                             Silsilah?
