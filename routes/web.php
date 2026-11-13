@@ -8,7 +8,6 @@ use App\Http\Controllers\Superadmin\CmsWebBuilderController;
 use App\Http\Controllers\Superadmin\FaqManagementController;
 use App\Http\Controllers\Superadmin\GalleryController;
 use App\Http\Controllers\Superadmin\IssueReportManagementController;
-use App\Http\Controllers\Superadmin\ManuscriptManagementController;
 use App\Http\Controllers\Superadmin\SilsilahManagementController;
 use App\Http\Controllers\Superadmin\TestimonialManagementController;
 use App\Http\Controllers\Superadmin\TrahManagementController;
@@ -283,10 +282,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         // 9. Kategori & Trah Cabang
         Route::get('/categories', [CategoriesManagementController::class, 'index'])->name('categories.index');
 
-        // 10. Naskah & Piagam
-        Route::get('/manuscripts', [ManuscriptManagementController::class, 'index'])->name('manuscripts.index');
-
-        // 11. Log Aktivitas & Masalah
+        // 10. Log Aktivitas & Masalah
         Route::get('/reports', [IssueReportManagementController::class, 'index'])->name('reports.index');
         Route::put('/reports/{report}', [IssueReportManagementController::class, 'update'])->name('reports.update');
         Route::delete('/reports/{report}', [IssueReportManagementController::class, 'destroy'])->name('reports.destroy');
