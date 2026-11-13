@@ -5,7 +5,6 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { onClickOutside } from '@vueuse/core';
 import {
     ArrowDown,
-    ArrowUp,
     Award,
     BookOpen,
     Calendar,
@@ -2151,29 +2150,6 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 id="section-kirim-kenangan"
                 class="mt-16 scroll-mt-24 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
             >
-                <div
-                    class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4 dark:border-zinc-800"
-                >
-                    <div class="flex items-center gap-2">
-                        <span
-                            class="rounded-md bg-emerald-700 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:bg-[#F5B800] dark:text-zinc-950"
-                        >
-                            Section 2 dari 2
-                        </span>
-                        <span class="text-xs text-zinc-500 dark:text-zinc-400">
-                            Khazanah & Partisipasi Dzuriah
-                        </span>
-                    </div>
-
-                    <button
-                        type="button"
-                        class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-                        @click="scrollToGalleryTop"
-                    >
-                        <ArrowUp class="h-3.5 w-3.5" />
-                        <span>Kembali ke Galeri Foto (Section 1)</span>
-                    </button>
-                </div>
                 <div class="grid items-center gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
                         <div
