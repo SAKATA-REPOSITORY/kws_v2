@@ -227,6 +227,140 @@ function updateStatsQuickForm() {
 }
 
 // ==========================================
+// PANDUAN MEMBACA DIAGRAM QUICK EDIT IN BUILDER
+// ==========================================
+const showTreeGuideQuickEdit = ref(false);
+const activeTreeGuideTab = ref<'title' | 'step1' | 'step2' | 'step3' | 'step4'>(
+    'title',
+);
+const treeGuideQuickForm = ref({
+    tree_guide_title: '',
+    tree_step1_label: '',
+    tree_step1_desc: '',
+    tree_step2_label: '',
+    tree_step2_desc: '',
+    tree_step3_label: '',
+    tree_step3_desc: '',
+    tree_step4_label: '',
+    tree_step4_desc: '',
+});
+
+function openTreeGuideQuickEdit(
+    target?: 'title' | 'step1' | 'step2' | 'step3' | 'step4' | string,
+) {
+    if (!isCustomizer.value) return;
+    let tab: 'title' | 'step1' | 'step2' | 'step3' | 'step4' = 'title';
+    if (
+        target === 'step1' ||
+        target === 'tree_step1_label' ||
+        target === 'tree_step1_desc'
+    ) {
+        tab = 'step1';
+    } else if (
+        target === 'step2' ||
+        target === 'tree_step2_label' ||
+        target === 'tree_step2_desc'
+    ) {
+        tab = 'step2';
+    } else if (
+        target === 'step3' ||
+        target === 'tree_step3_label' ||
+        target === 'tree_step3_desc'
+    ) {
+        tab = 'step3';
+    } else if (
+        target === 'step4' ||
+        target === 'tree_step4_label' ||
+        target === 'tree_step4_desc'
+    ) {
+        tab = 'step4';
+    } else {
+        tab = 'title';
+    }
+    activeTreeGuideTab.value = tab;
+
+    treeGuideQuickForm.value = {
+        tree_guide_title: getSetting(
+            'tree_guide_title',
+            'Panduan Membaca Diagram',
+        ),
+        tree_step1_label: getSetting('tree_step1_label', '1. Arah Vertikal:'),
+        tree_step1_desc: getSetting(
+            'tree_step1_desc',
+            'Generasi pendiri di paling atas, garis anak menurun ke bawah.',
+        ),
+        tree_step2_label: getSetting('tree_step2_label', '2. Garis Keturunan:'),
+        tree_step2_desc: getSetting(
+            'tree_step2_desc',
+            'Menghubungkan orang tua dengan anak kandungnya.',
+        ),
+        tree_step3_label: getSetting(
+            'tree_step3_label',
+            '3. Tingkat Generasi:',
+        ),
+        tree_step3_desc: getSetting(
+            'tree_step3_desc',
+            'Setiap baris mengelompokkan generasi keturunan yang setara.',
+        ),
+        tree_step4_label: getSetting('tree_step4_label', '4. Klik Kartu:'),
+        tree_step4_desc: getSetting(
+            'tree_step4_desc',
+            'Klik kotak nama untuk membuka rincian riwayat lengkap.',
+        ),
+    };
+    showTreeGuideQuickEdit.value = true;
+
+    const targetKey =
+        tab === 'title'
+            ? 'tree_guide_title'
+            : tab === 'step1'
+              ? 'tree_step1_label'
+              : tab === 'step2'
+                ? 'tree_step2_label'
+                : tab === 'step3'
+                  ? 'tree_step3_label'
+                  : 'tree_step4_label';
+    notifyCustomizer(targetKey);
+}
+
+function switchTreeGuideTab(
+    tab: 'title' | 'step1' | 'step2' | 'step3' | 'step4',
+) {
+    activeTreeGuideTab.value = tab;
+    const targetKey =
+        tab === 'title'
+            ? 'tree_guide_title'
+            : tab === 'step1'
+              ? 'tree_step1_label'
+              : tab === 'step2'
+                ? 'tree_step2_label'
+                : tab === 'step3'
+                  ? 'tree_step3_label'
+                  : 'tree_step4_label';
+    notifyCustomizer(targetKey);
+}
+
+function updateTreeGuideQuickForm() {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        ...treeGuideQuickForm.value,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { ...treeGuideQuickForm.value },
+            },
+            '*',
+        );
+    }
+}
+
+// ==========================================
 // FAQ & LAYANAN ANGGOTA QUICK EDIT IN BUILDER
 // ==========================================
 const showFaqQuickEdit = ref(false);
@@ -2351,38 +2485,75 @@ function onPreloaderFinished() {
 
                     <!-- Guide Instructions Card -->
                     <div
-                        class="mt-5 rounded-2xl p-4 sm:p-5"
-                        :class="[
-                            isCustomizer
-                                ? 'group relative cursor-pointer border-2 border-dashed border-[#1B4D20] bg-[#EEF3EE] transition hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-zinc-900'
-                                : 'border border-[#1B4D20]/20 bg-[#EEF3EE]/80 dark:border-zinc-800 dark:bg-zinc-900/70',
-                        ]"
-                        @click="notifyCustomizer('tree_guide')"
+                        class="mt-5 rounded-2xl border border-[#1B4D20]/20 bg-[#EEF3EE]/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/70 sm:p-5"
                     >
-                        <span
-                            v-if="isCustomizer"
-                            class="pointer-events-none absolute -top-3 right-4 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-md ring-1 ring-white/50 transition-all duration-200 hover:scale-105 group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        >
-                            <Pencil class="h-2.5 w-2.5" />
-                            Edit Panduan Diagram
-                        </span>
+                        <!-- Header / Judul Panduan (Individually Editable) -->
                         <div
-                            class="flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#52c25e] sm:text-sm"
+                            class="relative flex items-center justify-between transition-all"
+                            :class="
+                                isCustomizer
+                                    ? 'group/guide-hdr cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 p-2.5 hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : ''
+                            "
+                            @click="
+                                isCustomizer
+                                    ? openTreeGuideQuickEdit('title')
+                                    : null
+                            "
                         >
-                            <Info class="h-4 w-4 text-[#F5B800]" />
-                            <span>{{
-                                getSetting(
-                                    'tree_guide_title',
-                                    'Panduan Membaca Diagram',
-                                )
-                            }}</span>
+                            <div
+                                class="flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#52c25e] sm:text-sm"
+                            >
+                                <Info class="h-4 w-4 text-[#F5B800]" />
+                                <span>{{
+                                    getSetting(
+                                        'tree_guide_title',
+                                        'Panduan Membaca Diagram',
+                                    )
+                                }}</span>
+                            </div>
+                            <button
+                                v-if="isCustomizer"
+                                type="button"
+                                class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-bold text-white opacity-0 transition-all duration-200 hover:scale-105 group-hover/guide-hdr:pointer-events-auto group-hover/guide-hdr:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                title="Edit Judul Panduan"
+                                @click.stop="openTreeGuideQuickEdit('title')"
+                            >
+                                <Pencil class="h-2 w-2" />
+                                <span>Edit Judul</span>
+                            </button>
                         </div>
+
+                        <!-- 4 Step Cards Grid (Individually Editable with Dashed Borders) -->
                         <div
                             class="mt-3 grid gap-3 text-xs sm:grid-cols-4 sm:gap-4"
                         >
+                            <!-- Bagian 1: Arah Vertikal -->
                             <div
-                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
+                                class="relative rounded-xl p-3 transition-all"
+                                :class="
+                                    isCustomizer
+                                        ? 'group/step1 cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                        : 'shadow-xs border border-zinc-100 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
+                                "
+                                @click="
+                                    isCustomizer
+                                        ? openTreeGuideQuickEdit('step1')
+                                        : null
+                                "
                             >
+                                <button
+                                    v-if="isCustomizer"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute -top-2.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white opacity-0 transition-all duration-200 hover:scale-105 group-hover/step1:pointer-events-auto group-hover/step1:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Bagian 1"
+                                    @click.stop="
+                                        openTreeGuideQuickEdit('step1')
+                                    "
+                                >
+                                    <Pencil class="h-2 w-2" />
+                                    <span>Edit Bagian 1</span>
+                                </button>
                                 <strong
                                     class="text-zinc-800 dark:text-zinc-200"
                                     >{{
@@ -2403,9 +2574,33 @@ function onPreloaderFinished() {
                                     }}
                                 </p>
                             </div>
+
+                            <!-- Bagian 2: Garis Keturunan -->
                             <div
-                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
+                                class="relative rounded-xl p-3 transition-all"
+                                :class="
+                                    isCustomizer
+                                        ? 'group/step2 cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                        : 'shadow-xs border border-zinc-100 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
+                                "
+                                @click="
+                                    isCustomizer
+                                        ? openTreeGuideQuickEdit('step2')
+                                        : null
+                                "
                             >
+                                <button
+                                    v-if="isCustomizer"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute -top-2.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white opacity-0 transition-all duration-200 hover:scale-105 group-hover/step2:pointer-events-auto group-hover/step2:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Bagian 2"
+                                    @click.stop="
+                                        openTreeGuideQuickEdit('step2')
+                                    "
+                                >
+                                    <Pencil class="h-2 w-2" />
+                                    <span>Edit Bagian 2</span>
+                                </button>
                                 <strong
                                     class="text-zinc-800 dark:text-zinc-200"
                                     >{{
@@ -2426,9 +2621,33 @@ function onPreloaderFinished() {
                                     }}
                                 </p>
                             </div>
+
+                            <!-- Bagian 3: Tingkat Generasi -->
                             <div
-                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
+                                class="relative rounded-xl p-3 transition-all"
+                                :class="
+                                    isCustomizer
+                                        ? 'group/step3 cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                        : 'shadow-xs border border-zinc-100 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
+                                "
+                                @click="
+                                    isCustomizer
+                                        ? openTreeGuideQuickEdit('step3')
+                                        : null
+                                "
                             >
+                                <button
+                                    v-if="isCustomizer"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute -top-2.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white opacity-0 transition-all duration-200 hover:scale-105 group-hover/step3:pointer-events-auto group-hover/step3:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Bagian 3"
+                                    @click.stop="
+                                        openTreeGuideQuickEdit('step3')
+                                    "
+                                >
+                                    <Pencil class="h-2 w-2" />
+                                    <span>Edit Bagian 3</span>
+                                </button>
                                 <strong
                                     class="text-zinc-800 dark:text-zinc-200"
                                     >{{
@@ -2449,9 +2668,33 @@ function onPreloaderFinished() {
                                     }}
                                 </p>
                             </div>
+
+                            <!-- Bagian 4: Klik Kartu -->
                             <div
-                                class="shadow-xs rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90"
+                                class="relative rounded-xl p-3 transition-all"
+                                :class="
+                                    isCustomizer
+                                        ? 'group/step4 cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                        : 'shadow-xs border border-zinc-100 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
+                                "
+                                @click="
+                                    isCustomizer
+                                        ? openTreeGuideQuickEdit('step4')
+                                        : null
+                                "
                             >
+                                <button
+                                    v-if="isCustomizer"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute -top-2.5 right-2 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[8.5px] font-bold text-white opacity-0 transition-all duration-200 hover:scale-105 group-hover/step4:pointer-events-auto group-hover/step4:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Bagian 4"
+                                    @click.stop="
+                                        openTreeGuideQuickEdit('step4')
+                                    "
+                                >
+                                    <Pencil class="h-2 w-2" />
+                                    <span>Edit Bagian 4</span>
+                                </button>
                                 <strong
                                     class="text-zinc-800 dark:text-zinc-200"
                                     >{{
@@ -2521,6 +2764,430 @@ function onPreloaderFinished() {
                     </div>
                 </div>
             </section>
+
+            <!-- ========================================== -->
+            <!-- TREE GUIDE (PANDUAN DIAGRAM) QUICK EDIT MODAL IN BUILDER -->
+            <!-- ========================================== -->
+            <div
+                v-if="isCustomizer && showTreeGuideQuickEdit"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                @click.self="showTreeGuideQuickEdit = false"
+            >
+                <div
+                    class="w-full max-w-lg overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl transition dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <!-- Header -->
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800"
+                    >
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                            >
+                                <Info
+                                    v-if="activeTreeGuideTab === 'title'"
+                                    class="h-5 w-5"
+                                />
+                                <Layers
+                                    v-else-if="activeTreeGuideTab === 'step1'"
+                                    class="h-5 w-5"
+                                />
+                                <Network
+                                    v-else-if="activeTreeGuideTab === 'step2'"
+                                    class="h-5 w-5"
+                                />
+                                <Layers
+                                    v-else-if="activeTreeGuideTab === 'step3'"
+                                    class="h-5 w-5"
+                                />
+                                <CheckCircle2 v-else class="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h3
+                                    class="text-sm font-black text-zinc-900 dark:text-white"
+                                >
+                                    Edit
+                                    {{
+                                        activeTreeGuideTab === 'title'
+                                            ? 'Judul Panduan'
+                                            : activeTreeGuideTab === 'step1'
+                                              ? 'Bagian 1: Arah Vertikal'
+                                              : activeTreeGuideTab === 'step2'
+                                                ? 'Bagian 2: Garis Keturunan'
+                                                : activeTreeGuideTab === 'step3'
+                                                  ? 'Bagian 3: Tingkat Generasi'
+                                                  : 'Bagian 4: Klik Kartu'
+                                    }}
+                                </h3>
+                                <p
+                                    class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                >
+                                    Perubahan langsung tersinkronisasi ke
+                                    halaman pratinjau dan editor.
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            @click="showTreeGuideQuickEdit = false"
+                        >
+                            <X class="h-5 w-5" />
+                        </button>
+                    </div>
+
+                    <!-- Tabs Selector -->
+                    <div
+                        class="flex border-b border-zinc-200 bg-zinc-50/60 p-2 dark:border-zinc-800 dark:bg-zinc-900/60"
+                    >
+                        <button
+                            type="button"
+                            class="flex-1 rounded-xl py-1.5 text-center text-xs font-bold transition"
+                            :class="
+                                activeTreeGuideTab === 'title'
+                                    ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                            "
+                            @click="switchTreeGuideTab('title')"
+                        >
+                            Judul
+                        </button>
+                        <button
+                            type="button"
+                            class="flex-1 rounded-xl py-1.5 text-center text-xs font-bold transition"
+                            :class="
+                                activeTreeGuideTab === 'step1'
+                                    ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                            "
+                            @click="switchTreeGuideTab('step1')"
+                        >
+                            Bagian 1
+                        </button>
+                        <button
+                            type="button"
+                            class="flex-1 rounded-xl py-1.5 text-center text-xs font-bold transition"
+                            :class="
+                                activeTreeGuideTab === 'step2'
+                                    ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                            "
+                            @click="switchTreeGuideTab('step2')"
+                        >
+                            Bagian 2
+                        </button>
+                        <button
+                            type="button"
+                            class="flex-1 rounded-xl py-1.5 text-center text-xs font-bold transition"
+                            :class="
+                                activeTreeGuideTab === 'step3'
+                                    ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                            "
+                            @click="switchTreeGuideTab('step3')"
+                        >
+                            Bagian 3
+                        </button>
+                        <button
+                            type="button"
+                            class="flex-1 rounded-xl py-1.5 text-center text-xs font-bold transition"
+                            :class="
+                                activeTreeGuideTab === 'step4'
+                                    ? 'shadow-xs bg-white text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]'
+                                    : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
+                            "
+                            @click="switchTreeGuideTab('step4')"
+                        >
+                            Bagian 4
+                        </button>
+                    </div>
+
+                    <!-- Modal Body Form Inputs -->
+                    <div class="space-y-4 p-6">
+                        <!-- Judul Panduan Fields -->
+                        <div
+                            v-if="activeTreeGuideTab === 'title'"
+                            class="space-y-3"
+                        >
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Judul Panduan Diagram
+                                </label>
+                                <input
+                                    v-model="
+                                        treeGuideQuickForm.tree_guide_title
+                                    "
+                                    type="text"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Panduan Membaca Diagram"
+                                    @input="updateTreeGuideQuickForm"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Bagian 1 Fields -->
+                        <div
+                            v-else-if="activeTreeGuideTab === 'step1'"
+                            class="space-y-3"
+                        >
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Label Bagian 1
+                                </label>
+                                <input
+                                    v-model="
+                                        treeGuideQuickForm.tree_step1_label
+                                    "
+                                    type="text"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="1. Arah Vertikal:"
+                                    @input="updateTreeGuideQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Deskripsi / Penjelasan
+                                </label>
+                                <textarea
+                                    v-model="treeGuideQuickForm.tree_step1_desc"
+                                    rows="2"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Generasi pendiri di paling atas, garis anak menurun ke bawah."
+                                    @input="updateTreeGuideQuickForm"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Bagian 2 Fields -->
+                        <div
+                            v-else-if="activeTreeGuideTab === 'step2'"
+                            class="space-y-3"
+                        >
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Label Bagian 2
+                                </label>
+                                <input
+                                    v-model="
+                                        treeGuideQuickForm.tree_step2_label
+                                    "
+                                    type="text"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="2. Garis Keturunan:"
+                                    @input="updateTreeGuideQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Deskripsi / Penjelasan
+                                </label>
+                                <textarea
+                                    v-model="treeGuideQuickForm.tree_step2_desc"
+                                    rows="2"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Menghubungkan orang tua dengan anak kandungnya."
+                                    @input="updateTreeGuideQuickForm"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Bagian 3 Fields -->
+                        <div
+                            v-else-if="activeTreeGuideTab === 'step3'"
+                            class="space-y-3"
+                        >
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Label Bagian 3
+                                </label>
+                                <input
+                                    v-model="
+                                        treeGuideQuickForm.tree_step3_label
+                                    "
+                                    type="text"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="3. Tingkat Generasi:"
+                                    @input="updateTreeGuideQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Deskripsi / Penjelasan
+                                </label>
+                                <textarea
+                                    v-model="treeGuideQuickForm.tree_step3_desc"
+                                    rows="2"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Setiap baris mengelompokkan generasi keturunan yang setara."
+                                    @input="updateTreeGuideQuickForm"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Bagian 4 Fields -->
+                        <div
+                            v-else-if="activeTreeGuideTab === 'step4'"
+                            class="space-y-3"
+                        >
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Label Bagian 4
+                                </label>
+                                <input
+                                    v-model="
+                                        treeGuideQuickForm.tree_step4_label
+                                    "
+                                    type="text"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="4. Klik Kartu:"
+                                    @input="updateTreeGuideQuickForm"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Deskripsi / Penjelasan
+                                </label>
+                                <textarea
+                                    v-model="treeGuideQuickForm.tree_step4_desc"
+                                    rows="2"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Klik kotak nama untuk membuka rincian riwayat lengkap."
+                                    @input="updateTreeGuideQuickForm"
+                                ></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Live Card Preview Box -->
+                        <div
+                            class="mt-4 rounded-2xl border border-dashed border-[#1B4D20]/40 bg-[#EEF3EE]/60 p-4 dark:border-zinc-700 dark:bg-zinc-800/60"
+                        >
+                            <span
+                                class="text-[10px] font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
+                            >
+                                Pratinjau Tampilan Langsung:
+                            </span>
+                            <div
+                                v-if="activeTreeGuideTab === 'title'"
+                                class="mt-2 flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                            >
+                                <Info class="h-4 w-4 text-[#F5B800]" />
+                                <span>{{
+                                    treeGuideQuickForm.tree_guide_title ||
+                                    'Panduan Membaca Diagram'
+                                }}</span>
+                            </div>
+                            <div
+                                v-else
+                                class="mt-2 rounded-xl border border-zinc-100 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
+                            >
+                                <strong
+                                    class="text-xs text-zinc-800 dark:text-zinc-200"
+                                >
+                                    {{
+                                        activeTreeGuideTab === 'step1'
+                                            ? treeGuideQuickForm.tree_step1_label ||
+                                              '1. Arah Vertikal:'
+                                            : activeTreeGuideTab === 'step2'
+                                              ? treeGuideQuickForm.tree_step2_label ||
+                                                '2. Garis Keturunan:'
+                                              : activeTreeGuideTab === 'step3'
+                                                ? treeGuideQuickForm.tree_step3_label ||
+                                                  '3. Tingkat Generasi:'
+                                                : treeGuideQuickForm.tree_step4_label ||
+                                                  '4. Klik Kartu:'
+                                    }}
+                                </strong>
+                                <p
+                                    class="mt-1 text-[11px] text-zinc-600 dark:text-zinc-400"
+                                >
+                                    {{
+                                        activeTreeGuideTab === 'step1'
+                                            ? treeGuideQuickForm.tree_step1_desc ||
+                                              'Generasi pendiri di paling atas, garis anak menurun ke bawah.'
+                                            : activeTreeGuideTab === 'step2'
+                                              ? treeGuideQuickForm.tree_step2_desc ||
+                                                'Menghubungkan orang tua dengan anak kandungnya.'
+                                              : activeTreeGuideTab === 'step3'
+                                                ? treeGuideQuickForm.tree_step3_desc ||
+                                                  'Setiap baris mengelompokkan generasi keturunan yang setara.'
+                                                : treeGuideQuickForm.tree_step4_desc ||
+                                                  'Klik kotak nama untuk membuka rincian riwayat lengkap.'
+                                    }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div
+                        class="flex items-center justify-between border-t border-zinc-200 bg-zinc-50/60 px-6 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/60"
+                    >
+                        <div class="flex items-center gap-2">
+                            <button
+                                v-if="activeTreeGuideTab !== 'title'"
+                                type="button"
+                                class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                @click="
+                                    switchTreeGuideTab(
+                                        activeTreeGuideTab === 'step4'
+                                            ? 'step3'
+                                            : activeTreeGuideTab === 'step3'
+                                              ? 'step2'
+                                              : activeTreeGuideTab === 'step2'
+                                                ? 'step1'
+                                                : 'title',
+                                    )
+                                "
+                            >
+                                ← Bagian Sebelumnya
+                            </button>
+                            <button
+                                v-if="activeTreeGuideTab !== 'step4'"
+                                type="button"
+                                class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                @click="
+                                    switchTreeGuideTab(
+                                        activeTreeGuideTab === 'title'
+                                            ? 'step1'
+                                            : activeTreeGuideTab === 'step1'
+                                              ? 'step2'
+                                              : activeTreeGuideTab === 'step2'
+                                                ? 'step3'
+                                                : 'step4',
+                                    )
+                                "
+                            >
+                                Bagian Selanjutnya →
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-xl bg-[#1B4D20] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="showTreeGuideQuickEdit = false"
+                        >
+                            Selesai
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- ============================================================== -->
             <!-- SECTION 4: FAQ & CONTACT SECTION ("Bring Your Vision to Life") -->
