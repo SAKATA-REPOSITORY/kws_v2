@@ -9,6 +9,7 @@ import {
     Check,
     Crown,
     GitBranch,
+    GripVertical,
     Hand,
     Info,
     Maximize2,
@@ -97,6 +98,17 @@ const selectedNodeId = ref<number | string | null>(null);
 const selectedNode = computed(
     () => nodes.value.find((n) => n.id === selectedNodeId.value) || null,
 );
+
+// Node Mouse Dragging State (Superadmin Drag & Drop Langsung dengan Mouse)
+const activeDraggingNodeId = ref<number | string | null>(null);
+let dragStartMouseX = 0;
+let dragStartMouseY = 0;
+let nodeInitialX = 0;
+let nodeInitialY = 0;
+let nodeDragDistance = 0;
+let hasDraggedNode = false;
+let justFinishedNodeDrag = false;
+let nodeDragTimer: any = null;
 
 // Drop Foto Drag & Drop State
 const draggingOverMemberId = ref<number | string | null>(null);
@@ -392,14 +404,15 @@ function onCanvasPointerDown(e: PointerEvent) {
     // Hanya tangani klik kiri / primary touch
     if (e.button !== 0) return;
 
-    // Jangan geser halaman jika sedang mengklik tombol aksi, link, atau form control
+    // Jangan geser halaman jika sedang mengklik tombol aksi, link, form control, atau kartu anggota di mode edit
     const target = e.target as HTMLElement;
     if (
         target.closest('button') ||
         target.closest('input') ||
         target.closest('select') ||
         target.closest('a') ||
-        target.closest('.no-pan')
+        target.closest('.no-pan') ||
+        (canEdit.value && target.closest('.family-tree-node'))
     ) {
         return;
     }
@@ -544,9 +557,91 @@ function nudgeSelectedNode(
     savePositions();
 }
 
-watch(isPanning, (val) => {
+/**
+ * Handle Direct Node Dragging dengan Mouse di Superadmin Mode (Draw.io Feel)
+ */
+function onNodePointerDown(e: PointerEvent, node: FlowNode) {
+    if (!canEdit.value || e.button !== 0) return;
+
+    // Jangan mulai drag jika yang diklik adalah tombol aksi (info, tambah anak, edit, tutup, input dsb.)
+    const target = e.target as HTMLElement;
+    if (
+        target.closest('button') ||
+        target.closest('input') ||
+        target.closest('select') ||
+        target.closest('a') ||
+        target.closest('.no-drag')
+    ) {
+        return;
+    }
+
+    // Cegah event bubbling agar kanvas tidak ikut ter-pan saat kartu digeser dengan mouse
+    e.stopPropagation();
+
+    // Pilih node ini secara aktif
+    selectedNodeId.value = node.id;
+
+    activeDraggingNodeId.value = node.id;
+    dragStartMouseX = e.clientX;
+    dragStartMouseY = e.clientY;
+    nodeInitialX = node.x;
+    nodeInitialY = node.y;
+    nodeDragDistance = 0;
+    hasDraggedNode = false;
+
+    window.addEventListener('pointermove', onNodePointerMove, {
+        passive: false,
+    });
+    window.addEventListener('pointerup', onNodePointerUp);
+    window.addEventListener('pointercancel', onNodePointerUp);
+}
+
+function onNodePointerMove(e: PointerEvent) {
+    if (!activeDraggingNodeId.value) return;
+
+    const currentZoom = zoomLevel.value || 1;
+    const dx = (e.clientX - dragStartMouseX) / currentZoom;
+    const dy = (e.clientY - dragStartMouseY) / currentZoom;
+    nodeDragDistance = Math.hypot(dx, dy);
+
+    if (nodeDragDistance > 3) {
+        hasDraggedNode = true;
+        // Cegah seleksi teks browser atau gesture scroll bawaan
+        e.preventDefault();
+    }
+
+    const node = nodes.value.find((n) => n.id === activeDraggingNodeId.value);
+    if (!node) return;
+
+    // Update posisi real-time dengan batas minimal canvas 20px
+    node.x = Math.max(20, Math.round(nodeInitialX + dx));
+    node.y = Math.max(20, Math.round(nodeInitialY + dy));
+}
+
+function onNodePointerUp() {
+    if (!activeDraggingNodeId.value) return;
+
+    if (hasDraggedNode) {
+        savePositions();
+        justFinishedNodeDrag = true;
+        if (nodeDragTimer) clearTimeout(nodeDragTimer);
+        nodeDragTimer = setTimeout(() => {
+            justFinishedNodeDrag = false;
+            hasDraggedNode = false;
+            nodeDragDistance = 0;
+        }, 200);
+    }
+
+    activeDraggingNodeId.value = null;
+
+    window.removeEventListener('pointermove', onNodePointerMove);
+    window.removeEventListener('pointerup', onNodePointerUp);
+    window.removeEventListener('pointercancel', onNodePointerUp);
+}
+
+watch([isPanning, activeDraggingNodeId], ([panning, dragging]) => {
     if (typeof document !== 'undefined') {
-        if (val) {
+        if (panning || dragging) {
             document.body.classList.add('select-none', '!cursor-grabbing');
         } else {
             document.body.classList.remove('select-none', '!cursor-grabbing');
@@ -853,13 +948,20 @@ function onNodeDrop(e: DragEvent, node: FlowNode) {
  * - Jika mode publik: buka modal Biodata Anggota Keluarga.
  */
 function handleNodeClick(node: FlowNode) {
-    // 1. Jika baru saja menggeser kanvas halaman (pan) atau mouse bergerak, abaikan klik sama sekali
-    if (hasMoved || justFinishedPanning || panDistance > 3) {
+    // 1. Jika baru saja menggeser kanvas halaman (pan), mouse bergerak, atau baru selesai drag node, abaikan klik sama sekali
+    if (
+        hasMoved ||
+        justFinishedPanning ||
+        panDistance > 3 ||
+        hasDraggedNode ||
+        justFinishedNodeDrag ||
+        nodeDragDistance > 3
+    ) {
         return;
     }
 
     // 2. Di mode superadmin (canEdit):
-    //    Klik kartu HANYA untuk MEMILIH kartu agar bisa digeser dengan tombol panah keyboard.
+    //    Klik kartu HANYA untuk MEMILIH kartu agar bisa digeser dengan mouse atau tombol panah keyboard.
     //    TIDAK membuka pop up biodata atau edit. Pop up edit hanya muncul saat tombol Edit diklik!
     if (canEdit.value) {
         selectedNodeId.value = node.id;
@@ -908,7 +1010,11 @@ onUnmounted(() => {
     window.removeEventListener('pointermove', onCanvasPointerMove);
     window.removeEventListener('pointerup', onCanvasPointerUp);
     window.removeEventListener('pointercancel', onCanvasPointerUp);
+    window.removeEventListener('pointermove', onNodePointerMove);
+    window.removeEventListener('pointerup', onNodePointerUp);
+    window.removeEventListener('pointercancel', onNodePointerUp);
     if (panTimer) clearTimeout(panTimer);
+    if (nodeDragTimer) clearTimeout(nodeDragTimer);
     if (typeof document !== 'undefined') {
         document.body.classList.remove('select-none', '!cursor-grabbing');
     }
@@ -1181,9 +1287,13 @@ onUnmounted(() => {
                               : 'border-zinc-300/80 hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]',
                         isPanning
                             ? 'cursor-grabbing select-none'
-                            : canEdit && selectedNodeId === node.id
-                              ? 'cursor-move'
-                              : 'cursor-grab hover:scale-[1.01]',
+                            : activeDraggingNodeId === node.id
+                              ? 'z-50 cursor-grabbing select-none'
+                              : canEdit && selectedNodeId === node.id
+                                ? 'cursor-grab active:cursor-grabbing'
+                                : canEdit
+                                  ? 'cursor-grab hover:scale-[1.01]'
+                                  : 'cursor-pointer hover:scale-[1.01]',
                         canEditPhoto && draggingOverMemberId === node.id
                             ? 'border-[#F5B800] ring-4 ring-[#F5B800]/40'
                             : '',
@@ -1194,6 +1304,9 @@ onUnmounted(() => {
                         width: `${node.width}px`,
                         minHeight: `${node.height}px`,
                     }"
+                    @pointerdown="
+                        canEdit ? onNodePointerDown($event, node) : null
+                    "
                     @dragenter="
                         canEditPhoto ? onNodeDragEnter($event, node) : null
                     "
@@ -1206,10 +1319,11 @@ onUnmounted(() => {
                     @drop="canEditPhoto ? onNodeDrop($event, node) : null"
                     @click="handleNodeClick(node)"
                 >
-                    <!-- Selected Card Arrow Nudge Controller (Muncul saat kartu dipilih untuk navigasi panah keyboard) -->
+                    <!-- Selected Card Arrow Nudge Controller (Muncul saat kartu dipilih untuk navigasi panah keyboard / mouse) -->
                     <div
                         v-if="canEdit && selectedNodeId === node.id"
-                        class="no-pan absolute -top-10 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-emerald-500 bg-white px-2 py-0.5 shadow-xl dark:border-emerald-500 dark:bg-zinc-800"
+                        class="no-pan no-drag absolute -top-10 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-emerald-500 bg-white px-2 py-0.5 shadow-xl dark:border-emerald-500 dark:bg-zinc-800"
+                        title="Geser langsung kartu dengan mouse, klik panah ini, atau gunakan tombol panah keyboard"
                     >
                         <span
                             class="flex items-center gap-1 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300"
@@ -1264,11 +1378,22 @@ onUnmounted(() => {
                     <!-- Top Move Handle Bar & Quick Action Icons -->
                     <div
                         class="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/80 px-2.5 py-1 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/60"
+                        :class="
+                            canEdit ? 'cursor-grab active:cursor-grabbing' : ''
+                        "
                     >
                         <div
                             class="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                            title="Tingkat Generasi Silsilah"
+                            :title="
+                                canEdit
+                                    ? 'Tahan & geser kartu dengan mouse atau gunakan panah keyboard'
+                                    : 'Tingkat Generasi Silsilah'
+                            "
                         >
+                            <GripVertical
+                                v-if="canEdit"
+                                class="h-3 w-3 text-emerald-600 dark:text-[#F5B800]"
+                            />
                             <span
                                 class="rounded bg-zinc-200/80 px-1.5 py-0.5 text-[8.5px] font-extrabold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200"
                                 >GEN {{ node.generation }}</span
@@ -1278,7 +1403,7 @@ onUnmounted(() => {
                         <!-- Action Buttons on Card (Only in Customizer Edit Mode) -->
                         <div
                             v-if="canEdit"
-                            class="no-pan flex items-center gap-1"
+                            class="no-pan no-drag flex items-center gap-1"
                         >
                             <!-- Pratinjau Biodata (Hanya jika ingin melihat pop up biodata secara eksplisit) -->
                             <button
@@ -1434,9 +1559,9 @@ onUnmounted(() => {
                         Terpilih: {{ selectedNode.name }}
                     </span>
                     <span class="text-zinc-700 dark:text-zinc-300">
-                        Gunakan tombol panah keyboard (<strong>↑ ↓ ← →</strong>)
-                        untuk menggeser perlahan • Shift = cepat • Alt = mikro •
-                        Esc = selesai
+                        Geser langsung dengan mouse atau tombol panah keyboard
+                        (<strong>↑ ↓ ← →</strong>) • Shift = cepat • Alt = mikro
+                        • Esc = selesai
                     </span>
                 </template>
                 <template v-else>
@@ -1446,7 +1571,7 @@ onUnmounted(() => {
                     <span>
                         {{
                             canEdit
-                                ? 'Klik kartu untuk memilih & geser dengan keyboard panah • Klik tombol Pensil untuk edit pop up'
+                                ? 'Klik & geser kartu langsung dengan mouse atau gunakan panah keyboard • Klik tombol Pensil untuk edit data'
                                 : 'Klik & geser area kanvas untuk menggerakkan tampilan silsilah'
                         }}
                     </span>
