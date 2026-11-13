@@ -1397,6 +1397,18 @@ onMounted(() => {
         isSecureProtocol.value = window.location.protocol === 'https:';
         window.addEventListener('message', handleMessageEvent);
         window.addEventListener('keydown', handleKeydown);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const pageParam = urlParams.get('page');
+        if (pageParam === 'about' || pageParam === '/tentang-kami') {
+            selectPreviewPage('/tentang-kami');
+        } else if (pageParam === 'gallery' || pageParam === '/galeri') {
+            selectPreviewPage('/galeri');
+        } else if (pageParam === 'faq' || pageParam === '/faq') {
+            selectPreviewPage('/faq');
+        } else if (pageParam === 'global') {
+            selectPreviewPage('global');
+        }
     }
 });
 

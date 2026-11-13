@@ -6,22 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class AboutManagementController extends Controller
 {
-    public function index(): Response
+    public function index(): RedirectResponse
     {
-        $timeline = SiteSetting::get('about_history_timeline', []);
-        $karuhunSites = SiteSetting::get('about_karuhun_sites', []);
-        $culturalValues = SiteSetting::get('about_cultural_values', []);
-
-        return Inertia::render('Superadmin/About/Index', [
-            'timeline' => $timeline,
-            'karuhunSites' => $karuhunSites,
-            'culturalValues' => $culturalValues,
-        ]);
+        return redirect()->route('superadmin.cms.index', ['page' => 'about']);
     }
 
     public function update(Request $request): RedirectResponse
