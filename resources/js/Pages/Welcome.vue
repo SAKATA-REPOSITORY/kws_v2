@@ -100,9 +100,25 @@ const canEditTreePhoto = computed(() => {
 const customizerOverrides = ref<Record<string, any>>({});
 
 function getSetting(key: string, fallback: any = ''): any {
-    return (
-        customizerOverrides.value[key] ?? siteSettings.value[key] ?? fallback
-    );
+    const override = customizerOverrides.value[key];
+    if (
+        override !== undefined &&
+        override !== null &&
+        override !== '' &&
+        (typeof override !== 'string' || override.trim().length > 0)
+    ) {
+        return override;
+    }
+    const val = siteSettings.value[key];
+    if (
+        val !== undefined &&
+        val !== null &&
+        val !== '' &&
+        (typeof val !== 'string' || val.trim().length > 0)
+    ) {
+        return val;
+    }
+    return fallback;
 }
 
 function notifyCustomizer(key: string) {
@@ -1180,12 +1196,20 @@ function toggleFaq(index: number) {
 
 function getFaqQuestion(index: number, fallback: string): string {
     const key = `faq_item_${index + 1}_q`;
-    return getSetting(key, fallback);
+    const val = customizerOverrides.value[key] ?? siteSettings.value[key];
+    if (typeof val === 'string' && val.trim().length > 0) {
+        return val;
+    }
+    return fallback;
 }
 
 function getFaqAnswer(index: number, fallback: string): string {
     const key = `faq_item_${index + 1}_a`;
-    return getSetting(key, fallback);
+    const val = customizerOverrides.value[key] ?? siteSettings.value[key];
+    if (typeof val === 'string' && val.trim().length > 0) {
+        return val;
+    }
+    return fallback;
 }
 
 /**
@@ -3439,46 +3463,39 @@ function onPreloaderFinished() {
                                       : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
                             ]"
                         >
-                            <!-- In Customizer Mode: Pill Badge to Edit This Specific FAQ Item -->
-                            <button
-                                v-if="isCustomizer"
-                                type="button"
-                                class="pointer-events-none absolute -top-3.5 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover/faq-item:pointer-events-auto group-hover/faq-item:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                @click.stop="openFaqQuickEditItem(index)"
-                            >
-                                <Pencil class="h-3 w-3" />
-                                <span>Edit Butir FAQ #{{ index + 1 }}</span>
-                            </button>
-
                             <button
                                 type="button"
                                 class="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-bold text-zinc-900 transition hover:bg-zinc-50 dark:text-white dark:hover:bg-zinc-800/50"
                                 :aria-expanded="openFaqIndex === index"
                                 @click="toggleFaq(index)"
                             >
-                                <div class="flex items-center gap-2.5">
+                                <div
+                                    class="flex min-w-0 flex-1 items-center gap-2.5"
+                                >
                                     <span
                                         v-if="isCustomizer"
                                         class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1B4D20]/10 text-[10px] font-black text-[#1B4D20] dark:bg-[#52c25e]/20 dark:text-[#52c25e]"
                                     >
                                         {{ index + 1 }}
                                     </span>
-                                    <span class="text-xs sm:text-sm">{{
-                                        getFaqQuestion(index, faq.q)
-                                    }}</span>
+                                    <span
+                                        class="text-xs font-bold text-zinc-900 dark:text-white sm:text-sm"
+                                    >
+                                        {{ getFaqQuestion(index, faq.q) }}
+                                    </span>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <button
                                         v-if="isCustomizer"
                                         type="button"
-                                        class="inline-flex items-center gap-1 rounded-md bg-[#1B4D20]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4D20] transition hover:bg-[#1B4D20] hover:text-white dark:bg-[#52c25e]/20 dark:text-[#52c25e] dark:hover:bg-[#52c25e] dark:hover:text-[#1B4D20]"
+                                        class="shadow-xs inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                         title="Sunting butir FAQ ini"
                                         @click.stop="
                                             openFaqQuickEditItem(index)
                                         "
                                     >
-                                        <Pencil class="h-2.5 w-2.5" />
-                                        <span>Edit</span>
+                                        <Pencil class="h-3 w-3" />
+                                        <span>Edit Butir #{{ index + 1 }}</span>
                                     </button>
                                     <ChevronDown
                                         class="h-4 w-4 flex-shrink-0 text-zinc-400 transition-transform duration-300 ease-in-out"

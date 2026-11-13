@@ -464,16 +464,36 @@ const form = useForm({
         faq_btn_url: props.settings.faq_btn_url || '/faq',
 
         // 5 Butir FAQ Teratas Beranda
-        faq_item_1_q: props.settings.faq_item_1_q || '',
-        faq_item_1_a: props.settings.faq_item_1_a || '',
-        faq_item_2_q: props.settings.faq_item_2_q || '',
-        faq_item_2_a: props.settings.faq_item_2_a || '',
-        faq_item_3_q: props.settings.faq_item_3_q || '',
-        faq_item_3_a: props.settings.faq_item_3_a || '',
-        faq_item_4_q: props.settings.faq_item_4_q || '',
-        faq_item_4_a: props.settings.faq_item_4_a || '',
-        faq_item_5_q: props.settings.faq_item_5_q || '',
-        faq_item_5_a: props.settings.faq_item_5_a || '',
+        faq_item_1_q:
+            props.settings.faq_item_1_q ||
+            'Apa itu platform Silsilah Keluarga KWS?',
+        faq_item_1_a:
+            props.settings.faq_item_1_a ||
+            'Silsilah Keluarga KWS (Kumpulan Wargi Sukapura) adalah platform digital resmi yang mendokumentasikan pohon silsilah, garis keturunan darah, ikatan kekerabatan, dan catatan riwayat leluhur agung wargi Sukapura lintas generasi.',
+        faq_item_2_q:
+            props.settings.faq_item_2_q ||
+            'Siapa saja yang tergolong sebagai Wargi Sukapura?',
+        faq_item_2_a:
+            props.settings.faq_item_2_a ||
+            'Wargi Sukapura adalah seluruh keturunan garis darah dari para leluhur perintis dan keluarga besar keadipatian Sukapura, baik yang berdomisili di Tasikmalaya, Priangan, maupun yang telah merantau ke berbagai penjuru Nusantara dan mancanegara.',
+        faq_item_3_q:
+            props.settings.faq_item_3_q ||
+            'Bagaimana cara mendaftarkan diri atau keluarga ke dalam silsilah?',
+        faq_item_3_a:
+            props.settings.faq_item_3_a ||
+            'Anda dapat mendaftar melalui formulir Registrasi Kepala Keluarga di portal resmi dengan melampirkan data nama orang tua, kakek/nenek, serta bukti garis keturunan yang akan diverifikasi oleh Tim Tashih Dewan Kasepuhan KWS.',
+        faq_item_4_q:
+            props.settings.faq_item_4_q ||
+            'Berapa lama proses verifikasi akun wargi baru?',
+        faq_item_4_a:
+            props.settings.faq_item_4_a ||
+            'Proses verifikasi dokumen silsilah biasanya memakan waktu 2 hingga 5 hari kerja oleh tim penashih silsilah KWS untuk memastikan keabsahan riwayat garis keturunan.',
+        faq_item_5_q:
+            props.settings.faq_item_5_q ||
+            'Apakah data silsilah dan kontak wargi aman?',
+        faq_item_5_a:
+            props.settings.faq_item_5_a ||
+            'Sangat aman. Sistem kami mematuhi standar UU Pelindungan Data Pribadi (UU PDP). Informasi sensitif seperti nomor kontak dan alamat pribadi dilindungi enkripsi dan hanya dapat diakses oleh admin otoritas terverifikasi.',
 
         faq_cta_badge: props.settings.faq_cta_badge || 'Layanan Anggota',
         faq_cta_title:
