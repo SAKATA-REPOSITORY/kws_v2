@@ -18,10 +18,8 @@ import {
     RefreshCw,
     Scroll,
     Settings,
-    TreeDeciduous,
     User,
     UserCheck,
-    Users,
     X,
 } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
@@ -385,64 +383,6 @@ function executeLogout() {
                         ]"
                     />
                     <span>Dashboard</span>
-                </Link>
-            </div>
-
-            <!-- Group 2: Silsilah & Keturunan -->
-            <div class="space-y-1">
-                <p
-                    class="px-3 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
-                >
-                    Silsilah & Keturunan
-                </p>
-                <Link
-                    :href="route('superadmin.silsilah.index')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
-                    :class="[
-                        isCurrent(
-                            'superadmin.silsilah.index',
-                            '/superadmin/silsilah',
-                        )
-                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
-                    ]"
-                    @click="handleLinkClick"
-                >
-                    <TreeDeciduous
-                        class="h-4 w-4"
-                        :class="[
-                            isCurrent(
-                                'superadmin.silsilah.index',
-                                '/superadmin/silsilah',
-                            )
-                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
-                                : 'text-emerald-600',
-                        ]"
-                    />
-                    <span>Pohon Silsilah</span>
-                </Link>
-                <Link
-                    :href="route('superadmin.trah.index')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
-                    :class="[
-                        isCurrent('superadmin.trah.index', '/superadmin/trah')
-                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
-                    ]"
-                    @click="handleLinkClick"
-                >
-                    <Users
-                        class="h-4 w-4"
-                        :class="[
-                            isCurrent(
-                                'superadmin.trah.index',
-                                '/superadmin/trah',
-                            )
-                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
-                                : 'text-[#F5B800]',
-                        ]"
-                    />
-                    <span>Daftar Cabang Silsilah</span>
                 </Link>
             </div>
 
