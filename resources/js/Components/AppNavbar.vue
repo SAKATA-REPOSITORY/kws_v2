@@ -316,7 +316,7 @@ defineExpose({
                 >
                     <div class="group relative">
                         <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#1B4D20] dark:group-focus-within:text-[#F5B800]"
+                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#1B4D20] dark:group-focus-within:text-emerald-400"
                             :class="
                                 isNavbarLight
                                     ? 'text-zinc-500'
@@ -330,7 +330,7 @@ defineExpose({
                             data-tooltip-title="Pencarian Silsilah Keluarga"
                             data-tooltip-desc="Ketik nama anggota, nama panggilan, atau kota kelahiran untuk menemukan posisinya di diagram silsilah."
                             :placeholder="t('nav_search_placeholder')"
-                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:py-2 sm:text-sm"
+                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-emerald-400 dark:focus:ring-emerald-400 sm:py-2 sm:text-sm"
                             :class="[
                                 isNavbarLight
                                     ? 'border border-zinc-300/70 bg-white/50 text-zinc-900 placeholder-zinc-500 focus:bg-white/90'
@@ -440,7 +440,7 @@ defineExpose({
                                     </div>
                                 </div>
                                 <span
-                                    class="flex-shrink-0 rounded-full bg-[#1B4D20]/10 px-2 py-0.5 text-[9px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                    class="flex-shrink-0 rounded-full bg-[#1B4D20]/10 px-2 py-0.5 text-[9px] font-bold text-[#1B4D20] dark:bg-emerald-500/20 dark:text-emerald-400"
                                 >
                                     Gen {{ res.generation }}
                                 </span>
@@ -463,10 +463,10 @@ defineExpose({
                             isHomeActive
                                 ? isNavbarLight
                                     ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-[#F5B800]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-black'
-                                  : 'text-zinc-100 hover:text-white',
+                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
+                                  : 'text-zinc-100 hover:text-emerald-400',
                         ]"
                         @click="onHomeClick"
                     >
@@ -484,10 +484,10 @@ defineExpose({
                             isAboutActive
                                 ? isNavbarLight
                                     ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-[#F5B800]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-black'
-                                  : 'text-zinc-100 hover:text-white',
+                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
+                                  : 'text-zinc-100 hover:text-emerald-400',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -504,10 +504,10 @@ defineExpose({
                             isGalleryActive
                                 ? isNavbarLight
                                     ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-[#F5B800]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-black'
-                                  : 'text-zinc-100 hover:text-white',
+                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
+                                  : 'text-zinc-100 hover:text-emerald-400',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -524,10 +524,10 @@ defineExpose({
                             isFaqActive
                                 ? isNavbarLight
                                     ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-[#F5B800]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-black'
-                                  : 'text-zinc-100 hover:text-white',
+                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
+                                  : 'text-zinc-100 hover:text-emerald-400',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -599,10 +599,10 @@ defineExpose({
                             isHomeActive
                                 ? isNavbarLight
                                     ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
-                                    : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
+                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
                         ]"
                         @click="onMobileHomeClick"
                     >
@@ -618,10 +618,10 @@ defineExpose({
                             isAboutActive
                                 ? isNavbarLight
                                     ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
-                                    : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
+                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
                         ]"
                         @click="isMobileMenuOpen = false"
                     >
@@ -637,10 +637,10 @@ defineExpose({
                             isGalleryActive
                                 ? isNavbarLight
                                     ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
-                                    : 'bg-[#F5B800]/20 font-bold text-[#F5B800]'
+                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
                         ]"
                         @click="isMobileMenuOpen = false"
                     >
@@ -655,11 +655,11 @@ defineExpose({
                         :class="[
                             isFaqActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-[#F5B800]'
+                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
+                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-black'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
                         ]"
                         @click="isMobileMenuOpen = false"
                     >
