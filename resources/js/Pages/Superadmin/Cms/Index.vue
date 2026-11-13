@@ -191,13 +191,20 @@ function selectPreviewPage(val: string) {
             activeAccordion.value = 'hero';
         }
     } else if (val === '/faq') {
-        activeCmsTab.value = 'landing';
-        activeAccordion.value = 'faq';
+        activeCmsTab.value = 'faq';
+        if (
+            !activeAccordion.value ||
+            !activeAccordion.value.startsWith('faq_')
+        ) {
+            activeAccordion.value = 'faq_hero';
+        }
     }
 }
 
-// Active Tab / Page Category in Customizer Inspector: 'landing' | 'about' | 'gallery' | 'global'
-const activeCmsTab = ref<'landing' | 'about' | 'gallery' | 'global'>('landing');
+// Active Tab / Page Category in Customizer Inspector: 'landing' | 'about' | 'gallery' | 'faq' | 'global'
+const activeCmsTab = ref<'landing' | 'about' | 'gallery' | 'faq' | 'global'>(
+    'landing',
+);
 
 // Array Management Helpers for Halaman Tentang Kami
 function addTimelineItem() {
@@ -1087,8 +1094,13 @@ function handleMessageEvent(e: MessageEvent) {
         } else if (cleanPath === '/') {
             activeCmsTab.value = 'landing';
         } else if (cleanPath === '/faq') {
-            activeCmsTab.value = 'landing';
-            activeAccordion.value = 'faq';
+            activeCmsTab.value = 'faq';
+            if (
+                !activeAccordion.value ||
+                !activeAccordion.value.startsWith('faq_')
+            ) {
+                activeAccordion.value = 'faq_hero';
+            }
         }
         return;
     }
@@ -6780,6 +6792,374 @@ watch(
                                                     Lengkap</span
                                                 >
                                             </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ======================================================== -->
+                            <!-- TAB: HALAMAN TANYA JAWAB (FAQ)                           -->
+                            <!-- ======================================================== -->
+                            <div
+                                v-show="activeCmsTab === 'faq'"
+                                class="space-y-2"
+                            >
+                                <!-- Accordion FAQ 1: Header & Pengantar FAQ -->
+                                <div
+                                    id="accordion-faq_hero"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'faq_hero'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white hover:bg-zinc-50/50 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between px-3.5 py-3 text-left transition"
+                                        @click="toggleAccordion('faq_hero')"
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <HelpCircle
+                                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                            />
+                                            <span
+                                                class="text-xs font-bold text-zinc-900 dark:text-white"
+                                            >
+                                                1. Header & Pencarian FAQ
+                                            </span>
+                                        </div>
+                                        <ChevronDown
+                                            class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                            :class="
+                                                activeAccordion === 'faq_hero'
+                                                    ? 'rotate-180'
+                                                    : ''
+                                            "
+                                        />
+                                    </button>
+                                    <div
+                                        v-show="activeAccordion === 'faq_hero'"
+                                        class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    >
+                                        <div>
+                                            <label
+                                                class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                            >
+                                                Badge / Label Atas
+                                            </label>
+                                            <input
+                                                id="input-faq_badge"
+                                                v-model="
+                                                    form.settings.faq_badge
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label
+                                                class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                            >
+                                                Judul Utama Halaman FAQ
+                                            </label>
+                                            <input
+                                                id="input-faq_title"
+                                                v-model="
+                                                    form.settings.faq_title
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label
+                                                class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                            >
+                                                Deskripsi Pengantar
+                                            </label>
+                                            <textarea
+                                                id="input-faq_description"
+                                                v-model="
+                                                    form.settings
+                                                        .faq_description
+                                                "
+                                                rows="3"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            ></textarea>
+                                            <p
+                                                class="mt-1 text-[10px] text-zinc-500"
+                                            >
+                                                Tip: Gunakan {count} untuk
+                                                menampilkan total jumlah
+                                                pertanyaan secara otomatis.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Accordion FAQ 2: Kelola & Tambah Butir FAQ -->
+                                <div
+                                    id="accordion-faq_manage"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'faq_manage'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white hover:bg-zinc-50/50 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between px-3.5 py-3 text-left transition"
+                                        @click="toggleAccordion('faq_manage')"
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <Sparkles
+                                                class="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                                            />
+                                            <span
+                                                class="text-xs font-bold text-zinc-900 dark:text-white"
+                                            >
+                                                2. Butir Tanya Jawab & Kategori
+                                            </span>
+                                        </div>
+                                        <ChevronDown
+                                            class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                            :class="
+                                                activeAccordion === 'faq_manage'
+                                                    ? 'rotate-180'
+                                                    : ''
+                                            "
+                                        />
+                                    </button>
+                                    <div
+                                        v-show="
+                                            activeAccordion === 'faq_manage'
+                                        "
+                                        class="space-y-3 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    >
+                                        <div
+                                            class="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/40"
+                                        >
+                                            <div
+                                                class="flex items-start gap-2.5"
+                                            >
+                                                <Sparkles
+                                                    class="h-4 w-4 shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
+                                                />
+                                                <div
+                                                    class="text-[11px] leading-relaxed text-zinc-700 dark:text-zinc-300"
+                                                >
+                                                    <strong
+                                                        class="font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                                        >Tanya Jawab (FAQ) 100%
+                                                        Dinamis!</strong
+                                                    ><br />
+                                                    Semua kategori dan jumlah
+                                                    pertanyaan otomatis
+                                                    tersinkronisasi dengan data
+                                                    database. Anda dapat
+                                                    menambahkan, mengedit, dan
+                                                    menghapus butir FAQ langsung
+                                                    di layar pratinjau atau buka
+                                                    Master FAQ.
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-col gap-2 pt-1">
+                                            <a
+                                                :href="
+                                                    route(
+                                                        'superadmin.faq.index',
+                                                    )
+                                                "
+                                                target="_blank"
+                                                class="shadow-xs inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-3.5 py-2.5 text-xs font-bold text-[#F5B800] transition hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            >
+                                                <span>Buka Master FAQ</span>
+                                                <ExternalLink
+                                                    class="h-3.5 w-3.5"
+                                                />
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Accordion FAQ 3: Layanan Wargi (Bottom CTA) -->
+                                <div
+                                    id="accordion-faq_cta"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'faq_cta'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white hover:bg-zinc-50/50 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between px-3.5 py-3 text-left transition"
+                                        @click="toggleAccordion('faq_cta')"
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <MessageCircle
+                                                class="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                                            />
+                                            <span
+                                                class="text-xs font-bold text-zinc-900 dark:text-white"
+                                            >
+                                                3. Bantuan & Layanan Wargi
+                                            </span>
+                                        </div>
+                                        <ChevronDown
+                                            class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                            :class="
+                                                activeAccordion === 'faq_cta'
+                                                    ? 'rotate-180'
+                                                    : ''
+                                            "
+                                        />
+                                    </button>
+                                    <div
+                                        v-show="activeAccordion === 'faq_cta'"
+                                        class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    >
+                                        <div>
+                                            <label
+                                                class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                            >
+                                                Badge Layanan Wargi
+                                            </label>
+                                            <input
+                                                id="input-faq_cta_badge"
+                                                v-model="
+                                                    form.settings.faq_cta_badge
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                            >
+                                                Judul Ajakan
+                                            </label>
+                                            <input
+                                                id="input-faq_cta_title"
+                                                v-model="
+                                                    form.settings.faq_cta_title
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                            >
+                                                Deskripsi Ajakan
+                                            </label>
+                                            <textarea
+                                                id="input-faq_cta_desc"
+                                                v-model="
+                                                    form.settings.faq_cta_desc
+                                                "
+                                                rows="2"
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            ></textarea>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                >
+                                                    Teks Tombol WhatsApp
+                                                </label>
+                                                <input
+                                                    id="input-faq_cta_btn1_text"
+                                                    v-model="
+                                                        form.settings
+                                                            .faq_cta_btn1_text
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                >
+                                                    Nomor WA (Opsional)
+                                                </label>
+                                                <input
+                                                    id="input-faq_cta_btn1_url"
+                                                    v-model="
+                                                        form.settings
+                                                            .faq_cta_btn1_url
+                                                    "
+                                                    type="text"
+                                                    placeholder="Default kontak"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                            >
+                                                Template Pesan WhatsApp Otomatis
+                                            </label>
+                                            <textarea
+                                                id="input-faq_cta_btn1_message"
+                                                v-model="
+                                                    form.settings
+                                                        .faq_cta_btn1_message
+                                                "
+                                                rows="2"
+                                                placeholder="Halo Pengurus KWS, saya ingin bertanya..."
+                                                class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            ></textarea>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                >
+                                                    Teks Tombol Kedua
+                                                </label>
+                                                <input
+                                                    id="input-faq_cta_btn2_text"
+                                                    v-model="
+                                                        form.settings
+                                                            .faq_cta_btn2_text
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                >
+                                                    Tautan Tombol Kedua
+                                                </label>
+                                                <input
+                                                    id="input-faq_cta_btn2_url"
+                                                    v-model="
+                                                        form.settings
+                                                            .faq_cta_btn2_url
+                                                    "
+                                                    type="text"
+                                                    placeholder="/laporkan-masalah"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

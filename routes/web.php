@@ -54,14 +54,24 @@ Route::get('/laporkan-masalah', function () {
     return Inertia::render('AccessibilityReport');
 })->name('accessibility.report');
 
-Route::get('/faq', function () {
+Route::get('/faq', function (Request $request) {
+    $canManage = auth()->check() && (auth()->user()->isSuperadmin() || auth()->user()->isAdmin());
+    $isCustomizer = $request->has('preview_v') || $request->has('kws_sec') || $request->get('live_customizer') === '1';
+
+    $query = Faq::query()->orderBy('order')->orderBy('id');
+    if (! $canManage && ! $isCustomizer) {
+        $query->where('is_published', true);
+    }
+
     $dbFaqs = Schema::hasTable('faqs')
-        ? Faq::where('is_published', true)->orderBy('order')->get()->map(function ($item) {
+        ? $query->get()->map(function ($item) {
             return [
                 'id' => $item->id,
                 'category' => $item->category,
                 'q' => $item->question,
                 'a' => $item->answer,
+                'order' => $item->order,
+                'is_published' => (bool) $item->is_published,
             ];
         })
         : [];
