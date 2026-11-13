@@ -463,6 +463,18 @@ const form = useForm({
             'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap',
         faq_btn_url: props.settings.faq_btn_url || '/faq',
 
+        // 5 Butir FAQ Teratas Beranda
+        faq_item_1_q: props.settings.faq_item_1_q || '',
+        faq_item_1_a: props.settings.faq_item_1_a || '',
+        faq_item_2_q: props.settings.faq_item_2_q || '',
+        faq_item_2_a: props.settings.faq_item_2_a || '',
+        faq_item_3_q: props.settings.faq_item_3_q || '',
+        faq_item_3_a: props.settings.faq_item_3_a || '',
+        faq_item_4_q: props.settings.faq_item_4_q || '',
+        faq_item_4_a: props.settings.faq_item_4_a || '',
+        faq_item_5_q: props.settings.faq_item_5_q || '',
+        faq_item_5_a: props.settings.faq_item_5_a || '',
+
         faq_cta_badge: props.settings.faq_cta_badge || 'Layanan Anggota',
         faq_cta_title:
             props.settings.faq_cta_title || 'Tambahkan Anggota Keluarga Anda!',
@@ -1280,6 +1292,8 @@ function handleMessageEvent(e: MessageEvent) {
                     inputEl = document.getElementById('input-tree_title');
                 else if (key === 'faq_header' || key === 'faq_title')
                     inputEl = document.getElementById('input-faq_title');
+                else if (key.startsWith('faq_item_'))
+                    inputEl = document.getElementById(`input-${key}`);
                 else if (key === 'faq_desc')
                     inputEl = document.getElementById('input-faq_description');
                 else if (key === 'faq_btn')
@@ -4028,7 +4042,251 @@ function submit() {
                                             </div>
                                         </div>
 
-                                        <!-- Section 2: Kartu Layanan Anggota (Kanan) -->
+                                        <!-- Section 2: 5 Butir Tanya Jawab Beranda (Preview) -->
+                                        <div
+                                            class="border-t border-zinc-200/80 pt-3 dark:border-zinc-700"
+                                        >
+                                            <div
+                                                class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                5 Butir Tanya Jawab Beranda
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-3">
+                                            <!-- Butir 1 -->
+                                            <div
+                                                class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                            >
+                                                <div
+                                                    class="mb-2 text-[11px] font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                                >
+                                                    Butir FAQ #1
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Pertanyaan
+                                                            #1</label
+                                                        >
+                                                        <input
+                                                            id="input-faq_item_1_q"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_1_q
+                                                            "
+                                                            type="text"
+                                                            placeholder="Contoh: Apa itu platform Silsilah Keluarga KWS?"
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Jawaban #1</label
+                                                        >
+                                                        <textarea
+                                                            id="input-faq_item_1_a"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_1_a
+                                                            "
+                                                            rows="2"
+                                                            placeholder="Tuliskan jawaban..."
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Butir 2 -->
+                                            <div
+                                                class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                            >
+                                                <div
+                                                    class="mb-2 text-[11px] font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                                >
+                                                    Butir FAQ #2
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Pertanyaan
+                                                            #2</label
+                                                        >
+                                                        <input
+                                                            id="input-faq_item_2_q"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_2_q
+                                                            "
+                                                            type="text"
+                                                            placeholder="Contoh: Siapa saja yang tergolong sebagai Wargi Sukapura?"
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Jawaban #2</label
+                                                        >
+                                                        <textarea
+                                                            id="input-faq_item_2_a"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_2_a
+                                                            "
+                                                            rows="2"
+                                                            placeholder="Tuliskan jawaban..."
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Butir 3 -->
+                                            <div
+                                                class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                                id="input-faq_item_3_container"
+                                            >
+                                                <div
+                                                    class="mb-2 text-[11px] font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                                >
+                                                    Butir FAQ #3
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Pertanyaan
+                                                            #3</label
+                                                        >
+                                                        <input
+                                                            id="input-faq_item_3_q"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_3_q
+                                                            "
+                                                            type="text"
+                                                            placeholder="Contoh: Bagaimana cara mendaftarkan diri atau keluarga ke dalam silsilah?"
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Jawaban #3</label
+                                                        >
+                                                        <textarea
+                                                            id="input-faq_item_3_a"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_3_a
+                                                            "
+                                                            rows="2"
+                                                            placeholder="Tuliskan jawaban..."
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Butir 4 -->
+                                            <div
+                                                class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                            >
+                                                <div
+                                                    class="mb-2 text-[11px] font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                                >
+                                                    Butir FAQ #4
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Pertanyaan
+                                                            #4</label
+                                                        >
+                                                        <input
+                                                            id="input-faq_item_4_q"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_4_q
+                                                            "
+                                                            type="text"
+                                                            placeholder="Contoh: Berapa lama proses verifikasi akun wargi baru?"
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Jawaban #4</label
+                                                        >
+                                                        <textarea
+                                                            id="input-faq_item_4_a"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_4_a
+                                                            "
+                                                            rows="2"
+                                                            placeholder="Tuliskan jawaban..."
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Butir 5 -->
+                                            <div
+                                                class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                            >
+                                                <div
+                                                    class="mb-2 text-[11px] font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                                >
+                                                    Butir FAQ #5
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Pertanyaan
+                                                            #5</label
+                                                        >
+                                                        <input
+                                                            id="input-faq_item_5_q"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_5_q
+                                                            "
+                                                            type="text"
+                                                            placeholder="Contoh: Apakah data silsilah dan kontak wargi aman?"
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Jawaban #5</label
+                                                        >
+                                                        <textarea
+                                                            id="input-faq_item_5_a"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_5_a
+                                                            "
+                                                            rows="2"
+                                                            placeholder="Tuliskan jawaban..."
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Section 3: Kartu Layanan Anggota (Kanan) -->
                                         <div
                                             class="border-t border-zinc-200/80 pt-3 dark:border-zinc-700"
                                         >

@@ -26,6 +26,7 @@ Route::get('/', function () {
     $homeFaqs = Schema::hasTable('faqs')
         ? Faq::where('is_published', true)->orderBy('order')->take(5)->get()->map(function ($item) {
             return [
+                'id' => $item->id,
                 'q' => $item->question,
                 'a' => $item->answer,
             ];
