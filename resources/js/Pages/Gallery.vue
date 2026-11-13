@@ -1860,60 +1860,79 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                     @drop="onDrop($event, getGlobalMemoryIndex(item))"
                     @dragend="onDragEnd"
                 >
-                    <!-- Superadmin Card Actions Bar (Drag Handle, Arrow Movers, Pin) - ONLY in CMS Customizer Mode -->
+                    <!-- Dedicated Superadmin Customizer Bar (Drag, Movers, Pin) - ONLY in CMS Customizer Mode -->
                     <div
                         v-if="isCustomizerMode"
-                        class="absolute right-2.5 top-2.5 z-20 flex items-center gap-1 opacity-90 transition group-hover:opacity-100"
+                        class="flex items-center justify-between border-b border-amber-200/70 bg-gradient-to-r from-amber-50/95 via-amber-100/50 to-amber-50/95 px-3 py-1.5 text-xs backdrop-blur-sm dark:border-amber-900/50 dark:from-amber-950/40 dark:via-zinc-900 dark:to-amber-950/40"
                     >
-                        <!-- Drag Handle (Active in Custom Order) -->
-                        <div
-                            v-if="sortBy === 'custom'"
-                            class="flex cursor-grab items-center rounded-lg bg-black/70 p-1 text-white shadow-md backdrop-blur-md hover:bg-black/90 active:cursor-grabbing"
-                            title="Tahan dan geser (drag) kartu ini untuk mengatur urutan"
-                        >
-                            <GripVertical class="h-3.5 w-3.5" />
+                        <!-- Left: Reorder controls -->
+                        <div class="flex items-center gap-1.5">
+                            <!-- Drag Handle (Active in Custom Order) -->
+                            <div
+                                v-if="sortBy === 'custom'"
+                                class="shadow-2xs flex cursor-grab items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-zinc-700 ring-1 ring-zinc-200/80 hover:bg-white active:cursor-grabbing dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700"
+                                title="Tahan dan geser (drag) kartu ini untuk mengatur urutan"
+                            >
+                                <GripVertical
+                                    class="h-3 w-3 text-zinc-500 dark:text-zinc-400"
+                                />
+                                <span>Geser</span>
+                            </div>
+
+                            <!-- Previous / Next Mover Buttons -->
+                            <div
+                                v-if="sortBy === 'custom'"
+                                class="shadow-2xs flex items-center rounded bg-white/90 p-0.5 ring-1 ring-zinc-200/80 dark:bg-zinc-800 dark:ring-zinc-700"
+                            >
+                                <button
+                                    type="button"
+                                    :disabled="getGlobalMemoryIndex(item) === 0"
+                                    class="rounded p-0.5 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-25 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                    title="Geser ke kiri / urutan sebelumnya"
+                                    @click.stop="
+                                        moveCard(
+                                            getGlobalMemoryIndex(item),
+                                            'prev',
+                                        )
+                                    "
+                                >
+                                    <ChevronLeft class="h-3 w-3" />
+                                </button>
+                                <button
+                                    type="button"
+                                    :disabled="
+                                        getGlobalMemoryIndex(item) ===
+                                        memories.length - 1
+                                    "
+                                    class="rounded p-0.5 text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-25 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                    title="Geser ke kanan / urutan berikutnya"
+                                    @click.stop="
+                                        moveCard(
+                                            getGlobalMemoryIndex(item),
+                                            'next',
+                                        )
+                                    "
+                                >
+                                    <ChevronRight class="h-3 w-3" />
+                                </button>
+                            </div>
+
+                            <span
+                                v-if="sortBy !== 'custom'"
+                                class="text-[10px] font-medium text-amber-800/80 dark:text-amber-300/80"
+                            >
+                                Urutan: {{ sortBy }}
+                            </span>
                         </div>
 
-                        <!-- Previous / Next Mover Buttons -->
-                        <div
-                            v-if="sortBy === 'custom'"
-                            class="flex items-center rounded-lg bg-black/70 p-0.5 text-white shadow-md backdrop-blur-md"
-                        >
-                            <button
-                                type="button"
-                                :disabled="getGlobalMemoryIndex(item) === 0"
-                                class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
-                                title="Geser ke kiri / urutan sebelumnya"
-                                @click.stop="
-                                    moveCard(getGlobalMemoryIndex(item), 'prev')
-                                "
-                            >
-                                <ChevronLeft class="h-3 w-3" />
-                            </button>
-                            <button
-                                type="button"
-                                :disabled="
-                                    getGlobalMemoryIndex(item) ===
-                                    memories.length - 1
-                                "
-                                class="rounded p-1 transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-20"
-                                title="Geser ke kanan / urutan berikutnya"
-                                @click.stop="
-                                    moveCard(getGlobalMemoryIndex(item), 'next')
-                                "
-                            >
-                                <ChevronRight class="h-3 w-3" />
-                            </button>
-                        </div>
-
-                        <!-- Pin 4 Foto Teratas Toggle -->
+                        <!-- Right: Pin 4 Foto Teratas Toggle -->
                         <button
                             type="button"
-                            class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-black shadow-md backdrop-blur-md transition active:scale-95"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition active:scale-95"
                             :class="
                                 item.is_pinned
-                                    ? 'bg-amber-500 text-zinc-950 ring-1 ring-amber-300 hover:bg-amber-400'
-                                    : 'bg-black/70 text-white hover:bg-black/90'
+                                    ? 'bg-amber-500 font-black text-zinc-950 ring-1 ring-amber-400 hover:bg-amber-400'
+                                    : 'bg-white/90 text-zinc-700 ring-1 ring-zinc-200/80 hover:bg-white dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:bg-zinc-700'
                             "
                             :title="
                                 item.is_pinned
@@ -1923,7 +1942,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             @click.stop="togglePin(item)"
                         >
                             <Pin
-                                class="h-3 w-3"
+                                class="h-2.5 w-2.5"
                                 :class="item.is_pinned ? 'fill-current' : ''"
                             />
                             <span>{{
@@ -1971,11 +1990,8 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             </span>
                         </div>
 
-                        <!-- Year Pill on top right (repositioned if customizer action bar is visible) -->
-                        <div
-                            class="absolute right-3"
-                            :class="isCustomizerMode ? 'bottom-3' : 'top-3'"
-                        >
+                        <!-- Year Pill on bottom right -->
+                        <div class="absolute bottom-3 right-3">
                             <span
                                 class="flex items-center gap-1 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-bold text-zinc-200 backdrop-blur-md"
                             >
