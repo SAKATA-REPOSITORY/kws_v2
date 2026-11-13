@@ -1453,47 +1453,6 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
-            <!-- Section Stepper Bar (Navigasi Langsung Antar-Section: Galeri Foto <-> Titipkan Kenangan) -->
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div
-                    class="shadow-2xs inline-flex rounded-2xl border border-zinc-200 bg-white p-1.5 dark:border-zinc-800 dark:bg-zinc-900"
-                >
-                    <button
-                        type="button"
-                        class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white dark:bg-[#F5B800] dark:text-zinc-950"
-                        @click="scrollToGalleryTop"
-                    >
-                        <ImageIcon class="h-4 w-4" />
-                        <span>Section 1: Arsip & Galeri Kenangan</span>
-                        <span
-                            class="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold dark:bg-black/20"
-                        >
-                            8 Foto / Hal
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
-                        @click="scrollToNextSection"
-                    >
-                        <Camera class="h-4 w-4" />
-                        <span>Section 2: Titipkan Kenangan Keluarga</span>
-                        <ArrowDown class="h-3.5 w-3.5" />
-                    </button>
-                </div>
-
-                <div
-                    v-if="totalPages > 1"
-                    class="hidden items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-400 sm:flex"
-                >
-                    <span
-                        class="rounded-lg bg-zinc-100 px-2.5 py-1 dark:bg-zinc-800"
-                    >
-                        Halaman {{ currentPage }} dari {{ totalPages }}
-                    </span>
-                </div>
-            </div>
-
             <!-- Filter & Search Toolbar -->
             <div
                 class="mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
