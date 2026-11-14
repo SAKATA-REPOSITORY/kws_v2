@@ -210,9 +210,26 @@ class CmsInitialDataSeeder extends Seeder
                 'type' => 'json',
                 'label' => 'Falsafah Luhur Sukapura',
                 'value' => json_encode([
-                    ['title' => 'Inget Ka Purwadaksi', 'desc' => 'Senantiasa mengingat asal-usul diri, jejak leluhur, dan amanah sejarah agar tidak tersesat dalam melangkah.'],
-                    ['title' => 'Tri Tangtu di Bumi', 'desc' => 'Keseimbangan tatanan kepemimpinan moral, keilmuan, dan pelayanan tulus bagi kemaslahatan masyarakat luas.'],
-                    ['title' => 'Silih Asih, Asah, Asuh, Wawangi', 'desc' => 'Saling mengasihi, mendidik, merawat, dan mengharumkan nama baik keluarga besar dan tanah pusaka Sukapura.'],
+                    [
+                        'title' => 'Inget Ka Purwadaksi',
+                        'tagline' => 'Falsafah Luhur Kasukapuraan',
+                        'desc' => 'Senantiasa mengingat asal-usul diri, jejak leluhur, dan amanah sejarah agar tidak tersesat dalam melangkah.',
+                    ],
+                    [
+                        'title' => 'Tri Tangtu di Bumi',
+                        'tagline' => 'Falsafah Luhur Kasukapuraan',
+                        'desc' => 'Keseimbangan tatanan kepemimpinan moral, keilmuan, dan pelayanan tulus bagi kemaslahatan masyarakat luas.',
+                    ],
+                    [
+                        'title' => 'Silih Asih, Asah, Asuh, Wawangi',
+                        'tagline' => 'Falsafah Luhur Kasukapuraan',
+                        'desc' => 'Saling mengasihi, mendidik, merawat, dan mengharumkan nama baik keluarga besar dan tanah pusaka Sukapura.',
+                    ],
+                    [
+                        'title' => 'Kasukapuraan & Handap Asor',
+                        'tagline' => 'Falsafah Luhur Kasukapuraan',
+                        'desc' => 'Keteladanan para Dalem Sukapura dalam kesederhanaan, kejujuran (leuleus jeujeur liat tali), pantang adigung adiguna, serta mengutamakan manfaat bagi sesama.',
+                    ],
                 ], JSON_UNESCAPED_UNICODE),
             ],
         ];
