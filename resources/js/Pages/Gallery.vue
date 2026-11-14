@@ -1871,13 +1871,13 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         <div
                             class="absolute left-3 top-3 flex flex-wrap items-center gap-1.5"
                         >
-                            <!-- Pinned Badge Indicator -->
+                            <!-- Pinned Badge Indicator (Icon Only) -->
                             <span
                                 v-if="item.is_pinned"
-                                class="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-0.5 text-[10px] font-black text-white shadow-md ring-1 ring-amber-300"
+                                title="Disematkan (Pilihan Utama)"
+                                class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md ring-1 ring-amber-300"
                             >
-                                <Pin class="h-2.5 w-2.5 fill-current" />
-                                <span>Pilihan Utama</span>
+                                <Pin class="h-3.5 w-3.5 fill-current" />
                             </span>
 
                             <span
