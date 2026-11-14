@@ -675,7 +675,7 @@ function executeDeleteFaq() {
 
 <template>
     <PublicLayout :title="t('nav_faq')" :has-hero="false">
-        <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
             <!-- Toast Notification Floating -->
             <transition
                 enter-active-class="transition duration-300 ease-out"
@@ -810,7 +810,7 @@ function executeDeleteFaq() {
                 </div>
 
                 <!-- Search Input Box -->
-                <div class="relative mt-6 max-w-2xl">
+                <div class="relative mt-6 max-w-3xl">
                     <Search
                         class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
                     />

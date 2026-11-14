@@ -909,7 +909,7 @@ const misiList = computed(() => [
 
 <template>
     <PublicLayout :title="t('nav_about')" :has-hero="false">
-        <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
             <!-- Breadcrumb Navigation -->
             <nav
                 class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
