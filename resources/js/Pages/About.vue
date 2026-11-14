@@ -685,9 +685,16 @@ const defaultHeritageSites = [
 ];
 
 const heritageSites = computed(() => {
-    const raw =
+    let raw =
         customizerOverrides.value.about_karuhun_sites ||
         siteSettings.value.about_karuhun_sites;
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch {
+            // ignore
+        }
+    }
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map((s: any, idx: number) => {
             const name = s.name || s.title || '';
@@ -700,7 +707,9 @@ const heritageSites = computed(() => {
                 title: subtitle,
                 desc: s.desc || '',
                 location: s.location || 'Tasikmalaya, Jawa Barat',
-                icon: idx % 2 === 0 ? Landmark : Building2,
+                icon:
+                    [Landmark, Building2, Compass, Landmark][idx % 4] ||
+                    Landmark,
             };
         });
     }
@@ -738,9 +747,16 @@ const defaultPhilosophies = [
 ];
 
 const philosophies = computed(() => {
-    const raw =
+    let raw =
         customizerOverrides.value.about_cultural_values ||
         siteSettings.value.about_cultural_values;
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch {
+            // ignore
+        }
+    }
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map((p: any, idx: number) => ({
             title: p.title || '',
@@ -1322,8 +1338,8 @@ const misiList = computed(() => [
 
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
                         <div
-                            v-for="site in heritageSites"
-                            :key="site.name"
+                            v-for="(site, idx) in heritageSites"
+                            :key="idx"
                             class="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white p-5 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10 sm:p-6"
                         >
                             <div>
@@ -1525,8 +1541,8 @@ const misiList = computed(() => [
 
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
                         <div
-                            v-for="p in philosophies"
-                            :key="p.title"
+                            v-for="(p, pIdx) in philosophies"
+                            :key="pIdx"
                             class="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white p-5 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10 sm:p-6"
                         >
                             <div>

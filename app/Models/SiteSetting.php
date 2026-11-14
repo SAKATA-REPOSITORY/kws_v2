@@ -20,6 +20,30 @@ class SiteSetting extends Model
     ];
 
     /**
+     * The "booted" method of the model.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (SiteSetting $setting) {
+            Cache::forget("site_setting_{$setting->key}");
+            Cache::forget('site_settings_all_cached');
+        });
+
+        static::deleted(function (SiteSetting $setting) {
+            Cache::forget("site_setting_{$setting->key}");
+            Cache::forget('site_settings_all_cached');
+        });
+    }
+
+    /**
+     * Clear all cached site settings.
+     */
+    public static function clearCache(): void
+    {
+        Cache::forget('site_settings_all_cached');
+    }
+
+    /**
      * Get a setting by key with a fallback default.
      */
     public static function get(string $key, mixed $default = null): mixed
