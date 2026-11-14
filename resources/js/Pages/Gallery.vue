@@ -4,7 +4,6 @@ import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { onClickOutside } from '@vueuse/core';
 import {
-    ArrowDown,
     Award,
     BookOpen,
     Calendar,
@@ -592,13 +591,6 @@ function goToPage(page: number) {
     if (page >= 1 && page <= totalPages.value) {
         currentPage.value = page;
         scrollToGalleryTop();
-    }
-}
-
-function scrollToNextSection() {
-    const target = document.getElementById('section-kirim-kenangan');
-    if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 }
 
@@ -1605,100 +1597,6 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             <X class="h-3.5 w-3.5" />
                         </button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Active Results Counter & Top Pagination Bar -->
-            <div
-                class="shadow-2xs mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between sm:p-4"
-            >
-                <div
-                    class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
-                >
-                    <span>
-                        Menampilkan
-                        <strong class="font-bold text-zinc-900 dark:text-white">
-                            {{
-                                totalMemoriesCount > 0
-                                    ? `${pageStartIndex}–${pageEndIndex}`
-                                    : 0
-                            }}
-                        </strong>
-                        dari total
-                        <strong class="font-bold text-zinc-900 dark:text-white">
-                            {{ totalMemoriesCount }}
-                        </strong>
-                        kenangan
-                    </span>
-                    <span
-                        v-if="selectedCategory !== 'all'"
-                        class="text-zinc-500"
-                    >
-                        • Kategori:
-                        <em>{{
-                            categories.find((c) => c.key === selectedCategory)
-                                ?.label
-                        }}</em>
-                    </span>
-                    <span
-                        v-if="searchQuery"
-                        class="font-medium text-emerald-700 dark:text-[#F5B800]"
-                    >
-                        • Cari: "<em>{{ searchQuery }}</em
-                        >"
-                    </span>
-                </div>
-
-                <!-- Top Page Navigation & Jump to Section 2 -->
-                <div class="flex items-center gap-2">
-                    <div v-if="totalPages > 1" class="flex items-center gap-1">
-                        <button
-                            type="button"
-                            :disabled="currentPage === 1"
-                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-                            title="Halaman Sebelumnya"
-                            @click="goToPage(currentPage - 1)"
-                        >
-                            <ChevronLeft class="h-3.5 w-3.5" />
-                            <span class="hidden sm:inline">Sebelumnya</span>
-                        </button>
-
-                        <button
-                            v-for="page in visiblePages"
-                            :key="page"
-                            type="button"
-                            class="h-8 min-w-[32px] rounded-xl px-2 text-xs font-bold transition"
-                            :class="[
-                                currentPage === page
-                                    ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
-                                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
-                            ]"
-                            @click="goToPage(page)"
-                        >
-                            {{ page }}
-                        </button>
-
-                        <button
-                            type="button"
-                            :disabled="currentPage === totalPages"
-                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
-                            title="Halaman Selanjutnya"
-                            @click="goToPage(currentPage + 1)"
-                        >
-                            <span class="hidden sm:inline">Selanjutnya</span>
-                            <ChevronRight class="h-3.5 w-3.5" />
-                        </button>
-                    </div>
-
-                    <button
-                        type="button"
-                        class="inline-flex h-8 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900"
-                        title="Langsung ke Section 2: Titipkan Kenangan Keluarga"
-                        @click="scrollToNextSection"
-                    >
-                        <span>Ke Section 2</span>
-                        <ArrowDown class="h-3.5 w-3.5" />
-                    </button>
                 </div>
             </div>
 
