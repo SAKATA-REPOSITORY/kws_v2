@@ -6,9 +6,12 @@ import {
     AlertCircle,
     Check,
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     Edit2,
     ExternalLink,
     HelpCircle,
+    Layers,
     Loader2,
     MessageCircle,
     Plus,
@@ -363,6 +366,65 @@ const filteredFaqs = computed(() => {
 
     return result;
 });
+
+// Sectioning (Paginasi per 10 data FAQ)
+const perSection = 10;
+const activeSection = ref(1);
+
+const totalSections = computed(() => {
+    return Math.ceil(filteredFaqs.value.length / perSection) || 1;
+});
+
+watch([selectedCategory, searchQuery], () => {
+    activeSection.value = 1;
+    openFaqId.value = null;
+});
+
+watch(totalSections, (newTotal) => {
+    if (activeSection.value > newTotal) {
+        activeSection.value = newTotal;
+    }
+});
+
+const paginatedFaqs = computed(() => {
+    const start = (activeSection.value - 1) * perSection;
+    return filteredFaqs.value.slice(start, start + perSection);
+});
+
+const sectionStartIndex = computed(() => {
+    if (filteredFaqs.value.length === 0) {
+        return 0;
+    }
+    return (activeSection.value - 1) * perSection + 1;
+});
+
+const sectionEndIndex = computed(() => {
+    return Math.min(
+        activeSection.value * perSection,
+        filteredFaqs.value.length,
+    );
+});
+
+function getSectionRange(sec: number): string {
+    const start = (sec - 1) * perSection + 1;
+    const end = Math.min(sec * perSection, filteredFaqs.value.length);
+    return `${start}–${end}`;
+}
+
+function goToSection(sec: number) {
+    if (sec >= 1 && sec <= totalSections.value) {
+        activeSection.value = sec;
+        openFaqId.value = null;
+        scrollToFaqTop();
+    }
+}
+
+function scrollToFaqTop() {
+    const el = document.getElementById('faq-list-container');
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
 
 // Dynamic texts
 const dynamicTitle = computed(() =>
@@ -791,18 +853,38 @@ function executeDeleteFaq() {
             </div>
 
             <!-- FAQs List Accordion -->
-            <div class="mt-8">
-                <!-- Result Count -->
+            <div id="faq-list-container" class="mt-8 scroll-mt-24">
+                <!-- Result Count & Current Section Info -->
                 <div
-                    class="mb-4 flex items-center justify-between px-1 text-xs text-zinc-500 dark:text-zinc-400"
+                    class="mb-4 flex flex-col gap-2 px-1 text-xs text-zinc-500 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between"
                 >
-                    <span
-                        >Menampilkan {{ filteredFaqs.length }} pertanyaan</span
-                    >
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span>
+                            Menampilkan
+                            <strong
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                {{ sectionStartIndex }}–{{ sectionEndIndex }}
+                            </strong>
+                            dari total
+                            <strong
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                {{ filteredFaqs.length }}
+                            </strong>
+                            pertanyaan
+                        </span>
+                        <span
+                            v-if="totalSections > 1"
+                            class="inline-flex items-center rounded-md bg-[#1B4D20]/10 px-2 py-0.5 text-[11px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                        >
+                            Section {{ activeSection }} dari {{ totalSections }}
+                        </span>
+                    </div>
                     <button
                         v-if="selectedCategory !== 'Semua' || searchQuery"
                         type="button"
-                        class="font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
+                        class="self-start font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800] sm:self-auto"
                         @click="
                             selectedCategory = 'Semua';
                             searchQuery = '';
@@ -810,6 +892,70 @@ function executeDeleteFaq() {
                     >
                         Reset Filter
                     </button>
+                </div>
+
+                <!-- Top Section Selector (per 10 data FAQ) -->
+                <div
+                    v-if="totalSections > 1"
+                    class="shadow-2xs mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900 sm:p-3.5"
+                >
+                    <div
+                        class="flex items-center gap-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                    >
+                        <Layers
+                            class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                        />
+                        <span>Pilih Bagian:</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button
+                            type="button"
+                            :disabled="activeSection === 1"
+                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            title="Section Sebelumnya"
+                            @click="goToSection(activeSection - 1)"
+                        >
+                            <ChevronLeft class="h-3.5 w-3.5" />
+                            <span class="hidden sm:inline">Sebelumnya</span>
+                        </button>
+
+                        <button
+                            v-for="sec in totalSections"
+                            :key="sec"
+                            type="button"
+                            class="inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition"
+                            :class="[
+                                activeSection === sec
+                                    ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
+                                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
+                            ]"
+                            @click="goToSection(sec)"
+                        >
+                            <span>Section {{ sec }}</span>
+                            <span
+                                class="text-[10px] font-normal"
+                                :class="
+                                    activeSection === sec
+                                        ? 'text-emerald-100 opacity-90 dark:text-zinc-900'
+                                        : 'text-zinc-500 dark:text-zinc-400'
+                                "
+                            >
+                                ({{ getSectionRange(sec) }})
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            :disabled="activeSection === totalSections"
+                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            title="Section Selanjutnya"
+                            @click="goToSection(activeSection + 1)"
+                        >
+                            <span class="hidden sm:inline">Selanjutnya</span>
+                            <ChevronRight class="h-3.5 w-3.5" />
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Empty State -->
@@ -856,7 +1002,7 @@ function executeDeleteFaq() {
                 <!-- Accordion Items -->
                 <div v-else class="space-y-3">
                     <div
-                        v-for="(faq, index) in filteredFaqs"
+                        v-for="(faq, index) in paginatedFaqs"
                         :key="faq.id"
                         class="shadow-xs overflow-hidden rounded-2xl border transition-all duration-300"
                         :class="[
@@ -875,7 +1021,11 @@ function executeDeleteFaq() {
                                 <span
                                     class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1B4D20]/10 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                                 >
-                                    {{ index + 1 }}
+                                    {{
+                                        (activeSection - 1) * perSection +
+                                        index +
+                                        1
+                                    }}
                                 </span>
                                 <div>
                                     <span
@@ -949,6 +1099,71 @@ function executeDeleteFaq() {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Section Selector (per 10 data FAQ) -->
+                <div
+                    v-if="totalSections > 1"
+                    class="shadow-2xs mt-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                >
+                    <div class="text-xs text-zinc-500 dark:text-zinc-400">
+                        Menampilkan
+                        <strong class="font-bold text-zinc-900 dark:text-white">
+                            Section {{ activeSection }}
+                        </strong>
+                        dari {{ totalSections }} (Pertanyaan
+                        <strong class="font-bold text-zinc-900 dark:text-white">
+                            {{ sectionStartIndex }}–{{ sectionEndIndex }}
+                        </strong>
+                        dari total {{ filteredFaqs.length }})
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button
+                            type="button"
+                            :disabled="activeSection === 1"
+                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            @click="goToSection(activeSection - 1)"
+                        >
+                            <ChevronLeft class="h-3.5 w-3.5" />
+                            <span>Sebelumnya</span>
+                        </button>
+
+                        <button
+                            v-for="sec in totalSections"
+                            :key="sec"
+                            type="button"
+                            class="inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition"
+                            :class="[
+                                activeSection === sec
+                                    ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
+                                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
+                            ]"
+                            @click="goToSection(sec)"
+                        >
+                            <span>Section {{ sec }}</span>
+                            <span
+                                class="text-[10px] font-normal"
+                                :class="
+                                    activeSection === sec
+                                        ? 'text-emerald-100 opacity-90 dark:text-zinc-900'
+                                        : 'text-zinc-500 dark:text-zinc-400'
+                                "
+                            >
+                                ({{ getSectionRange(sec) }})
+                            </span>
+                        </button>
+
+                        <button
+                            type="button"
+                            :disabled="activeSection === totalSections"
+                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            @click="goToSection(activeSection + 1)"
+                        >
+                            <span>Selanjutnya</span>
+                            <ChevronRight class="h-3.5 w-3.5" />
+                        </button>
                     </div>
                 </div>
             </div>
