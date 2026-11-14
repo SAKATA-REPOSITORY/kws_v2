@@ -2131,6 +2131,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
         <div
             v-if="activeDetailMemory"
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6"
+            @click.self="closeDetailModal"
             @keydown.esc="closeDetailModal"
         >
             <div
@@ -2139,10 +2140,12 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 <!-- Close Button -->
                 <button
                     type="button"
-                    class="absolute right-5 top-5 rounded-full bg-zinc-100 p-2 text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-white"
+                    aria-label="Tutup Detail"
+                    title="Tutup (Esc)"
+                    class="absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-xl transition-all duration-200 hover:scale-110 hover:border-red-300 hover:bg-red-500 hover:text-white active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500 dark:hover:bg-red-600 sm:right-6 sm:top-6"
                     @click="closeDetailModal"
                 >
-                    <X class="h-5 w-5" />
+                    <X class="h-5 w-5 stroke-[2.5]" />
                 </button>
 
                 <!-- Header Modal Banner -->
@@ -2266,6 +2269,7 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
         <div
             v-if="isUploadModalOpen"
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6"
+            @click.self="resetUploadForm"
             @keydown.esc="resetUploadForm"
         >
             <div
@@ -2273,10 +2277,12 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
             >
                 <button
                     type="button"
-                    class="absolute right-5 top-5 rounded-full bg-zinc-100 p-2 text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-white"
+                    aria-label="Tutup Formulir"
+                    title="Tutup (Esc)"
+                    class="absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-xl transition-all duration-200 hover:scale-110 hover:border-red-300 hover:bg-red-500 hover:text-white active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500 dark:hover:bg-red-600 sm:right-6 sm:top-6"
                     @click="resetUploadForm"
                 >
-                    <X class="h-5 w-5" />
+                    <X class="h-5 w-5 stroke-[2.5]" />
                 </button>
 
                 <!-- Header Form -->
@@ -2594,11 +2600,11 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                         </div>
                         <button
                             type="button"
-                            class="rounded-xl p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                            class="rounded-xl p-2 text-zinc-500 transition hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400"
                             title="Tutup Modal"
                             @click="showQuickEditModal = false"
                         >
-                            <X class="h-4 w-4" />
+                            <X class="h-4 w-4 stroke-[2.5]" />
                         </button>
                     </div>
 
