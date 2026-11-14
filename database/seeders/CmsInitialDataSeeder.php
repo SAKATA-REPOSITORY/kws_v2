@@ -174,9 +174,34 @@ class CmsInitialDataSeeder extends Seeder
                 'type' => 'json',
                 'label' => 'Situs Makam & Peninggalan Karuhun',
                 'value' => json_encode([
-                    ['title' => 'Makam Dalem Sawidak (Wiradadaha I)', 'location' => 'Situs Sukaraja, Tasikmalaya', 'desc' => 'Peristirahatan bupati pertama pendiri Sukapura yang terkenal dengan julukan Dalem Sawidak.'],
-                    ['title' => 'Makam Para Dalem Manonjaya', 'location' => 'Kompleks Pemakaman Dalem Pasirhuni, Manonjaya', 'desc' => 'Kompleks makam bupati-bupati Sukapura era keemasan Manonjaya beserta para sesepuh wargi.'],
-                    ['title' => 'Masjid Agung Manonjaya', 'location' => 'Pusat Alun-alun Manonjaya', 'desc' => 'Cagar budaya nasional yang didirikan tahun 1832 sebagai simbol kejayaan peradaban Islam dan Sunda.'],
+                    [
+                        'name' => 'Makam Dalem Sawidak (Wiradadaha I)',
+                        'title' => 'Makam Dalem Sawidak (Wiradadaha I)',
+                        'subtitle' => 'Peristirahatan Dalem Sukapura Periode Perintis',
+                        'location' => 'Situs Sukaraja, Tasikmalaya',
+                        'desc' => 'Peristirahatan bupati pertama pendiri Sukapura yang terkenal dengan julukan Dalem Sawidak.',
+                    ],
+                    [
+                        'name' => 'Makam Para Dalem Manonjaya',
+                        'title' => 'Makam Para Dalem Manonjaya',
+                        'subtitle' => 'Kompleks Pemakaman Dalem Pasirhuni',
+                        'location' => 'Kompleks Pemakaman Dalem Pasirhuni, Manonjaya',
+                        'desc' => 'Kompleks makam bupati-bupati Sukapura era keemasan Manonjaya beserta para sesepuh wargi.',
+                    ],
+                    [
+                        'name' => 'Masjid Agung Manonjaya',
+                        'title' => 'Masjid Agung Manonjaya',
+                        'subtitle' => 'Cagar Budaya Nasional Warisan Kasukapuraan',
+                        'location' => 'Pusat Alun-alun Manonjaya',
+                        'desc' => 'Cagar budaya nasional yang didirikan tahun 1832 sebagai simbol kejayaan peradaban Islam dan Sunda.',
+                    ],
+                    [
+                        'name' => 'Kompleks Makam Keramat Pamijahan',
+                        'title' => 'Kompleks Makam Keramat Pamijahan',
+                        'subtitle' => 'Situs Bersejarah & Wisata Religi Karuhun',
+                        'location' => 'Kecamatan Bantarkalong, Kab. Tasikmalaya',
+                        'desc' => 'Kompleks ziarah makam Syekh Abdul Muhyi di selatan Tasikmalaya yang memiliki keterkaitan spiritual, riwayat dakwah Islam, dan pertalian nasab yang sangat erat dengan para leluhur Sukapura.',
+                    ],
                 ], JSON_UNESCAPED_UNICODE),
             ],
             [

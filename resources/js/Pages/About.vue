@@ -362,7 +362,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'text',
                 value: getSetting(
                     'about_sites_title',
-                    'Situs Makam & Petilasan Karuhun Dalem',
+                    'Situs Cagar Budaya & Makam Leluhur (Kabuyutan Kasukapuraan)',
                 ),
             },
             {
@@ -371,7 +371,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'textarea',
                 value: getSetting(
                     'about_sites_desc',
-                    'Lokasi peristirahatan para leluhur bupati Sukapura yang senantiasa diziarahi dan dirawat oleh keluarga besar dzuriah:',
+                    'Kumpulan Wargi Sukapura secara aktif merawat, menginventarisasi, dan melakukan ziarah rutin ke kompleks pemakaman para leluhur dalem serta monumen bersejarah yang tersebar di wilayah Tasikmalaya:',
                 ),
             },
         ];
@@ -689,13 +689,20 @@ const heritageSites = computed(() => {
         customizerOverrides.value.about_karuhun_sites ||
         siteSettings.value.about_karuhun_sites;
     if (Array.isArray(raw) && raw.length > 0) {
-        return raw.map((s: any, idx: number) => ({
-            name: s.name || s.title || '',
-            title: s.title || s.subtitle || 'Situs Bersejarah Karuhun Sukapura',
-            desc: s.desc || '',
-            location: s.location || 'Tasikmalaya, Jawa Barat',
-            icon: idx % 2 === 0 ? Landmark : Building2,
-        }));
+        return raw.map((s: any, idx: number) => {
+            const name = s.name || s.title || '';
+            const subtitle =
+                s.subtitle ||
+                (s.title && s.title !== name ? s.title : '') ||
+                'Situs Bersejarah Kasukapuraan';
+            return {
+                name,
+                title: subtitle,
+                desc: s.desc || '',
+                location: s.location || 'Tasikmalaya, Jawa Barat',
+                icon: idx % 2 === 0 ? Landmark : Building2,
+            };
+        });
     }
     return defaultHeritageSites;
 });
