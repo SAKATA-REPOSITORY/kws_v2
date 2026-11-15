@@ -529,35 +529,8 @@ function submit() {
                     <div
                         class="overflow-hidden rounded-3xl border border-zinc-200/90 bg-white/95 p-6 shadow-xl backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95"
                     >
-                        <!-- Header Status Row -->
-                        <div
-                            class="flex items-center justify-between border-b border-zinc-100 pb-4 dark:border-zinc-800"
-                        >
-                            <div class="flex items-center gap-2">
-                                <span class="relative flex h-2.5 w-2.5">
-                                    <span
-                                        class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
-                                    />
-                                    <span
-                                        class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"
-                                    />
-                                </span>
-                                <span
-                                    class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
-                                >
-                                    Otoritas Aktif
-                                </span>
-                            </div>
-
-                            <span
-                                class="rounded-lg bg-[#1B4D20]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
-                            >
-                                KWS 1920
-                            </span>
-                        </div>
-
                         <!-- Title Console -->
-                        <div class="mt-4">
+                        <div>
                             <h3
                                 class="text-sm font-black text-zinc-900 dark:text-white"
                             >
