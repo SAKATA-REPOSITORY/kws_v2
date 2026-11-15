@@ -394,6 +394,7 @@ const isCustomizerMode = computed(() => {
     try {
         if (
             window.parent &&
+            window.parent !== window &&
             window.parent.location.pathname.startsWith('/superadmin/cms')
         ) {
             return true;
@@ -405,11 +406,12 @@ const isCustomizerMode = computed(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const validToken = (page.props.auth as any)?.cmsPreviewToken;
     const hasValidToken = Boolean(
-        (validToken && urlParams.get('kws_sec') === validToken) ||
+        validToken &&
+        urlParams.get('kws_sec') === validToken &&
         urlParams.get('live_customizer') === '1',
     );
 
-    return hasValidToken || Boolean(window.parent && window.parent !== window);
+    return hasValidToken;
 });
 
 function getSetting(key: string, fallback = ''): string {

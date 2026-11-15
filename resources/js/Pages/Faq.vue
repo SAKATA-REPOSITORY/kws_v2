@@ -225,7 +225,8 @@ const customizerOverrides = ref<Record<string, any>>({});
 const isSuperAdmin = computed(() => {
     const user = (page.props.auth as any)?.user;
     return Boolean(
-        user && (user.role === 'superadmin' || user.role === 'admin'),
+        user &&
+        (user.role === 'superadmin' || user.role?.value === 'superadmin'),
     );
 });
 
@@ -242,6 +243,7 @@ const isCustomizerMode = computed(() => {
     try {
         if (
             window.parent &&
+            window.parent !== window &&
             window.parent.location.pathname.startsWith('/superadmin/cms')
         ) {
             return true;
@@ -253,16 +255,15 @@ const isCustomizerMode = computed(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const validToken = (page.props.auth as any)?.cmsPreviewToken;
     const hasValidToken = Boolean(
-        (validToken && urlParams.get('kws_sec') === validToken) ||
+        validToken &&
+        urlParams.get('kws_sec') === validToken &&
         urlParams.get('live_customizer') === '1',
     );
 
-    return hasValidToken || Boolean(window.parent && window.parent !== window);
+    return hasValidToken;
 });
 
-const canManageFaq = computed(
-    () => isSuperAdmin.value || isCustomizerMode.value,
-);
+const canManageFaq = computed(() => isCustomizerMode.value);
 
 function getSetting(key: string, fallback = ''): string {
     if (
@@ -519,6 +520,7 @@ function showToast(msg: string, type: 'success' | 'error' = 'success') {
 }
 
 function openAddModal() {
+    if (!canManageFaq.value) return;
     isEditing.value = false;
     editingId.value = null;
     formError.value = '';
@@ -540,6 +542,7 @@ function openAddModal() {
 }
 
 function openEditModal(faq: FaqItem) {
+    if (!canManageFaq.value) return;
     isEditing.value = true;
     editingId.value = faq.id;
     formError.value = '';
@@ -577,6 +580,7 @@ function onCategorySelectChange(e: Event) {
 }
 
 function submitFaqModal() {
+    if (!canManageFaq.value) return;
     formError.value = '';
 
     const finalCategory = modalForm.value.isCustomCategory
@@ -644,6 +648,7 @@ const itemToDelete = ref<FaqItem | null>(null);
 const isDeleting = ref(false);
 
 function confirmDeleteFaq(faq: FaqItem) {
+    if (!canManageFaq.value) return;
     itemToDelete.value = faq;
     showDeleteModal.value = true;
 }
@@ -655,7 +660,7 @@ function cancelDelete() {
 }
 
 function executeDeleteFaq() {
-    if (!itemToDelete.value) return;
+    if (!canManageFaq.value || !itemToDelete.value) return;
 
     isDeleting.value = true;
     router.delete(route('superadmin.faq.destroy', itemToDelete.value.id), {
@@ -1225,7 +1230,7 @@ function executeDeleteFaq() {
             leave-to-class="opacity-0"
         >
             <div
-                v-if="showModal"
+                v-if="canManageFaq && showModal"
                 class="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
                 @click.self="closeModal"
             >
@@ -1440,7 +1445,7 @@ function executeDeleteFaq() {
             leave-to-class="opacity-0"
         >
             <div
-                v-if="showDeleteModal"
+                v-if="canManageFaq && showDeleteModal"
                 class="backdrop-blur-xs fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
                 @click.self="cancelDelete"
             >

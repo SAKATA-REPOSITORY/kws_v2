@@ -43,12 +43,25 @@ const isCustomizerMode = computed(() => {
     if (props.isCustomizer) return true;
     if (typeof window !== 'undefined') {
         if (window.self === window.top) return false;
+        try {
+            if (
+                window.parent &&
+                window.parent !== window &&
+                window.parent.location.pathname.startsWith('/superadmin/cms')
+            ) {
+                return true;
+            }
+        } catch {
+            // Cross-origin fallback
+        }
         const urlParams = new URLSearchParams(window.location.search);
         const validToken = (page.props.auth as any)?.cmsPreviewToken;
-        const hasValidToken =
-            Boolean(validToken && urlParams.get('kws_sec') === validToken) ||
-            urlParams.has('live_customizer');
-        return hasValidToken || window.self !== window.top;
+        const hasValidToken = Boolean(
+            validToken &&
+            urlParams.get('kws_sec') === validToken &&
+            urlParams.get('live_customizer') === '1',
+        );
+        return hasValidToken;
     }
     return false;
 });

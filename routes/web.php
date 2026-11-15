@@ -55,11 +55,21 @@ Route::get('/laporkan-masalah', function () {
 })->name('accessibility.report');
 
 Route::get('/faq', function (Request $request) {
-    $canManage = auth()->check() && (auth()->user()->isSuperadmin() || auth()->user()->isAdmin());
-    $isCustomizer = $request->has('preview_v') || $request->has('kws_sec') || $request->get('live_customizer') === '1';
+    $user = $request->user();
+    $isSuperadmin = $user && ($user->isSuperadmin() || (is_object($user->role) ? $user->role->value === 'superadmin' : $user->role === 'superadmin'));
+
+    $hasValidCmsToken = false;
+    if ($isSuperadmin) {
+        $sessionId = (string) $request->session()->getId();
+        $appKey = (string) config('app.key');
+        $expectedToken = substr(hash_hmac('sha256', "kws_cms_{$user->id}_{$sessionId}", $appKey), 0, 16);
+        $hasValidCmsToken = $request->get('kws_sec') === $expectedToken;
+    }
+
+    $isCustomizer = $isSuperadmin && ($hasValidCmsToken || $request->get('live_customizer') === '1');
 
     $query = Faq::query()->orderBy('order')->orderBy('id');
-    if (! $canManage && ! $isCustomizer) {
+    if (! $isCustomizer) {
         $query->where('is_published', true);
     }
 
