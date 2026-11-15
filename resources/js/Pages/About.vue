@@ -18,9 +18,11 @@ import {
     MapPin,
     MessageCircle,
     Pencil,
+    Plus,
     Scroll,
     Shield,
     ShieldCheck,
+    Trash2,
     TreeDeciduous,
     Users,
     X,
@@ -128,6 +130,7 @@ interface QuickEditField {
 const showQuickEditModal = ref(false);
 const quickEditTitle = ref('');
 const quickEditFields = ref<QuickEditField[]>([]);
+const currentEditingTimelineIdx = ref<number | null>(null);
 
 function notifyCustomizer(fieldKey: string) {
     if (!isCustomizerMode.value) return;
@@ -150,6 +153,9 @@ function notifyCustomizer(fieldKey: string) {
 
 function openQuickEdit(section: string, targetKey?: string) {
     let focusKey = targetKey || '';
+    if (!section.startsWith('about_timeline_')) {
+        currentEditingTimelineIdx.value = null;
+    }
 
     if (section === 'about_falsafah') {
         quickEditTitle.value = 'Falsafah Luhur & Ajaran Kasukapuraan';
@@ -327,11 +333,56 @@ function openQuickEdit(section: string, targetKey?: string) {
                 ),
             },
         ];
-    } else if (section === 'about_history') {
-        quickEditTitle.value = 'Linimasa Sejarah & Perjalanan Sukapura';
-        if (!focusKey) {
-            focusKey = 'about_history_title';
-        }
+    } else if (
+        section.startsWith('about_timeline_') ||
+        (targetKey && targetKey.startsWith('about_timeline_'))
+    ) {
+        const rawKey = targetKey || section;
+        const match = rawKey.match(/about_timeline_(\d+)/);
+        const idx = match ? parseInt(match[1], 10) : 0;
+        currentEditingTimelineIdx.value = idx;
+        const item = milestones.value[idx] || {
+            year: '',
+            era: 'Era Sukapura',
+            title: '',
+            desc: '',
+        };
+        quickEditTitle.value = `Edit Tonggak Sejarah #${idx + 1} (${item.year || 'Era Sukapura'})`;
+        focusKey = targetKey || `about_timeline_${idx}_year`;
+        quickEditFields.value = [
+            {
+                key: `about_timeline_${idx}_year`,
+                label: 'Tahun / Periode',
+                type: 'text',
+                value: item.year,
+            },
+            {
+                key: `about_timeline_${idx}_era`,
+                label: 'Era / Badge Periode',
+                type: 'text',
+                value: item.era,
+            },
+            {
+                key: `about_timeline_${idx}_title`,
+                label: 'Judul Peristiwa Sejarah',
+                type: 'text',
+                value: item.title,
+            },
+            {
+                key: `about_timeline_${idx}_desc`,
+                label: 'Uraian & Catatan Sejarah',
+                type: 'textarea',
+                value: item.desc,
+            },
+        ];
+    } else if (
+        section === 'about_history_header' ||
+        (section === 'about_history' &&
+            (!targetKey || !targetKey.startsWith('about_timeline')))
+    ) {
+        currentEditingTimelineIdx.value = null;
+        quickEditTitle.value = 'Judul & Pengantar Kronik Sejarah';
+        focusKey = targetKey || 'about_history_title';
         quickEditFields.value = [
             {
                 key: 'about_history_title',
@@ -339,7 +390,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'text',
                 value: getSetting(
                     'about_history_title',
-                    'Perjalanan Sukapura dari Abad ke Abad',
+                    'Kronik Sejarah: Dari Sukakerta, Manonjaya, Hingga Tasikmalaya',
                 ),
             },
             {
@@ -348,7 +399,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'textarea',
                 value: getSetting(
                     'about_history_desc',
-                    'Rangkaian peristiwa penting yang membentuk peradaban, kepemimpinan luhur para Dalem, hingga bertransformasi menjadi paguyuban dzuriah modern saat ini:',
+                    'Kabupaten Sukapura merupakan entitas historis yang menjadi cikal bakal langsung dari Kabupaten dan Kota Tasikmalaya saat ini. Didirikan pada abad ke-17 pasca-peristiwa Dipati Ukur, kepemimpinan Sukapura dijalankan secara turun-temurun oleh para bupati dinasti Wiradadaha yang arif dan berwibawa:',
                 ),
             },
         ];
@@ -549,6 +600,44 @@ function openQuickEdit(section: string, targetKey?: string) {
 }
 
 function onQuickFieldChange(key: string, value: string) {
+    if (key.startsWith('about_timeline_')) {
+        const match = key.match(/about_timeline_(\d+)_(year|era|title|desc)/);
+        if (match) {
+            const itemIdx = parseInt(match[1], 10);
+            const itemProp = match[2];
+            const currentTimeline = JSON.parse(JSON.stringify(milestones.value));
+            while (currentTimeline.length <= itemIdx) {
+                currentTimeline.push({
+                    year: '',
+                    era: 'Era Sukapura',
+                    title: '',
+                    desc: '',
+                });
+            }
+            currentTimeline[itemIdx][itemProp] = value;
+            customizerOverrides.value = {
+                ...customizerOverrides.value,
+                about_history_timeline: currentTimeline,
+            };
+            if (
+                typeof window !== 'undefined' &&
+                window.parent &&
+                window.parent !== window
+            ) {
+                window.parent.postMessage(
+                    {
+                        type: 'KWS_CMS_SETTINGS_UPDATE',
+                        settings: {
+                            about_history_timeline: currentTimeline,
+                        },
+                    },
+                    '*',
+                );
+            }
+            return;
+        }
+    }
+
     customizerOverrides.value = {
         ...customizerOverrides.value,
         [key]: value,
@@ -568,6 +657,64 @@ function onQuickFieldChange(key: string, value: string) {
             '*',
         );
     }
+}
+
+function addNewMilestone() {
+    const currentTimeline = JSON.parse(JSON.stringify(milestones.value));
+    const newIdx = currentTimeline.length;
+    currentTimeline.push({
+        year: 'Tahun Baru',
+        era: 'Era Sukapura',
+        title: 'Peristiwa Sejarah Baru',
+        desc: 'Tuliskan catatan dan uraian peristiwa sejarah di sini...',
+    });
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_history_timeline: currentTimeline,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    about_history_timeline: currentTimeline,
+                },
+            },
+            '*',
+        );
+    }
+    openQuickEdit('about_timeline_' + newIdx);
+}
+
+function deleteMilestone(idx: number) {
+    const currentTimeline = JSON.parse(JSON.stringify(milestones.value));
+    if (currentTimeline.length <= 1) return;
+    currentTimeline.splice(idx, 1);
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_history_timeline: currentTimeline,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    about_history_timeline: currentTimeline,
+                },
+            },
+            '*',
+        );
+    }
+    currentEditingTimelineIdx.value = null;
+    showQuickEditModal.value = false;
 }
 
 function handleCustomizerMessage(event: MessageEvent) {
@@ -1217,54 +1364,72 @@ const misiList = computed(() => [
 
                 <!-- Section 2: Kronik Sejarah Kadipaten Sukapura (1632 - Masa Kini) -->
                 <section
-                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
-                    :class="
-                        isCustomizerMode
-                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
-                    "
-                    @click="
-                        isCustomizerMode ? openQuickEdit('about_history') : null
-                    "
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Customizer Edit Badge -->
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="openQuickEdit('about_history')"
+                    <!-- Header Kronik Sejarah (Editable Judul & Pengantar) -->
+                    <div
+                        class="relative rounded-2xl transition-all duration-300"
+                        :class="
+                            isCustomizerMode
+                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openQuickEdit('about_history_header')
+                                : null
+                        "
                     >
-                        <Pencil class="h-3 w-3" />
-                        <span>Edit Kronik Sejarah</span>
-                    </button>
+                        <!-- Customizer Edit Badge for Header only -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click.stop="openQuickEdit('about_history_header')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Judul & Pengantar</span>
+                        </button>
 
-                    <h2
-                        class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                    >
-                        {{
-                            getSetting(
-                                'about_history_title',
-                                'Kronik Sejarah: Dari Sukakerta, Manonjaya, Hingga Tasikmalaya',
-                            )
-                        }}
-                    </h2>
-                    <p
-                        class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                    >
-                        {{
-                            getSetting(
-                                'about_history_desc',
-                                'Kabupaten Sukapura merupakan entitas historis yang menjadi cikal bakal langsung dari Kabupaten dan Kota Tasikmalaya saat ini. Didirikan pada abad ke-17 pasca-peristiwa Dipati Ukur, kepemimpinan Sukapura dijalankan secara turun-temurun oleh para bupati dinasti Wiradadaha yang arif dan berwibawa:',
-                            )
-                        }}
-                    </p>
+                        <h2
+                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            :class="isCustomizerMode ? 'pr-32' : ''"
+                        >
+                            {{
+                                getSetting(
+                                    'about_history_title',
+                                    'Kronik Sejarah: Dari Sukakerta, Manonjaya, Hingga Tasikmalaya',
+                                )
+                            }}
+                        </h2>
+                        <p
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
+                        >
+                            {{
+                                getSetting(
+                                    'about_history_desc',
+                                    'Kabupaten Sukapura merupakan entitas historis yang menjadi cikal bakal langsung dari Kabupaten dan Kota Tasikmalaya saat ini. Didirikan pada abad ke-17 pasca-peristiwa Dipati Ukur, kepemimpinan Sukapura dijalankan secara turun-temurun oleh para bupati dinasti Wiradadaha yang arif dan berwibawa:',
+                                )
+                            }}
+                        </p>
+                    </div>
 
-                    <!-- Timeline Milestones (6 Cards) -->
+                    <!-- Timeline Milestones Grid (Cards editable per card) -->
                     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <div
-                            v-for="m in milestones"
-                            :key="m.year"
-                            class="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 transition hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50"
+                            v-for="(m, idx) in milestones"
+                            :key="idx"
+                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300"
+                            :class="
+                                isCustomizerMode
+                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50'
+                            "
+                            @click.stop="
+                                isCustomizerMode
+                                    ? openQuickEdit('about_timeline_' + idx)
+                                    : null
+                            "
                         >
                             <div>
                                 <div class="flex items-center justify-between">
@@ -1273,14 +1438,30 @@ const misiList = computed(() => [
                                     >
                                         {{ m.year }}
                                     </span>
-                                    <span
-                                        class="rounded-md bg-zinc-200/60 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700/60 dark:text-zinc-300"
-                                    >
-                                        {{ m.era }}
-                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            title="Edit Kartu Tonggak Ini"
+                                            @click.stop="
+                                                openQuickEdit(
+                                                    'about_timeline_' + idx,
+                                                )
+                                            "
+                                        >
+                                            <Pencil class="h-2.5 w-2.5" />
+                                            <span>Edit Kartu #{{ idx + 1 }}</span>
+                                        </button>
+                                        <span
+                                            class="rounded-md bg-zinc-200/60 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700/60 dark:text-zinc-300"
+                                        >
+                                            {{ m.era }}
+                                        </span>
+                                    </div>
                                 </div>
                                 <h3
-                                    class="mt-2 text-sm font-bold text-zinc-900 dark:text-white"
+                                    class="mt-2 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                 >
                                     {{ m.title }}
                                 </h3>
@@ -1291,6 +1472,30 @@ const misiList = computed(() => [
                                 </p>
                             </div>
                         </div>
+
+                        <!-- Tambah Tonggak Baru Button in Customizer Mode -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40"
+                            @click.stop="addNewMilestone"
+                        >
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                            >
+                                <Plus class="h-5 w-5" />
+                            </div>
+                            <span
+                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                            >
+                                + Tambah Tonggak Baru
+                            </span>
+                            <span
+                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                Tambah kartu linimasa sejarah
+                            </span>
+                        </button>
                     </div>
                 </section>
 
@@ -1979,13 +2184,30 @@ const misiList = computed(() => [
                     <div
                         class="flex items-center justify-between border-t border-zinc-100 p-4 dark:border-zinc-800"
                     >
-                        <button
-                            type="button"
-                            class="shadow-2xs rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                            @click="showQuickEditModal = false"
-                        >
-                            Lanjutkan di Editor Kiri
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button
+                                v-if="
+                                    currentEditingTimelineIdx !== null &&
+                                    milestones.length > 1
+                                "
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                                title="Hapus kartu tonggak sejarah ini"
+                                @click="
+                                    deleteMilestone(currentEditingTimelineIdx)
+                                "
+                            >
+                                <Trash2 class="h-3.5 w-3.5" />
+                                <span>Hapus Kartu Ini</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="shadow-2xs rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                @click="showQuickEditModal = false"
+                            >
+                                Tutup
+                            </button>
+                        </div>
                         <button
                             type="button"
                             class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"

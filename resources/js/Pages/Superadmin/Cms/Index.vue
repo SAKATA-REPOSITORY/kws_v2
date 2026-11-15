@@ -1178,7 +1178,10 @@ function handleMessageEvent(e: MessageEvent) {
                 key === 'about_principles_badge'
             ) {
                 target = 'about_principles';
-            } else if (key.startsWith('about_history')) {
+            } else if (
+                key.startsWith('about_history') ||
+                key.startsWith('about_timeline')
+            ) {
                 target = 'about_history';
             } else if (
                 key.startsWith('about_sites') ||
@@ -1290,10 +1293,22 @@ function handleMessageEvent(e: MessageEvent) {
                     inputEl = document.getElementById(
                         'input-about_principles_title',
                     );
-                else if (key.startsWith('about_history'))
-                    inputEl = document.getElementById(
-                        'input-about_history_title',
-                    );
+                else if (
+                    key.startsWith('about_history') ||
+                    key.startsWith('about_timeline')
+                ) {
+                    const match = key.match(/about_timeline_(\d+)/);
+                    if (match) {
+                        inputEl = document.getElementById(
+                            `input-about_history_timeline_${match[1]}`,
+                        );
+                    }
+                    if (!inputEl) {
+                        inputEl = document.getElementById(
+                            'input-about_history_title',
+                        );
+                    }
+                }
                 else if (
                     key.startsWith('about_sites') ||
                     key.startsWith('about_karuhun')
@@ -5122,6 +5137,10 @@ watch(
                                                     .settings
                                                     .about_history_timeline"
                                                 :key="idx"
+                                                :id="
+                                                    'input-about_history_timeline_' +
+                                                    idx
+                                                "
                                                 class="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-800/40"
                                             >
                                                 <div
