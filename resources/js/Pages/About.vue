@@ -133,6 +133,7 @@ const quickEditFields = ref<QuickEditField[]>([]);
 const currentEditingTimelineIdx = ref<number | null>(null);
 const currentEditingSiteIdx = ref<number | null>(null);
 const currentEditingFalsafahIdx = ref<number | null>(null);
+const currentEditingProgramIdx = ref<number | null>(null);
 
 function notifyCustomizer(fieldKey: string) {
     if (!isCustomizerMode.value) return;
@@ -163,6 +164,9 @@ function openQuickEdit(section: string, targetKey?: string) {
     }
     if (!section.startsWith('about_falsafah_')) {
         currentEditingFalsafahIdx.value = null;
+    }
+    if (!section.startsWith('about_program_')) {
+        currentEditingProgramIdx.value = null;
     }
 
     if (
@@ -634,11 +638,42 @@ function openQuickEdit(section: string, targetKey?: string) {
                 ),
             },
         ];
-    } else if (section === 'about_programs') {
-        quickEditTitle.value = 'Program Kerja & Pemberdayaan';
-        if (!focusKey) {
-            focusKey = 'about_programs_title';
-        }
+    } else if (
+        section.startsWith('about_program_') ||
+        (targetKey && targetKey.startsWith('about_program_'))
+    ) {
+        const rawKey = targetKey || section;
+        const match = rawKey.match(/about_program_(\d+)/);
+        const idx = match ? parseInt(match[1], 10) : 0;
+        currentEditingProgramIdx.value = idx;
+        const prog = programs.value[idx] || {
+            title: '',
+            desc: '',
+        };
+        quickEditTitle.value = `Edit Program #${idx + 1} (${prog.title || 'Program Kerja'})`;
+        focusKey = targetKey || `about_program_${idx}_title`;
+        quickEditFields.value = [
+            {
+                key: `about_program_${idx}_title`,
+                label: 'Nama Program / Agenda',
+                type: 'text',
+                value: prog.title,
+            },
+            {
+                key: `about_program_${idx}_desc`,
+                label: 'Uraian Agenda & Kegiatan',
+                type: 'textarea',
+                value: prog.desc,
+            },
+        ];
+    } else if (
+        section === 'about_programs_header' ||
+        (section === 'about_programs' &&
+            (!targetKey || !targetKey.startsWith('about_program_')))
+    ) {
+        currentEditingProgramIdx.value = null;
+        quickEditTitle.value = 'Judul & Pengantar Program Kerja';
+        focusKey = targetKey || 'about_programs_title';
         quickEditFields.value = [
             {
                 key: 'about_programs_title',
@@ -646,7 +681,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'text',
                 value: getSetting(
                     'about_programs_title',
-                    'Program Kerja & Kegiatan Utama',
+                    'Program Kerja & Agenda Rutin Paguyuban',
                 ),
             },
             {
@@ -655,7 +690,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'textarea',
                 value: getSetting(
                     'about_programs_desc',
-                    'Berbagai inisiatif berkelanjutan yang dijalankan pengurus KWS demi mempererat ukhuwah wargi dan menjaga kelestarian khazanah budaya:',
+                    'Untuk merealisasikan amanah para leluhur, Kumpulan Wargi Sukapura secara konsisten menjalankan berbagai agenda kegiatan nyata di bidang sosial, keagamaan, dan kebudayaan:',
                 ),
             },
         ];
@@ -909,6 +944,51 @@ function onQuickFieldChange(key: string, value: string) {
         }
     }
 
+    if (key.startsWith('about_program_')) {
+        const match = key.match(
+            /about_program_(\d+)_(title|desc)/,
+        );
+        if (match) {
+            const itemIdx = parseInt(match[1], 10);
+            const itemProp = match[2];
+            const currentPrograms = JSON.parse(
+                JSON.stringify(
+                    programs.value.map((p) => ({
+                        title: p.title,
+                        desc: p.desc,
+                    })),
+                ),
+            );
+            while (currentPrograms.length <= itemIdx) {
+                currentPrograms.push({
+                    title: '',
+                    desc: '',
+                });
+            }
+            currentPrograms[itemIdx][itemProp] = value;
+            customizerOverrides.value = {
+                ...customizerOverrides.value,
+                about_programs: currentPrograms,
+            };
+            if (
+                typeof window !== 'undefined' &&
+                window.parent &&
+                window.parent !== window
+            ) {
+                window.parent.postMessage(
+                    {
+                        type: 'KWS_CMS_SETTINGS_UPDATE',
+                        settings: {
+                            about_programs: currentPrograms,
+                        },
+                    },
+                    '*',
+                );
+            }
+            return;
+        }
+    }
+
     customizerOverrides.value = {
         ...customizerOverrides.value,
         [key]: value,
@@ -1134,6 +1214,76 @@ function deletePhilosophy(idx: number) {
         );
     }
     currentEditingFalsafahIdx.value = null;
+    showQuickEditModal.value = false;
+}
+
+function addNewProgram() {
+    const currentPrograms = JSON.parse(
+        JSON.stringify(
+            programs.value.map((p) => ({
+                title: p.title,
+                desc: p.desc,
+            })),
+        ),
+    );
+    const newIdx = currentPrograms.length;
+    currentPrograms.push({
+        title: 'Program Kerja Baru',
+        desc: 'Tuliskan deskripsi agenda kegiatan nyata paguyuban di sini...',
+    });
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_programs: currentPrograms,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    about_programs: currentPrograms,
+                },
+            },
+            '*',
+        );
+    }
+    openQuickEdit('about_program_' + newIdx);
+}
+
+function deleteProgram(idx: number) {
+    const currentPrograms = JSON.parse(
+        JSON.stringify(
+            programs.value.map((p) => ({
+                title: p.title,
+                desc: p.desc,
+            })),
+        ),
+    );
+    if (currentPrograms.length <= 1) return;
+    currentPrograms.splice(idx, 1);
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_programs: currentPrograms,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    about_programs: currentPrograms,
+                },
+            },
+            '*',
+        );
+    }
+    currentEditingProgramIdx.value = null;
     showQuickEditModal.value = false;
 }
 
@@ -1374,9 +1524,16 @@ const defaultPrograms = [
 ];
 
 const programs = computed(() => {
-    const raw =
+    let raw =
         customizerOverrides.value.about_programs ||
         siteSettings.value.about_programs;
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch {
+            // ignore
+        }
+    }
     if (Array.isArray(raw) && raw.length > 0) {
         return raw.map((prog: any, idx: number) => ({
             title: prog.title || '',
@@ -2416,67 +2573,102 @@ const misiList = computed(() => [
 
                 <!-- Section 6: Pilar Program Kerja Paguyuban -->
                 <section
-                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
-                    :class="
-                        isCustomizerMode
-                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
-                    "
-                    @click="
-                        isCustomizerMode
-                            ? openQuickEdit('about_programs')
-                            : null
-                    "
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Customizer Edit Badge -->
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="openQuickEdit('about_programs')"
+                    <!-- Header Section 6 (Editable header only) -->
+                    <div
+                        class="relative rounded-2xl transition-all duration-300"
+                        :class="
+                            isCustomizerMode
+                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openQuickEdit('about_programs_header')
+                                : null
+                        "
                     >
-                        <Pencil class="h-3 w-3" />
-                        <span>Edit Program Kerja</span>
-                    </button>
+                        <!-- Customizer Edit Badge for Header only -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click.stop="openQuickEdit('about_programs_header')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Judul & Pengantar</span>
+                        </button>
 
-                    <h2
-                        class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                    >
-                        {{
-                            getSetting(
-                                'about_programs_title',
-                                'Program Kerja & Agenda Rutin Paguyuban',
-                            )
-                        }}
-                    </h2>
-                    <p
-                        class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                    >
-                        {{
-                            getSetting(
-                                'about_programs_desc',
-                                'Untuk merealisasikan amanah para leluhur, Kumpulan Wargi Sukapura secara konsisten menjalankan berbagai agenda kegiatan nyata di bidang sosial, keagamaan, dan kebudayaan:',
-                            )
-                        }}
-                    </p>
+                        <h2
+                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            :class="isCustomizerMode ? 'pr-32' : ''"
+                        >
+                            {{
+                                getSetting(
+                                    'about_programs_title',
+                                    'Program Kerja & Agenda Rutin Paguyuban',
+                                )
+                            }}
+                        </h2>
+                        <p
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
+                        >
+                            {{
+                                getSetting(
+                                    'about_programs_desc',
+                                    'Untuk merealisasikan amanah para leluhur, Kumpulan Wargi Sukapura secara konsisten menjalankan berbagai agenda kegiatan nyata di bidang sosial, keagamaan, dan kebudayaan:',
+                                )
+                            }}
+                        </p>
+                    </div>
 
+                    <!-- Programs Grid (Cards editable per card) -->
                     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <div
-                            v-for="prog in programs"
-                            :key="prog.title"
-                            class="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 dark:border-zinc-800 dark:bg-zinc-800/50"
+                            v-for="(prog, pIdx) in programs"
+                            :key="pIdx"
+                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300"
+                            :class="
+                                isCustomizerMode
+                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50'
+                            "
+                            @click.stop="
+                                isCustomizerMode
+                                    ? openQuickEdit('about_program_' + pIdx)
+                                    : null
+                            "
                         >
                             <div>
-                                <div
-                                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                                >
-                                    <component
-                                        :is="prog.icon"
-                                        class="h-4 w-4"
-                                    />
+                                <div class="flex items-center justify-between">
+                                    <div
+                                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                    >
+                                        <component
+                                            :is="prog.icon"
+                                            class="h-4 w-4"
+                                        />
+                                    </div>
+
+                                    <button
+                                        v-if="isCustomizerMode"
+                                        type="button"
+                                        class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        :title="'Edit Program ' + (pIdx + 1)"
+                                        @click.stop="
+                                            openQuickEdit(
+                                                'about_program_' + pIdx,
+                                            )
+                                        "
+                                    >
+                                        <Pencil class="h-2.5 w-2.5" />
+                                        <span>Edit Program #{{ pIdx + 1 }}</span>
+                                    </button>
                                 </div>
+
                                 <h3
-                                    class="mt-3 text-sm font-bold text-zinc-900 dark:text-white"
+                                    class="mt-3 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                 >
                                     {{ prog.title }}
                                 </h3>
@@ -2487,6 +2679,30 @@ const misiList = computed(() => [
                                 </p>
                             </div>
                         </div>
+
+                        <!-- Tambah Program Baru Button in Customizer Mode -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40"
+                            @click.stop="addNewProgram"
+                        >
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                            >
+                                <Plus class="h-5 w-5" />
+                            </div>
+                            <span
+                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                            >
+                                + Tambah Program Baru
+                            </span>
+                            <span
+                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                Tambah agenda atau kegiatan nyata paguyuban
+                            </span>
+                        </button>
                     </div>
                 </section>
 
@@ -2865,6 +3081,21 @@ const misiList = computed(() => [
                             >
                                 <Trash2 class="h-3.5 w-3.5" />
                                 <span>Hapus Falsafah Ini</span>
+                            </button>
+                            <button
+                                v-if="
+                                    currentEditingProgramIdx !== null &&
+                                    programs.length > 1
+                                "
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                                title="Hapus program kerja ini"
+                                @click="
+                                    deleteProgram(currentEditingProgramIdx)
+                                "
+                            >
+                                <Trash2 class="h-3.5 w-3.5" />
+                                <span>Hapus Program Ini</span>
                             </button>
                             <button
                                 type="button"

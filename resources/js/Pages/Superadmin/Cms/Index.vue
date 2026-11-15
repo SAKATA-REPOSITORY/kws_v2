@@ -1298,12 +1298,38 @@ function handleMessageEvent(e: MessageEvent) {
                     );
                 }
                 else if (
-                    key.startsWith('about_programs') ||
-                    key.startsWith('about_program')
-                )
+                    key === 'about_programs_header' ||
+                    key === 'about_programs_title' ||
+                    key === 'about_programs_desc'
+                ) {
                     inputEl = document.getElementById(
                         'input-about_programs_title',
                     );
+                } else if (
+                    key.startsWith('about_program_') ||
+                    key.startsWith('about_programs_')
+                ) {
+                    const match = key.match(
+                        /(?:about_program_|about_programs_)(\d+)/,
+                    );
+                    if (match) {
+                        inputEl = document.getElementById(
+                            `input-about_programs_${match[1]}`,
+                        );
+                    }
+                    if (!inputEl) {
+                        inputEl = document.getElementById(
+                            'input-about_programs_title',
+                        );
+                    }
+                } else if (
+                    key.startsWith('about_programs') ||
+                    key.startsWith('about_program')
+                ) {
+                    inputEl = document.getElementById(
+                        'input-about_programs_title',
+                    );
+                }
                 else if (key.startsWith('about_p1'))
                     inputEl = document.getElementById('input-about_p1_title');
                 else if (key.startsWith('about_p2'))
@@ -6049,6 +6075,10 @@ watch(
                                                         Program</label
                                                     >
                                                     <input
+                                                        :id="
+                                                            'input-about_programs_' +
+                                                            idx
+                                                        "
                                                         v-model="prog.title"
                                                         type="text"
                                                         class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
