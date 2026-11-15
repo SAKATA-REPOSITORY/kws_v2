@@ -1215,6 +1215,26 @@ function handleMessageEvent(e: MessageEvent) {
                 target = 'gallery_hero';
             }
         } else if (
+            key.startsWith('faq_') ||
+            key === 'faq_hero' ||
+            key === 'faq_cta'
+        ) {
+            activeCmsTab.value = 'faq';
+            if (activePreviewPage.value !== '/faq') {
+                activePreviewPage.value = '/faq';
+            }
+            if (key.startsWith('faq_cta') || key === 'faq_cta') {
+                target = 'faq_cta';
+            } else if (
+                key === 'faq_list' ||
+                key.startsWith('faq_item') ||
+                key.startsWith('faq_items')
+            ) {
+                target = 'faq_list';
+            } else {
+                target = 'faq_hero';
+            }
+        } else if (
             key === 'footer' ||
             key.startsWith('footer_') ||
             key === 'site_logo_url'

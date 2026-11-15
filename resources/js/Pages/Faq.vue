@@ -577,25 +577,47 @@ const dynamicDescription = computed(() => {
 });
 
 // Dynamic Bottom CTA
-const ctaBadge = computed(() => getSetting('faq_cta_badge', 'Layanan Wargi'));
+const ctaBadge = computed(() => getSetting('faq_cta_badge', 'Layanan Anggota'));
 const ctaTitle = computed(() =>
-    getSetting('faq_cta_title', 'Belum Menemukan Jawaban yang Dicari?'),
+    getSetting('faq_cta_title', 'Tambahkan Anggota Keluarga Anda!'),
 );
 const ctaDesc = computed(() =>
     getSetting(
         'faq_cta_desc',
-        'Pengurus paguyuban Kumpulan Wargi Sukapura siap membantu Anda menelusuri garis keturunan leluhur atau mendaftarkan keluarga baru ke dalam pohon silsilah resmi.',
+        'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.',
     ),
 );
 const ctaBtn1Text = computed(() =>
-    getSetting('faq_cta_btn1_text', 'Hubungi WhatsApp Admin'),
+    getSetting('faq_cta_btn1_text', 'Chat WhatsApp Admin'),
 );
 const ctaBtn2Text = computed(() =>
-    getSetting('faq_cta_btn2_text', 'Laporkan Kendala'),
+    getSetting('faq_cta_btn2_text', 'Kirim Arsip via Email'),
 );
-const ctaBtn2Url = computed(() =>
-    getSetting('faq_cta_btn2_url', '/laporkan-masalah'),
-);
+const ctaBtn2Url = computed(() => {
+    const specificUrl = getSetting('faq_cta_btn2_url');
+    if (
+        specificUrl &&
+        (specificUrl.startsWith('http://') ||
+            specificUrl.startsWith('https://') ||
+            specificUrl.startsWith('mailto:'))
+    ) {
+        return specificUrl;
+    }
+    if (specificUrl && specificUrl.startsWith('/')) {
+        return specificUrl;
+    }
+    const email =
+        specificUrl ||
+        getSetting('contact_email') ||
+        'sekretariat@silsilahkws.id';
+    const subject =
+        getSetting('faq_cta_btn2_subject') ||
+        'Pengajuan Arsip & Verifikasi Anggota Keluarga - KWS';
+    const body =
+        getSetting('faq_cta_btn2_body') ||
+        'Halo Pengurus Kumpulan Wargi Sukapura (KWS),\n\nSaya ingin mengajukan arsip dan verifikasi penambahan data anggota keluarga ke dalam diagram silsilah digital.\n\nBerikut informasi ringkas keluarga kami:\n- Nama Lengkap Pemohon:\n- Nama Ayah / Kakek:\n- Jalur Trah / Daerah Asal:\n- No. Kontak / WhatsApp:\n\nMohon petunjuk untuk proses verifikasi dokumen dan piagam selanjutnya.\n\nHatur nuhun / Terima kasih.';
+    return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+});
 
 const whatsappUrl = computed(() => {
     const specificUrl = getSetting('faq_cta_btn1_url');
@@ -685,13 +707,14 @@ function openQuickEdit(section: string) {
         notifyCustomizer('faq_title');
         showQuickEditModal.value = true;
     } else if (section === 'faq_cta') {
-        quickEditTitle.value = 'Bantuan & Layanan Wargi';
+        quickEditTitle.value = 'Layanan & Bantuan Anggota';
         quickEditFields.value = [
             {
                 key: 'faq_cta_badge',
                 label: 'Badge Layanan',
                 type: 'text',
-                value: getSetting('faq_cta_badge', 'LAYANAN WARGI'),
+                value: getSetting('faq_cta_badge', 'Layanan Anggota'),
+                placeholder: 'Contoh: Layanan Anggota',
             },
             {
                 key: 'faq_cta_title',
@@ -699,8 +722,9 @@ function openQuickEdit(section: string) {
                 type: 'text',
                 value: getSetting(
                     'faq_cta_title',
-                    'Belum Menemukan Jawaban yang Dicari?',
+                    'Tambahkan Anggota Keluarga Anda!',
                 ),
+                placeholder: 'Contoh: Tambahkan Anggota Keluarga Anda!',
             },
             {
                 key: 'faq_cta_desc',
@@ -708,8 +732,9 @@ function openQuickEdit(section: string) {
                 type: 'textarea',
                 value: getSetting(
                     'faq_cta_desc',
-                    'Pengurus paguyuban Kumpulan Wargi Sukapura siap membantu Anda menelusuri garis keturunan leluhur atau mendaftarkan keluarga baru ke dalam pohon silsilah resmi.',
+                    'Nama Anda atau keluarga belum tercatat dalam diagram pohon silsilah? Hubungi admin utama kami untuk proses verifikasi dan penambahan nama secara resmi.',
                 ),
+                placeholder: 'Deskripsi ajakan...',
             },
             {
                 key: 'faq_cta_btn1_text',
@@ -717,20 +742,30 @@ function openQuickEdit(section: string) {
                 type: 'text',
                 value: getSetting(
                     'faq_cta_btn1_text',
-                    'Hubungi WhatsApp Admin',
+                    'Chat WhatsApp Admin',
                 ),
+                placeholder: 'Contoh: Chat WhatsApp Admin',
+            },
+            {
+                key: 'faq_cta_btn1_url',
+                label: 'Nomor WhatsApp / Tautan WhatsApp (Opsional)',
+                type: 'text',
+                value: getSetting('faq_cta_btn1_url', ''),
+                placeholder: 'Kosongkan jika menggunakan nomor WhatsApp utama KWS',
             },
             {
                 key: 'faq_cta_btn2_text',
-                label: 'Teks Tombol Laporan',
+                label: 'Teks Tombol Kedua (Email / Tautan)',
                 type: 'text',
-                value: getSetting('faq_cta_btn2_text', 'Laporkan Kendala'),
+                value: getSetting('faq_cta_btn2_text', 'Kirim Arsip via Email'),
+                placeholder: 'Contoh: Kirim Arsip via Email',
             },
             {
                 key: 'faq_cta_btn2_url',
-                label: 'Tautan Tombol Laporan',
+                label: 'Alamat Email / Tautan Tombol Kedua (Opsional)',
                 type: 'text',
-                value: getSetting('faq_cta_btn2_url', '/laporkan-masalah'),
+                value: getSetting('faq_cta_btn2_url', ''),
+                placeholder: 'Kosongkan jika menggunakan email sekretariat KWS',
             },
         ];
         notifyCustomizer('faq_cta_title');
@@ -1067,11 +1102,11 @@ function executeDeleteFaq() {
                 <!-- Quick Edit Pill in Live Customizer Mode -->
                 <div
                     v-if="isCustomizerMode"
-                    class="pointer-events-none absolute -top-3.5 right-6 z-30 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
+                    class="absolute -top-3.5 right-6 z-30"
                 >
                     <button
                         type="button"
-                        class="flex items-center gap-1.5 rounded-full bg-amber-500 px-3.5 py-1 text-xs font-black text-zinc-950 shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95"
+                        class="flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3.5 py-1 text-xs font-bold text-white shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         @click.stop="openQuickEdit('faq_hero')"
                     >
                         <Pencil class="h-3 w-3" />
@@ -1453,15 +1488,15 @@ function executeDeleteFaq() {
                 <!-- Quick Edit Pill in Live Customizer Mode -->
                 <div
                     v-if="isCustomizerMode"
-                    class="pointer-events-none absolute -top-3.5 right-6 z-30 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
+                    class="absolute -top-3.5 right-6 z-30"
                 >
                     <button
                         type="button"
-                        class="flex items-center gap-1.5 rounded-full bg-amber-500 px-3.5 py-1 text-xs font-black text-zinc-950 shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95"
+                        class="flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3.5 py-1 text-xs font-bold text-white shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                         @click.stop="openQuickEdit('faq_cta')"
                     >
                         <Pencil class="h-3 w-3" />
-                        <span>Edit Layanan Wargi</span>
+                        <span>Edit Layanan Anggota</span>
                     </button>
                 </div>
                 <div class="mx-auto max-w-2xl text-center">
@@ -1494,12 +1529,14 @@ function executeDeleteFaq() {
                             <span>{{ ctaBtn1Text }}</span>
                         </a>
 
-                        <Link
+                        <a
                             :href="ctaBtn2Url"
+                            :target="ctaBtn2Url.startsWith('http') ? '_blank' : undefined"
+                            :rel="ctaBtn2Url.startsWith('http') ? 'noopener noreferrer' : undefined"
                             class="shadow-xs inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             <span>{{ ctaBtn2Text }}</span>
-                        </Link>
+                        </a>
                     </div>
                 </div>
             </div>
