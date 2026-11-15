@@ -13,6 +13,7 @@ import {
     HelpCircle,
     Loader2,
     MessageCircle,
+    Pencil,
     Plus,
     Search,
     Trash2,
@@ -486,6 +487,140 @@ const whatsappUrl = computed(() => {
 });
 
 // ==========================================
+// QUICK EDIT MODAL & LIVE CMS HIGHLIGHT
+// ==========================================
+interface QuickEditField {
+    key: string;
+    label: string;
+    type: 'text' | 'textarea';
+    value: string;
+    placeholder?: string;
+}
+
+const showQuickEditModal = ref(false);
+const quickEditTitle = ref('');
+const quickEditFields = ref<QuickEditField[]>([]);
+
+function notifyCustomizer(fieldKey: string) {
+    if (!isCustomizerMode.value) return;
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_ELEMENT_CLICKED',
+                key: fieldKey,
+                field: fieldKey,
+            },
+            '*',
+        );
+    }
+}
+
+function openQuickEdit(section: string) {
+    if (!isCustomizerMode.value) return;
+
+    if (section === 'faq_hero') {
+        quickEditTitle.value = 'Header Halaman FAQ';
+        quickEditFields.value = [
+            {
+                key: 'faq_title',
+                label: 'Judul Utama FAQ',
+                type: 'text',
+                value: getSetting(
+                    'faq_title',
+                    'Pertanyaan yang Sering Diajukan (FAQ)',
+                ),
+                placeholder: 'Pertanyaan yang Sering Diajukan (FAQ)',
+            },
+            {
+                key: 'faq_description',
+                label: 'Deskripsi Pengantar FAQ',
+                type: 'textarea',
+                value: getSetting(
+                    'faq_description',
+                    'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.',
+                ),
+                placeholder: 'Temukan jawaban seputar...',
+            },
+        ];
+        notifyCustomizer('faq_title');
+        showQuickEditModal.value = true;
+    } else if (section === 'faq_cta') {
+        quickEditTitle.value = 'Bantuan & Layanan Wargi';
+        quickEditFields.value = [
+            {
+                key: 'faq_cta_badge',
+                label: 'Badge Layanan',
+                type: 'text',
+                value: getSetting('faq_cta_badge', 'LAYANAN WARGI'),
+            },
+            {
+                key: 'faq_cta_title',
+                label: 'Judul Ajakan',
+                type: 'text',
+                value: getSetting(
+                    'faq_cta_title',
+                    'Belum Menemukan Jawaban yang Dicari?',
+                ),
+            },
+            {
+                key: 'faq_cta_desc',
+                label: 'Deskripsi Layanan',
+                type: 'textarea',
+                value: getSetting(
+                    'faq_cta_desc',
+                    'Pengurus paguyuban Kumpulan Wargi Sukapura siap membantu Anda menelusuri garis keturunan leluhur atau mendaftarkan keluarga baru ke dalam pohon silsilah resmi.',
+                ),
+            },
+            {
+                key: 'faq_cta_btn1_text',
+                label: 'Teks Tombol WhatsApp',
+                type: 'text',
+                value: getSetting(
+                    'faq_cta_btn1_text',
+                    'Hubungi WhatsApp Admin',
+                ),
+            },
+            {
+                key: 'faq_cta_btn2_text',
+                label: 'Teks Tombol Laporan',
+                type: 'text',
+                value: getSetting('faq_cta_btn2_text', 'Laporkan Kendala'),
+            },
+            {
+                key: 'faq_cta_btn2_url',
+                label: 'Tautan Tombol Laporan',
+                type: 'text',
+                value: getSetting('faq_cta_btn2_url', '/laporkan-masalah'),
+            },
+        ];
+        notifyCustomizer('faq_cta_title');
+        showQuickEditModal.value = true;
+    }
+}
+
+function onQuickFieldChange(key: string, value: string) {
+    customizerOverrides.value[key] = value;
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_FIELD_CHANGE',
+                key,
+                value,
+            },
+            '*',
+        );
+    }
+}
+
+// ==========================================
 // MODAL & CRUD ACTIONS
 // ==========================================
 const showModal = ref(false);
@@ -785,8 +920,29 @@ function executeDeleteFaq() {
 
             <!-- Hero Header Box -->
             <div
-                class="overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="relative mb-8 rounded-3xl p-6 shadow-xl transition-all duration-200 sm:p-10"
+                :class="[
+                    isCustomizerMode
+                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90',
+                ]"
+                @click="isCustomizerMode ? openQuickEdit('faq_hero') : null"
             >
+                <!-- Quick Edit Pill in Live Customizer Mode -->
+                <div
+                    v-if="isCustomizerMode"
+                    class="pointer-events-none absolute -top-3.5 right-6 z-30 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
+                >
+                    <button
+                        type="button"
+                        class="flex items-center gap-1.5 rounded-full bg-amber-500 px-3.5 py-1 text-xs font-black text-zinc-950 shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95"
+                        @click.stop="openQuickEdit('faq_hero')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Header FAQ</span>
+                    </button>
+                </div>
+
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <h1
@@ -806,7 +962,7 @@ function executeDeleteFaq() {
                         v-if="canManageFaq"
                         type="button"
                         class="hidden shrink-0 items-center gap-1.5 rounded-2xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-[#F5B800] shadow transition hover:bg-[#123616] active:scale-95 sm:inline-flex"
-                        @click="openAddModal"
+                        @click.stop="openAddModal"
                     >
                         <Plus class="h-4 w-4" />
                         <span>+ Tambah Pertanyaan</span>
@@ -1113,8 +1269,28 @@ function executeDeleteFaq() {
 
             <!-- Bottom Contact & Help Box (Dynamic from CMS) -->
             <div
-                class="mt-12 overflow-hidden rounded-3xl border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] p-6 text-center shadow-xl dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900 sm:p-10"
+                class="relative mt-12 rounded-3xl p-6 text-center shadow-xl transition-all duration-200 sm:p-10"
+                :class="[
+                    isCustomizerMode
+                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        : 'border border-[#1B4D20]/20 bg-gradient-to-tr from-[#EEF3EE]/90 via-white to-[#F8FAF7] dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900',
+                ]"
+                @click="isCustomizerMode ? openQuickEdit('faq_cta') : null"
             >
+                <!-- Quick Edit Pill in Live Customizer Mode -->
+                <div
+                    v-if="isCustomizerMode"
+                    class="pointer-events-none absolute -top-3.5 right-6 z-30 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
+                >
+                    <button
+                        type="button"
+                        class="flex items-center gap-1.5 rounded-full bg-amber-500 px-3.5 py-1 text-xs font-black text-zinc-950 shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95"
+                        @click.stop="openQuickEdit('faq_cta')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Layanan Wargi</span>
+                    </button>
+                </div>
                 <div class="mx-auto max-w-2xl text-center">
                     <span
                         class="inline-block text-xs font-black uppercase tracking-widest text-zinc-950 dark:text-zinc-100"
@@ -1440,5 +1616,138 @@ function executeDeleteFaq() {
                 </div>
             </div>
         </transition>
+
+        <!-- ========================================== -->
+        <!-- QUICK EDIT MODAL (LIVE CUSTOMIZER INLINE)  -->
+        <!-- ========================================== -->
+        <Teleport to="body">
+            <div
+                v-if="isCustomizerMode && showQuickEditModal"
+                class="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+                role="dialog"
+                aria-modal="true"
+            >
+                <!-- Backdrop -->
+                <div
+                    class="backdrop-blur-xs fixed inset-0 bg-black/60 transition-opacity"
+                    @click="showQuickEditModal = false"
+                />
+
+                <!-- Modal Dialog Container -->
+                <div
+                    class="relative z-10 flex max-h-[85vh] w-full max-w-xl flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <!-- Modal Header -->
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 p-5 dark:border-zinc-800"
+                    >
+                        <div class="flex items-center gap-2.5">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:bg-amber-400/20 dark:text-amber-400"
+                            >
+                                <Pencil class="h-4 w-4" />
+                            </div>
+                            <div>
+                                <h3
+                                    class="text-sm font-black text-zinc-900 dark:text-white"
+                                >
+                                    {{ quickEditTitle }}
+                                </h3>
+                                <p
+                                    class="text-[11px] text-zinc-500 dark:text-zinc-400"
+                                >
+                                    Sunting langsung teks & pengaturan bagian
+                                    ini
+                                </p>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="rounded-xl p-2 text-zinc-500 transition hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-red-400"
+                            title="Tutup Modal"
+                            @click="showQuickEditModal = false"
+                        >
+                            <X class="h-4 w-4 stroke-[2.5]" />
+                        </button>
+                    </div>
+
+                    <!-- Modal Body (Form Inputs) -->
+                    <div class="space-y-4 overflow-y-auto p-5 text-left">
+                        <div
+                            v-for="field in quickEditFields"
+                            :key="field.key"
+                            class="space-y-1.5"
+                        >
+                            <label
+                                :for="'quick-' + field.key"
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                                {{ field.label }}
+                            </label>
+
+                            <textarea
+                                v-if="field.type === 'textarea'"
+                                :id="'quick-' + field.key"
+                                :value="
+                                    customizerOverrides[field.key] ??
+                                    field.value
+                                "
+                                rows="3"
+                                :placeholder="field.placeholder"
+                                class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                                @input="
+                                    onQuickFieldChange(
+                                        field.key,
+                                        ($event.target as HTMLTextAreaElement)
+                                            .value,
+                                    )
+                                "
+                            ></textarea>
+
+                            <input
+                                v-else
+                                :id="'quick-' + field.key"
+                                type="text"
+                                :value="
+                                    customizerOverrides[field.key] ??
+                                    field.value
+                                "
+                                :placeholder="field.placeholder"
+                                class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                                @input="
+                                    onQuickFieldChange(
+                                        field.key,
+                                        ($event.target as HTMLInputElement)
+                                            .value,
+                                    )
+                                "
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div
+                        class="flex items-center justify-end gap-2 border-t border-zinc-100 p-4 dark:border-zinc-800"
+                    >
+                        <button
+                            type="button"
+                            class="shadow-2xs rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                            @click="showQuickEditModal = false"
+                        >
+                            Lanjutkan di Editor Kiri
+                        </button>
+                        <button
+                            type="button"
+                            class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click="showQuickEditModal = false"
+                        >
+                            <Check class="h-3.5 w-3.5" />
+                            <span>Selesai & Simpan Pratinjau</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
     </PublicLayout>
 </template>

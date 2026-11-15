@@ -1134,8 +1134,23 @@ function handleMessageEvent(e: MessageEvent) {
             target = 'stats';
         else if (key === 'intro' || key.startsWith('intro_')) target = 'intro';
         else if (key === 'tree' || key.startsWith('tree_')) target = 'tree';
-        else if (key === 'faq' || key.startsWith('faq_')) target = 'faq';
-        else if (key.startsWith('dalem_')) target = 'dalem';
+        else if (key === 'faq' || key.startsWith('faq_')) {
+            if (
+                activePreviewPage.value === '/faq' ||
+                activeCmsTab.value === 'faq'
+            ) {
+                activeCmsTab.value = 'faq';
+                if (key.startsWith('faq_cta')) {
+                    target = 'faq_cta';
+                } else if (key.startsWith('faq_manage')) {
+                    target = 'faq_manage';
+                } else {
+                    target = 'faq_hero';
+                }
+            } else {
+                target = 'faq';
+            }
+        } else if (key.startsWith('dalem_')) target = 'dalem';
         else if (key.startsWith('contact_')) target = 'contact';
         else if (key.startsWith('social_')) target = 'social';
         else if (key.startsWith('about_')) {
@@ -1221,7 +1236,11 @@ function handleMessageEvent(e: MessageEvent) {
                 `input-${key}`,
             ) as HTMLElement | null;
             if (!inputEl) {
-                if (
+                if (key === 'faq_hero') {
+                    inputEl = document.getElementById('input-faq_title');
+                } else if (key === 'faq_cta') {
+                    inputEl = document.getElementById('input-faq_cta_title');
+                } else if (
                     key.startsWith('about_falsafah') ||
                     key.startsWith('about_cultural')
                 )
