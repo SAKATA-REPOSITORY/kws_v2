@@ -1185,7 +1185,8 @@ function handleMessageEvent(e: MessageEvent) {
                 target = 'about_history';
             } else if (
                 key.startsWith('about_sites') ||
-                key.startsWith('about_karuhun')
+                key.startsWith('about_karuhun') ||
+                key.startsWith('about_site')
             ) {
                 target = 'about_sites';
             } else if (
@@ -1311,11 +1312,21 @@ function handleMessageEvent(e: MessageEvent) {
                 }
                 else if (
                     key.startsWith('about_sites') ||
-                    key.startsWith('about_karuhun')
-                )
-                    inputEl = document.getElementById(
-                        'input-about_sites_title',
-                    );
+                    key.startsWith('about_karuhun') ||
+                    key.startsWith('about_site')
+                ) {
+                    const match = key.match(/about_site_(\d+)/);
+                    if (match) {
+                        inputEl = document.getElementById(
+                            `input-about_karuhun_sites_${match[1]}`,
+                        );
+                    }
+                    if (!inputEl) {
+                        inputEl = document.getElementById(
+                            'input-about_sites_title',
+                        );
+                    }
+                }
                 else if (
                     key.startsWith('about_visi') ||
                     key.startsWith('about_misi')
@@ -5316,6 +5327,10 @@ watch(
                                                     .settings
                                                     .about_karuhun_sites"
                                                 :key="idx"
+                                                :id="
+                                                    'input-about_karuhun_sites_' +
+                                                    idx
+                                                "
                                                 class="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-800/40"
                                             >
                                                 <div
