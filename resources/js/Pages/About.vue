@@ -132,6 +132,7 @@ const quickEditTitle = ref('');
 const quickEditFields = ref<QuickEditField[]>([]);
 const currentEditingTimelineIdx = ref<number | null>(null);
 const currentEditingSiteIdx = ref<number | null>(null);
+const currentEditingFalsafahIdx = ref<number | null>(null);
 
 function notifyCustomizer(fieldKey: string) {
     if (!isCustomizerMode.value) return;
@@ -160,12 +161,53 @@ function openQuickEdit(section: string, targetKey?: string) {
     if (!section.startsWith('about_site_')) {
         currentEditingSiteIdx.value = null;
     }
+    if (!section.startsWith('about_falsafah_')) {
+        currentEditingFalsafahIdx.value = null;
+    }
 
-    if (section === 'about_falsafah') {
-        quickEditTitle.value = 'Falsafah Luhur & Ajaran Kasukapuraan';
-        if (!focusKey) {
-            focusKey = 'about_falsafah_title';
-        }
+    if (
+        section.startsWith('about_falsafah_') ||
+        (targetKey && targetKey.startsWith('about_falsafah_'))
+    ) {
+        const rawKey = targetKey || section;
+        const match = rawKey.match(/about_falsafah_(\d+)/);
+        const idx = match ? parseInt(match[1], 10) : 0;
+        currentEditingFalsafahIdx.value = idx;
+        const phil = philosophies.value[idx] || {
+            title: '',
+            tagline: 'Falsafah Luhur Kasukapuraan',
+            desc: '',
+        };
+        quickEditTitle.value = `Edit Falsafah #${idx + 1} (${phil.title || 'Falsafah Kasukapuraan'})`;
+        focusKey = targetKey || `about_falsafah_${idx}_title`;
+        quickEditFields.value = [
+            {
+                key: `about_falsafah_${idx}_title`,
+                label: 'Nama Falsafah',
+                type: 'text',
+                value: phil.title,
+            },
+            {
+                key: `about_falsafah_${idx}_tagline`,
+                label: 'Tagline / Slogan',
+                type: 'text',
+                value: phil.tagline,
+            },
+            {
+                key: `about_falsafah_${idx}_desc`,
+                label: 'Penjabaran Makna & Nilai',
+                type: 'textarea',
+                value: phil.desc,
+            },
+        ];
+    } else if (
+        section === 'about_falsafah_header' ||
+        (section === 'about_falsafah' &&
+            (!targetKey || !targetKey.startsWith('about_falsafah_')))
+    ) {
+        currentEditingFalsafahIdx.value = null;
+        quickEditTitle.value = 'Judul & Pengantar Falsafah Luhur';
+        focusKey = targetKey || 'about_falsafah_title';
         quickEditFields.value = [
             {
                 key: 'about_falsafah_title',
@@ -820,6 +862,53 @@ function onQuickFieldChange(key: string, value: string) {
         }
     }
 
+    if (key.startsWith('about_falsafah_')) {
+        const match = key.match(
+            /about_falsafah_(\d+)_(title|tagline|desc)/,
+        );
+        if (match) {
+            const itemIdx = parseInt(match[1], 10);
+            const itemProp = match[2];
+            const currentPhilosophies = JSON.parse(
+                JSON.stringify(
+                    philosophies.value.map((p) => ({
+                        title: p.title,
+                        tagline: p.tagline,
+                        desc: p.desc,
+                    })),
+                ),
+            );
+            while (currentPhilosophies.length <= itemIdx) {
+                currentPhilosophies.push({
+                    title: '',
+                    tagline: 'Falsafah Luhur Kasukapuraan',
+                    desc: '',
+                });
+            }
+            currentPhilosophies[itemIdx][itemProp] = value;
+            customizerOverrides.value = {
+                ...customizerOverrides.value,
+                about_cultural_values: currentPhilosophies,
+            };
+            if (
+                typeof window !== 'undefined' &&
+                window.parent &&
+                window.parent !== window
+            ) {
+                window.parent.postMessage(
+                    {
+                        type: 'KWS_CMS_SETTINGS_UPDATE',
+                        settings: {
+                            about_cultural_values: currentPhilosophies,
+                        },
+                    },
+                    '*',
+                );
+            }
+            return;
+        }
+    }
+
     customizerOverrides.value = {
         ...customizerOverrides.value,
         [key]: value,
@@ -972,6 +1061,79 @@ function deleteSite(idx: number) {
         );
     }
     currentEditingSiteIdx.value = null;
+    showQuickEditModal.value = false;
+}
+
+function addNewPhilosophy() {
+    const currentPhilosophies = JSON.parse(
+        JSON.stringify(
+            philosophies.value.map((p) => ({
+                title: p.title,
+                tagline: p.tagline,
+                desc: p.desc,
+            })),
+        ),
+    );
+    const newIdx = currentPhilosophies.length;
+    currentPhilosophies.push({
+        title: 'Falsafah Baru',
+        tagline: 'Falsafah Luhur Kasukapuraan',
+        desc: 'Tuliskan amanat atau penjabaran nilai falsafah hidup di sini...',
+    });
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_cultural_values: currentPhilosophies,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    about_cultural_values: currentPhilosophies,
+                },
+            },
+            '*',
+        );
+    }
+    openQuickEdit('about_falsafah_' + newIdx);
+}
+
+function deletePhilosophy(idx: number) {
+    const currentPhilosophies = JSON.parse(
+        JSON.stringify(
+            philosophies.value.map((p) => ({
+                title: p.title,
+                tagline: p.tagline,
+                desc: p.desc,
+            })),
+        ),
+    );
+    if (currentPhilosophies.length <= 1) return;
+    currentPhilosophies.splice(idx, 1);
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_cultural_values: currentPhilosophies,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    about_cultural_values: currentPhilosophies,
+                },
+            },
+            '*',
+        );
+    }
+    currentEditingFalsafahIdx.value = null;
     showQuickEditModal.value = false;
 }
 
@@ -2117,64 +2279,99 @@ const misiList = computed(() => [
 
                 <!-- Section 5: Falsafah Luhur Kasukapuraan -->
                 <section
-                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
-                    :class="
-                        isCustomizerMode
-                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
-                    "
-                    @click="
-                        isCustomizerMode
-                            ? openQuickEdit('about_falsafah')
-                            : null
-                    "
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Customizer Edit Badge -->
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="openQuickEdit('about_falsafah')"
+                    <!-- Header Section 5 (Editable header only) -->
+                    <div
+                        class="relative rounded-2xl transition-all duration-300"
+                        :class="
+                            isCustomizerMode
+                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openQuickEdit('about_falsafah_header')
+                                : null
+                        "
                     >
-                        <Pencil class="h-3 w-3" />
-                        <span>Edit Falsafah Luhur</span>
-                    </button>
+                        <!-- Customizer Edit Badge for Header only -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click.stop="openQuickEdit('about_falsafah_header')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Judul & Pengantar</span>
+                        </button>
 
-                    <h2
-                        class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                    >
-                        {{
-                            getSetting(
-                                'about_falsafah_title',
-                                'Falsafah Luhur & Ajaran Kasukapuraan',
-                            )
-                        }}
-                    </h2>
-                    <p
-                        class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                    >
-                        {{
-                            getSetting(
-                                'about_falsafah_desc',
-                                'Nilai-nilai luhur budaya Sunda yang senantiasa menjadi pedoman tata perilaku seluruh wargi Sukapura dalam kehidupan bermasyarakat, berbangsa, dan beragama:',
-                            )
-                        }}
-                    </p>
+                        <h2
+                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            :class="isCustomizerMode ? 'pr-32' : ''"
+                        >
+                            {{
+                                getSetting(
+                                    'about_falsafah_title',
+                                    'Falsafah Luhur & Ajaran Kasukapuraan',
+                                )
+                            }}
+                        </h2>
+                        <p
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
+                        >
+                            {{
+                                getSetting(
+                                    'about_falsafah_desc',
+                                    'Nilai-nilai luhur budaya Sunda yang senantiasa menjadi pedoman tata perilaku seluruh wargi Sukapura dalam kehidupan bermasyarakat, berbangsa, dan beragama:',
+                                )
+                            }}
+                        </p>
+                    </div>
 
+                    <!-- Philosophies Grid (Cards editable per card) -->
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
                         <div
                             v-for="(p, pIdx) in philosophies"
                             :key="pIdx"
-                            class="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white p-5 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10 sm:p-6"
+                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
+                            :class="
+                                isCustomizerMode
+                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10'
+                            "
+                            @click.stop="
+                                isCustomizerMode
+                                    ? openQuickEdit('about_falsafah_' + pIdx)
+                                    : null
+                            "
                         >
                             <div>
-                                <div
-                                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800]"
-                                >
-                                    <component :is="p.icon" class="h-5 w-5" />
+                                <div class="flex items-center justify-between">
+                                    <div
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800] dark:bg-[#1B4D20]/80"
+                                    >
+                                        <component :is="p.icon" class="h-5 w-5" />
+                                    </div>
+
+                                    <button
+                                        v-if="isCustomizerMode"
+                                        type="button"
+                                        class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        :title="'Edit Falsafah ' + (pIdx + 1)"
+                                        @click.stop="
+                                            openQuickEdit(
+                                                'about_falsafah_' + pIdx,
+                                            )
+                                        "
+                                    >
+                                        <Pencil class="h-2.5 w-2.5" />
+                                        <span>Edit Falsafah #{{ pIdx + 1 }}</span>
+                                    </button>
                                 </div>
+
                                 <h3
-                                    class="mt-4 text-base font-bold text-zinc-900 dark:text-white"
+                                    class="mt-4 text-base font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                 >
                                     {{ p.title }}
                                 </h3>
@@ -2190,6 +2387,30 @@ const misiList = computed(() => [
                                 </p>
                             </div>
                         </div>
+
+                        <!-- Tambah Falsafah Baru Button in Customizer Mode -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40 sm:p-6"
+                            @click.stop="addNewPhilosophy"
+                        >
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                            >
+                                <Plus class="h-5 w-5" />
+                            </div>
+                            <span
+                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                            >
+                                + Tambah Falsafah Baru
+                            </span>
+                            <span
+                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                Tambah butir falsafah & nilai luhur kasukapuraan
+                            </span>
+                        </button>
                     </div>
                 </section>
 
@@ -2629,6 +2850,21 @@ const misiList = computed(() => [
                             >
                                 <Trash2 class="h-3.5 w-3.5" />
                                 <span>Hapus Situs Ini</span>
+                            </button>
+                            <button
+                                v-if="
+                                    currentEditingFalsafahIdx !== null &&
+                                    philosophies.length > 1
+                                "
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                                title="Hapus butir falsafah ini"
+                                @click="
+                                    deletePhilosophy(currentEditingFalsafahIdx)
+                                "
+                            >
+                                <Trash2 class="h-3.5 w-3.5" />
+                                <span>Hapus Falsafah Ini</span>
                             </button>
                             <button
                                 type="button"

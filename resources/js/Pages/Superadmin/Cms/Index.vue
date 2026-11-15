@@ -1265,12 +1265,38 @@ function handleMessageEvent(e: MessageEvent) {
                 } else if (key === 'faq_cta') {
                     inputEl = document.getElementById('input-faq_cta_title');
                 } else if (
-                    key.startsWith('about_falsafah') ||
-                    key.startsWith('about_cultural')
-                )
+                    key === 'about_falsafah_header' ||
+                    key === 'about_falsafah_title' ||
+                    key === 'about_falsafah_desc'
+                ) {
                     inputEl = document.getElementById(
                         'input-about_falsafah_title',
                     );
+                } else if (
+                    key.startsWith('about_falsafah_') ||
+                    key.startsWith('about_cultural_values_')
+                ) {
+                    const match = key.match(
+                        /(?:about_falsafah_|about_cultural_values_)(\d+)/,
+                    );
+                    if (match) {
+                        inputEl = document.getElementById(
+                            `input-about_cultural_values_${match[1]}`,
+                        );
+                    }
+                    if (!inputEl) {
+                        inputEl = document.getElementById(
+                            'input-about_falsafah_title',
+                        );
+                    }
+                } else if (
+                    key.startsWith('about_falsafah') ||
+                    key.startsWith('about_cultural')
+                ) {
+                    inputEl = document.getElementById(
+                        'input-about_falsafah_title',
+                    );
+                }
                 else if (
                     key.startsWith('about_programs') ||
                     key.startsWith('about_program')
@@ -5854,6 +5880,10 @@ watch(
                                                             Falsafah</label
                                                         >
                                                         <input
+                                                            :id="
+                                                                'input-about_cultural_values_' +
+                                                                idx
+                                                            "
                                                             v-model="phil.title"
                                                             type="text"
                                                             class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
