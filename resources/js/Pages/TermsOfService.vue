@@ -16,8 +16,23 @@ import {
     ShieldAlert,
     ShieldCheck,
 } from 'lucide-vue-next';
+import { computed } from 'vue';
 
-const { t } = useLocale();
+const { t, currentLocale } = useLocale();
+
+const effectiveDate = computed(() => {
+    const localeMap: Record<string, string> = {
+        id: 'id-ID',
+        su: 'id-ID',
+        en: 'en-US',
+    };
+    const locale = localeMap[currentLocale.value] || 'id-ID';
+    return new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date());
+});
 
 // 6 Pilar Tata Tertib Penggunaan Platform Silsilah KWS
 const termsPrinciples = [
@@ -169,7 +184,7 @@ const userObligations = [
                         <Calendar
                             class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                         />
-                        <span>Berlaku Sejak: 1 Januari 2026</span>
+                        <span>Berlaku Sejak: {{ effectiveDate }}</span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <BookOpen

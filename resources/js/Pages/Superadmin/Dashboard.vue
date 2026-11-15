@@ -24,6 +24,7 @@ import {
     Database,
     ExternalLink,
     Eye,
+    Globe,
     HelpCircle,
     Image as ImageIcon,
     MapPin,
@@ -40,6 +41,7 @@ import {
     Tablet,
     Trash2,
     TreeDeciduous,
+    UploadCloud,
     User,
     UserCheck,
     X,
@@ -439,11 +441,52 @@ const defaultGalleryForm = () => ({
     summary: '',
     description: '',
     figure: '',
-    image_url: '/images/hero-poster.jpg',
+    image: null as File | null,
+    image_url: '',
     is_featured: true,
 });
 
 const galleryForm = ref(defaultGalleryForm());
+const galleryImagePreview = ref<string | null>(null);
+const galleryFileInputRef = ref<HTMLInputElement | null>(null);
+const isGalleryDragging = ref(false);
+const showGalleryManualUrl = ref(false);
+
+function triggerGalleryFileInput() {
+    galleryFileInputRef.value?.click();
+}
+
+function handleGalleryFileSelect(e: Event) {
+    const target = e.target as HTMLInputElement;
+    if (target.files && target.files[0]) {
+        setGalleryFile(target.files[0]);
+    }
+}
+
+function handleGalleryDrop(e: DragEvent) {
+    isGalleryDragging.value = false;
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith('image/')) {
+            setGalleryFile(file);
+        }
+    }
+}
+
+function setGalleryFile(file: File) {
+    galleryForm.value.image = file;
+    galleryImagePreview.value = URL.createObjectURL(file);
+    showGalleryManualUrl.value = false;
+}
+
+function removeGallerySelectedImage() {
+    galleryForm.value.image = null;
+    galleryImagePreview.value = null;
+    galleryForm.value.image_url = '';
+    if (galleryFileInputRef.value) {
+        galleryFileInputRef.value.value = '';
+    }
+}
 
 const categoryOptions = [
     {
@@ -526,6 +569,11 @@ function openCreateGalleryModal(category = 'situs') {
     if (cat) {
         galleryForm.value.badge = cat.label;
     }
+    galleryImagePreview.value = null;
+    showGalleryManualUrl.value = false;
+    if (galleryFileInputRef.value) {
+        galleryFileInputRef.value.value = '';
+    }
     isEditingGallery.value = false;
     isGalleryModalOpen.value = true;
 }
@@ -541,9 +589,15 @@ function openEditGalleryModal(item: GalleryItem) {
         summary: item.summary || '',
         description: item.description || '',
         figure: item.figure || '',
-        image_url: item.image_url || '/images/hero-poster.jpg',
+        image: null,
+        image_url: item.image_url || '',
         is_featured: !!item.is_featured,
     };
+    galleryImagePreview.value = item.image_url || null;
+    showGalleryManualUrl.value = false;
+    if (galleryFileInputRef.value) {
+        galleryFileInputRef.value.value = '';
+    }
     isEditingGallery.value = true;
     isGalleryModalOpen.value = true;
 }
@@ -563,12 +617,31 @@ function submitGalleryForm() {
 
     isSubmittingGallery.value = true;
 
+    const data: Record<string, any> = {
+        title: galleryForm.value.title,
+        category: galleryForm.value.category,
+        period: galleryForm.value.period,
+        location: galleryForm.value.location,
+        badge: galleryForm.value.badge,
+        summary: galleryForm.value.summary,
+        description: galleryForm.value.description,
+        figure: galleryForm.value.figure,
+        image_url: galleryForm.value.image_url,
+        is_featured: galleryForm.value.is_featured,
+    };
+
+    if (galleryForm.value.image) {
+        data.image = galleryForm.value.image;
+    }
+
     if (isEditingGallery.value) {
-        router.put(
+        data._method = 'put';
+        router.post(
             route('superadmin.gallery.update', galleryForm.value.id),
-            galleryForm.value,
+            data,
             {
                 preserveScroll: true,
+                forceFormData: true,
                 onSuccess: () => {
                     isGalleryModalOpen.value = false;
                     isSubmittingGallery.value = false;
@@ -580,8 +653,9 @@ function submitGalleryForm() {
             },
         );
     } else {
-        router.post(route('superadmin.gallery.store'), galleryForm.value, {
+        router.post(route('superadmin.gallery.store'), data, {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => {
                 isGalleryModalOpen.value = false;
                 isSubmittingGallery.value = false;
@@ -1750,7 +1824,7 @@ function deleteGallery() {
                                     </div>
                                 </div>
 
-                                <!-- Image URL Field & Presets -->
+                                <!-- Image Upload Field & Preview -->
                                 <div>
                                     <div
                                         class="flex items-center justify-between"
@@ -1758,38 +1832,180 @@ function deleteGallery() {
                                         <label
                                             class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
                                         >
-                                            URL Foto / Gambar
+                                            Unggah Foto / Gambar Galeri
                                         </label>
-                                        <span class="text-[10px] text-zinc-400"
-                                            >Pilih cepat atau masukkan URL</span
-                                        >
-                                    </div>
-                                    <input
-                                        v-model="galleryForm.image_url"
-                                        type="text"
-                                        placeholder="Contoh: /images/hero-poster.jpg atau https://..."
-                                        class="shadow-2xs mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                    />
-                                    <!-- Preset Buttons -->
-                                    <div
-                                        class="mt-2 flex flex-wrap items-center gap-2"
-                                    >
-                                        <span
-                                            class="text-[10px] font-semibold text-zinc-400"
-                                            >Preset:</span
-                                        >
                                         <button
-                                            v-for="preset in imagePresets"
-                                            :key="preset.url"
                                             type="button"
+                                            class="text-[10px] font-medium text-zinc-500 underline hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                                             @click="
-                                                galleryForm.image_url =
-                                                    preset.url
+                                                showGalleryManualUrl =
+                                                    !showGalleryManualUrl
                                             "
-                                            class="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[10px] font-medium text-zinc-600 transition hover:border-[#1B4D20] hover:bg-emerald-50 hover:text-emerald-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                         >
-                                            {{ preset.label }}
+                                            {{
+                                                showGalleryManualUrl
+                                                    ? 'Gunakan Upload File'
+                                                    : 'Input URL Manual (Opsional)'
+                                            }}
                                         </button>
+                                    </div>
+
+                                    <!-- Upload File Area (Default) -->
+                                    <div
+                                        v-if="!showGalleryManualUrl"
+                                        class="mt-1.5"
+                                    >
+                                        <!-- Preview If Image Selected / Exists -->
+                                        <div
+                                            v-if="galleryImagePreview"
+                                            class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-700 dark:bg-zinc-800/60"
+                                        >
+                                            <div
+                                                class="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-zinc-900/90"
+                                            >
+                                                <img
+                                                    :src="galleryImagePreview"
+                                                    alt="Preview Foto Galeri"
+                                                    class="h-full w-full object-contain"
+                                                />
+                                                <div
+                                                    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
+                                                />
+                                                <span
+                                                    class="backdrop-blur-xs absolute bottom-2.5 left-3 max-w-[70%] truncate rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white"
+                                                >
+                                                    {{
+                                                        galleryForm.image
+                                                            ? galleryForm.image
+                                                                  .name
+                                                            : galleryForm.image_url ||
+                                                              'Foto Terpilih'
+                                                    }}
+                                                </span>
+                                            </div>
+                                            <div
+                                                class="mt-2.5 flex items-center justify-end gap-2 px-1"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                    @click="
+                                                        triggerGalleryFileInput
+                                                    "
+                                                >
+                                                    <UploadCloud
+                                                        class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]"
+                                                    />
+                                                    <span>Ganti Foto</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                                                    @click="
+                                                        removeGallerySelectedImage
+                                                    "
+                                                >
+                                                    <Trash2
+                                                        class="h-3.5 w-3.5"
+                                                    />
+                                                    <span>Hapus</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Empty Dropzone State -->
+                                        <div
+                                            v-else
+                                            class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition"
+                                            :class="
+                                                isGalleryDragging
+                                                    ? 'border-emerald-500 bg-emerald-50/50 dark:border-emerald-400 dark:bg-emerald-950/20'
+                                                    : 'border-zinc-300 bg-zinc-50/50 hover:border-[#1B4D20] hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/30 dark:hover:border-[#F5B800]'
+                                            "
+                                            @click="triggerGalleryFileInput"
+                                            @dragover.prevent="
+                                                isGalleryDragging = true
+                                            "
+                                            @dragleave.prevent="
+                                                isGalleryDragging = false
+                                            "
+                                            @drop.prevent="handleGalleryDrop"
+                                        >
+                                            <div
+                                                class="shadow-xs flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]"
+                                            >
+                                                <UploadCloud class="h-6 w-6" />
+                                            </div>
+                                            <p
+                                                class="mt-2.5 text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                                            >
+                                                Pilih berkas foto atau seret ke
+                                                sini
+                                            </p>
+                                            <p
+                                                class="mt-0.5 text-[11px] text-zinc-400"
+                                            >
+                                                Mendukung file JPG, PNG, WEBP,
+                                                GIF hingga 10 MB
+                                            </p>
+                                            <button
+                                                type="button"
+                                                class="shadow-xs mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-bold text-[#1B4D20] ring-1 ring-zinc-200 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-[#F5B800] dark:ring-zinc-700"
+                                            >
+                                                <ImageIcon
+                                                    class="h-3.5 w-3.5"
+                                                />
+                                                <span
+                                                    >Pilih Foto dari
+                                                    Perangkat</span
+                                                >
+                                            </button>
+                                        </div>
+
+                                        <input
+                                            ref="galleryFileInputRef"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp,image/jpg,image/gif"
+                                            class="hidden"
+                                            @change="handleGalleryFileSelect"
+                                        />
+                                    </div>
+
+                                    <!-- Optional Manual URL Input -->
+                                    <div v-else class="mt-1.5">
+                                        <input
+                                            v-model="galleryForm.image_url"
+                                            type="text"
+                                            placeholder="Contoh: /images/hero-poster.jpg atau https://..."
+                                            class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            @input="
+                                                galleryImagePreview =
+                                                    galleryForm.image_url
+                                            "
+                                        />
+                                        <!-- Preset Buttons -->
+                                        <div
+                                            class="mt-2 flex flex-wrap items-center gap-2"
+                                        >
+                                            <span
+                                                class="text-[10px] font-semibold text-zinc-400"
+                                                >Preset:</span
+                                            >
+                                            <button
+                                                v-for="preset in imagePresets"
+                                                :key="preset.url"
+                                                type="button"
+                                                @click="
+                                                    galleryForm.image_url =
+                                                        preset.url;
+                                                    galleryImagePreview =
+                                                        preset.url;
+                                                "
+                                                class="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[10px] font-medium text-zinc-600 transition hover:border-[#1B4D20] hover:bg-emerald-50 hover:text-emerald-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                            >
+                                                {{ preset.label }}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 

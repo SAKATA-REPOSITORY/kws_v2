@@ -51,9 +51,10 @@ class GalleryController extends Controller
             'summary' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
             'figure' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:10240'],
             'image_url' => ['nullable', 'string', 'max:500'],
-            'is_featured' => ['nullable', 'boolean'],
-            'is_pinned' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable'],
+            'is_pinned' => ['nullable'],
             'sort_order' => ['nullable', 'integer'],
             'status' => ['nullable', 'string', 'in:approved,pending,rejected'],
             'submitted_by' => ['nullable', 'string', 'max:255'],
@@ -76,18 +77,25 @@ class GalleryController extends Controller
             $validated['badge'] = $validated['category_label'];
         }
 
-        if (empty($validated['image_url'])) {
-            $validated['image_url'] = '/images/logo-kws.png';
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('gallery', 'public');
+            $validated['image_url'] = '/storage/'.$path;
+        } elseif (empty($validated['image_url'])) {
+            $validated['image_url'] = '/images/hero-poster.jpg';
         }
+        unset($validated['image']);
 
-        $validated['is_featured'] = (bool) ($validated['is_featured'] ?? true);
+        $validated['is_featured'] = filter_var($request->input('is_featured', true), FILTER_VALIDATE_BOOLEAN);
 
-        if (! empty($validated['is_pinned'])) {
-            $pinnedCount = GalleryItem::where('is_pinned', true)->count();
-            if ($pinnedCount >= 4) {
-                return back()->with('error', 'Maksimal 4 foto dapat disematkan (pin) ke posisi teratas.');
+        if ($request->filled('is_pinned')) {
+            $isPinned = filter_var($request->input('is_pinned'), FILTER_VALIDATE_BOOLEAN);
+            if ($isPinned) {
+                $pinnedCount = GalleryItem::where('is_pinned', true)->count();
+                if ($pinnedCount >= 4) {
+                    return back()->with('error', 'Maksimal 4 foto dapat disematkan (pin) ke posisi teratas.');
+                }
             }
-            $validated['is_pinned'] = true;
+            $validated['is_pinned'] = $isPinned;
         } else {
             $validated['is_pinned'] = false;
         }
@@ -115,9 +123,10 @@ class GalleryController extends Controller
             'summary' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
             'figure' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:10240'],
             'image_url' => ['nullable', 'string', 'max:500'],
-            'is_featured' => ['nullable', 'boolean'],
-            'is_pinned' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable'],
+            'is_pinned' => ['nullable'],
             'sort_order' => ['nullable', 'integer'],
             'status' => ['nullable', 'string', 'in:approved,pending,rejected'],
             'submitted_by' => ['nullable', 'string', 'max:255'],
@@ -140,11 +149,27 @@ class GalleryController extends Controller
             $validated['badge'] = $validated['category_label'];
         }
 
-        if (isset($validated['is_pinned']) && $validated['is_pinned'] && ! $gallery->is_pinned) {
-            $pinnedCount = GalleryItem::where('is_pinned', true)->where('id', '!=', $gallery->id)->count();
-            if ($pinnedCount >= 4) {
-                return back()->with('error', 'Maksimal 4 foto dapat disematkan (pin) ke posisi teratas.');
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('gallery', 'public');
+            $validated['image_url'] = '/storage/'.$path;
+        } elseif (empty($validated['image_url'])) {
+            unset($validated['image_url']);
+        }
+        unset($validated['image']);
+
+        if ($request->has('is_featured')) {
+            $validated['is_featured'] = filter_var($request->input('is_featured'), FILTER_VALIDATE_BOOLEAN);
+        }
+
+        if ($request->has('is_pinned')) {
+            $isPinned = filter_var($request->input('is_pinned'), FILTER_VALIDATE_BOOLEAN);
+            if ($isPinned && ! $gallery->is_pinned) {
+                $pinnedCount = GalleryItem::where('is_pinned', true)->where('id', '!=', $gallery->id)->count();
+                if ($pinnedCount >= 4) {
+                    return back()->with('error', 'Maksimal 4 foto dapat disematkan (pin) ke posisi teratas.');
+                }
             }
+            $validated['is_pinned'] = $isPinned;
         }
 
         $gallery->update($validated);

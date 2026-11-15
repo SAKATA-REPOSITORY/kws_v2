@@ -47,6 +47,7 @@ class CmsWebBuilderController extends Controller
                 str_starts_with($key, 'footer_') => 'footer',
                 str_starts_with($key, 'about_') => 'about',
                 str_starts_with($key, 'gallery_') => 'gallery',
+                str_starts_with($key, 'privacy_') => 'privacy',
                 default => 'general',
             };
 

@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\GalleryItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SuperadminGalleryManagementTest extends TestCase
@@ -80,6 +82,63 @@ class SuperadminGalleryManagementTest extends TestCase
             'category' => 'pusaka',
             'category_label' => 'Pusaka & Artefak',
         ]);
+    }
+
+    public function test_superadmin_can_upload_image_file_when_creating_gallery_item(): void
+    {
+        Storage::fake('public');
+        $superadmin = User::factory()->superadmin()->create();
+
+        $file = UploadedFile::fake()->image('naskah-babad.png', 800, 600);
+
+        $response = $this->actingAs($superadmin)->post('/superadmin/gallery', [
+            'title' => 'Naskah Asli Babad Sukapura',
+            'category' => 'naskah',
+            'period' => '1632 Masehi',
+            'location' => 'Bale Kasepuhan',
+            'summary' => 'Naskah kuno asli warisan leluhur.',
+            'description' => 'Deskripsi naskah secara rinci.',
+            'figure' => 'R.N. Wirawangsa',
+            'image' => $file,
+            'is_featured' => true,
+        ]);
+
+        $response->assertSessionHas('success');
+
+        $created = GalleryItem::where('title', 'Naskah Asli Babad Sukapura')->first();
+        $this->assertNotNull($created);
+        $this->assertStringStartsWith('/storage/gallery/', $created->image_url);
+
+        $storedPath = str_replace('/storage/', '', $created->image_url);
+        Storage::disk('public')->assertExists($storedPath);
+    }
+
+    public function test_superadmin_can_upload_image_file_when_updating_gallery_item(): void
+    {
+        Storage::fake('public');
+        $superadmin = User::factory()->superadmin()->create();
+        $item = GalleryItem::factory()->create([
+            'title' => 'Foto Lawas Lama',
+            'image_url' => '/images/hero-poster.jpg',
+        ]);
+
+        $newFile = UploadedFile::fake()->image('foto-baru.jpg', 600, 400);
+
+        $response = $this->actingAs($superadmin)->post("/superadmin/gallery/{$item->id}", [
+            '_method' => 'put',
+            'title' => 'Foto Lawas Diperbarui',
+            'category' => 'foto_lawas',
+            'image' => $newFile,
+        ]);
+
+        $response->assertSessionHas('success');
+
+        $item->refresh();
+        $this->assertSame('Foto Lawas Diperbarui', $item->title);
+        $this->assertStringStartsWith('/storage/gallery/', $item->image_url);
+
+        $storedPath = str_replace('/storage/', '', $item->image_url);
+        Storage::disk('public')->assertExists($storedPath);
     }
 
     public function test_superadmin_can_delete_a_gallery_item(): void

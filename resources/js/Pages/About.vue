@@ -13,7 +13,10 @@ import {
     ChevronRight,
     ChevronUp,
     Compass,
+    Crown,
+    Flag,
     Flame,
+    Gem,
     GripVertical,
     HeartHandshake,
     HelpCircle,
@@ -27,6 +30,7 @@ import {
     Scroll,
     Shield,
     ShieldCheck,
+    Star,
     Trash2,
     TreeDeciduous,
     Upload,
@@ -129,8 +133,130 @@ const defaultKeyPrinciples = [
 interface QuickEditField {
     key: string;
     label: string;
-    type: 'text' | 'textarea' | 'image';
+    type: 'text' | 'textarea' | 'image' | 'logo-library';
     value: string;
+}
+
+const iconMap: Record<string, any> = {
+    landmark: Landmark,
+    crown: Crown,
+    building: Building2,
+    tree: TreeDeciduous,
+    shield: Shield,
+    'shield-check': ShieldCheck,
+    users: Users,
+    gem: Gem,
+    scroll: Scroll,
+    book: BookOpen,
+    award: Award,
+    compass: Compass,
+    flame: Flame,
+    flag: Flag,
+    star: Star,
+    library: Library,
+    history: History,
+    heart: HeartHandshake,
+};
+
+function getIconComponent(name?: string) {
+    if (!name) return Landmark;
+    const cleanName = name.toLowerCase().trim();
+    return iconMap[cleanName] || Landmark;
+}
+
+function isCustomImage(val?: string): boolean {
+    if (!val) return false;
+    return (
+        val.startsWith('/') ||
+        val.startsWith('http://') ||
+        val.startsWith('https://') ||
+        val.startsWith('data:image/')
+    );
+}
+
+const logoLibraryOptions = [
+    {
+        value: '/images/logo-kws.png',
+        label: 'Logo Resmi KWS (1920)',
+        isImage: true,
+        image: '/images/logo-kws.png',
+        description: 'Lambang otoritas resmi Kasukapuraan',
+    },
+    {
+        value: 'landmark',
+        label: 'Kadipaten & Cagar Budaya',
+        icon: Landmark,
+        description: 'Bale kasepuhan & cagar budaya',
+    },
+    {
+        value: 'crown',
+        label: 'Kasepuhan / Para Dalem',
+        icon: Crown,
+        description: 'Mahkota leluhur & para bupati',
+    },
+    {
+        value: 'building',
+        label: 'Graha & Sekretariat KWS',
+        icon: Building2,
+        description: 'Pusat sekretariat & himpunan',
+    },
+    {
+        value: 'tree',
+        label: 'Pohon Silsilah Trah',
+        icon: TreeDeciduous,
+        description: 'Garis keturunan & ranting dzuriah',
+    },
+    {
+        value: 'shield-check',
+        label: 'Otentisitas & Marwah',
+        icon: ShieldCheck,
+        description: 'Penjaga marwah & kemurnian nasab',
+    },
+    {
+        value: 'users',
+        label: 'Wargi & Silaturahmi',
+        icon: Users,
+        description: 'Ikatan kekeluargaan serumpun',
+    },
+    {
+        value: 'gem',
+        label: 'Mustika & Pusaka Karuhun',
+        icon: Gem,
+        description: 'Khazanah & artefak bersejarah',
+    },
+    {
+        value: 'scroll',
+        label: 'Piagam & Babad Kuno',
+        icon: Scroll,
+        description: 'Dokumen & naskah kasukapuraan',
+    },
+    {
+        value: 'flame',
+        label: 'Merawat Obor Silsilah',
+        icon: Flame,
+        description: 'Semangat abadi silsilah wargi',
+    },
+    {
+        value: 'compass',
+        label: 'Falsafah Sukapura',
+        icon: Compass,
+        description: 'Pedoman budi pekerti karuhun',
+    },
+    {
+        value: 'flag',
+        label: 'Panji Kebanggaan',
+        icon: Flag,
+        description: 'Identitas & kehormatan warga',
+    },
+];
+
+function getLogoLabel(val?: string): string {
+    if (!val || val === 'landmark')
+        return 'Kadipaten & Cagar Budaya (Ikon Default)';
+    const found = logoLibraryOptions.find((opt) => opt.value === val);
+    if (found) return found.label;
+    if (isCustomImage(val)) return 'Logo Kustom (' + val + ')';
+    return val;
 }
 
 const showQuickEditModal = ref(false);
@@ -213,7 +339,10 @@ function openQuickEdit(section: string, targetKey?: string) {
     if (!section.startsWith('about_program_')) {
         currentEditingProgramIdx.value = null;
     }
-    if (!section.startsWith('about_principle_') && !section.startsWith('about_p')) {
+    if (
+        !section.startsWith('about_principle_') &&
+        !section.startsWith('about_p')
+    ) {
         currentEditingPrincipleIdx.value = null;
     }
     if (
@@ -773,8 +902,8 @@ function openQuickEdit(section: string, targetKey?: string) {
             {
                 key: 'about_center_card_logo',
                 label: 'Logo / Lambang Gambar Kartu',
-                type: 'image',
-                value: getSetting('about_center_card_logo', ''),
+                type: 'logo-library',
+                value: getSetting('about_center_card_logo', 'landmark'),
             },
             {
                 key: 'about_center_card_title',
@@ -1037,7 +1166,9 @@ function onQuickFieldChange(key: string, value: string) {
         if (match) {
             const itemIdx = parseInt(match[1], 10);
             const itemProp = match[2];
-            const currentTimeline = JSON.parse(JSON.stringify(milestones.value));
+            const currentTimeline = JSON.parse(
+                JSON.stringify(milestones.value),
+            );
             while (currentTimeline.length <= itemIdx) {
                 currentTimeline.push({
                     year: '',
@@ -1120,9 +1251,7 @@ function onQuickFieldChange(key: string, value: string) {
     }
 
     if (key.startsWith('about_falsafah_')) {
-        const match = key.match(
-            /about_falsafah_(\d+)_(title|tagline|desc)/,
-        );
+        const match = key.match(/about_falsafah_(\d+)_(title|tagline|desc)/);
         if (match) {
             const itemIdx = parseInt(match[1], 10);
             const itemProp = match[2];
@@ -1167,9 +1296,7 @@ function onQuickFieldChange(key: string, value: string) {
     }
 
     if (key.startsWith('about_program_')) {
-        const match = key.match(
-            /about_program_(\d+)_(title|desc)/,
-        );
+        const match = key.match(/about_program_(\d+)_(title|desc)/);
         if (match) {
             const itemIdx = parseInt(match[1], 10);
             const itemProp = match[2];
@@ -2331,14 +2458,16 @@ const misiList = computed(() => {
                                     : 'border border-zinc-200 bg-white hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50',
                                 draggedCardType === 'principle' &&
                                 draggedCardIdx === idx
-                                    ? 'opacity-40 scale-[0.98]'
+                                    ? 'scale-[0.98] opacity-40'
                                     : '',
                                 draggedCardType === 'principle' &&
                                 dropTargetCardIdx === idx
                                     ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
                                     : '',
                             ]"
-                            @dragstart="onCardDragStart($event, 'principle', idx)"
+                            @dragstart="
+                                onCardDragStart($event, 'principle', idx)
+                            "
                             @dragover.prevent="
                                 onCardDragOver($event, 'principle', idx)
                             "
@@ -2362,19 +2491,23 @@ const misiList = computed(() => {
                             </span>
 
                             <div class="relative z-10">
-                                <div class="flex items-center justify-between gap-2">
+                                <div
+                                    class="flex items-center justify-between gap-2"
+                                >
                                     <div class="flex items-center gap-2">
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
-                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
                                             @click.stop
                                         >
                                             <div
                                                 class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
                                                 title="Tahan & geser untuk mengubah urutan"
                                             >
-                                                <GripVertical class="h-3.5 w-3.5" />
+                                                <GripVertical
+                                                    class="h-3.5 w-3.5"
+                                                />
                                             </div>
                                             <button
                                                 type="button"
@@ -2428,8 +2561,10 @@ const misiList = computed(() => {
                                         <button
                                             v-if="isCustomizerMode"
                                             type="button"
-                                            :disabled="keyPrinciples.length <= 1"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            :disabled="
+                                                keyPrinciples.length <= 1
+                                            "
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
                                             title="Hapus kartu prinsip ini"
                                             @click.stop="deletePrinciple(idx)"
                                         >
@@ -2552,14 +2687,16 @@ const misiList = computed(() => {
                                     : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50',
                                 draggedCardType === 'milestone' &&
                                 draggedCardIdx === idx
-                                    ? 'opacity-40 scale-[0.98]'
+                                    ? 'scale-[0.98] opacity-40'
                                     : '',
                                 draggedCardType === 'milestone' &&
                                 dropTargetCardIdx === idx
                                     ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
                                     : '',
                             ]"
-                            @dragstart="onCardDragStart($event, 'milestone', idx)"
+                            @dragstart="
+                                onCardDragStart($event, 'milestone', idx)
+                            "
                             @dragover.prevent="
                                 onCardDragOver($event, 'milestone', idx)
                             "
@@ -2582,14 +2719,16 @@ const misiList = computed(() => {
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
-                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
                                             @click.stop
                                         >
                                             <div
                                                 class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
                                                 title="Tahan & geser untuk mengubah urutan"
                                             >
-                                                <GripVertical class="h-3.5 w-3.5" />
+                                                <GripVertical
+                                                    class="h-3.5 w-3.5"
+                                                />
                                             </div>
                                             <button
                                                 type="button"
@@ -2644,7 +2783,7 @@ const misiList = computed(() => {
                                             v-if="isCustomizerMode"
                                             type="button"
                                             :disabled="milestones.length <= 1"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
                                             title="Hapus kartu tonggak ini"
                                             @click.stop="deleteMilestone(idx)"
                                         >
@@ -2761,7 +2900,7 @@ const misiList = computed(() => {
                                     : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10',
                                 draggedCardType === 'site' &&
                                 draggedCardIdx === idx
-                                    ? 'opacity-40 scale-[0.98]'
+                                    ? 'scale-[0.98] opacity-40'
                                     : '',
                                 draggedCardType === 'site' &&
                                 dropTargetCardIdx === idx
@@ -2789,14 +2928,16 @@ const misiList = computed(() => {
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
-                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
                                             @click.stop
                                         >
                                             <div
                                                 class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
                                                 title="Tahan & geser untuk mengubah urutan"
                                             >
-                                                <GripVertical class="h-3.5 w-3.5" />
+                                                <GripVertical
+                                                    class="h-3.5 w-3.5"
+                                                />
                                             </div>
                                             <button
                                                 type="button"
@@ -2868,7 +3009,7 @@ const misiList = computed(() => {
                                             :disabled="
                                                 heritageSites.length <= 1
                                             "
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
                                             title="Hapus situs cagar budaya ini"
                                             @click.stop="deleteSite(idx)"
                                         >
@@ -2926,7 +3067,9 @@ const misiList = computed(() => {
                 >
                     <div class="grid gap-8 lg:grid-cols-12">
                         <!-- Kolom Kiri: Visi & Komitmen -->
-                        <div class="flex flex-col justify-between lg:col-span-5">
+                        <div
+                            class="flex flex-col justify-between lg:col-span-5"
+                        >
                             <div>
                                 <!-- Kartu Visi Kami (Editable per Card) -->
                                 <div
@@ -2948,7 +3091,9 @@ const misiList = computed(() => {
                                         type="button"
                                         class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                         title="Edit Visi Kami"
-                                        @click.stop="openQuickEdit('about_visi')"
+                                        @click.stop="
+                                            openQuickEdit('about_visi')
+                                        "
                                     >
                                         <Pencil class="h-2.5 w-2.5" />
                                         <span>Edit Visi</span>
@@ -2987,7 +3132,9 @@ const misiList = computed(() => {
                                     "
                                     @click="
                                         isCustomizerMode
-                                            ? openQuickEdit('about_visi_commitment')
+                                            ? openQuickEdit(
+                                                  'about_visi_commitment',
+                                              )
                                             : null
                                     "
                                 >
@@ -2998,7 +3145,9 @@ const misiList = computed(() => {
                                         class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                         title="Edit Komitmen Otentisitas"
                                         @click.stop="
-                                            openQuickEdit('about_visi_commitment')
+                                            openQuickEdit(
+                                                'about_visi_commitment',
+                                            )
                                         "
                                     >
                                         <Pencil class="h-2.5 w-2.5" />
@@ -3055,7 +3204,9 @@ const misiList = computed(() => {
                                     type="button"
                                     class="shadow-xs pointer-events-none absolute right-3 top-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                     title="Edit Judul Misi"
-                                    @click.stop="openQuickEdit('about_misi_header')"
+                                    @click.stop="
+                                        openQuickEdit('about_misi_header')
+                                    "
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     <span>Edit Judul Misi</span>
@@ -3092,14 +3243,16 @@ const misiList = computed(() => {
                                             : 'p-1',
                                         draggedCardType === 'misi' &&
                                         draggedCardIdx === idx
-                                            ? 'opacity-40 scale-[0.98]'
+                                            ? 'scale-[0.98] opacity-40'
                                             : '',
                                         draggedCardType === 'misi' &&
                                         dropTargetCardIdx === idx
                                             ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
                                             : '',
                                     ]"
-                                    @dragstart="onCardDragStart($event, 'misi', idx)"
+                                    @dragstart="
+                                        onCardDragStart($event, 'misi', idx)
+                                    "
                                     @dragover.prevent="
                                         onCardDragOver($event, 'misi', idx)
                                     "
@@ -3122,14 +3275,16 @@ const misiList = computed(() => {
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
-                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
                                             @click.stop
                                         >
                                             <div
                                                 class="cursor-grab p-0.5 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
                                                 title="Tahan & geser untuk mengubah urutan"
                                             >
-                                                <GripVertical class="h-3.5 w-3.5" />
+                                                <GripVertical
+                                                    class="h-3.5 w-3.5"
+                                                />
                                             </div>
                                             <button
                                                 type="button"
@@ -3179,9 +3334,7 @@ const misiList = computed(() => {
                                             v-if="isCustomizerMode"
                                             type="button"
                                             class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                            :title="
-                                                'Edit Misi ' + (idx + 1)
-                                            "
+                                            :title="'Edit Misi ' + (idx + 1)"
                                             @click.stop="
                                                 openQuickEdit(
                                                     'about_misi_item_' + idx,
@@ -3195,7 +3348,7 @@ const misiList = computed(() => {
                                             v-if="isCustomizerMode"
                                             type="button"
                                             :disabled="misiList.length <= 1"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
                                             title="Hapus butir misi ini"
                                             @click.stop="deleteMisi(idx)"
                                         >
@@ -3284,14 +3437,16 @@ const misiList = computed(() => {
                                     : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10',
                                 draggedCardType === 'philosophy' &&
                                 draggedCardIdx === pIdx
-                                    ? 'opacity-40 scale-[0.98]'
+                                    ? 'scale-[0.98] opacity-40'
                                     : '',
                                 draggedCardType === 'philosophy' &&
                                 dropTargetCardIdx === pIdx
                                     ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
                                     : '',
                             ]"
-                            @dragstart="onCardDragStart($event, 'philosophy', pIdx)"
+                            @dragstart="
+                                onCardDragStart($event, 'philosophy', pIdx)
+                            "
                             @dragover.prevent="
                                 onCardDragOver($event, 'philosophy', pIdx)
                             "
@@ -3314,14 +3469,16 @@ const misiList = computed(() => {
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
-                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
                                             @click.stop
                                         >
                                             <div
                                                 class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
                                                 title="Tahan & geser untuk mengubah urutan"
                                             >
-                                                <GripVertical class="h-3.5 w-3.5" />
+                                                <GripVertical
+                                                    class="h-3.5 w-3.5"
+                                                />
                                             </div>
                                             <button
                                                 type="button"
@@ -3380,10 +3537,8 @@ const misiList = computed(() => {
                                         <button
                                             v-if="isCustomizerMode"
                                             type="button"
-                                            :disabled="
-                                                philosophies.length <= 1
-                                            "
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            :disabled="philosophies.length <= 1"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
                                             title="Hapus falsafah ini"
                                             @click.stop="deletePhilosophy(pIdx)"
                                         >
@@ -3501,14 +3656,16 @@ const misiList = computed(() => {
                                     : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50',
                                 draggedCardType === 'program' &&
                                 draggedCardIdx === pIdx
-                                    ? 'opacity-40 scale-[0.98]'
+                                    ? 'scale-[0.98] opacity-40'
                                     : '',
                                 draggedCardType === 'program' &&
                                 dropTargetCardIdx === pIdx
                                     ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
                                     : '',
                             ]"
-                            @dragstart="onCardDragStart($event, 'program', pIdx)"
+                            @dragstart="
+                                onCardDragStart($event, 'program', pIdx)
+                            "
                             @dragover.prevent="
                                 onCardDragOver($event, 'program', pIdx)
                             "
@@ -3531,14 +3688,16 @@ const misiList = computed(() => {
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
-                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
                                             @click.stop
                                         >
                                             <div
                                                 class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
                                                 title="Tahan & geser untuk mengubah urutan"
                                             >
-                                                <GripVertical class="h-3.5 w-3.5" />
+                                                <GripVertical
+                                                    class="h-3.5 w-3.5"
+                                                />
                                             </div>
                                             <button
                                                 type="button"
@@ -3597,7 +3756,7 @@ const misiList = computed(() => {
                                             v-if="isCustomizerMode"
                                             type="button"
                                             :disabled="programs.length <= 1"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
                                             title="Hapus program kerja ini"
                                             @click.stop="deleteProgram(pIdx)"
                                         >
@@ -3756,14 +3915,14 @@ const misiList = computed(() => {
                                 </button>
 
                                 <!-- Logo / Icon (Bisa diganti dengan gambar logo baru) -->
-                                <div
-                                    class="flex items-center justify-center"
-                                >
+                                <div class="flex items-center justify-center">
                                     <img
                                         v-if="
-                                            getSetting(
-                                                'about_center_card_logo',
-                                                '',
+                                            isCustomImage(
+                                                getSetting(
+                                                    'about_center_card_logo',
+                                                    '',
+                                                ),
                                             )
                                         "
                                         :src="
@@ -3776,7 +3935,17 @@ const misiList = computed(() => {
                                         v-else
                                         class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                                     >
-                                        <Landmark class="h-6 w-6" />
+                                        <component
+                                            :is="
+                                                getIconComponent(
+                                                    getSetting(
+                                                        'about_center_card_logo',
+                                                        'landmark',
+                                                    ),
+                                                )
+                                            "
+                                            class="h-6 w-6"
+                                        />
                                     </div>
                                 </div>
 
@@ -4010,6 +4179,116 @@ const misiList = computed(() => {
                                     onQuickFieldChange(field.key, field.value)
                                 "
                             />
+                            <!-- Logo / Icon Library Selection (Tanpa Upload) -->
+                            <div
+                                v-else-if="field.type === 'logo-library'"
+                                class="space-y-3"
+                            >
+                                <!-- Pratinjau Terpilih Saat Ini -->
+                                <div
+                                    class="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-800/50"
+                                >
+                                    <div
+                                        class="shadow-2xs flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
+                                    >
+                                        <img
+                                            v-if="isCustomImage(field.value)"
+                                            :src="field.value"
+                                            alt="Logo Terpilih"
+                                            class="h-8 w-auto max-w-[40px] object-contain"
+                                        />
+                                        <component
+                                            :is="getIconComponent(field.value)"
+                                            v-else
+                                            class="h-6 w-6 text-[#1B4D20] dark:text-[#F5B800]"
+                                        />
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <span
+                                            class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                        >
+                                            Pilihan Aktif
+                                        </span>
+                                        <p
+                                            class="truncate text-xs font-bold text-zinc-900 dark:text-white"
+                                        >
+                                            {{ getLogoLabel(field.value) }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Pilihan Library Logo & Ikon -->
+                                <div class="space-y-2">
+                                    <label
+                                        class="block text-[11px] font-bold text-zinc-600 dark:text-zinc-400"
+                                    >
+                                        Pilih dari Library Logo & Ikon Resmi:
+                                    </label>
+                                    <div
+                                        class="grid grid-cols-2 gap-2 sm:grid-cols-3"
+                                    >
+                                        <button
+                                            v-for="opt in logoLibraryOptions"
+                                            :key="opt.value"
+                                            type="button"
+                                            class="group relative flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition"
+                                            :class="
+                                                field.value === opt.value ||
+                                                (!field.value &&
+                                                    opt.value === 'landmark')
+                                                    ? 'border-[#1B4D20] bg-emerald-50/50 font-bold text-[#1B4D20] ring-2 ring-[#1B4D20]/20 dark:border-[#F5B800] dark:bg-amber-950/20 dark:text-[#F5B800] dark:ring-[#F5B800]/20'
+                                                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                                            "
+                                            @click="
+                                                field.value = opt.value;
+                                                onQuickFieldChange(
+                                                    field.key,
+                                                    opt.value,
+                                                );
+                                            "
+                                        >
+                                            <!-- Checkmark badge if selected -->
+                                            <span
+                                                v-if="
+                                                    field.value === opt.value ||
+                                                    (!field.value &&
+                                                        opt.value ===
+                                                            'landmark')
+                                                "
+                                                class="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#1B4D20] text-[9px] font-black text-white dark:bg-[#F5B800] dark:text-zinc-950"
+                                            >
+                                                ✓
+                                            </span>
+
+                                            <div
+                                                class="flex h-9 w-9 items-center justify-center"
+                                            >
+                                                <img
+                                                    v-if="opt.isImage"
+                                                    :src="opt.image"
+                                                    :alt="opt.label"
+                                                    class="h-7 w-auto max-w-[32px] object-contain transition group-hover:scale-110"
+                                                />
+                                                <component
+                                                    :is="opt.icon"
+                                                    v-else
+                                                    class="h-5 w-5 transition group-hover:scale-110"
+                                                />
+                                            </div>
+                                            <span
+                                                class="mt-1.5 line-clamp-1 text-[11px] leading-tight"
+                                            >
+                                                {{ opt.label }}
+                                            </span>
+                                            <span
+                                                class="mt-0.5 line-clamp-1 text-[9px] text-zinc-400"
+                                            >
+                                                {{ opt.description }}
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                             <div
                                 v-else-if="field.type === 'image'"
                                 class="space-y-2"
@@ -4143,9 +4422,7 @@ const misiList = computed(() => {
                                 type="button"
                                 class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
                                 title="Hapus situs cagar budaya ini"
-                                @click="
-                                    deleteSite(currentEditingSiteIdx)
-                                "
+                                @click="deleteSite(currentEditingSiteIdx)"
                             >
                                 <Trash2 class="h-3.5 w-3.5" />
                                 <span>Hapus Situs Ini</span>
@@ -4173,9 +4450,7 @@ const misiList = computed(() => {
                                 type="button"
                                 class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
                                 title="Hapus program kerja ini"
-                                @click="
-                                    deleteProgram(currentEditingProgramIdx)
-                                "
+                                @click="deleteProgram(currentEditingProgramIdx)"
                             >
                                 <Trash2 class="h-3.5 w-3.5" />
                                 <span>Hapus Program Ini</span>

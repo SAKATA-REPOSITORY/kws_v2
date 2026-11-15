@@ -29,6 +29,7 @@ import {
     LayoutTemplate,
     Library,
     Lock,
+    MessageCircle,
     Phone,
     Pin,
     Plus,
@@ -37,6 +38,7 @@ import {
     Save,
     Settings,
     Share2,
+    ShieldCheck,
     Sliders,
     Smartphone,
     Sparkles,
@@ -119,6 +121,14 @@ const previewPages: PreviewPageOption[] = [
         badge: 'Bantuan',
         description: 'Pusat bantuan & tanya jawab anggota',
         icon: HelpCircle,
+    },
+    {
+        value: '/kebijakan-privasi',
+        title: 'Kebijakan Privasi',
+        label: 'Kebijakan Privasi',
+        badge: 'Legal',
+        description: 'Komitmen perlindungan data wargi',
+        icon: ShieldCheck,
     },
     {
         value: 'global',
@@ -644,7 +654,9 @@ const form = useForm({
         about_key_principles:
             Array.isArray(props.settings.about_key_principles) &&
             props.settings.about_key_principles.length > 0
-                ? JSON.parse(JSON.stringify(props.settings.about_key_principles))
+                ? JSON.parse(
+                      JSON.stringify(props.settings.about_key_principles),
+                  )
                 : [
                       {
                           title:
@@ -944,8 +956,7 @@ const form = useForm({
         about_center_badge:
             props.settings.about_center_badge ||
             'Pusat Arsip Tunggal & Terverifikasi',
-        about_center_card_logo:
-            props.settings.about_center_card_logo || '',
+        about_center_card_logo: props.settings.about_center_card_logo || '',
         about_center_card_title:
             props.settings.about_center_card_title ||
             'Satu Wadah, Satu Leluhur',
@@ -1382,8 +1393,7 @@ function handleMessageEvent(e: MessageEvent) {
                     inputEl = document.getElementById(
                         'input-about_falsafah_title',
                     );
-                }
-                else if (
+                } else if (
                     key === 'about_programs_header' ||
                     key === 'about_programs_title' ||
                     key === 'about_programs_desc'
@@ -1415,8 +1425,7 @@ function handleMessageEvent(e: MessageEvent) {
                     inputEl = document.getElementById(
                         'input-about_programs_title',
                     );
-                }
-                else if (key.startsWith('about_p1'))
+                } else if (key.startsWith('about_p1'))
                     inputEl = document.getElementById('input-about_p1_title');
                 else if (key.startsWith('about_p2'))
                     inputEl = document.getElementById('input-about_p2_title');
@@ -1447,8 +1456,7 @@ function handleMessageEvent(e: MessageEvent) {
                             'input-about_history_title',
                         );
                     }
-                }
-                else if (
+                } else if (
                     key.startsWith('about_sites') ||
                     key.startsWith('about_karuhun') ||
                     key.startsWith('about_site')
@@ -1464,8 +1472,7 @@ function handleMessageEvent(e: MessageEvent) {
                             'input-about_sites_title',
                         );
                     }
-                }
-                else if (
+                } else if (
                     key === 'about_visi_commitment' ||
                     key.startsWith('about_visi_commitment')
                 ) {
@@ -1497,8 +1504,7 @@ function handleMessageEvent(e: MessageEvent) {
                     key.startsWith('about_misi')
                 ) {
                     inputEl = document.getElementById('input-about_visi_title');
-                }
-                else if (
+                } else if (
                     key === 'about_center_card' ||
                     key.startsWith('about_center_card')
                 )
@@ -2554,7 +2560,7 @@ watch(
                                     </div>
                                 </div>
 
-                                <!-- Accordion 5: 4 Bagan Statistik & Indikator Scroll -->
+                                <!-- Accordion 5: Bagan Statistik & Indikator Scroll -->
                                 <div
                                     id="accordion-stats"
                                     class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
@@ -2575,7 +2581,7 @@ watch(
                                             />
                                             <span
                                                 class="text-xs font-bold text-zinc-900 dark:text-white"
-                                                >5. 4 Bagan Statistik &
+                                                >5. Bagan Statistik &
                                                 Scroll</span
                                             >
                                         </div>
@@ -6305,64 +6311,78 @@ watch(
                                                 >Kartu Wadah Tunggal</span
                                             >
                                             <div>
-                                                <label class="block text-[10px] font-bold text-zinc-500">Logo / Lambang Gambar</label>
-                                                <div class="mt-1 flex items-center gap-2">
-                                                    <input
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Logo / Lambang Gambar
+                                                    (Library)</label
+                                                >
+                                                <div class="mt-1">
+                                                    <select
                                                         id="input-about_center_card_logo"
                                                         v-model="
                                                             form.settings
                                                                 .about_center_card_logo
                                                         "
-                                                        type="text"
-                                                        placeholder="URL gambar (kosongkan untuk ikon default)"
-                                                        class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                    />
-                                                    <label
-                                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-100 px-2.5 py-1 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                        class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                     >
-                                                        <Upload class="h-3 w-3" />
-                                                        <span
-                                                            v-if="
-                                                                isUploading ===
-                                                                'about_center_card_logo'
-                                                            "
-                                                            >...</span
+                                                        <option
+                                                            value="/images/logo-kws.png"
                                                         >
-                                                        <span v-else class="text-[11px]">Upload</span>
-                                                        <input
-                                                            type="file"
-                                                            accept="image/*"
-                                                            class="hidden"
-                                                            :disabled="
-                                                                isUploading !== null
-                                                            "
-                                                            @change="
-                                                                (e) =>
-                                                                    uploadFile(
-                                                                        e,
-                                                                        'about_center_card_logo',
-                                                                    )
-                                                            "
-                                                        />
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    v-if="form.settings.about_center_card_logo"
-                                                    class="mt-1.5 flex items-center gap-2 rounded-lg border border-zinc-200 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800"
-                                                >
-                                                    <img
-                                                        :src="form.settings.about_center_card_logo"
-                                                        alt="Preview"
-                                                        class="h-8 w-8 rounded object-contain"
-                                                    />
-                                                    <span class="flex-1 truncate text-[10px] text-zinc-500">{{ form.settings.about_center_card_logo }}</span>
-                                                    <button
-                                                        type="button"
-                                                        class="text-[10px] font-bold text-rose-500 hover:text-rose-700"
-                                                        @click="form.settings.about_center_card_logo = ''"
-                                                    >
-                                                        Hapus
-                                                    </button>
+                                                            Logo Resmi KWS
+                                                            (1920)
+                                                        </option>
+                                                        <option
+                                                            value="landmark"
+                                                        >
+                                                            Kadipaten & Cagar
+                                                            Budaya (Landmark -
+                                                            Default)
+                                                        </option>
+                                                        <option value="crown">
+                                                            Kasepuhan / Para
+                                                            Dalem (Crown)
+                                                        </option>
+                                                        <option
+                                                            value="building"
+                                                        >
+                                                            Graha & Sekretariat
+                                                            KWS (Building)
+                                                        </option>
+                                                        <option value="tree">
+                                                            Pohon Silsilah Trah
+                                                            (Tree)
+                                                        </option>
+                                                        <option
+                                                            value="shield-check"
+                                                        >
+                                                            Otentisitas & Marwah
+                                                            (Shield Check)
+                                                        </option>
+                                                        <option value="users">
+                                                            Wargi & Silaturahmi
+                                                            (Users)
+                                                        </option>
+                                                        <option value="gem">
+                                                            Mustika & Pusaka
+                                                            Karuhun (Gem)
+                                                        </option>
+                                                        <option value="scroll">
+                                                            Piagam & Babad Kuno
+                                                            (Scroll)
+                                                        </option>
+                                                        <option value="flame">
+                                                            Merawat Obor
+                                                            Silsilah (Flame)
+                                                        </option>
+                                                        <option value="compass">
+                                                            Falsafah Sukapura
+                                                            (Compass)
+                                                        </option>
+                                                        <option value="flag">
+                                                            Panji Kebanggaan
+                                                            (Flag)
+                                                        </option>
+                                                    </select>
                                                 </div>
                                             </div>
                                             <input

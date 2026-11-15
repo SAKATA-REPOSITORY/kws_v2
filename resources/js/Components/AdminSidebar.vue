@@ -10,7 +10,6 @@ import {
     HelpCircle,
     Image as ImageIcon,
     KeyRound,
-    Layers,
     LayoutDashboard,
     Lock,
     LogOut,
@@ -209,7 +208,10 @@ function handleLinkClick() {
     }
 }
 
-function isCurrent(routeName?: string, ...paths: (string | undefined)[]): boolean {
+function isCurrent(
+    routeName?: string,
+    ...paths: (string | undefined)[]
+): boolean {
     if (props.activeItem) {
         if (routeName && props.activeItem === routeName) return true;
         for (const p of paths) {
@@ -501,32 +503,6 @@ function executeLogout() {
                 >
                     Pengaturan
                 </p>
-                <Link
-                    :href="route('superadmin.categories.index')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
-                    :class="[
-                        isCurrent(
-                            'superadmin.categories.index',
-                            '/superadmin/kategori',
-                        )
-                            ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
-                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
-                    ]"
-                    @click="handleLinkClick"
-                >
-                    <Layers
-                        class="h-4 w-4"
-                        :class="[
-                            isCurrent(
-                                'superadmin.categories.index',
-                                '/superadmin/kategori',
-                            )
-                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
-                                : 'text-indigo-500',
-                        ]"
-                    />
-                    <span>Kategori & Cabang Silsilah</span>
-                </Link>
                 <Link
                     :href="route('superadmin.cms.index')"
                     class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"

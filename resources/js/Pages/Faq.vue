@@ -501,15 +501,20 @@ function moveFaq(faq: FaqItem, direction: 'up' | 'down') {
     const currentLocalIdx = localFaqs.value.findIndex((f) => f.id === faq.id);
     if (currentLocalIdx === -1) return;
 
-    const currentFilteredIdx = filteredFaqs.value.findIndex((f) => f.id === faq.id);
+    const currentFilteredIdx = filteredFaqs.value.findIndex(
+        (f) => f.id === faq.id,
+    );
     if (currentFilteredIdx === -1) return;
 
     const targetFilteredIdx =
         direction === 'up' ? currentFilteredIdx - 1 : currentFilteredIdx + 1;
-    if (targetFilteredIdx < 0 || targetFilteredIdx >= filteredFaqs.value.length) return;
+    if (targetFilteredIdx < 0 || targetFilteredIdx >= filteredFaqs.value.length)
+        return;
 
     const targetFaq = filteredFaqs.value[targetFilteredIdx];
-    const targetLocalIdx = localFaqs.value.findIndex((f) => f.id === targetFaq.id);
+    const targetLocalIdx = localFaqs.value.findIndex(
+        (f) => f.id === targetFaq.id,
+    );
     if (targetLocalIdx === -1) return;
 
     const item = localFaqs.value.splice(currentLocalIdx, 1)[0];
@@ -740,10 +745,7 @@ function openQuickEdit(section: string) {
                 key: 'faq_cta_btn1_text',
                 label: 'Teks Tombol WhatsApp',
                 type: 'text',
-                value: getSetting(
-                    'faq_cta_btn1_text',
-                    'Chat WhatsApp Admin',
-                ),
+                value: getSetting('faq_cta_btn1_text', 'Chat WhatsApp Admin'),
                 placeholder: 'Contoh: Chat WhatsApp Admin',
             },
             {
@@ -751,7 +753,8 @@ function openQuickEdit(section: string) {
                 label: 'Nomor WhatsApp / Tautan WhatsApp (Opsional)',
                 type: 'text',
                 value: getSetting('faq_cta_btn1_url', ''),
-                placeholder: 'Kosongkan jika menggunakan nomor WhatsApp utama KWS',
+                placeholder:
+                    'Kosongkan jika menggunakan nomor WhatsApp utama KWS',
             },
             {
                 key: 'faq_cta_btn2_text',
@@ -1278,9 +1281,9 @@ function executeDeleteFaq() {
                         class="shadow-xs overflow-hidden rounded-2xl border transition-all duration-300"
                         :class="[
                             dropTargetFaqId === faq.id
-                                ? 'border-[#1B4D20] ring-2 ring-[#1B4D20]/40 scale-[1.005] bg-emerald-50/40 dark:bg-emerald-950/20'
+                                ? 'scale-[1.005] border-[#1B4D20] bg-emerald-50/40 ring-2 ring-[#1B4D20]/40 dark:bg-emerald-950/20'
                                 : draggedFaqId === faq.id
-                                  ? 'opacity-40 border-dashed border-emerald-400'
+                                  ? 'border-dashed border-emerald-400 opacity-40'
                                   : openFaqId === faq.id
                                     ? 'border-[#1B4D20]/40 bg-white shadow-md dark:border-[#52c25e]/40 dark:bg-zinc-900'
                                     : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
@@ -1300,7 +1303,7 @@ function executeDeleteFaq() {
                                 <!-- Drag Handle for Superadmin -->
                                 <div
                                     v-if="canManageFaq"
-                                    class="cursor-grab text-zinc-400 hover:text-[#1B4D20] active:cursor-grabbing p-1 -ml-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                                    class="-ml-1 cursor-grab rounded-md p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-[#1B4D20] active:cursor-grabbing dark:hover:bg-zinc-800"
                                     title="Tahan dan geser untuk mengubah urutan"
                                     @click.stop
                                 >
@@ -1347,7 +1350,7 @@ function executeDeleteFaq() {
                                         type="button"
                                         title="Pindah ke Atas"
                                         :disabled="isFirstFaq(faq)"
-                                        class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-[#F5B800]"
+                                        class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-[#F5B800]"
                                         @click.stop="moveFaq(faq, 'up')"
                                     >
                                         <ArrowUp class="h-3.5 w-3.5" />
@@ -1356,7 +1359,7 @@ function executeDeleteFaq() {
                                         type="button"
                                         title="Pindah ke Bawah"
                                         :disabled="isLastFaq(faq)"
-                                        class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-[#F5B800]"
+                                        class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-[#F5B800]"
                                         @click.stop="moveFaq(faq, 'down')"
                                     >
                                         <ArrowDown class="h-3.5 w-3.5" />
@@ -1531,8 +1534,16 @@ function executeDeleteFaq() {
 
                         <a
                             :href="ctaBtn2Url"
-                            :target="ctaBtn2Url.startsWith('http') ? '_blank' : undefined"
-                            :rel="ctaBtn2Url.startsWith('http') ? 'noopener noreferrer' : undefined"
+                            :target="
+                                ctaBtn2Url.startsWith('http')
+                                    ? '_blank'
+                                    : undefined
+                            "
+                            :rel="
+                                ctaBtn2Url.startsWith('http')
+                                    ? 'noopener noreferrer'
+                                    : undefined
+                            "
                             class="shadow-xs inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                         >
                             <span>{{ ctaBtn2Text }}</span>

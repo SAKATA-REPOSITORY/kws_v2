@@ -14,14 +14,13 @@ import {
     Image as ImageIcon,
     Inbox,
     MessageCircle,
-    Phone,
     Pin,
     Plus,
     RefreshCw,
     Search,
-    Send,
     Star,
     Trash2,
+    UploadCloud,
     User,
     X,
     XCircle,
@@ -67,7 +66,9 @@ const isMobileSidebarOpen = ref(false);
 const activeTab = ref<'published' | 'submissions'>('published');
 
 // Submissions filter: 'all' | 'pending' | 'approved' | 'rejected'
-const submissionFilter = ref<'all' | 'pending' | 'approved' | 'rejected'>('all');
+const submissionFilter = ref<'all' | 'pending' | 'approved' | 'rejected'>(
+    'all',
+);
 
 const searchQuery = ref('');
 const activeCategory = ref('all');
@@ -104,7 +105,29 @@ const categories = [
     { value: 'silaturahmi', label: 'Silaturahmi Akbar' },
 ];
 
-const form = useForm({
+const imagePreview = ref<string | null>(null);
+const fileInputRef = ref<HTMLInputElement | null>(null);
+const isDragging = ref(false);
+const showManualUrl = ref(false);
+
+const form = useForm<{
+    title: string;
+    category: string;
+    period: string;
+    location: string;
+    badge: string;
+    summary: string;
+    description: string;
+    figure: string;
+    image: File | null;
+    image_url: string;
+    is_featured: boolean;
+    status: string;
+    submitted_by: string;
+    submitter_phone: string;
+    submitter_lineage: string;
+    rejection_reason: string;
+}>({
     title: '',
     category: 'situs',
     period: '',
@@ -113,7 +136,8 @@ const form = useForm({
     summary: '',
     description: '',
     figure: '',
-    image_url: '/images/hero-poster.jpg',
+    image: null,
+    image_url: '',
     is_featured: true,
     status: 'approved',
     submitted_by: '',
@@ -121,6 +145,42 @@ const form = useForm({
     submitter_lineage: '',
     rejection_reason: '',
 });
+
+function triggerFileInput() {
+    fileInputRef.value?.click();
+}
+
+function handleFileSelect(e: Event) {
+    const target = e.target as HTMLInputElement;
+    if (target.files && target.files[0]) {
+        setFile(target.files[0]);
+    }
+}
+
+function handleDrop(e: DragEvent) {
+    isDragging.value = false;
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        const file = e.dataTransfer.files[0];
+        if (file.type.startsWith('image/')) {
+            setFile(file);
+        }
+    }
+}
+
+function setFile(file: File) {
+    form.image = file;
+    imagePreview.value = URL.createObjectURL(file);
+    showManualUrl.value = false;
+}
+
+function removeSelectedImage() {
+    form.image = null;
+    imagePreview.value = null;
+    form.image_url = '';
+    if (fileInputRef.value) {
+        fileInputRef.value.value = '';
+    }
+}
 
 // Computations
 const allItems = computed(() => props.galleryItems || []);
@@ -130,9 +190,7 @@ const pendingSubmissionsCount = computed(() => {
 });
 
 const approvedItems = computed(() => {
-    return allItems.value.filter(
-        (i) => i.status === 'approved' || !i.status,
-    );
+    return allItems.value.filter((i) => i.status === 'approved' || !i.status);
 });
 
 // Items displayed in the 'published' tab
@@ -156,7 +214,10 @@ const filteredPublishedItems = computed(() => {
 
 // Submissions items: either has submitted_by or status is pending/rejected or belongs to submissions
 const allSubmissionItems = computed(() => {
-    return allItems.value.filter((i) => i.submitted_by || i.status === 'pending' || i.status === 'rejected');
+    return allItems.value.filter(
+        (i) =>
+            i.submitted_by || i.status === 'pending' || i.status === 'rejected',
+    );
 });
 
 const filteredSubmissions = computed(() => {
@@ -170,8 +231,10 @@ const filteredSubmissions = computed(() => {
             (i) =>
                 i.title.toLowerCase().includes(q) ||
                 (i.submitted_by && i.submitted_by.toLowerCase().includes(q)) ||
-                (i.submitter_lineage && i.submitter_lineage.toLowerCase().includes(q)) ||
-                (i.submitter_phone && i.submitter_phone.toLowerCase().includes(q)) ||
+                (i.submitter_lineage &&
+                    i.submitter_lineage.toLowerCase().includes(q)) ||
+                (i.submitter_phone &&
+                    i.submitter_phone.toLowerCase().includes(q)) ||
                 (i.description && i.description.toLowerCase().includes(q)),
         );
     }
@@ -188,27 +251,17 @@ function getWhatsAppUrl(phone?: string | null, title?: string | null) {
         clean = '62' + clean;
     }
     const message = encodeURIComponent(
-        `Sampurasun wargi Kasukapuraan, mengenai titipan kenangan "${title || 'Arsip Keluarga'}" yang Anda kirimkan ke Kumpulan Wargi Sukapura (KWS)...`
+        `Sampurasun wargi Kasukapuraan, mengenai titipan kenangan "${title || 'Arsip Keluarga'}" yang Anda kirimkan ke Kumpulan Wargi Sukapura (KWS)...`,
     );
     return `https://wa.me/${clean}?text=${message}`;
 }
 
-function formatDate(dateStr?: string) {
-    if (!dateStr) return '-';
-    try {
-        const d = new Date(dateStr);
-        return d.toLocaleDateString('id-ID', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-        });
-    } catch {
-        return dateStr;
-    }
-}
-
 // Moderation Actions
-function updateStatus(item: GalleryItem, newStatus: 'approved' | 'pending' | 'rejected', reason?: string) {
+function updateStatus(
+    item: GalleryItem,
+    newStatus: 'approved' | 'pending' | 'rejected',
+    reason?: string,
+) {
     isProcessingAction.value = true;
     router.patch(
         route('superadmin.gallery.update-status', item.id),
@@ -225,7 +278,7 @@ function updateStatus(item: GalleryItem, newStatus: 'approved' | 'pending' | 're
                     if (reason) itemToReview.value.rejection_reason = reason;
                 }
             },
-        }
+        },
     );
 }
 
@@ -242,27 +295,41 @@ function openRejectModal(item: GalleryItem) {
 
 function submitRejection() {
     if (!itemToReject.value) return;
-    rejectionForm.patch(route('superadmin.gallery.update-status', itemToReject.value.id), {
-        preserveScroll: true,
-        onSuccess: () => {
-            isRejectModalOpen.value = false;
-            if (itemToReview.value && itemToReview.value.id === itemToReject.value?.id) {
-                itemToReview.value.status = 'rejected';
-                itemToReview.value.rejection_reason = rejectionForm.rejection_reason;
-            }
-            itemToReject.value = null;
+    rejectionForm.patch(
+        route('superadmin.gallery.update-status', itemToReject.value.id),
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                isRejectModalOpen.value = false;
+                if (
+                    itemToReview.value &&
+                    itemToReview.value.id === itemToReject.value?.id
+                ) {
+                    itemToReview.value.status = 'rejected';
+                    itemToReview.value.rejection_reason =
+                        rejectionForm.rejection_reason;
+                }
+                itemToReject.value = null;
+            },
         },
-    });
+    );
 }
 
 function openCreateModal() {
     isEditing.value = false;
     editingId.value = null;
     form.reset();
-    form.category = activeCategory.value === 'all' ? 'situs' : activeCategory.value;
-    form.image_url = '/images/hero-poster.jpg';
+    form.category =
+        activeCategory.value === 'all' ? 'situs' : activeCategory.value;
+    form.image = null;
+    form.image_url = '';
     form.is_featured = true;
     form.status = 'approved';
+    imagePreview.value = null;
+    showManualUrl.value = false;
+    if (fileInputRef.value) {
+        fileInputRef.value.value = '';
+    }
     isModalOpen.value = true;
 }
 
@@ -277,20 +344,30 @@ function openEditModal(item: GalleryItem) {
     form.summary = item.summary || '';
     form.description = item.description || '';
     form.figure = item.figure || '';
-    form.image_url = item.image_url || '/images/hero-poster.jpg';
+    form.image = null;
+    form.image_url = item.image_url || '';
     form.is_featured = !!item.is_featured;
     form.status = item.status || 'approved';
     form.submitted_by = item.submitted_by || '';
     form.submitter_phone = item.submitter_phone || '';
     form.submitter_lineage = item.submitter_lineage || '';
     form.rejection_reason = item.rejection_reason || '';
+    imagePreview.value = item.image_url || null;
+    showManualUrl.value = false;
+    if (fileInputRef.value) {
+        fileInputRef.value.value = '';
+    }
     isModalOpen.value = true;
 }
 
 function submitForm() {
     if (isEditing.value && editingId.value) {
-        form.put(route('superadmin.gallery.update', editingId.value), {
+        form.transform((data) => ({
+            ...data,
+            _method: 'put',
+        })).post(route('superadmin.gallery.update', editingId.value), {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => {
                 isModalOpen.value = false;
             },
@@ -298,6 +375,7 @@ function submitForm() {
     } else {
         form.post(route('superadmin.gallery.store'), {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => {
                 isModalOpen.value = false;
             },
@@ -396,7 +474,8 @@ function executeDelete() {
                                 </span>
                             </div>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                Kelola koleksi terbit dan verifikasi kiriman titipan kenangan dari wargi keluarga besar.
+                                Kelola koleksi terbit dan verifikasi kiriman
+                                titipan kenangan dari wargi keluarga besar.
                             </p>
                         </div>
                     </div>
@@ -423,14 +502,16 @@ function executeDelete() {
                 </div>
 
                 <!-- MAIN NAVIGATION TABS (Koleksi Terbit vs Respon Titipan Kenangan Wargi) -->
-                <div class="mb-6 flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+                <div
+                    class="mb-6 flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-3 dark:border-zinc-800"
+                >
                     <button
                         type="button"
                         class="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition"
                         :class="[
                             activeTab === 'published'
                                 ? 'bg-[#1B4D20] text-white shadow-sm dark:bg-[#F5B800] dark:text-zinc-950'
-                                : 'bg-white text-zinc-600 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300'
+                                : 'bg-white text-zinc-600 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300',
                         ]"
                         @click="activeTab = 'published'"
                     >
@@ -441,7 +522,7 @@ function executeDelete() {
                             :class="[
                                 activeTab === 'published'
                                     ? 'bg-white/20 text-white dark:bg-zinc-900/40 dark:text-zinc-950'
-                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
                             ]"
                         >
                             {{ approvedItems.length }}
@@ -454,7 +535,7 @@ function executeDelete() {
                         :class="[
                             activeTab === 'submissions'
                                 ? 'bg-[#1B4D20] text-white shadow-sm dark:bg-[#F5B800] dark:text-zinc-950'
-                                : 'bg-white text-zinc-600 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300'
+                                : 'bg-white text-zinc-600 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300',
                         ]"
                         @click="activeTab = 'submissions'"
                     >
@@ -462,7 +543,7 @@ function executeDelete() {
                         <span>Respon Titipan Kenangan Wargi</span>
                         <span
                             v-if="pendingSubmissionsCount > 0"
-                            class="animate-pulse rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-black text-zinc-950 shadow-xs"
+                            class="shadow-xs animate-pulse rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-black text-zinc-950"
                         >
                             {{ pendingSubmissionsCount }} Menunggu ACC
                         </span>
@@ -472,7 +553,7 @@ function executeDelete() {
                             :class="[
                                 activeTab === 'submissions'
                                     ? 'bg-white/20 text-white dark:bg-zinc-900/40 dark:text-zinc-950'
-                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
                             ]"
                         >
                             {{ allSubmissionItems.length }}
@@ -531,7 +612,10 @@ function executeDelete() {
                                     class="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800"
                                 >
                                     <img
-                                        :src="item.image_url || '/images/hero-poster.jpg'"
+                                        :src="
+                                            item.image_url ||
+                                            '/images/hero-poster.jpg'
+                                        "
                                         :alt="item.title"
                                         class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                                     />
@@ -547,7 +631,10 @@ function executeDelete() {
                                         <span
                                             class="backdrop-blur-xs rounded-lg bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white"
                                         >
-                                            {{ item.category_label || item.category }}
+                                            {{
+                                                item.category_label ||
+                                                item.category
+                                            }}
                                         </span>
                                     </div>
                                     <div
@@ -571,7 +658,8 @@ function executeDelete() {
                                             <Pin
                                                 class="h-3.5 w-3.5"
                                                 :class="{
-                                                    'fill-current': item.is_pinned,
+                                                    'fill-current':
+                                                        item.is_pinned,
                                                 }"
                                             />
                                         </button>
@@ -593,7 +681,8 @@ function executeDelete() {
                                             <Star
                                                 class="h-3.5 w-3.5"
                                                 :class="{
-                                                    'fill-current': item.is_featured,
+                                                    'fill-current':
+                                                        item.is_featured,
                                                 }"
                                             />
                                         </button>
@@ -601,9 +690,15 @@ function executeDelete() {
                                 </div>
 
                                 <div class="p-4">
-                                    <div v-if="item.submitted_by" class="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                    <div
+                                        v-if="item.submitted_by"
+                                        class="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"
+                                    >
                                         <User class="h-3 w-3" />
-                                        <span>Titipan: {{ item.submitted_by }}</span>
+                                        <span
+                                            >Titipan:
+                                            {{ item.submitted_by }}</span
+                                        >
                                     </div>
                                     <h3
                                         class="line-clamp-1 text-sm font-extrabold text-zinc-900 dark:text-white"
@@ -613,7 +708,8 @@ function executeDelete() {
                                     <p
                                         class="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400"
                                     >
-                                        {{ item.period || 'Masa Kasukapuraan' }} •
+                                        {{ item.period || 'Masa Kasukapuraan' }}
+                                        •
                                         {{ item.location || 'Tasikmalaya' }}
                                     </p>
                                     <p
@@ -665,12 +761,19 @@ function executeDelete() {
                         v-else
                         class="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-zinc-900"
                     >
-                        <ImageIcon class="h-12 w-12 text-zinc-300 dark:text-zinc-600" />
-                        <h3 class="mt-3 text-sm font-bold text-zinc-800 dark:text-zinc-200">
+                        <ImageIcon
+                            class="h-12 w-12 text-zinc-300 dark:text-zinc-600"
+                        />
+                        <h3
+                            class="mt-3 text-sm font-bold text-zinc-800 dark:text-zinc-200"
+                        >
                             Tidak Ada Arsip Galeri
                         </h3>
-                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            Belum ada item galeri terbit untuk filter kategori atau kata kunci ini.
+                        <p
+                            class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"
+                        >
+                            Belum ada item galeri terbit untuk filter kategori
+                            atau kata kunci ini.
                         </p>
                     </div>
                 </div>
@@ -678,28 +781,42 @@ function executeDelete() {
                 <!-- ================= TAB 2: RESPON TITIPAN KENANGAN WARGI ================= -->
                 <div v-else-if="activeTab === 'submissions'">
                     <!-- Info Banner -->
-                    <div class="mb-6 flex items-start gap-3 rounded-3xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
-                        <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <div
+                        class="mb-6 flex items-start gap-3 rounded-3xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200"
+                    >
+                        <AlertCircle
+                            class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+                        />
                         <div class="space-y-1">
                             <p class="font-bold">
                                 Moderasi Titipan Kenangan Wargi Sukapura
                             </p>
                             <p class="text-amber-800/90 dark:text-amber-300/90">
-                                Wargi dapat menitipkan foto kenangan keluarga & naskah silsilah melalui tombol <strong>"+ Titipkan Kenangan"</strong> di halaman publik <code>/galeri</code>. Periksa cerita, trah, foto, dan kontak penyetor di bawah ini. Klik <strong>ACC / Setujui</strong> untuk menerbitkan foto ke galeri publik atau <strong>Tolak</strong> jika tidak sesuai kriteria.
+                                Wargi dapat menitipkan foto kenangan keluarga &
+                                naskah silsilah melalui tombol
+                                <strong>"+ Titipkan Kenangan"</strong> di
+                                halaman publik <code>/galeri</code>. Periksa
+                                cerita, trah, foto, dan kontak penyetor di bawah
+                                ini. Klik <strong>ACC / Setujui</strong> untuk
+                                menerbitkan foto ke galeri publik atau
+                                <strong>Tolak</strong> jika tidak sesuai
+                                kriteria.
                             </p>
                         </div>
                     </div>
 
                     <!-- Submissions Sub-Filters & Search -->
-                    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div
+                        class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button
                                 type="button"
                                 class="rounded-xl px-3 py-1.5 text-xs font-bold transition"
                                 :class="[
                                     submissionFilter === 'all'
-                                        ? 'bg-[#1B4D20] text-white shadow-xs dark:bg-[#F5B800] dark:text-zinc-950'
-                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400'
+                                        ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400',
                                 ]"
                                 @click="submissionFilter = 'all'"
                             >
@@ -710,39 +827,55 @@ function executeDelete() {
                                 class="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition"
                                 :class="[
                                     submissionFilter === 'pending'
-                                        ? 'bg-amber-500 text-zinc-950 shadow-xs ring-1 ring-amber-400'
-                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400'
+                                        ? 'shadow-xs bg-amber-500 text-zinc-950 ring-1 ring-amber-400'
+                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400',
                                 ]"
                                 @click="submissionFilter = 'pending'"
                             >
                                 <Clock class="h-3.5 w-3.5" />
-                                <span>Menunggu ACC ({{ pendingSubmissionsCount }})</span>
+                                <span
+                                    >Menunggu ACC ({{
+                                        pendingSubmissionsCount
+                                    }})</span
+                                >
                             </button>
                             <button
                                 type="button"
                                 class="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition"
                                 :class="[
                                     submissionFilter === 'approved'
-                                        ? 'bg-emerald-600 text-white shadow-xs'
-                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400'
+                                        ? 'shadow-xs bg-emerald-600 text-white'
+                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400',
                                 ]"
                                 @click="submissionFilter = 'approved'"
                             >
                                 <CheckCircle2 class="h-3.5 w-3.5" />
-                                <span>Disetujui / Terbit ({{ allSubmissionItems.filter(i => i.status === 'approved').length }})</span>
+                                <span
+                                    >Disetujui / Terbit ({{
+                                        allSubmissionItems.filter(
+                                            (i) => i.status === 'approved',
+                                        ).length
+                                    }})</span
+                                >
                             </button>
                             <button
                                 type="button"
                                 class="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition"
                                 :class="[
                                     submissionFilter === 'rejected'
-                                        ? 'bg-rose-600 text-white shadow-xs'
-                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400'
+                                        ? 'shadow-xs bg-rose-600 text-white'
+                                        : 'border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400',
                                 ]"
                                 @click="submissionFilter = 'rejected'"
                             >
                                 <XCircle class="h-3.5 w-3.5" />
-                                <span>Ditolak ({{ allSubmissionItems.filter(i => i.status === 'rejected').length }})</span>
+                                <span
+                                    >Ditolak ({{
+                                        allSubmissionItems.filter(
+                                            (i) => i.status === 'rejected',
+                                        ).length
+                                    }})</span
+                                >
                             </button>
                         </div>
 
@@ -772,15 +905,20 @@ function executeDelete() {
                                 item.status === 'pending'
                                     ? 'border-amber-300/80 ring-1 ring-amber-400/30 dark:border-amber-700/60'
                                     : item.status === 'approved'
-                                    ? 'border-emerald-200 dark:border-emerald-900/40'
-                                    : 'border-rose-200 dark:border-rose-900/40'
+                                      ? 'border-emerald-200 dark:border-emerald-900/40'
+                                      : 'border-rose-200 dark:border-rose-900/40',
                             ]"
                         >
                             <div>
                                 <!-- Image & Status Header -->
-                                <div class="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                                <div
+                                    class="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800"
+                                >
                                     <img
-                                        :src="item.image_url || '/images/hero-poster.jpg'"
+                                        :src="
+                                            item.image_url ||
+                                            '/images/hero-poster.jpg'
+                                        "
                                         :alt="item.title"
                                         class="h-full w-full object-cover"
                                     />
@@ -794,14 +932,18 @@ function executeDelete() {
                                             <span>Menunggu ACC</span>
                                         </span>
                                         <span
-                                            v-else-if="item.status === 'approved'"
+                                            v-else-if="
+                                                item.status === 'approved'
+                                            "
                                             class="flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-black text-white shadow-md"
                                         >
                                             <CheckCircle2 class="h-3.5 w-3.5" />
                                             <span>Disetujui / Terbit</span>
                                         </span>
                                         <span
-                                            v-else-if="item.status === 'rejected'"
+                                            v-else-if="
+                                                item.status === 'rejected'
+                                            "
                                             class="flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-black text-white shadow-md"
                                         >
                                             <XCircle class="h-3.5 w-3.5" />
@@ -811,8 +953,13 @@ function executeDelete() {
 
                                     <!-- Category Pill -->
                                     <div class="absolute right-3 top-3">
-                                        <span class="backdrop-blur-xs rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-bold text-white">
-                                            {{ item.category_label || item.category }}
+                                        <span
+                                            class="backdrop-blur-xs rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-bold text-white"
+                                        >
+                                            {{
+                                                item.category_label ||
+                                                item.category
+                                            }}
                                         </span>
                                     </div>
                                 </div>
@@ -820,18 +967,40 @@ function executeDelete() {
                                 <!-- Body Info -->
                                 <div class="p-5">
                                     <!-- Submitter Details Box -->
-                                    <div class="mb-3 rounded-2xl border border-zinc-100 bg-[#F8FAF7] p-3 text-xs dark:border-zinc-800 dark:bg-zinc-800/60">
-                                        <div class="flex items-center justify-between">
-                                            <div class="flex items-center gap-2">
-                                                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B4D20]/10 font-black text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]">
+                                    <div
+                                        class="mb-3 rounded-2xl border border-zinc-100 bg-[#F8FAF7] p-3 text-xs dark:border-zinc-800 dark:bg-zinc-800/60"
+                                    >
+                                        <div
+                                            class="flex items-center justify-between"
+                                        >
+                                            <div
+                                                class="flex items-center gap-2"
+                                            >
+                                                <div
+                                                    class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B4D20]/10 font-black text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                                >
                                                     <User class="h-3.5 w-3.5" />
                                                 </div>
                                                 <div>
-                                                    <p class="font-extrabold text-zinc-900 dark:text-white">
-                                                        {{ item.submitted_by || 'Anonim / Wargi' }}
+                                                    <p
+                                                        class="font-extrabold text-zinc-900 dark:text-white"
+                                                    >
+                                                        {{
+                                                            item.submitted_by ||
+                                                            'Anonim / Wargi'
+                                                        }}
                                                     </p>
-                                                    <p class="text-[10px] text-zinc-500">
-                                                        Trah: <span class="font-semibold text-[#1B4D20] dark:text-[#F5B800]">{{ item.submitter_lineage || 'Tidak dicantumkan' }}</span>
+                                                    <p
+                                                        class="text-[10px] text-zinc-500"
+                                                    >
+                                                        Trah:
+                                                        <span
+                                                            class="font-semibold text-[#1B4D20] dark:text-[#F5B800]"
+                                                            >{{
+                                                                item.submitter_lineage ||
+                                                                'Tidak dicantumkan'
+                                                            }}</span
+                                                        >
                                                     </p>
                                                 </div>
                                             </div>
@@ -839,46 +1008,76 @@ function executeDelete() {
                                             <!-- WA Contact Button -->
                                             <a
                                                 v-if="item.submitter_phone"
-                                                :href="getWhatsAppUrl(item.submitter_phone, item.title)"
+                                                :href="
+                                                    getWhatsAppUrl(
+                                                        item.submitter_phone,
+                                                        item.title,
+                                                    )
+                                                "
                                                 target="_blank"
-                                                class="flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-2xs hover:bg-emerald-700"
+                                                class="shadow-2xs flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-700"
                                                 title="Chat via WhatsApp"
                                             >
-                                                <MessageCircle class="h-3 w-3" />
+                                                <MessageCircle
+                                                    class="h-3 w-3"
+                                                />
                                                 <span>Chat WA</span>
                                             </a>
                                         </div>
                                     </div>
 
-                                    <h3 class="text-sm font-black text-zinc-900 dark:text-white">
+                                    <h3
+                                        class="text-sm font-black text-zinc-900 dark:text-white"
+                                    >
                                         {{ item.title }}
                                     </h3>
-                                    <p class="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-                                        {{ item.period || 'Masa Kasukapuraan' }} • {{ item.location || 'Tasikmalaya' }}
+                                    <p
+                                        class="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400"
+                                    >
+                                        {{ item.period || 'Masa Kasukapuraan' }}
+                                        • {{ item.location || 'Tasikmalaya' }}
                                     </p>
-                                    <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                                        {{ item.description || item.summary || 'Tidak ada deskripsi cerita.' }}
+                                    <p
+                                        class="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                                    >
+                                        {{
+                                            item.description ||
+                                            item.summary ||
+                                            'Tidak ada deskripsi cerita.'
+                                        }}
                                     </p>
 
                                     <!-- Rejection Reason if any -->
                                     <div
-                                        v-if="item.status === 'rejected' && item.rejection_reason"
+                                        v-if="
+                                            item.status === 'rejected' &&
+                                            item.rejection_reason
+                                        "
                                         class="mt-3 rounded-xl border border-rose-200 bg-rose-50/70 p-2.5 text-[11px] text-rose-800 dark:border-rose-900/40 dark:bg-rose-950/20 dark:text-rose-300"
                                     >
-                                        <span class="font-bold">Alasan Penolakan:</span> {{ item.rejection_reason }}
+                                        <span class="font-bold"
+                                            >Alasan Penolakan:</span
+                                        >
+                                        {{ item.rejection_reason }}
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Footer Actions: ACC, Tolak, Review -->
-                            <div class="border-t border-zinc-100 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-800/40">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div
+                                class="border-t border-zinc-100 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-800/40"
+                            >
+                                <div
+                                    class="flex flex-wrap items-center justify-between gap-2"
+                                >
                                     <button
                                         type="button"
-                                        class="flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-700 shadow-2xs hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                        class="shadow-2xs flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                         @click="openReviewModal(item)"
                                     >
-                                        <Eye class="h-3.5 w-3.5 text-zinc-500" />
+                                        <Eye
+                                            class="h-3.5 w-3.5 text-zinc-500"
+                                        />
                                         <span>Review Lengkap</span>
                                     </button>
 
@@ -888,9 +1087,11 @@ function executeDelete() {
                                             v-if="item.status !== 'approved'"
                                             type="button"
                                             :disabled="isProcessingAction"
-                                            class="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-black text-white shadow-xs hover:bg-emerald-700 active:scale-95"
+                                            class="shadow-xs flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-black text-white hover:bg-emerald-700 active:scale-95"
                                             title="Setujui dan terbitkan ke galeri publik"
-                                            @click="updateStatus(item, 'approved')"
+                                            @click="
+                                                updateStatus(item, 'approved')
+                                            "
                                         >
                                             <Check class="h-3.5 w-3.5" />
                                             <span>Setujui (ACC)</span>
@@ -901,7 +1102,7 @@ function executeDelete() {
                                             v-if="item.status !== 'rejected'"
                                             type="button"
                                             :disabled="isProcessingAction"
-                                            class="flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-black text-white shadow-xs hover:bg-rose-700 active:scale-95"
+                                            class="shadow-xs flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-black text-white hover:bg-rose-700 active:scale-95"
                                             title="Tolak titipan kenangan ini"
                                             @click="openRejectModal(item)"
                                         >
@@ -916,7 +1117,9 @@ function executeDelete() {
                                             :disabled="isProcessingAction"
                                             class="flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-[11px] font-bold text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                             title="Tarik kembali dari publik menjadi status pending"
-                                            @click="updateStatus(item, 'pending')"
+                                            @click="
+                                                updateStatus(item, 'pending')
+                                            "
                                         >
                                             <Clock class="h-3 w-3" />
                                             <span>Tarik</span>
@@ -942,12 +1145,20 @@ function executeDelete() {
                         v-else
                         class="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-zinc-800 dark:bg-zinc-900"
                     >
-                        <Inbox class="h-12 w-12 text-zinc-300 dark:text-zinc-600" />
-                        <h3 class="mt-3 text-sm font-bold text-zinc-800 dark:text-zinc-200">
+                        <Inbox
+                            class="h-12 w-12 text-zinc-300 dark:text-zinc-600"
+                        />
+                        <h3
+                            class="mt-3 text-sm font-bold text-zinc-800 dark:text-zinc-200"
+                        >
                             Belum Ada Respon Titipan Kenangan
                         </h3>
-                        <p class="mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
-                            Ketika wargi mengirimkan foto kenangan dari form publik <code>/galeri</code>, pengajuan akan masuk ke sini untuk Anda kurasi dan ACC.
+                        <p
+                            class="mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400"
+                        >
+                            Ketika wargi mengirimkan foto kenangan dari form
+                            publik <code>/galeri</code>, pengajuan akan masuk ke
+                            sini untuk Anda kurasi dan ACC.
                         </p>
                     </div>
                 </div>
@@ -973,9 +1184,13 @@ function executeDelete() {
                 <div
                     class="relative my-8 w-full max-w-2xl rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800"
+                    >
                         <div class="flex items-center gap-2">
-                            <h2 class="text-base font-black text-zinc-900 dark:text-white">
+                            <h2
+                                class="text-base font-black text-zinc-900 dark:text-white"
+                            >
                                 Review Titipan Kenangan Wargi
                             </h2>
                             <span
@@ -1008,31 +1223,68 @@ function executeDelete() {
 
                     <div class="mt-4 space-y-4">
                         <!-- Big Image Preview -->
-                        <div class="relative overflow-hidden rounded-2xl bg-zinc-950">
+                        <div
+                            class="relative overflow-hidden rounded-2xl bg-zinc-950"
+                        >
                             <img
-                                :src="itemToReview.image_url || '/images/hero-poster.jpg'"
+                                :src="
+                                    itemToReview.image_url ||
+                                    '/images/hero-poster.jpg'
+                                "
                                 :alt="itemToReview.title"
                                 class="max-h-96 w-full object-contain"
                             />
                         </div>
 
                         <!-- Submitter Info Grid -->
-                        <div class="grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200/80 bg-[#F8FAF7] p-4 text-xs dark:border-zinc-800 dark:bg-zinc-800/50 sm:grid-cols-3">
+                        <div
+                            class="grid grid-cols-1 gap-3 rounded-2xl border border-zinc-200/80 bg-[#F8FAF7] p-4 text-xs dark:border-zinc-800 dark:bg-zinc-800/50 sm:grid-cols-3"
+                        >
                             <div>
-                                <span class="text-zinc-400 text-[10px] block font-bold uppercase tracking-wider">Nama Penyetor</span>
-                                <span class="font-extrabold text-zinc-900 dark:text-white">{{ itemToReview.submitted_by || 'Wargi Kasukapuraan' }}</span>
+                                <span
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                    >Nama Penyetor</span
+                                >
+                                <span
+                                    class="font-extrabold text-zinc-900 dark:text-white"
+                                    >{{
+                                        itemToReview.submitted_by ||
+                                        'Wargi Kasukapuraan'
+                                    }}</span
+                                >
                             </div>
                             <div>
-                                <span class="text-zinc-400 text-[10px] block font-bold uppercase tracking-wider">Garis Silsilah / Trah</span>
-                                <span class="font-bold text-[#1B4D20] dark:text-[#F5B800]">{{ itemToReview.submitter_lineage || '-' }}</span>
+                                <span
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                    >Garis Silsilah / Trah</span
+                                >
+                                <span
+                                    class="font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                    >{{
+                                        itemToReview.submitter_lineage || '-'
+                                    }}</span
+                                >
                             </div>
                             <div>
-                                <span class="text-zinc-400 text-[10px] block font-bold uppercase tracking-wider">Kontak WhatsApp</span>
+                                <span
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                    >Kontak WhatsApp</span
+                                >
                                 <div class="mt-0.5 flex items-center gap-1.5">
-                                    <span class="font-medium text-zinc-700 dark:text-zinc-300">{{ itemToReview.submitter_phone || '-' }}</span>
+                                    <span
+                                        class="font-medium text-zinc-700 dark:text-zinc-300"
+                                        >{{
+                                            itemToReview.submitter_phone || '-'
+                                        }}</span
+                                    >
                                     <a
                                         v-if="itemToReview.submitter_phone"
-                                        :href="getWhatsAppUrl(itemToReview.submitter_phone, itemToReview.title)"
+                                        :href="
+                                            getWhatsAppUrl(
+                                                itemToReview.submitter_phone,
+                                                itemToReview.title,
+                                            )
+                                        "
                                         target="_blank"
                                         class="rounded-lg bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-emerald-700"
                                     >
@@ -1044,29 +1296,58 @@ function executeDelete() {
 
                         <!-- Details Content -->
                         <div>
-                            <h3 class="text-base font-black text-zinc-900 dark:text-white">
+                            <h3
+                                class="text-base font-black text-zinc-900 dark:text-white"
+                            >
                                 {{ itemToReview.title }}
                             </h3>
-                            <p class="mt-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                                {{ itemToReview.category_label || itemToReview.category }} • {{ itemToReview.period || 'Masa Kasukapuraan' }} • {{ itemToReview.location || 'Tasikmalaya' }}
+                            <p
+                                class="mt-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400"
+                            >
+                                {{
+                                    itemToReview.category_label ||
+                                    itemToReview.category
+                                }}
+                                •
+                                {{ itemToReview.period || 'Masa Kasukapuraan' }}
+                                • {{ itemToReview.location || 'Tasikmalaya' }}
                             </p>
-                            <div class="mt-3 rounded-2xl border border-zinc-100 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">Narasi & Kisah Kenangan</span>
-                                <p class="whitespace-pre-line text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-                                    {{ itemToReview.description || itemToReview.summary || 'Tidak ada catatan narasi yang disertakan.' }}
+                            <div
+                                class="mt-3 rounded-2xl border border-zinc-100 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950"
+                            >
+                                <span
+                                    class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-zinc-400"
+                                    >Narasi & Kisah Kenangan</span
+                                >
+                                <p
+                                    class="whitespace-pre-line text-xs leading-relaxed text-zinc-700 dark:text-zinc-300"
+                                >
+                                    {{
+                                        itemToReview.description ||
+                                        itemToReview.summary ||
+                                        'Tidak ada catatan narasi yang disertakan.'
+                                    }}
                                 </p>
                             </div>
 
                             <div
-                                v-if="itemToReview.status === 'rejected' && itemToReview.rejection_reason"
+                                v-if="
+                                    itemToReview.status === 'rejected' &&
+                                    itemToReview.rejection_reason
+                                "
                                 class="mt-3 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
                             >
-                                <span class="font-bold">Catatan Penolakan:</span> {{ itemToReview.rejection_reason }}
+                                <span class="font-bold"
+                                    >Catatan Penolakan:</span
+                                >
+                                {{ itemToReview.rejection_reason }}
                             </div>
                         </div>
 
                         <!-- Modal Actions Footer -->
-                        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800"
+                        >
                             <div class="flex items-center gap-2">
                                 <button
                                     type="button"
@@ -1079,7 +1360,10 @@ function executeDelete() {
                                     type="button"
                                     class="rounded-xl border border-zinc-200 px-3 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200"
                                     title="Edit Informasi"
-                                    @click="openEditModal(itemToReview); isReviewModalOpen = false"
+                                    @click="
+                                        openEditModal(itemToReview);
+                                        isReviewModalOpen = false;
+                                    "
                                 >
                                     <Edit2 class="h-3.5 w-3.5" />
                                 </button>
@@ -1100,11 +1384,16 @@ function executeDelete() {
                                     v-if="itemToReview.status !== 'approved'"
                                     type="button"
                                     :disabled="isProcessingAction"
-                                    class="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-black text-white hover:bg-emerald-700 active:scale-95 shadow-sm"
-                                    @click="updateStatus(itemToReview, 'approved')"
+                                    class="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-black text-white shadow-sm hover:bg-emerald-700 active:scale-95"
+                                    @click="
+                                        updateStatus(itemToReview, 'approved')
+                                    "
                                 >
                                     <Check class="h-4 w-4" />
-                                    <span>Setujui & Terbitkan ke Publik (ACC)</span>
+                                    <span
+                                        >Setujui & Terbitkan ke Publik
+                                        (ACC)</span
+                                    >
                                 </button>
                             </div>
                         </div>
@@ -1130,8 +1419,12 @@ function executeDelete() {
                 <div
                     class="relative my-8 w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                    <div class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
-                        <h3 class="text-base font-black text-rose-600 dark:text-rose-400">
+                    <div
+                        class="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800"
+                    >
+                        <h3
+                            class="text-base font-black text-rose-600 dark:text-rose-400"
+                        >
                             Tolak Titipan Kenangan
                         </h3>
                         <button
@@ -1145,11 +1438,16 @@ function executeDelete() {
 
                     <div class="mt-4 space-y-3">
                         <p class="text-xs text-zinc-600 dark:text-zinc-400">
-                            Anda akan menolak pengajuan <strong>"{{ itemToReject.title }}"</strong> oleh {{ itemToReject.submitted_by || 'wargi' }}. Berikan alasan penolakan agar tercatat rapi:
+                            Anda akan menolak pengajuan
+                            <strong>"{{ itemToReject.title }}"</strong> oleh
+                            {{ itemToReject.submitted_by || 'wargi' }}. Berikan
+                            alasan penolakan agar tercatat rapi:
                         </p>
 
                         <div>
-                            <label class="block text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                            <label
+                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            >
                                 Alasan Penolakan (Opsional)
                             </label>
                             <textarea
@@ -1160,7 +1458,9 @@ function executeDelete() {
                             />
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-3 pt-2">
+                        <div
+                            class="mt-6 flex items-center justify-end gap-3 pt-2"
+                        >
                             <button
                                 type="button"
                                 class="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200"
@@ -1174,7 +1474,10 @@ function executeDelete() {
                                 class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-black text-white hover:bg-rose-700"
                                 @click="submitRejection"
                             >
-                                <RefreshCw v-if="rejectionForm.processing" class="h-3.5 w-3.5 animate-spin" />
+                                <RefreshCw
+                                    v-if="rejectionForm.processing"
+                                    class="h-3.5 w-3.5 animate-spin"
+                                />
                                 <span>Konfirmasi Tolak</span>
                             </button>
                         </div>
@@ -1303,18 +1606,153 @@ function executeDelete() {
                             </div>
                         </div>
 
+                        <!-- Unggah Foto / Berkas Galeri -->
                         <div>
-                            <label
-                                class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                            <div class="flex items-center justify-between">
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Unggah Foto Galeri
+                                </label>
+                                <button
+                                    type="button"
+                                    class="text-[10px] font-medium text-zinc-500 underline hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                                    @click="showManualUrl = !showManualUrl"
+                                >
+                                    {{
+                                        showManualUrl
+                                            ? 'Gunakan Upload File'
+                                            : 'Input URL Manual (Opsional)'
+                                    }}
+                                </button>
+                            </div>
+
+                            <!-- Area Upload File (Default Utama) -->
+                            <div v-if="!showManualUrl" class="mt-1.5">
+                                <!-- Tampilan Preview Bila Foto Terpilih / Ada -->
+                                <div
+                                    v-if="imagePreview"
+                                    class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-700 dark:bg-zinc-800/60"
+                                >
+                                    <div
+                                        class="relative flex h-44 w-full items-center justify-center overflow-hidden rounded-xl bg-zinc-900/90"
+                                    >
+                                        <img
+                                            :src="imagePreview"
+                                            alt="Preview Foto Galeri"
+                                            class="h-full w-full object-contain"
+                                        />
+                                        <div
+                                            class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
+                                        />
+                                        <span
+                                            class="backdrop-blur-xs absolute bottom-2.5 left-3 max-w-[70%] truncate rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white"
+                                        >
+                                            {{
+                                                form.image
+                                                    ? form.image.name
+                                                    : form.image_url ||
+                                                      'Foto Terpilih'
+                                            }}
+                                        </span>
+                                    </div>
+                                    <div
+                                        class="mt-2.5 flex items-center justify-end gap-2 px-1"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                            @click="triggerFileInput"
+                                        >
+                                            <UploadCloud
+                                                class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]"
+                                            />
+                                            <span>Ganti Foto</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                                            @click="removeSelectedImage"
+                                        >
+                                            <Trash2 class="h-3.5 w-3.5" />
+                                            <span>Hapus</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Area Drag & Drop Saat Kosong -->
+                                <div
+                                    v-else
+                                    class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition"
+                                    :class="
+                                        isDragging
+                                            ? 'border-emerald-500 bg-emerald-50/50 dark:border-emerald-400 dark:bg-emerald-950/20'
+                                            : 'border-zinc-300 bg-zinc-50/50 hover:border-[#1B4D20] hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/30 dark:hover:border-[#F5B800]'
+                                    "
+                                    @click="triggerFileInput"
+                                    @dragover.prevent="isDragging = true"
+                                    @dragleave.prevent="isDragging = false"
+                                    @drop.prevent="handleDrop"
+                                >
+                                    <div
+                                        class="shadow-xs flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]"
+                                    >
+                                        <UploadCloud class="h-6 w-6" />
+                                    </div>
+                                    <p
+                                        class="mt-2.5 text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                                    >
+                                        Pilih berkas foto atau seret ke sini
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] text-zinc-400">
+                                        Mendukung file JPG, PNG, WEBP, GIF
+                                        hingga 10 MB
+                                    </p>
+                                    <button
+                                        type="button"
+                                        class="shadow-xs mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-bold text-[#1B4D20] ring-1 ring-zinc-200 transition hover:bg-zinc-50 dark:bg-zinc-800 dark:text-[#F5B800] dark:ring-zinc-700"
+                                    >
+                                        <ImageIcon class="h-3.5 w-3.5" />
+                                        <span>Pilih Foto dari Perangkat</span>
+                                    </button>
+                                </div>
+
+                                <input
+                                    ref="fileInputRef"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/jpg,image/gif"
+                                    class="hidden"
+                                    @change="handleFileSelect"
+                                />
+                            </div>
+
+                            <!-- Input URL Manual Bila Dibutuhkan -->
+                            <div v-else class="mt-1.5">
+                                <input
+                                    v-model="form.image_url"
+                                    type="text"
+                                    class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Contoh: /images/hero-poster.jpg atau https://..."
+                                    @input="imagePreview = form.image_url"
+                                />
+                                <p class="mt-1 text-[10px] text-zinc-400">
+                                    Gunakan jika gambar dihosting di server
+                                    eksternal atau URL publik.
+                                </p>
+                            </div>
+
+                            <p
+                                v-if="form.errors.image"
+                                class="mt-1.5 text-xs font-medium text-rose-500"
                             >
-                                URL Gambar Foto
-                            </label>
-                            <input
-                                v-model="form.image_url"
-                                type="text"
-                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                placeholder="/images/hero-poster.jpg"
-                            />
+                                {{ form.errors.image }}
+                            </p>
+                            <p
+                                v-if="form.errors.image_url"
+                                class="mt-1.5 text-xs font-medium text-rose-500"
+                            >
+                                {{ form.errors.image_url }}
+                            </p>
                         </div>
 
                         <div>
@@ -1346,27 +1784,41 @@ function executeDelete() {
                         </div>
 
                         <!-- Moderation & Submitter Fields -->
-                        <div class="rounded-2xl border border-zinc-200/80 bg-[#F8FAF7] p-3 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/40">
-                            <span class="text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800] block">
+                        <div
+                            class="space-y-3 rounded-2xl border border-zinc-200/80 bg-[#F8FAF7] p-3 dark:border-zinc-800 dark:bg-zinc-800/40"
+                        >
+                            <span
+                                class="block text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                            >
                                 Status & Informasi Penyetor (Opsional)
                             </span>
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                    >
                                         Status Moderasi
                                     </label>
                                     <select
                                         v-model="form.status"
                                         class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                     >
-                                        <option value="approved">Disetujui / Terbit (Approved)</option>
-                                        <option value="pending">Menunggu ACC (Pending)</option>
-                                        <option value="rejected">Ditolak (Rejected)</option>
+                                        <option value="approved">
+                                            Disetujui / Terbit (Approved)
+                                        </option>
+                                        <option value="pending">
+                                            Menunggu ACC (Pending)
+                                        </option>
+                                        <option value="rejected">
+                                            Ditolak (Rejected)
+                                        </option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                    >
                                         Nama Penyetor
                                     </label>
                                     <input
@@ -1380,7 +1832,9 @@ function executeDelete() {
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                    >
                                         No. WhatsApp Penyetor
                                     </label>
                                     <input
@@ -1391,7 +1845,9 @@ function executeDelete() {
                                     />
                                 </div>
                                 <div>
-                                    <label class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400">
+                                    <label
+                                        class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                    >
                                         Garis Trah / Silsilah
                                     </label>
                                     <input
@@ -1463,7 +1919,8 @@ function executeDelete() {
                         Hapus Item Galeri?
                     </h3>
                     <p class="mt-1 text-xs text-zinc-500">
-                        Item galeri ini akan dihapus permanen dari khazanah digital KWS.
+                        Item galeri ini akan dihapus permanen dari khazanah
+                        digital KWS.
                     </p>
                     <div class="mt-6 flex items-center gap-3">
                         <button

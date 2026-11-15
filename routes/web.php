@@ -4,7 +4,6 @@ use App\Http\Controllers\Auth\SuperadminAuthController;
 use App\Http\Controllers\GalleryPublicSubmissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Superadmin\AboutManagementController;
-use App\Http\Controllers\Superadmin\CategoriesManagementController;
 use App\Http\Controllers\Superadmin\CmsWebBuilderController;
 use App\Http\Controllers\Superadmin\FaqManagementController;
 use App\Http\Controllers\Superadmin\GalleryController;
@@ -283,7 +282,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::post('/gallery', [GalleryController::class, 'store'])->name('gallery.store');
         Route::post('/gallery/reorder', [GalleryController::class, 'reorder'])->name('gallery.reorder');
-        Route::put('/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
+        Route::match(['put', 'post'], '/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
         Route::patch('/gallery/{gallery}/status', [GalleryController::class, 'updateStatus'])->name('gallery.update-status');
         Route::delete('/gallery/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
         Route::patch('/gallery/{gallery}/toggle-featured', [GalleryController::class, 'toggleFeatured'])->name('gallery.toggle-featured');
@@ -307,10 +306,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         Route::get('/about', [AboutManagementController::class, 'index'])->name('about.index');
         Route::put('/about', [AboutManagementController::class, 'update'])->name('about.update');
 
-        // 9. Kategori & Trah Cabang
-        Route::get('/categories', [CategoriesManagementController::class, 'index'])->name('categories.index');
-
-        // 10. Log Aktivitas & Masalah
+        // 9. Log Aktivitas & Masalah
         Route::get('/reports', [IssueReportManagementController::class, 'index'])->name('reports.index');
         Route::put('/reports/{report}', [IssueReportManagementController::class, 'update'])->name('reports.update');
         Route::delete('/reports/{report}', [IssueReportManagementController::class, 'destroy'])->name('reports.destroy');
