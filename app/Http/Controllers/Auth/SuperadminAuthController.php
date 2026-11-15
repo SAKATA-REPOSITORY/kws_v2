@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\SuperadminLoginRequest;
 use App\Models\GalleryItem;
 use App\Models\User;
+use App\Services\AdminActivityLogger;
 use App\Services\AdminSessionManager;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\JsonResponse;
@@ -48,6 +49,14 @@ class SuperadminAuthController extends Controller
         /** @var User $user */
         $user = $request->user();
         AdminSessionManager::startSession($request, $user);
+
+        AdminActivityLogger::log(
+            action: 'Login Otoritas',
+            description: 'Superadmin berhasil melakukan autentikasi masuk ke CMS Otoritas KWS.',
+            request: $request,
+            user: $user,
+            status: 'success'
+        );
 
         return redirect()->intended(route('superadmin.dashboard', absolute: false));
     }
@@ -177,6 +186,17 @@ class SuperadminAuthController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        if ($user) {
+            AdminActivityLogger::log(
+                action: 'Keluar Sesi',
+                description: 'Superadmin mengakhiri sesi autentikasi dan keluar dari panel CMS.',
+                request: $request,
+                user: $user,
+                status: 'info'
+            );
+        }
+
         AdminSessionManager::terminateSession($request);
 
         return redirect()->route('superadmin.login')

@@ -124,7 +124,7 @@ const props = defineProps<{
 const isMobileSidebarOpen = ref(false);
 
 // Live Monitoring State
-const isAutoRefresh = ref(true);
+const isAutoRefresh = ref(false);
 const isRefreshing = ref(false);
 const chartCanvas = ref<HTMLCanvasElement | null>(null);
 let chartInstance: ChartJS | null = null;
@@ -331,9 +331,11 @@ function initChart() {
     });
 }
 
-async function fetchLiveMetrics() {
+async function fetchLiveMetrics(showSpinner: boolean = true) {
     try {
-        isRefreshing.value = true;
+        if (showSpinner) {
+            isRefreshing.value = true;
+        }
         const res = await fetch('/superadmin/live-metrics', {
             headers: {
                 Accept: 'application/json',
@@ -355,32 +357,44 @@ async function fetchLiveMetrics() {
         liveData.value.timestamp = nowTime;
         updateChartData(nowTime, liveData.value.online_users);
     } finally {
-        setTimeout(() => {
-            isRefreshing.value = false;
-        }, 300);
+        if (showSpinner) {
+            setTimeout(() => {
+                isRefreshing.value = false;
+            }, 300);
+        }
     }
 }
 
 function startLiveMonitoring() {
     if (pollTimer) clearInterval(pollTimer);
+    if (!isAutoRefresh.value) return;
     pollTimer = setInterval(() => {
         if (isAutoRefresh.value) {
-            fetchLiveMetrics();
+            fetchLiveMetrics(false);
         }
-    }, 2000);
+    }, 30000);
 }
 
 function toggleAutoRefresh() {
     isAutoRefresh.value = !isAutoRefresh.value;
     if (isAutoRefresh.value) {
-        fetchLiveMetrics();
+        fetchLiveMetrics(true);
+        startLiveMonitoring();
+    } else {
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
     }
+}
+
+function onManualRefresh() {
+    fetchLiveMetrics(true);
 }
 
 onMounted(() => {
     initChart();
-    fetchLiveMetrics();
-    startLiveMonitoring();
+    fetchLiveMetrics(false);
     window.addEventListener('keydown', handleEscapeKey);
 });
 
@@ -870,7 +884,12 @@ function deleteGallery() {
                                         class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
                                     >
                                         <span
-                                            class="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-500"
+                                            class="h-1.5 w-1.5 rounded-full"
+                                            :class="
+                                                isAutoRefresh
+                                                    ? 'animate-ping bg-emerald-500'
+                                                    : 'bg-emerald-600'
+                                            "
                                         />
                                         <span>LIVE MONITORING</span>
                                     </span>
@@ -879,7 +898,7 @@ function deleteGallery() {
                                     >
                                         {{
                                             isAutoRefresh
-                                                ? 'Auto-refresh tiap 2 detik'
+                                                ? 'Auto-refresh aktif (tiap 30 detik)'
                                                 : 'Refresh manual aktif'
                                         }}
                                     </span>
@@ -954,7 +973,7 @@ function deleteGallery() {
                                         type="button"
                                         class="rounded-lg p-1.5 text-zinc-500 transition hover:bg-white hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-700"
                                         title="Segarkan Sekarang"
-                                        @click="fetchLiveMetrics"
+                                        @click="onManualRefresh"
                                     >
                                         <RefreshCw
                                             class="h-4 w-4"

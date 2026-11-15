@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\IssueReport;
+use App\Services\AdminActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,12 +30,30 @@ class IssueReportManagementController extends Controller
 
         $report->update($validated);
 
+        AdminActivityLogger::log(
+            action: 'Tindak Lanjut Tiket',
+            description: "Superadmin memperbarui status tiket kendala #{$report->id} ({$report->issue_type}) menjadi [{$report->status}].",
+            request: $request,
+            user: $request->user(),
+            status: 'success'
+        );
+
         return back()->with('success', 'Status laporan masalah berhasil diperbarui!');
     }
 
-    public function destroy(IssueReport $report): RedirectResponse
+    public function destroy(Request $request, IssueReport $report): RedirectResponse
     {
+        $reportId = $report->id;
+        $reportType = $report->issue_type;
         $report->delete();
+
+        AdminActivityLogger::log(
+            action: 'Hapus Tiket Kendala',
+            description: "Superadmin menghapus tiket kendala #{$reportId} ({$reportType}).",
+            request: $request,
+            user: $request->user(),
+            status: 'warning'
+        );
 
         return back()->with('success', 'Laporan masalah berhasil dihapus.');
     }

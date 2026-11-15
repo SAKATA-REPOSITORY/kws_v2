@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\SuperadminAuthController;
 use App\Http\Controllers\GalleryPublicSubmissionController;
+use App\Http\Controllers\IssueReportPublicSubmissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Superadmin\AboutManagementController;
 use App\Http\Controllers\Superadmin\CmsWebBuilderController;
@@ -53,6 +54,7 @@ Route::get('/pernyataan-aksesibilitas', function () {
 Route::get('/laporkan-masalah', function () {
     return Inertia::render('AccessibilityReport');
 })->name('accessibility.report');
+Route::post('/laporkan-masalah', [IssueReportPublicSubmissionController::class, 'store'])->name('accessibility.report.store');
 
 Route::get('/faq', function (Request $request) {
     $user = $request->user();
@@ -158,6 +160,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/sync-location', [ProfileController::class, 'syncLocation'])->name('profile.sync-location');
 });
 
 // Public Visitor Live Telemetry Ping (Per-Tab Tracking)

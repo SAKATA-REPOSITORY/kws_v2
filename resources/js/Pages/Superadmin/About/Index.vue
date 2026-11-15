@@ -6,7 +6,6 @@ import { Head, useForm } from '@inertiajs/vue3';
 import {
     CheckCircle2,
     Clock,
-    ExternalLink,
     Info,
     Landmark,
     Plus,
@@ -165,15 +164,6 @@ function submit() {
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <a
-                            href="/tentang-kami"
-                            target="_blank"
-                            class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                        >
-                            <span>Lihat di Web Publik</span>
-                            <ExternalLink class="h-3 w-3 text-zinc-400" />
-                        </a>
-
                         <button
                             type="button"
                             :disabled="form.processing"

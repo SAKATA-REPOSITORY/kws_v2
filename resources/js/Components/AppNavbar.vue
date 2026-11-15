@@ -457,16 +457,16 @@ defineExpose({
                         href="/"
                         data-tooltip-title="Beranda Silsilah"
                         data-tooltip-desc="Kembali ke halaman utama dan tampilan silsilah pohon keluarga KWS."
-                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        class="notranslate hidden px-2 py-1 transition-colors duration-200 md:inline"
                         translate="no"
                         :class="[
                             isHomeActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
+                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
-                                  : 'text-zinc-100 hover:text-emerald-400',
+                                  ? 'text-zinc-800 hover:text-zinc-950'
+                                  : 'text-zinc-200 hover:text-white',
                         ]"
                         @click="onHomeClick"
                     >
@@ -478,16 +478,16 @@ defineExpose({
                         href="/tentang-kami"
                         data-tooltip-title="Tentang Sukapura"
                         data-tooltip-desc="Menuju ringkasan sejarah, nilai leluhur, dan falsafah Kumpulan Wargi Sukapura (1920)."
-                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        class="notranslate hidden px-2 py-1 transition-colors duration-200 md:inline"
                         translate="no"
                         :class="[
                             isAboutActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
+                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
-                                  : 'text-zinc-100 hover:text-emerald-400',
+                                  ? 'text-zinc-800 hover:text-zinc-950'
+                                  : 'text-zinc-200 hover:text-white',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -498,16 +498,16 @@ defineExpose({
                         href="/galeri"
                         data-tooltip-title="Galeri Kenangan Sukapura"
                         data-tooltip-desc="Jelajahi dokumentasi foto bersejarah, naskah kuno, makam karuhun, dan kenangan dzuriah Sukapura."
-                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 md:inline"
+                        class="notranslate hidden px-2 py-1 transition-colors duration-200 md:inline"
                         translate="no"
                         :class="[
                             isGalleryActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
+                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
-                                  : 'text-zinc-100 hover:text-emerald-400',
+                                  ? 'text-zinc-800 hover:text-zinc-950'
+                                  : 'text-zinc-200 hover:text-white',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -518,16 +518,16 @@ defineExpose({
                         href="/faq"
                         data-tooltip-title="Tanya Jawab (FAQ)"
                         data-tooltip-desc="Jawaban atas pertanyaan umum seputar silsilah, tata cara baca bagan pohon keluarga, dan arsip."
-                        class="notranslate hidden rounded-full px-2 py-1 transition-all duration-300 sm:inline"
+                        class="notranslate hidden px-2 py-1 transition-colors duration-200 sm:inline"
                         translate="no"
                         :class="[
                             isFaqActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
+                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-[#1B4D20]'
-                                  : 'text-zinc-100 hover:text-emerald-400',
+                                  ? 'text-zinc-800 hover:text-zinc-950'
+                                  : 'text-zinc-200 hover:text-white',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -598,11 +598,11 @@ defineExpose({
                         :class="[
                             isHomeActive
                                 ? isNavbarLight
-                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
-                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
                         ]"
                         @click="onMobileHomeClick"
                     >
@@ -617,11 +617,11 @@ defineExpose({
                         :class="[
                             isAboutActive
                                 ? isNavbarLight
-                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
-                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
                         ]"
                         @click="isMobileMenuOpen = false"
                     >
@@ -636,11 +636,11 @@ defineExpose({
                         :class="[
                             isGalleryActive
                                 ? isNavbarLight
-                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
-                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
                         ]"
                         @click="isMobileMenuOpen = false"
                     >
@@ -655,11 +655,11 @@ defineExpose({
                         :class="[
                             isFaqActive
                                 ? isNavbarLight
-                                    ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20]'
-                                    : 'bg-emerald-500/20 font-bold text-emerald-400'
+                                    ? 'font-bold text-[#1B4D20]'
+                                    : 'font-bold text-emerald-400'
                                 : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-[#1B4D20]'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-emerald-400',
+                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
+                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
                         ]"
                         @click="isMobileMenuOpen = false"
                     >

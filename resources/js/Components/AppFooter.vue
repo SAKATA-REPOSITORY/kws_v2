@@ -28,6 +28,28 @@ const props = withDefaults(
 const { t } = useLocale();
 const page = usePage();
 
+const isFaqActive = computed(() => page.url.startsWith('/faq'));
+const isAboutActive = computed(() => page.url.startsWith('/tentang-kami'));
+const isGalleryActive = computed(
+    () => page.url.startsWith('/galeri') || page.url.startsWith('/gallery'),
+);
+const isHomeActive = computed(
+    () =>
+        page.url === '/' ||
+        page.url.startsWith('/?') ||
+        page.url.startsWith('/#'),
+);
+const isPrivacyActive = computed(
+    () =>
+        page.url.startsWith('/kebijakan-privasi') ||
+        page.url.startsWith('/privacy-policy'),
+);
+const isTermsActive = computed(
+    () =>
+        page.url.startsWith('/ketentuan-layanan') ||
+        page.url.startsWith('/terms-of-service'),
+);
+
 const currentYear = computed(() => new Date().getFullYear());
 const siteSettings = computed(
     () => (page.props.siteSettings as Record<string, any>) || {},
@@ -620,13 +642,16 @@ function notifyCustomizer(key: string) {
                                 )
                             }}</span>
                         </div>
-                        <ul
-                            class="mt-4 space-y-2.5 text-xs text-zinc-200 sm:text-sm"
-                        >
+                        <ul class="mt-4 space-y-2.5 text-xs sm:text-sm">
                             <li>
                                 <Link
                                     href="/"
-                                    class="transition hover:text-[#F5B800]"
+                                    class="transition"
+                                    :class="
+                                        isHomeActive
+                                            ? 'font-semibold text-[#F5B800]'
+                                            : 'text-zinc-200 hover:text-[#F5B800]'
+                                    "
                                 >
                                     <span class="notranslate" translate="no">{{
                                         getSetting(
@@ -639,7 +664,12 @@ function notifyCustomizer(key: string) {
                             <li>
                                 <Link
                                     href="/tentang-kami"
-                                    class="transition hover:text-[#F5B800]"
+                                    class="transition"
+                                    :class="
+                                        isAboutActive
+                                            ? 'font-semibold text-[#F5B800]'
+                                            : 'text-zinc-200 hover:text-[#F5B800]'
+                                    "
                                 >
                                     <span class="notranslate" translate="no">{{
                                         getSetting(
@@ -652,7 +682,12 @@ function notifyCustomizer(key: string) {
                             <li>
                                 <Link
                                     href="/galeri"
-                                    class="transition hover:text-[#F5B800]"
+                                    class="transition"
+                                    :class="
+                                        isGalleryActive
+                                            ? 'font-semibold text-[#F5B800]'
+                                            : 'text-zinc-200 hover:text-[#F5B800]'
+                                    "
                                 >
                                     <span class="notranslate" translate="no">{{
                                         getSetting(
@@ -665,7 +700,12 @@ function notifyCustomizer(key: string) {
                             <li>
                                 <Link
                                     href="/faq"
-                                    class="transition hover:text-[#F5B800]"
+                                    class="transition"
+                                    :class="
+                                        isFaqActive
+                                            ? 'font-semibold text-[#F5B800]'
+                                            : 'text-zinc-200 hover:text-[#F5B800]'
+                                    "
                                 >
                                     <span class="notranslate" translate="no">{{
                                         getSetting(
@@ -798,7 +838,12 @@ function notifyCustomizer(key: string) {
                     <div class="flex items-center gap-4">
                         <Link
                             href="/kebijakan-privasi"
-                            class="transition hover:text-[#F5B800]"
+                            class="transition"
+                            :class="
+                                isPrivacyActive
+                                    ? 'font-semibold text-[#F5B800]'
+                                    : 'hover:text-[#F5B800]'
+                            "
                         >
                             <span class="notranslate" translate="no">{{
                                 getSetting(
@@ -810,7 +855,12 @@ function notifyCustomizer(key: string) {
                         <span>•</span>
                         <Link
                             href="/ketentuan-layanan"
-                            class="transition hover:text-[#F5B800]"
+                            class="transition"
+                            :class="
+                                isTermsActive
+                                    ? 'font-semibold text-[#F5B800]'
+                                    : 'hover:text-[#F5B800]'
+                            "
                         >
                             <span class="notranslate" translate="no">{{
                                 getSetting(

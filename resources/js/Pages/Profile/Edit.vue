@@ -12,6 +12,9 @@ import {
     Sparkles,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import AdminActivityLogCard, {
+    type ActivityLogItem,
+} from './Partials/AdminActivityLogCard.vue';
 import DeleteUserForm from './Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
@@ -19,6 +22,15 @@ import UpdateProfileInformationForm from './Partials/UpdateProfileInformationFor
 defineProps<{
     mustVerifyEmail?: boolean;
     status?: string;
+    activityLogs?: ActivityLogItem[];
+    currentIp?: string;
+    currentPublicIp?: string;
+    currentLocation?: string;
+    currentCity?: string;
+    currentIsp?: string;
+    currentAccuracy?: string;
+    currentLatitude?: number;
+    currentLongitude?: number;
 }>();
 
 const page = usePage();
@@ -262,6 +274,21 @@ const joinedDate = computed(() => {
                             <UpdatePasswordForm />
                         </div>
                     </div>
+
+                    <!-- ========================================================== -->
+                    <!-- ADMIN ACTIVITY LOGS & AUDIT TRAIL                          -->
+                    <!-- ========================================================== -->
+                    <AdminActivityLogCard
+                        :logs="activityLogs"
+                        :current-ip="currentIp"
+                        :current-public-ip="currentPublicIp"
+                        :current-location="currentLocation"
+                        :current-city="currentCity"
+                        :current-isp="currentIsp"
+                        :current-accuracy="currentAccuracy"
+                        :current-latitude="currentLatitude"
+                        :current-longitude="currentLongitude"
+                    />
 
                     <!-- ========================================================== -->
                     <!-- DANGER ZONE: HAPUS AKUN                                    -->

@@ -5,7 +5,6 @@ import AdminSidebar from '@/Components/AdminSidebar.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import {
     Edit2,
-    ExternalLink,
     Plus,
     RefreshCw,
     Search,
@@ -207,15 +206,6 @@ function executeDelete() {
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <a
-                            href="/#silsilah"
-                            target="_blank"
-                            class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                        >
-                            <span>Lihat Diagram Publik</span>
-                            <ExternalLink class="h-3 w-3 text-zinc-400" />
-                        </a>
-
                         <button
                             type="button"
                             class="shadow-xs inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#e5ad00]"

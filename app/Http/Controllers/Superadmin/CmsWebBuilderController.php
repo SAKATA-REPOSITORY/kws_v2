@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
+use App\Services\AdminActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -48,6 +49,7 @@ class CmsWebBuilderController extends Controller
                 str_starts_with($key, 'about_') => 'about',
                 str_starts_with($key, 'gallery_') => 'gallery',
                 str_starts_with($key, 'privacy_') => 'privacy',
+                str_starts_with($key, 'terms_') => 'terms',
                 default => 'general',
             };
 
@@ -55,6 +57,14 @@ class CmsWebBuilderController extends Controller
 
             SiteSetting::set($key, $value, $group, $type);
         }
+
+        AdminActivityLogger::log(
+            action: 'Pembaruan Konten CMS',
+            description: 'Superadmin memperbarui konfigurasi teks dan tata letak halaman situs publik melalui Web Builder.',
+            request: $request,
+            user: $request->user(),
+            status: 'success'
+        );
 
         if ($request->wantsJson()) {
             return response()->json([

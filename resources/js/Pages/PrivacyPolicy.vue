@@ -20,6 +20,7 @@ import {
     MapPin,
     MessageCircle,
     Pencil,
+    Phone,
     Plus,
     Scale,
     Scroll,
@@ -195,6 +196,7 @@ const iconMap: Record<string, any> = {
     mail: Mail,
     'message-circle': MessageCircle,
     'map-pin': MapPin,
+    phone: Phone,
     award: Award,
     landmark: Landmark,
     'heart-handshake': HeartHandshake,
@@ -282,6 +284,30 @@ const iconLibraryOptions = [
         label: 'Bintang Kejayaan',
         icon: Star,
         desc: 'Kemuliaan martabat dzuriah',
+    },
+    {
+        value: 'mail',
+        label: 'Email Arsiparis',
+        icon: Mail,
+        desc: 'Surat elektronik resmi KWS',
+    },
+    {
+        value: 'message-circle',
+        label: 'WhatsApp / Pesan',
+        icon: MessageCircle,
+        desc: 'Layanan konsultasi cepat wargi',
+    },
+    {
+        value: 'map-pin',
+        label: 'Sekretariat / Lokasi',
+        icon: MapPin,
+        desc: 'Pusat arsip & kantor paguyuban',
+    },
+    {
+        value: 'phone',
+        label: 'Telepon Langsung',
+        icon: Phone,
+        desc: 'Saluran komunikasi telepon',
     },
 ];
 
@@ -513,6 +539,56 @@ function updateRights(newList: RightItem[]) {
     updateSettings({ privacy_rights_list: newList });
 }
 
+// 5. SALURAN KOMUNIKASI & KONTAK
+interface ContactItem {
+    title: string;
+    value: string;
+    icon?: string;
+}
+
+const contactsList = computed<ContactItem[]>(() => {
+    const raw =
+        customizerOverrides.value.privacy_contacts_list !== undefined
+            ? customizerOverrides.value.privacy_contacts_list
+            : siteSettings.value.privacy_contacts_list;
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+        try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+        } catch {
+            // fallback
+        }
+    }
+    return [
+        {
+            title: 'Email Arsiparis',
+            value: getSetting('privacy_contact_email', 'info@kwsilsilah.com'),
+            icon: 'mail',
+        },
+        {
+            title: 'WhatsApp Pengurus',
+            value: getSetting(
+                'privacy_contact_phone',
+                'Layanan Konsultasi Cepat',
+            ),
+            icon: 'message-circle',
+        },
+        {
+            title: 'Sekretariat Pusat',
+            value: getSetting(
+                'privacy_contact_office',
+                'Sukapura & Pamijahan, Tasikmalaya',
+            ),
+            icon: 'map-pin',
+        },
+    ];
+});
+
+function updateContacts(newList: ContactItem[]) {
+    updateSettings({ privacy_contacts_list: newList });
+}
+
 // ==========================================
 // DRAG & DROP DAN REORDERING (GESER CARD)
 // ==========================================
@@ -577,6 +653,8 @@ function onCardDrop(e: DragEvent, type: string, targetIdx: number) {
         updatePurposes(reorderArray(purposesList.value, sourceIdx, targetIdx));
     } else if (type === 'right') {
         updateRights(reorderArray(rightsList.value, sourceIdx, targetIdx));
+    } else if (type === 'contact') {
+        updateContacts(reorderArray(contactsList.value, sourceIdx, targetIdx));
     }
     onCardDragEnd();
 }
@@ -603,6 +681,12 @@ function moveRight(idx: number, direction: 'prev' | 'next') {
     const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
     if (targetIdx < 0 || targetIdx >= rightsList.value.length) return;
     updateRights(reorderArray(rightsList.value, idx, targetIdx));
+}
+
+function moveContact(idx: number, direction: 'prev' | 'next') {
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= contactsList.value.length) return;
+    updateContacts(reorderArray(contactsList.value, idx, targetIdx));
 }
 
 // ==========================================
@@ -688,6 +772,26 @@ function deleteRight(idx: number) {
     if (current.length <= 1) return;
     current.splice(idx, 1);
     updateRights(current);
+    showQuickEditModal.value = false;
+}
+
+function addContact() {
+    const current = [...contactsList.value];
+    const newIdx = current.length;
+    current.push({
+        title: 'Saluran Kontak Baru',
+        value: 'Layanan Pengurus / Sekretariat',
+        icon: 'phone',
+    });
+    updateContacts(current);
+    openQuickEdit('contact_' + newIdx);
+}
+
+function deleteContact(idx: number) {
+    const current = [...contactsList.value];
+    if (current.length <= 1) return;
+    current.splice(idx, 1);
+    updateContacts(current);
     showQuickEditModal.value = false;
 }
 
@@ -1014,8 +1118,8 @@ function openQuickEdit(section: string, idx?: number) {
             title: item.title,
             desc: item.desc,
         };
-    } else if (section === 'contact') {
-        quickEditTitle.value = 'Edit Kontak & Saluran Privasi';
+    } else if (section === 'contact' || section === 'contact_header') {
+        quickEditTitle.value = 'Edit Judul & Deskripsi Saluran Kontak';
         quickEditFields.value = [
             {
                 key: 'privacy_contact_title',
@@ -1027,25 +1131,8 @@ function openQuickEdit(section: string, idx?: number) {
                 key: 'privacy_contact_desc',
                 label: 'Deskripsi Seksi Kontak',
                 type: 'textarea',
-                placeholder: 'Apabila Anda memiliki pertanyaan...',
-            },
-            {
-                key: 'privacy_contact_email',
-                label: 'Alamat Email Arsiparis',
-                type: 'text',
-                placeholder: 'info@kwsilsilah.com',
-            },
-            {
-                key: 'privacy_contact_phone',
-                label: 'Kontak WhatsApp / Layanan Konsultasi',
-                type: 'text',
-                placeholder: 'Layanan Konsultasi Cepat',
-            },
-            {
-                key: 'privacy_contact_office',
-                label: 'Lokasi Sekretariat Pusat',
-                type: 'text',
-                placeholder: 'Sukapura & Pamijahan, Tasikmalaya',
+                placeholder:
+                    'Apabila Anda memiliki pertanyaan, keberatan, atau ingin mengajukan permohonan koreksi data silsilah, silakan hubungi kami melalui saluran resmi berikut:',
             },
         ];
         quickEditValues.value = {
@@ -1057,17 +1144,90 @@ function openQuickEdit(section: string, idx?: number) {
                 'privacy_contact_desc',
                 'Apabila Anda memiliki pertanyaan, keberatan, atau ingin mengajukan permohonan koreksi data silsilah, silakan hubungi kami melalui saluran resmi berikut:',
             ),
-            privacy_contact_email: getSetting(
-                'privacy_contact_email',
-                'info@kwsilsilah.com',
+        };
+    } else if (
+        section.startsWith('contact_') &&
+        !section.startsWith('contact_header') &&
+        !section.startsWith('contact_cta')
+    ) {
+        const itemIdx =
+            idx !== undefined ? idx : parseInt(section.split('_')[1], 10);
+        activeEditIdx.value = itemIdx;
+        const item = contactsList.value[itemIdx] || {
+            title: '',
+            value: '',
+            icon: 'mail',
+        };
+        quickEditTitle.value = `Edit Saluran Kontak #${itemIdx + 1} (${item.title || 'Kontak'})`;
+        quickEditFields.value = [
+            {
+                key: 'title',
+                label: 'Nama Saluran Kontak',
+                type: 'text',
+                placeholder: 'Contoh: Email Arsiparis',
+            },
+            {
+                key: 'icon',
+                label: 'Ikon Saluran',
+                type: 'icon',
+                description: 'Pilih lambang representasi saluran komunikasi',
+            },
+            {
+                key: 'value',
+                label: 'Informasi / Alamat Kontak',
+                type: 'text',
+                placeholder: 'Contoh: info@kwsilsilah.com',
+            },
+        ];
+        quickEditValues.value = {
+            title: item.title,
+            icon: item.icon || 'mail',
+            value: item.value,
+        };
+    } else if (section === 'contact_cta') {
+        quickEditTitle.value = 'Edit Tombol Tautan Aksi Kontak';
+        quickEditFields.value = [
+            {
+                key: 'privacy_cta_contact_text',
+                label: 'Teks Tombol Kontak',
+                type: 'text',
+                placeholder: 'Hubungi Sekretariat Sekarang',
+            },
+            {
+                key: 'privacy_cta_contact_url',
+                label: 'Tautan URL Kontak',
+                type: 'text',
+                placeholder: '/kontak',
+            },
+            {
+                key: 'privacy_cta_tos_text',
+                label: 'Teks Tombol Ketentuan',
+                type: 'text',
+                placeholder: 'Baca Ketentuan Layanan',
+            },
+            {
+                key: 'privacy_cta_tos_url',
+                label: 'Tautan URL Ketentuan',
+                type: 'text',
+                placeholder: '/ketentuan-layanan',
+            },
+        ];
+        quickEditValues.value = {
+            privacy_cta_contact_text: getSetting(
+                'privacy_cta_contact_text',
+                'Hubungi Sekretariat Sekarang',
             ),
-            privacy_contact_phone: getSetting(
-                'privacy_contact_phone',
-                'Layanan Konsultasi Cepat',
+            privacy_cta_contact_url: getSetting(
+                'privacy_cta_contact_url',
+                '/kontak',
             ),
-            privacy_contact_office: getSetting(
-                'privacy_contact_office',
-                'Sukapura & Pamijahan, Tasikmalaya',
+            privacy_cta_tos_text: getSetting(
+                'privacy_cta_tos_text',
+                'Baca Ketentuan Layanan',
+            ),
+            privacy_cta_tos_url: getSetting(
+                'privacy_cta_tos_url',
+                '/ketentuan-layanan',
             ),
         };
     }
@@ -1119,6 +1279,18 @@ function handleFieldInput(key: string, val: any) {
             [key]: val,
         };
         updateRights(current);
+    } else if (
+        target.startsWith('contact_') &&
+        !target.startsWith('contact_header') &&
+        !target.startsWith('contact_cta') &&
+        itemIdx !== null
+    ) {
+        const current = [...contactsList.value];
+        current[itemIdx] = {
+            ...current[itemIdx],
+            [key]: val,
+        };
+        updateContacts(current);
     } else {
         updateSettings({ [key]: val });
     }
@@ -1147,11 +1319,11 @@ function handleFieldInput(key: string, val: any) {
 
             <!-- Hero Header Box -->
             <div
-                class="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl transition-all dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="relative overflow-hidden rounded-3xl p-6 shadow-xl transition-all sm:p-10"
                 :class="
                     isCustomizerMode
-                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] hover:bg-emerald-50/20 dark:border-[#52c25e]'
-                        : ''
+                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
                 "
                 @click="isCustomizerMode ? openQuickEdit('hero') : null"
             >
@@ -2027,140 +2199,258 @@ function handleFieldInput(key: string, val: any) {
                 </section>
 
                 <!-- ========================================================= -->
-                <!-- SECTION 5: SALURAN KOMUNIKASI & KONTAK                    -->
+                <!-- SECTION 5: SALURAN KOMUNIKASI & KONTAK (DRAGGABLE CARDS)  -->
                 <!-- ========================================================= -->
                 <section
                     class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
-                    :class="
-                        isCustomizerMode
-                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] hover:bg-emerald-50/20 dark:border-[#52c25e]'
-                            : ''
-                    "
-                    @click="isCustomizerMode ? openQuickEdit('contact') : null"
                 >
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="openQuickEdit('contact')"
+                    <!-- Header Block with Dashed Border in Customizer Mode -->
+                    <div
+                        class="relative rounded-2xl p-4 transition-all"
+                        :class="
+                            isCustomizerMode
+                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openQuickEdit('contact_header')
+                                : null
+                        "
                     >
-                        <Pencil class="h-3.5 w-3.5" />
-                        <span>Edit Saluran Kontak</span>
-                    </button>
-
-                    <h2
-                        class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                        :class="isCustomizerMode ? 'pr-32' : ''"
-                    >
-                        {{
-                            getSetting(
-                                'privacy_contact_title',
-                                'Saluran Komunikasi Privasi Data',
-                            )
-                        }}
-                    </h2>
-                    <p
-                        class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
-                    >
-                        {{
-                            getSetting(
-                                'privacy_contact_desc',
-                                'Apabila Anda memiliki pertanyaan, keberatan, atau ingin mengajukan permohonan koreksi data silsilah, silakan hubungi kami melalui saluran resmi berikut:',
-                            )
-                        }}
-                    </p>
-
-                    <div class="mt-6 grid gap-4 sm:grid-cols-3">
-                        <div
-                            class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 dark:border-zinc-800 dark:bg-zinc-800/50"
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click.stop="openQuickEdit('contact_header')"
                         >
-                            <div
-                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800]"
-                            >
-                                <Mail class="h-4 w-4" />
-                            </div>
-                            <div
-                                class="mt-3 text-xs font-bold text-zinc-900 dark:text-white"
-                            >
-                                Email Arsiparis
-                            </div>
-                            <div
-                                class="mt-1 text-xs text-zinc-600 dark:text-zinc-400"
-                            >
-                                {{
-                                    getSetting(
-                                        'privacy_contact_email',
-                                        'info@kwsilsilah.com',
-                                    )
-                                }}
-                            </div>
-                        </div>
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Judul Kontak</span>
+                        </button>
 
-                        <div
-                            class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 dark:border-zinc-800 dark:bg-zinc-800/50"
+                        <h2
+                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            :class="isCustomizerMode ? 'pr-28' : ''"
                         >
-                            <div
-                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white"
-                            >
-                                <MessageCircle class="h-4 w-4" />
-                            </div>
-                            <div
-                                class="mt-3 text-xs font-bold text-zinc-900 dark:text-white"
-                            >
-                                WhatsApp Pengurus
-                            </div>
-                            <div
-                                class="mt-1 text-xs text-zinc-600 dark:text-zinc-400"
-                            >
-                                {{
-                                    getSetting(
-                                        'privacy_contact_phone',
-                                        'Layanan Konsultasi Cepat',
-                                    )
-                                }}
-                            </div>
-                        </div>
+                            {{
+                                getSetting(
+                                    'privacy_contact_title',
+                                    'Saluran Komunikasi Privasi Data',
+                                )
+                            }}
+                        </h2>
+                        <p
+                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                        >
+                            {{
+                                getSetting(
+                                    'privacy_contact_desc',
+                                    'Apabila Anda memiliki pertanyaan, keberatan, atau ingin mengajukan permohonan koreksi data silsilah, silakan hubungi kami melalui saluran resmi berikut:',
+                                )
+                            }}
+                        </p>
+                    </div>
 
+                    <!-- Cards Grid dengan Drag & Drop Reorder seperti di Tentang Kami -->
+                    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <div
-                            class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-5 dark:border-zinc-800 dark:bg-zinc-800/50"
+                            v-for="(c, idx) in contactsList"
+                            :key="idx"
+                            :draggable="isCustomizerMode"
+                            class="shadow-xs group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 transition-all duration-300 sm:p-6"
+                            :class="[
+                                isCustomizerMode
+                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-zinc-50/70 hover:-translate-y-0.5 hover:border-[#1B4D20]/40 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50',
+                                draggedCardType === 'contact' &&
+                                draggedCardIdx === idx
+                                    ? 'scale-[0.98] opacity-40'
+                                    : '',
+                                draggedCardType === 'contact' &&
+                                dropTargetCardIdx === idx
+                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
+                                    : '',
+                            ]"
+                            @dragstart="onCardDragStart($event, 'contact', idx)"
+                            @dragover.prevent="
+                                onCardDragOver($event, 'contact', idx)
+                            "
+                            @dragleave="onCardDragLeave($event, 'contact', idx)"
+                            @drop="onCardDrop($event, 'contact', idx)"
+                            @dragend="onCardDragEnd"
+                            @click.stop="
+                                isCustomizerMode
+                                    ? openQuickEdit('contact_' + idx)
+                                    : null
+                            "
                         >
-                            <div
-                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800]"
-                            >
-                                <MapPin class="h-4 w-4" />
-                            </div>
-                            <div
-                                class="mt-3 text-xs font-bold text-zinc-900 dark:text-white"
-                            >
-                                Sekretariat Pusat
-                            </div>
-                            <div
-                                class="mt-1 text-xs text-zinc-600 dark:text-zinc-400"
-                            >
-                                {{
-                                    getSetting(
-                                        'privacy_contact_office',
-                                        'Sukapura & Pamijahan, Tasikmalaya',
-                                    )
-                                }}
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <!-- Reorder Controls Bar in Customizer Mode -->
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            @click.stop
+                                        >
+                                            <div
+                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
+                                                title="Tahan & geser untuk mengubah urutan"
+                                            >
+                                                <GripVertical
+                                                    class="h-3.5 w-3.5"
+                                                />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                :disabled="idx === 0"
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sebelum"
+                                                @click.stop="
+                                                    moveContact(idx, 'prev')
+                                                "
+                                            >
+                                                <ChevronLeft class="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    idx ===
+                                                    contactsList.length - 1
+                                                "
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sesudah"
+                                                @click.stop="
+                                                    moveContact(idx, 'next')
+                                                "
+                                            >
+                                                <ChevronRight class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
+                                        <!-- Icon Card Box -->
+                                        <div
+                                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800] shadow-sm transition group-hover:scale-105 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        >
+                                            <component
+                                                :is="getIconComponent(c.icon)"
+                                                class="h-5 w-5"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- Edit & Delete Action Buttons -->
+                                    <div
+                                        v-if="isCustomizerMode"
+                                        class="flex items-center gap-1"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="rounded p-1 text-zinc-400 hover:bg-emerald-100 hover:text-[#1B4D20] dark:hover:bg-zinc-700 dark:hover:text-white"
+                                            title="Edit Saluran Ini"
+                                            @click.stop="
+                                                openQuickEdit('contact_' + idx)
+                                            "
+                                        >
+                                            <Pencil class="h-3 w-3" />
+                                        </button>
+                                        <button
+                                            v-if="contactsList.length > 1"
+                                            type="button"
+                                            class="rounded p-1 text-zinc-400 hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-zinc-700 dark:hover:text-rose-400"
+                                            title="Hapus Saluran Ini"
+                                            @click.stop="deleteContact(idx)"
+                                        >
+                                            <Trash2 class="h-3 w-3" />
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <div
+                                        class="text-xs font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] sm:text-sm"
+                                    >
+                                        {{ c.title }}
+                                    </div>
+                                    <div
+                                        class="mt-1 text-xs text-zinc-600 dark:text-zinc-400"
+                                    >
+                                        {{ c.value }}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                    <!-- Tambah Saluran Kontak Button in Customizer Mode -->
+                    <div
+                        v-if="isCustomizerMode"
+                        class="mt-6 flex justify-center"
+                    >
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-2 rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/40 px-5 py-2.5 text-xs font-bold text-[#1B4D20] transition hover:bg-emerald-100/60 dark:border-[#52c25e] dark:bg-emerald-950/30 dark:text-[#52c25e]"
+                            @click="addContact"
+                        >
+                            <Plus class="h-4 w-4" />
+                            <span>Tambah Saluran Kontak Baru</span>
+                        </button>
+                    </div>
+
+                    <!-- Bottom Action Links (CTA) with Dashed Border in Customizer Mode -->
+                    <div
+                        class="mt-8 flex flex-wrap items-center gap-3 rounded-2xl transition-all"
+                        :class="
+                            isCustomizerMode
+                                ? 'group relative cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openQuickEdit('contact_cta')
+                                : null
+                        "
+                    >
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click.stop="openQuickEdit('contact_cta')"
+                        >
+                            <Pencil class="h-3 w-3" />
+                            <span>Edit Tombol Tautan</span>
+                        </button>
+
                         <Link
-                            href="/kontak"
+                            :href="
+                                getSetting('privacy_cta_contact_url', '/kontak')
+                            "
                             class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20] px-6 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] dark:hover:bg-[#E5AC00] sm:text-sm"
                         >
                             <MessageCircle class="h-4 w-4" />
-                            <span>Hubungi Sekretariat Sekarang</span>
+                            <span>{{
+                                getSetting(
+                                    'privacy_cta_contact_text',
+                                    'Hubungi Sekretariat Sekarang',
+                                )
+                            }}</span>
                         </Link>
                         <Link
-                            href="/ketentuan-layanan"
+                            :href="
+                                getSetting(
+                                    'privacy_cta_tos_url',
+                                    '/ketentuan-layanan',
+                                )
+                            "
                             class="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:text-sm"
                         >
                             <FileText class="h-4 w-4" />
-                            <span>Baca Ketentuan Layanan</span>
+                            <span>{{
+                                getSetting(
+                                    'privacy_cta_tos_text',
+                                    'Baca Ketentuan Layanan',
+                                )
+                            }}</span>
                         </Link>
                     </div>
                 </section>

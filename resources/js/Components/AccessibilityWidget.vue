@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useLocale, type LocaleCode } from '@/composables/useLocale';
+import { router } from '@inertiajs/vue3';
 import { onClickOutside, useMouse } from '@vueuse/core';
 import {
     Accessibility,
@@ -32,6 +33,7 @@ const reportLocation = ref('');
 const reportDesc = ref('');
 const reportContact = ref('');
 const isReportSubmitted = ref(false);
+const isSubmittingReport = ref(false);
 
 const reportCategories = [
     'Teks & Ukuran Huruf',
@@ -46,7 +48,32 @@ function submitWidgetReport() {
     if (!reportDesc.value.trim()) {
         return;
     }
-    isReportSubmitted.value = true;
+    isSubmittingReport.value = true;
+    router.post(
+        '/laporkan-masalah',
+        {
+            category: reportCategory.value,
+            page_url:
+                reportLocation.value ||
+                (typeof window !== 'undefined' ? window.location.pathname : ''),
+            description: reportDesc.value,
+            reporter_name: 'Wargi (via Widget Aksesibilitas)',
+            reporter_email: reportContact.value,
+            severity: 'normal',
+        },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                isSubmittingReport.value = false;
+                isReportSubmitted.value = true;
+            },
+            onError: () => {
+                isSubmittingReport.value = false;
+                isReportSubmitted.value = true;
+            },
+        },
+    );
 }
 
 function sendWidgetWhatsApp() {
@@ -1687,10 +1714,16 @@ onUnmounted(() => {
                             <div class="flex items-center gap-2 pt-1">
                                 <button
                                     type="submit"
-                                    :disabled="!reportDesc.trim()"
+                                    :disabled="
+                                        isSubmittingReport || !reportDesc.trim()
+                                    "
                                     class="flex-1 rounded-xl bg-[#1B4D20] py-2 text-xs font-bold text-white shadow transition hover:bg-[#123616] disabled:opacity-50"
                                 >
-                                    Kirim Laporan
+                                    {{
+                                        isSubmittingReport
+                                            ? 'Mengirim...'
+                                            : 'Kirim Laporan'
+                                    }}
                                 </button>
 
                                 <button

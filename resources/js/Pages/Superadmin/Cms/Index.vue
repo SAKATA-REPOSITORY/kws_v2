@@ -13,6 +13,8 @@ import {
     Check,
     CheckCircle2,
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     Compass,
     Crown,
     ExternalLink,
@@ -29,6 +31,7 @@ import {
     LayoutTemplate,
     Library,
     Lock,
+    Maximize2,
     MessageCircle,
     Phone,
     Pin,
@@ -36,6 +39,7 @@ import {
     RefreshCw,
     RotateCcw,
     Save,
+    Scroll,
     Settings,
     Share2,
     ShieldCheck,
@@ -62,6 +66,154 @@ const isMobileSidebarOpen = ref(false);
 
 // Device Viewport for Live Preview: 'desktop' | 'tablet' | 'mobile'
 const activeViewport = ref<'desktop' | 'tablet' | 'mobile'>('desktop');
+
+// ==========================================
+// INTERACTIVE RESIZABLE SPLIT PANE & WINDOW CHASSIS
+// ==========================================
+const DEFAULT_SIDEBAR_WIDTH = 400;
+const MIN_SIDEBAR_WIDTH = 280;
+const MAX_SIDEBAR_WIDTH = 750;
+
+const savedSidebarWidth =
+    typeof window !== 'undefined'
+        ? Number(localStorage.getItem('kws_cms_sidebar_width')) ||
+          DEFAULT_SIDEBAR_WIDTH
+        : DEFAULT_SIDEBAR_WIDTH;
+
+const sidebarWidth = ref<number>(savedSidebarWidth);
+const isSidebarCollapsed = ref<boolean>(false);
+const isSplitterDragging = ref<boolean>(false);
+
+// Window Chassis freeform width inside the preview canvas: '100%' | number in pixels
+const previewWindowWidth = ref<number | '100%'>('100%');
+const isWindowChassisDragging = ref<boolean>(false);
+const activeDragHandle = ref<'left' | 'right' | null>(null);
+
+const previewChassisRef = ref<HTMLDivElement | null>(null);
+const previewContainerRef = ref<HTMLDivElement | null>(null);
+
+const isAnyDragging = computed(
+    () => isSplitterDragging.value || isWindowChassisDragging.value,
+);
+
+const currentDimensionLabel = computed(() => {
+    if (activeViewport.value === 'mobile') return 'iPhone (390px)';
+    if (activeViewport.value === 'tablet') return 'iPad (768px)';
+    if (previewWindowWidth.value === '100%') return 'Desktop 100%';
+    return `Kustom (${previewWindowWidth.value}px)`;
+});
+
+function startSplitterDrag(e: MouseEvent) {
+    if (isSidebarCollapsed.value) {
+        isSidebarCollapsed.value = false;
+    }
+    isSplitterDragging.value = true;
+    const startX = e.clientX;
+    const startWidth = sidebarWidth.value;
+
+    function onMouseMove(moveEvent: MouseEvent) {
+        const deltaX = moveEvent.clientX - startX;
+        let newWidth = startWidth + deltaX;
+        if (newWidth < MIN_SIDEBAR_WIDTH) newWidth = MIN_SIDEBAR_WIDTH;
+        if (newWidth > MAX_SIDEBAR_WIDTH) newWidth = MAX_SIDEBAR_WIDTH;
+        sidebarWidth.value = newWidth;
+    }
+
+    function onMouseUp() {
+        isSplitterDragging.value = false;
+        if (typeof window !== 'undefined') {
+            localStorage.setItem(
+                'kws_cms_sidebar_width',
+                String(sidebarWidth.value),
+            );
+        }
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+    }
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+}
+
+function toggleSidebarCollapse() {
+    isSidebarCollapsed.value = !isSidebarCollapsed.value;
+}
+
+function resetSidebarWidth() {
+    sidebarWidth.value = DEFAULT_SIDEBAR_WIDTH;
+    isSidebarCollapsed.value = false;
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(
+            'kws_cms_sidebar_width',
+            String(DEFAULT_SIDEBAR_WIDTH),
+        );
+    }
+}
+
+function startWindowResize(e: MouseEvent, handle: 'left' | 'right') {
+    e.preventDefault();
+    e.stopPropagation();
+    isWindowChassisDragging.value = true;
+    activeDragHandle.value = handle;
+
+    const startX = e.clientX;
+    const currentWidth =
+        previewChassisRef.value?.getBoundingClientRect().width ||
+        (typeof previewWindowWidth.value === 'number'
+            ? previewWindowWidth.value
+            : 1200);
+    const containerWidth =
+        previewContainerRef.value?.getBoundingClientRect().width || 1400;
+
+    function onMouseMove(moveEvent: MouseEvent) {
+        const deltaX = moveEvent.clientX - startX;
+        const widthChange = handle === 'right' ? deltaX * 2 : -deltaX * 2;
+        let newWidth = Math.round(currentWidth + widthChange);
+
+        if (newWidth < 320) newWidth = 320;
+        if (newWidth >= containerWidth - 30) {
+            previewWindowWidth.value = '100%';
+        } else {
+            previewWindowWidth.value = newWidth;
+            activeViewport.value = 'desktop';
+        }
+    }
+
+    function onMouseUp() {
+        isWindowChassisDragging.value = false;
+        activeDragHandle.value = null;
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+    }
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+}
+
+function setViewport(mode: 'desktop' | 'tablet' | 'mobile') {
+    activeViewport.value = mode;
+    if (mode === 'desktop') {
+        previewWindowWidth.value = '100%';
+    } else if (mode === 'tablet') {
+        previewWindowWidth.value = 768;
+    } else if (mode === 'mobile') {
+        previewWindowWidth.value = 390;
+    }
+}
+
+function resetPreviewWindow() {
+    activeViewport.value = 'desktop';
+    previewWindowWidth.value = '100%';
+}
+
+function toggleMaximizeRightWindow() {
+    if (isSidebarCollapsed.value) {
+        isSidebarCollapsed.value = false;
+    } else {
+        isSidebarCollapsed.value = true;
+        previewWindowWidth.value = '100%';
+    }
+}
 
 // Current Page being previewed in the iframe
 const activePreviewPage = ref<string>('/');
@@ -129,6 +281,14 @@ const previewPages: PreviewPageOption[] = [
         badge: 'Legal',
         description: 'Komitmen perlindungan data wargi',
         icon: ShieldCheck,
+    },
+    {
+        value: '/ketentuan-layanan',
+        title: 'Ketentuan Layanan',
+        label: 'Ketentuan Layanan',
+        badge: 'Legal',
+        description: 'Pedoman kode etik & tata tertib wargi',
+        icon: Scroll,
     },
     {
         value: 'global',
@@ -304,12 +464,11 @@ const form = useForm({
             props.settings.hero_badge || 'KUMPULAN WARGI SUKAPURA (1920)',
         hero_title:
             props.settings.hero_title ||
-            'Menelusuri Jejak Luhur Silsilah Sukapura Lintas Generasi',
-        hero_title_accent:
-            props.settings.hero_title_accent || 'Keluarga Besar Kita',
+            'Jelajahi Sejarah dan Silsilah Sukapura',
+        hero_title_accent: props.settings.hero_title_accent || '',
         hero_description:
             props.settings.hero_description ||
-            'Dokumentasi digital pohon silsilah keluarga, ikatan garis keturunan, piagam kuno, dan khazanah sejarah agung leluhur Sukapura dari masa ke masa.',
+            'Dokumentasi Digital Sejarah Sukapura dan Silsilah Keturunan Bupati Sukapura. Mempersatukan garis keturunan Sukapura yang dihimpun oleh Kumpulan Wargi Sukapura.',
 
         // 3. Quick Access Buttons
         hero_quick_access_label:
@@ -323,37 +482,40 @@ const form = useForm({
 
         // 4. Star Rating & Experience Card (Right Column)
         hero_card_stars: props.settings.hero_card_stars || '5',
-        hero_card_title: props.settings.hero_card_title || '4+ Generasi',
+        hero_card_title:
+            props.settings.hero_card_title || 'Kumpulan Wargi Sukapura',
         hero_card_subtitle:
-            props.settings.hero_card_subtitle || 'TERDATA & TERVERIFIKASI',
+            props.settings.hero_card_subtitle || 'Terdata & Terverifikasi',
         hero_card_desc:
             props.settings.hero_card_desc ||
-            'Dari perintis awal Sukapura hingga generasi muda masa kini, terhubung dalam satu rantai silsilah yang utuh.',
+            'Melestarikan kisah leluhur serta menghubungkan dan mempererat tali silaturahmi antar generasi dalam arsip silsilah terdigitalisasi.',
 
         // 5. Scroll Indicator
         hero_scroll_text: props.settings.hero_scroll_text || 'SCROLL',
 
         // 6. 4 Bagan Statistik di Bawah Hero
-        stat_verified_wargi: props.settings.stat_verified_wargi || '200+',
+        stat_verified_wargi: props.settings.stat_verified_wargi || '1.240+',
         stat_members_label:
             props.settings.stat_members_label || 'Anggota Keluarga',
-        stat_records_percent: props.settings.stat_records_percent || '98%',
+        stat_records_percent: props.settings.stat_records_percent || '100%',
         stat_records_label:
             props.settings.stat_records_label || 'Data Terverifikasi',
-        stat_generations_count: props.settings.stat_generations_count || '4',
+        stat_generations_count: props.settings.stat_generations_count || '14',
         stat_generations_label:
-            props.settings.stat_generations_label || 'Tingkat Generasi',
-        stat_branches_count: props.settings.stat_branches_count || '50+',
+            props.settings.stat_generations_label || 'Tingkatan Generasi',
+        stat_branches_count: props.settings.stat_branches_count || '1920',
         stat_branches_label:
-            props.settings.stat_branches_label || 'Tahun Warisan Sejarah',
+            props.settings.stat_branches_label || 'Tahun Pendirian Bersejarah',
 
         // 6b. Pilar & Visi Editorial (Section Merawat Ikatan)
-        intro_title: props.settings.intro_title || 'Merawat Ikatan',
-        intro_title_sub: props.settings.intro_title_sub || 'Menjadi',
-        intro_title_accent: props.settings.intro_title_accent || 'Abadi!',
+        intro_title:
+            props.settings.intro_title || 'Menjaga dan Menguatkan Silaturahmi',
+        intro_title_sub: props.settings.intro_title_sub || 'melalui Ikatan',
+        intro_title_accent:
+            props.settings.intro_title_accent || 'Silsilah Keluarga',
         intro_description:
             props.settings.intro_description ||
-            'Di **Kumpulan Wargi Sukapura (KWS)**, kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.',
+            'Kumpulan Wargi Sukapura (K.W.S) adalah satu-satunya organisasi ikatan kekeluargaan bagi seluruh wargi rundayan (keluarga keturunan) Dalem Wirawangsa atau Bupati Sukapura Pertama atau Wiradadaha pertama. Kami tidak hanya mencatat nama tetapi merangkum dan menyatukan sejarah setiap garis keturunan dalam pohon silsilah keluarga besar sukapura.',
 
         intro_card1_icon: props.settings.intro_card1_icon || 'tree',
         intro_card1_title:
@@ -361,28 +523,28 @@ const form = useForm({
             'Struktur Silsilah Terorganisir',
         intro_card1_desc:
             props.settings.intro_card1_desc ||
-            'Navigasi vertikal memudahkan melihat jalur keturunan dari kakek-nenek buyut hingga cicit.',
+            'Navigasi vertikal mempermudah melihat jalur keturunan setiap anggota keluarga, fitur rinci ini tidak terbuka untuk umum namun hanya bisa dilihat oleh perwakilan keluarga yang terdaftar.',
 
         intro_card2_icon: props.settings.intro_card2_icon || 'book',
         intro_card2_title:
-            props.settings.intro_card2_title || 'Arsip Kisah & Riwayat',
+            props.settings.intro_card2_title || 'Arsip Kisah dan Cerita',
         intro_card2_desc:
             props.settings.intro_card2_desc ||
-            'Simpan memori, tempat/tanggal lahir, serta catatan perjuangan keluarga besar Sukapura.',
+            'Simpan memori dan kenangan yang indah dari setiap keluarga melalui catatan kisah dan cerita perjuangan keluarga besar sukapura',
 
         intro_card3_icon: props.settings.intro_card3_icon || 'users',
         intro_card3_title:
             props.settings.intro_card3_title || 'Ruang Silaturahmi Digital',
         intro_card3_desc:
             props.settings.intro_card3_desc ||
-            'Memudahkan anggota keluarga yang merantau untuk tetap saling mengenal saudara satu garis keturunan.',
+            'Memudahkan anggota keluarga terhubung dan saling mengenal antar keluarga dalam satu garis keturunan',
 
         // 6c. Pohon Silsilah & Panduan Diagram
-        tree_badge: props.settings.tree_badge || 'Diagram Silsilah',
-        tree_title: props.settings.tree_title || 'Pohon Silsilah Keluarga',
+        tree_badge: props.settings.tree_badge || 'DIAGRAM SILSILAH',
+        tree_title: props.settings.tree_title || 'POHON SILSILAH KELUARGA',
         tree_subtitle:
             props.settings.tree_subtitle ||
-            'Klik pada salah satu kotak anggota keluarga untuk melihat rincian biodata lengkap',
+            'Klik pada salah satu kotak anggota keluarga untuk melihat garis keturunan rinci serta biodata lengkap (Fitur ini tidak tersedia publik namun dapat diakses oleh keluarga yang terdaftar)',
         tree_tab_interactive:
             props.settings.tree_tab_interactive || 'Diagram Interaktif',
         tree_tab_empty: props.settings.tree_tab_empty || 'Status Kosong',
@@ -394,26 +556,24 @@ const form = useForm({
             'Silakan beralih ke tab "Diagram Interaktif" untuk melihat contoh silsilah.',
 
         tree_guide_title:
-            props.settings.tree_guide_title || 'Panduan Membaca Diagram',
-        tree_step1_label:
-            props.settings.tree_step1_label || '1. Arah Vertikal:',
+            props.settings.tree_guide_title || 'Panduan Membaca Pohon Silsilah',
+        tree_step1_label: props.settings.tree_step1_label || 'Arah Vertikal :',
         tree_step1_desc:
             props.settings.tree_step1_desc ||
-            'Generasi pendiri di paling atas, garis anak menurun ke bawah.',
-        tree_step2_label:
-            props.settings.tree_step2_label || '2. Garis Keturunan:',
+            'Generasi awal ditempatkan paling atas, garis anak atau keturunan digambarkan dengan panah dibawahnya.',
+        tree_step2_label: props.settings.tree_step2_label || 'Kotak Simbol :',
         tree_step2_desc:
             props.settings.tree_step2_desc ||
-            'Menghubungkan orang tua dengan anak kandungnya.',
+            'Simbol Orang tua digambarkan dengan Kotak Biru simbol ayah kandung dan Kotak Merah Simbol Ibu kandung.',
         tree_step3_label:
-            props.settings.tree_step3_label || '3. Tingkat Generasi:',
+            props.settings.tree_step3_label || 'Garis Keturunan :',
         tree_step3_desc:
             props.settings.tree_step3_desc ||
-            'Setiap baris mengelompokkan generasi keturunan yang setara.',
-        tree_step4_label: props.settings.tree_step4_label || '4. Klik Kartu:',
+            'Garis Keturunan langsung dari orang tua kandung digambarkan dengan garis tebal berwarna biru gelap.',
+        tree_step4_label: props.settings.tree_step4_label || 'Klik Kartu :',
         tree_step4_desc:
             props.settings.tree_step4_desc ||
-            'Klik kotak nama untuk membuka rincian riwayat lengkap.',
+            'Klik Kotak pada nama keturunan Inti, kemudian masukan id keanggotaan KWS untuk memperoleh riwayat silsilah.',
 
         tree_root_badge: props.settings.tree_root_badge || 'Generasi 1 • Akar',
         tree_root_photo: props.settings.tree_root_photo || '',
@@ -461,34 +621,40 @@ const form = useForm({
         // 5 Butir FAQ Teratas Beranda
         faq_item_1_q:
             props.settings.faq_item_1_q ||
-            'Apa itu platform Silsilah Keluarga KWS?',
+            'Apa Itu Silsilah Keluarga Besar Sukapura?',
         faq_item_1_a:
             props.settings.faq_item_1_a ||
-            'Silsilah Keluarga KWS (Kumpulan Wargi Sukapura) adalah platform digital resmi yang mendokumentasikan pohon silsilah, garis keturunan darah, ikatan kekerabatan, dan catatan riwayat leluhur agung wargi Sukapura lintas generasi.',
+            'Silsilah keluarga besar sukapura yang dimaksud adalah keturunan Bupati Sukapura I sampai dengan Bupati Sukapura XVI, yang memiliki silsilah keluarga yang telah diverifikasi oleh Tim yang ditunjuk oleh pengurus Kumpulan Wargi Sukapura atau yang disingkat dengan K.W.S, Tim tersebut bertugas untuk melakukan verifikasi garis silsilah yang dimiliki oleh keluarga sukapura yang belum didaftarkan untuk selanjutnya didata, diverifikasi, dan diarsipkan.',
         faq_item_2_q:
             props.settings.faq_item_2_q ||
-            'Siapa saja yang tergolong sebagai Wargi Sukapura?',
+            'Bagaimana Organisasi Kumpulan Wargi Sukapura dibentuk?',
         faq_item_2_a:
             props.settings.faq_item_2_a ||
-            'Wargi Sukapura adalah seluruh keturunan garis darah dari para leluhur perintis dan keluarga besar keadipatian Sukapura, baik yang berdomisili di Tasikmalaya, Priangan, maupun yang telah merantau ke berbagai penjuru Nusantara dan mancanegara.',
+            'Kumpulan organisasi kawargian ini didirikan pada tanggal 1 Juli 1920 di Tasikmalaya atas jasa almarhum Raden Arya Adipati Wiratanuningrat yaitu Bupati Sukupura XIV. Kumpulan Wargi Sukapura yang disingkat K.W.S yang merupakan suatu ikatan kekeluargaan bagi seluruh wargi rundayan Dalem Wirawangsa atau Bupati Sukapura Pertama atau Wiradadaha Pertama dengan tujuan membina, memelihara, dan memupuk kerukunan hidup wargi (keluarga) Sukapura dimanapun berada.',
         faq_item_3_q:
             props.settings.faq_item_3_q ||
-            'Bagaimana cara mendaftarkan diri atau keluarga ke dalam silsilah?',
+            'Siapa Saja Anggota Organisasi Kumpulan Wargi Sukapura?',
         faq_item_3_a:
             props.settings.faq_item_3_a ||
-            'Anda dapat mendaftar melalui formulir Registrasi Kepala Keluarga di portal resmi dengan melampirkan data nama orang tua, kakek/nenek, serta bukti garis keturunan yang akan diverifikasi oleh Tim Tashih Dewan Kasepuhan KWS.',
+            'Keanggotaan bersifat perorangan yang terdiri dari (1). Keturunan Bupati Sukapura I sampai dengan Bupati Sukapura XVI (Keanggotaan berdasarkan Nasab) (2). Hasil perkawinan dari keturunan Bupati Sukapura (Keangotaan keluarga berdasarkan pernikahan) (3). Perorangan yang memiliki hubungan kekeluargaan dengan keturunan bupati sukapura (4). Warga Negara Indonesia lainnya yang bersimpati dan berjasa pada Organisasi.',
         faq_item_4_q:
             props.settings.faq_item_4_q ||
-            'Berapa lama proses verifikasi akun wargi baru?',
+            'Mengapa Website Resmi sukapura.id ini dibuat?',
         faq_item_4_a:
             props.settings.faq_item_4_a ||
-            'Proses verifikasi dokumen silsilah biasanya memakan waktu 2 hingga 5 hari kerja oleh tim penashih silsilah KWS untuk memastikan keabsahan riwayat garis keturunan.',
+            'Website ini dibuat sebagai sistem informasi dan digitalisasi kawargian sukapura, website ini merupakan satu-satunya website resmi kumpulan wargi sukapura dengan nama domain sukapura.id, sebagai wadah bagi K.W.S yang merupakan satu satunya Organisasi Kawargian keturunan bupati sukapura I sampai dengan bupati Sukapura XVI.',
         faq_item_5_q:
             props.settings.faq_item_5_q ||
-            'Apakah data silsilah dan kontak wargi aman?',
+            'Bagaimana mencari anggota keluarga?',
         faq_item_5_a:
             props.settings.faq_item_5_a ||
-            'Sangat aman. Sistem kami mematuhi standar UU Pelindungan Data Pribadi (UU PDP). Informasi sensitif seperti nomor kontak dan alamat pribadi dilindungi enkripsi dan hanya dapat diakses oleh admin otoritas terverifikasi.',
+            'Saat ini pencarian anggota keluarga dapat dilihat pada saat sudah terdaftar sebagai anggota keluarga sukapura, dengan menu yang disediakan setelah login maka terdapat fitur yang memungkinkan anda mencari anggota keluarga yang dicari dengan mengetikan nama pada bagian pencarian.',
+        faq_item_6_q:
+            props.settings.faq_item_6_q ||
+            'Bagaimana Cara agar saya bisa terdaftar dalam pohon keluarga?',
+        faq_item_6_a:
+            props.settings.faq_item_6_a ||
+            'Saat ini anda dapat mendaftar pada website ini untuk selanjutnya dilakukan verifikasi data terlebih dahulu, pihak pengelola website akan segera menghubungi anda untuk memberikan beberapa pertanyaan konfirmasi untuk selanjutnya data akan dikirimkan kepada bagian tim verifikator yang ditunjuk oleh pengurus kumpulan wargi Sukapura.',
 
         faq_cta_badge: props.settings.faq_cta_badge || 'Layanan Anggota',
         faq_cta_title:
@@ -544,10 +710,9 @@ const form = useForm({
         // Global 2. Kontak & Sekretariat
         contact_address:
             props.settings.contact_address ||
-            'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
-        contact_phone: props.settings.contact_phone || '+62 265 334 1920',
-        contact_whatsapp:
-            props.settings.contact_whatsapp || '+62 812 1920 1632',
+            'Pendopo Kabupaten Tasikmalaya, Jalan RAA Wiratanuningrat No. 1, Kelurahan Empangsari, Kecamatan Tawang, Kota Tasikmalaya, Jawa Barat 46113',
+        contact_phone: props.settings.contact_phone || '08xx-xxx-xxx',
+        contact_whatsapp: props.settings.contact_whatsapp || '08xx-xxx-xxx',
         contact_email: props.settings.contact_email || 'sekretariat@kws.id',
         contact_working_hours:
             props.settings.contact_working_hours ||
@@ -1915,7 +2080,7 @@ watch(
                                         : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white',
                                 ]"
                                 title="Desktop (100% Layar Penuh)"
-                                @click="activeViewport = 'desktop'"
+                                @click="setViewport('desktop')"
                             >
                                 <Laptop class="h-3.5 w-3.5" />
                             </button>
@@ -1928,7 +2093,7 @@ watch(
                                         : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white',
                                 ]"
                                 title="Tablet iPad (768px)"
-                                @click="activeViewport = 'tablet'"
+                                @click="setViewport('tablet')"
                             >
                                 <Tablet class="h-3.5 w-3.5" />
                             </button>
@@ -1941,7 +2106,7 @@ watch(
                                         : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white',
                                 ]"
                                 title="Smartphone iPhone (390px)"
-                                @click="activeViewport = 'mobile'"
+                                @click="setViewport('mobile')"
                             >
                                 <Smartphone class="h-3.5 w-3.5" />
                             </button>
@@ -1982,20 +2147,6 @@ watch(
                         >
                             <RotateCcw class="h-3.5 w-3.5" />
                         </button>
-
-                        <!-- Open Public Web in New Tab -->
-                        <a
-                            :href="activePreviewPage"
-                            target="_blank"
-                            class="shadow-2xs inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                            title="Buka halaman web ini di tab peramban baru"
-                        >
-                            <Globe
-                                class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]"
-                            />
-                            <span class="hidden sm:inline">Lihat Web</span>
-                            <ExternalLink class="h-3 w-3 text-zinc-400" />
-                        </a>
 
                         <!-- Save & Publish Button -->
                         <button
@@ -2055,12 +2206,17 @@ watch(
                 <!-- LIVE VISUAL BUILDER (WORDPRESS CUSTOMIZER / GUTENBERG STYLE)   -->
                 <!-- ============================================================== -->
                 <div
-                    class="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12 xl:gap-5"
+                    class="relative flex flex-1 flex-col gap-4 lg:flex-row lg:gap-0 lg:overflow-hidden"
                 >
-                    <!-- LEFT COLUMN: CUSTOMIZER SIDEBAR / INSPECTOR (4 Cols) -->
+                    <!-- LEFT COLUMN: CUSTOMIZER SIDEBAR / INSPECTOR -->
                     <div
-                        class="shadow-xs flex flex-col rounded-3xl border border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-900 lg:col-span-5 xl:col-span-4"
-                        style="max-height: calc(100vh - 170px)"
+                        v-show="!isSidebarCollapsed"
+                        class="shadow-xs flex shrink-0 flex-col rounded-3xl border border-zinc-200/90 bg-white transition-[width] duration-75 dark:border-zinc-800 dark:bg-zinc-900"
+                        :style="{
+                            width: `${sidebarWidth}px`,
+                            maxWidth: '100%',
+                            maxHeight: 'calc(100vh - 170px)',
+                        }"
                     >
                         <!-- Inspector Header -->
                         <div
@@ -8218,9 +8374,50 @@ watch(
                         </div>
                     </div>
 
-                    <!-- RIGHT COLUMN: THE REAL LIVE WEBSITE VIEWPORT CANVAS (8 Cols) -->
+                    <!-- DRAGGABLE SPLIT PANE DIVIDER BAR -->
                     <div
-                        class="flex flex-1 flex-col overflow-hidden rounded-3xl border border-zinc-200/90 bg-zinc-900/5 shadow-inner dark:border-zinc-800 dark:bg-black/30 lg:col-span-7 xl:col-span-8"
+                        class="group/splitter relative z-30 hidden cursor-col-resize select-none items-center justify-center px-1.5 transition-all lg:flex"
+                        :class="
+                            isSplitterDragging
+                                ? 'bg-emerald-500/10 dark:bg-emerald-400/10'
+                                : ''
+                        "
+                        title="Tahan & geser untuk melebarkan atau mengecilkan window (Double-click untuk reset)"
+                        @mousedown="startSplitterDrag"
+                        @dblclick="resetSidebarWidth"
+                    >
+                        <!-- Center Divider Line / Grip -->
+                        <div
+                            class="h-[80%] w-1 rounded-full bg-zinc-200 transition-all group-hover/splitter:w-1.5 group-hover/splitter:bg-[#1B4D20] dark:bg-zinc-800 dark:group-hover/splitter:bg-[#F5B800]"
+                            :class="
+                                isSplitterDragging
+                                    ? '!w-1.5 !bg-[#1B4D20] dark:!bg-[#F5B800]'
+                                    : ''
+                            "
+                        />
+
+                        <!-- Toggle Collapse / Expand Button on Divider -->
+                        <button
+                            type="button"
+                            class="absolute top-1/2 z-40 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 shadow-md transition hover:bg-zinc-50 hover:text-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:text-[#F5B800]"
+                            :title="
+                                isSidebarCollapsed
+                                    ? 'Buka Inspektor Konten (Tampilkan Panel Kiri)'
+                                    : 'Sembunyikan Inspektor Konten (Lebarkan Layar Kanan Penuh)'
+                            "
+                            @click.stop="toggleSidebarCollapse"
+                        >
+                            <ChevronRight
+                                v-if="isSidebarCollapsed"
+                                class="h-3.5 w-3.5"
+                            />
+                            <ChevronLeft v-else class="h-3.5 w-3.5" />
+                        </button>
+                    </div>
+
+                    <!-- RIGHT COLUMN: THE REAL LIVE WEBSITE VIEWPORT CANVAS -->
+                    <div
+                        class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-zinc-200/90 bg-zinc-900/5 shadow-inner dark:border-zinc-800 dark:bg-black/30"
                         style="height: calc(100vh - 170px)"
                     >
                         <!-- Simulated Browser Top Bar -->
@@ -8229,15 +8426,43 @@ watch(
                         >
                             <!-- Browser Traffic Lights -->
                             <div class="flex items-center gap-1.5">
-                                <span
-                                    class="h-2.5 w-2.5 rounded-full bg-rose-400"
-                                />
-                                <span
-                                    class="h-2.5 w-2.5 rounded-full bg-amber-400"
-                                />
-                                <span
-                                    class="h-2.5 w-2.5 rounded-full bg-emerald-400"
-                                />
+                                <button
+                                    type="button"
+                                    class="group/tl flex h-3 w-3 items-center justify-center rounded-full bg-rose-400 transition-all hover:scale-110 hover:bg-rose-500 active:scale-95"
+                                    title="Segarkan Pratinjau (Reload)"
+                                    @click="reloadPreview"
+                                >
+                                    <span
+                                        class="text-[7px] font-black leading-none text-rose-900 opacity-0 transition-opacity group-hover/tl:opacity-100"
+                                        >✕</span
+                                    >
+                                </button>
+                                <button
+                                    type="button"
+                                    class="group/tl flex h-3 w-3 items-center justify-center rounded-full bg-amber-400 transition-all hover:scale-110 hover:bg-amber-500 active:scale-95"
+                                    title="Reset Ukuran Default Window (100%)"
+                                    @click="resetPreviewWindow"
+                                >
+                                    <span
+                                        class="text-[7px] font-black leading-none text-amber-900 opacity-0 transition-opacity group-hover/tl:opacity-100"
+                                        >−</span
+                                    >
+                                </button>
+                                <button
+                                    type="button"
+                                    class="group/tl flex h-3 w-3 items-center justify-center rounded-full bg-emerald-400 transition-all hover:scale-110 hover:bg-emerald-500 active:scale-95"
+                                    :title="
+                                        isSidebarCollapsed
+                                            ? 'Kembalikan Tampilan Split'
+                                            : 'Maksimalkan Layar Window (Layar Penuh)'
+                                    "
+                                    @click="toggleMaximizeRightWindow"
+                                >
+                                    <span
+                                        class="text-[7px] font-black leading-none text-emerald-900 opacity-0 transition-opacity group-hover/tl:opacity-100"
+                                        >+</span
+                                    >
+                                </button>
                             </div>
 
                             <!-- Address Bar with SSL Lock & Real URL -->
@@ -8274,19 +8499,37 @@ watch(
                                 </a>
                             </div>
 
-                            <!-- Status & Dimension Badge -->
-                            <div class="flex items-center gap-2">
-                                <span
-                                    class="hidden items-center gap-1 rounded-full bg-[#1B4D20]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800] sm:inline-flex"
+                            <!-- Status & Dimension Badge + Reset Size Button -->
+                            <div class="flex items-center gap-1.5 sm:gap-2">
+                                <button
+                                    v-if="isSidebarCollapsed"
+                                    type="button"
+                                    class="shadow-xs inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-bold text-[#1B4D20] hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-[#F5B800]"
+                                    title="Buka Inspektor Konten"
+                                    @click="isSidebarCollapsed = false"
                                 >
-                                    {{
-                                        activeViewport === 'desktop'
-                                            ? 'Desktop 100%'
-                                            : activeViewport === 'tablet'
-                                              ? 'iPad 768px'
-                                              : 'iPhone 390px'
-                                    }}
+                                    <Sliders class="h-3 w-3" />
+                                    <span>Inspektor</span>
+                                </button>
+
+                                <span
+                                    class="hidden items-center gap-1 rounded-full bg-[#1B4D20]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800] sm:inline-flex"
+                                    title="Dimensi Ukuran Window Saat Ini"
+                                >
+                                    {{ currentDimensionLabel }}
                                 </span>
+
+                                <button
+                                    v-if="previewWindowWidth !== '100%'"
+                                    type="button"
+                                    class="shadow-xs inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    title="Kembalikan ke Lebar 100%"
+                                    @click="resetPreviewWindow"
+                                >
+                                    <Maximize2 class="h-3 w-3" />
+                                    <span>100%</span>
+                                </button>
+
                                 <button
                                     type="button"
                                     class="rounded-lg p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
@@ -8300,13 +8543,41 @@ watch(
 
                         <!-- Iframe Preview Wrapper with Responsive Device Chassis -->
                         <div
-                            class="flex flex-1 items-center justify-center overflow-auto p-2 sm:p-4"
+                            ref="previewContainerRef"
+                            class="relative flex flex-1 select-none items-center justify-center overflow-auto p-2 sm:p-4"
                         >
+                            <!-- Drag overlay to prevent iframe from intercepting mouse events -->
                             <div
-                                class="h-full overflow-hidden bg-white shadow-2xl transition-all duration-300 dark:bg-zinc-950"
+                                v-if="isAnyDragging"
+                                class="fixed inset-0 z-50 select-none"
+                                :class="
+                                    isSplitterDragging
+                                        ? 'cursor-col-resize'
+                                        : 'cursor-ew-resize'
+                                "
+                            />
+
+                            <!-- Window Chassis Container with Handles -->
+                            <div
+                                ref="previewChassisRef"
+                                class="relative h-full overflow-hidden bg-white shadow-2xl transition-all duration-150 dark:bg-zinc-950"
+                                :style="
+                                    activeViewport === 'desktop' &&
+                                    previewWindowWidth !== '100%'
+                                        ? {
+                                              width: `${previewWindowWidth}px`,
+                                              maxWidth: '100%',
+                                          }
+                                        : {}
+                                "
                                 :class="[
-                                    activeViewport === 'desktop'
+                                    activeViewport === 'desktop' &&
+                                    previewWindowWidth === '100%'
                                         ? 'w-full rounded-2xl'
+                                        : '',
+                                    activeViewport === 'desktop' &&
+                                    previewWindowWidth !== '100%'
+                                        ? 'rounded-2xl border-2 border-dashed border-[#1B4D20]/40 shadow-2xl dark:border-[#52c25e]/40'
                                         : '',
                                     activeViewport === 'tablet'
                                         ? 'max-h-[920px] w-[768px] rounded-[2.5rem] border-[10px] border-zinc-800'
@@ -8316,6 +8587,46 @@ watch(
                                         : '',
                                 ]"
                             >
+                                <!-- Left Resize Handle for Freeform Window Width -->
+                                <div
+                                    v-if="activeViewport === 'desktop'"
+                                    class="group/left-handle absolute bottom-0 left-0 top-0 z-30 flex w-3 cursor-ew-resize items-center justify-center"
+                                    title="Tahan & geser untuk melebarkan atau mengecilkan window"
+                                    @mousedown="
+                                        startWindowResize($event, 'left')
+                                    "
+                                >
+                                    <div
+                                        class="h-14 w-1 rounded-full bg-zinc-300 opacity-40 transition-all group-hover/left-handle:w-1.5 group-hover/left-handle:bg-[#1B4D20] group-hover/left-handle:opacity-100 dark:bg-zinc-600 dark:group-hover/left-handle:bg-[#F5B800]"
+                                        :class="
+                                            isWindowChassisDragging &&
+                                            activeDragHandle === 'left'
+                                                ? '!w-1.5 !bg-[#1B4D20] !opacity-100 dark:!bg-[#F5B800]'
+                                                : ''
+                                        "
+                                    />
+                                </div>
+
+                                <!-- Right Resize Handle for Freeform Window Width -->
+                                <div
+                                    v-if="activeViewport === 'desktop'"
+                                    class="group/right-handle absolute bottom-0 right-0 top-0 z-30 flex w-3 cursor-ew-resize items-center justify-center"
+                                    title="Tahan & geser untuk melebarkan atau mengecilkan window"
+                                    @mousedown="
+                                        startWindowResize($event, 'right')
+                                    "
+                                >
+                                    <div
+                                        class="h-14 w-1 rounded-full bg-zinc-300 opacity-40 transition-all group-hover/right-handle:w-1.5 group-hover/right-handle:bg-[#1B4D20] group-hover/right-handle:opacity-100 dark:bg-zinc-600 dark:group-hover/right-handle:bg-[#F5B800]"
+                                        :class="
+                                            isWindowChassisDragging &&
+                                            activeDragHandle === 'right'
+                                                ? '!w-1.5 !bg-[#1B4D20] !opacity-100 dark:!bg-[#F5B800]'
+                                                : ''
+                                        "
+                                    />
+                                </div>
+
                                 <!-- Notch for Mobile / Tablet -->
                                 <div
                                     v-if="activeViewport !== 'desktop'"

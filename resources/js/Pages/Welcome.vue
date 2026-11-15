@@ -487,11 +487,11 @@ function openFaqQuickEdit(targetKey?: string) {
         faq_title: getSetting('faq_title', 'Pertanyaan yang Sering Diajukan'),
         faq_description: getSetting(
             'faq_description',
-            'Temukan jawaban seputar pendaftaran anggota keluarga, penelusuran garis keturunan, dan privasi data silsilah KWS.',
+            'Temukan jawaban seputar pendaftaran keanggotaan keluarga, penelusuran garis keturunan dan silsilah keluarga besar sukapura.',
         ),
         faq_btn_text: getSetting(
             'faq_btn_text',
-            'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap',
+            'Lihat Semua Tanya Jawab (FAQ) Lengkap',
         ),
         faq_btn_url: getSetting('faq_btn_url', '/faq'),
 
@@ -600,7 +600,7 @@ function updateFaqQuickForm() {
 // EDITORIAL INTRO HELPERS & ICON MAPPING
 // ==========================================
 const defaultIntroDesc =
-    'Di <strong class="font-bold text-zinc-900 dark:text-white">Kumpulan Wargi Sukapura (KWS)</strong>, kami tidak sekadar mencatat nama: kami mendengarkan cerita para sesepuh, merangkum sejarah setiap garis keluarga, dan menyatukannya dalam sistem pohon digital. Setiap anggota keluarga memiliki tempat, setiap generasi mewarisi kebanggaan.';
+    '<strong class="font-bold text-zinc-900 dark:text-white">Kumpulan Wargi Sukapura (K.W.S)</strong> adalah satu-satunya organisasi ikatan kekeluargaan bagi seluruh wargi rundayan (keluarga keturunan) Dalem Wirawangsa atau Bupati Sukapura Pertama atau Wiradadaha pertama. Kami tidak hanya mencatat nama tetapi merangkum dan menyatukan sejarah setiap garis keturunan dalam pohon silsilah keluarga besar sukapura.';
 
 function formatIntroDescription(desc: string): string {
     if (!desc) return defaultIntroDesc;
@@ -619,14 +619,15 @@ function formatIntroDescription(desc: string): string {
         '<strong class="font-bold text-zinc-900 dark:text-white">$1</strong>',
     );
 
-    // Auto-bold fallback if "Kumpulan Wargi Sukapura (KWS)" is present without strong tags
+    // Auto-bold fallback if "Kumpulan Wargi Sukapura" is present without strong tags
     if (
-        formatted.includes('Kumpulan Wargi Sukapura (KWS)') &&
+        (formatted.includes('Kumpulan Wargi Sukapura (K.W.S)') ||
+            formatted.includes('Kumpulan Wargi Sukapura (KWS)')) &&
         !formatted.includes('<strong')
     ) {
         formatted = formatted.replace(
-            'Kumpulan Wargi Sukapura (KWS)',
-            '<strong class="font-bold text-zinc-900 dark:text-white">Kumpulan Wargi Sukapura (KWS)</strong>',
+            /Kumpulan Wargi Sukapura \((?:K\.W\.S|KWS)\)/,
+            '<strong class="font-bold text-zinc-900 dark:text-white">Kumpulan Wargi Sukapura (K.W.S)</strong>',
         );
     }
 
@@ -1162,24 +1163,24 @@ onMounted(() => {
 // FAQ Items (5 Pilihan Utama di Beranda)
 const defaultFaqs = [
     {
-        q: 'Apa itu Silsilah Keluarga KWS?',
-        a: 'Silsilah Keluarga KWS (Kumpulan Wargi Sukapura) adalah platform digital resmi yang mendokumentasikan garis keturunan, ikatan kekerabatan, dan riwayat sejarah leluhur wargi Sukapura dari generasi ke generasi.',
+        q: 'Apa Itu Silsilah Keluarga Besar Sukapura?',
+        a: 'Silsilah keluarga besar sukapura yang dimaksud adalah keturunan Bupati Sukapura I sampai dengan Bupati Sukapura XVI, yang memiliki silsilah keluarga yang telah diverifikasi oleh Tim yang ditunjuk oleh pengurus Kumpulan Wargi Sukapura atau yang disingkat dengan K.W.S, Tim tersebut bertugas untuk melakukan verifikasi garis silsilah yang dimiliki oleh keluarga sukapura yang belum didaftarkan untuk selanjutnya didata, diverifikasi, dan diarsipkan.',
     },
     {
-        q: 'Mengapa website ini dibuat?',
-        a: 'Website ini dibuat untuk menjaga kelestarian arsip silsilah keluarga, mempererat tali silaturahmi antar generasi, serta memastikan generasi penerus dapat dengan mudah mengenali para leluhur dan sanak saudaranya.',
+        q: 'Bagaimana Organisasi Kumpulan Wargi Sukapura dibentuk?',
+        a: 'Kumpulan organisasi kawargian ini didirikan pada tanggal 1 Juli 1920 di Tasikmalaya atas jasa almarhum Raden Arya Adipati Wiratanuningrat yaitu Bupati Sukupura XIV. Kumpulan Wargi Sukapura yang disingkat K.W.S yang merupakan suatu ikatan kekeluargaan bagi seluruh wargi rundayan Dalem Wirawangsa atau Bupati Sukapura Pertama atau Wiradadaha Pertama dengan tujuan membina, memelihara, dan memupuk kerukunan hidup wargi (keluarga) Sukapura dimanapun berada.',
     },
     {
-        q: 'Bagaimana cara membaca pohon keluarga?',
-        a: 'Pohon keluarga dibaca secara vertikal dari atas ke bawah. Generasi tertua (leluhur/akar) berada di posisi paling atas, dihubungkan dengan garis keturunan ke generasi anak, cucu, cicit, dan seterusnya.',
+        q: 'Siapa Saja Anggota Organisasi Kumpulan Wargi Sukapura?',
+        a: 'Keanggotaan bersifat perorangan yang terdiri dari (1). Keturunan Bupati Sukapura I sampai dengan Bupati Sukapura XVI (Keanggotaan berdasarkan Nasab) (2). Hasil perkawinan dari keturunan Bupati Sukapura (Keangotaan keluarga berdasarkan pernikahan) (3). Perorangan yang memiliki hubungan kekeluargaan dengan keturunan bupati sukapura (4). Warga Negara Indonesia lainnya yang bersimpati dan berjasa pada Organisasi.',
     },
     {
-        q: 'Bagaimana cara mencari anggota keluarga?',
-        a: 'Gunakan kolom pencarian di bagian atas atau tombol navigasi. Ketik nama lengkap atau nama panggilan untuk melihat posisinya di diagram serta biodata lengkapnya.',
+        q: 'Mengapa Website Resmi sukapura.id ini dibuat?',
+        a: 'Website ini dibuat sebagai sistem informasi dan digitalisasi kawargian sukapura, website ini merupakan satu-satunya website resmi kumpulan wargi sukapura dengan nama domain sukapura.id, sebagai wadah bagi K.W.S yang merupakan satu satunya Organisasi Kawargian keturunan bupati sukapura I sampai dengan bupati Sukapura XVI.',
     },
     {
-        q: 'Bagaimana jika nama saya belum ada di pohon keluarga?',
-        a: 'Silakan gunakan tombol "Chat Admin" di formulir kontak untuk mengajukan penambahan data atau pembaruan anggota keluarga kepada pengurus silsilah.',
+        q: 'Bagaimana mencari anggota keluarga?',
+        a: 'Saat ini pencarian anggota keluarga dapat dilihat pada saat sudah terdaftar sebagai anggota keluarga sukapura, dengan menu yang disediakan setelah login maka terdapat fitur yang memungkinkan anda mencari anggota keluarga yang dicari dengan mengetikan nama pada bagian pencarian.',
     },
 ];
 
@@ -2329,11 +2330,43 @@ function onPreloaderFinished() {
                         <h2
                             class="text-2xl font-extrabold leading-tight tracking-tight text-[#1B4D20] dark:text-[#52c25e] sm:text-3xl lg:text-4xl"
                         >
-                            {{ getSetting('intro_title', 'Merawat Ikatan')
-                            }}<br />
-                            {{ getSetting('intro_title_sub', 'Menjadi') }}
-                            <span class="text-[#B48200] dark:text-[#F5B800]">
-                                {{ getSetting('intro_title_accent', 'Abadi!') }}
+                            {{
+                                getSetting(
+                                    'intro_title',
+                                    'Menjaga dan Menguatkan Silaturahmi',
+                                )
+                            }}
+                            <template
+                                v-if="
+                                    getSetting(
+                                        'intro_title_sub',
+                                        'melalui Ikatan',
+                                    )
+                                "
+                            >
+                                <br />
+                                {{
+                                    getSetting(
+                                        'intro_title_sub',
+                                        'melalui Ikatan',
+                                    )
+                                }}
+                            </template>
+                            <span
+                                v-if="
+                                    getSetting(
+                                        'intro_title_accent',
+                                        'Silsilah Keluarga',
+                                    )
+                                "
+                                class="ml-1 text-[#B48200] dark:text-[#F5B800]"
+                            >
+                                {{
+                                    getSetting(
+                                        'intro_title_accent',
+                                        'Silsilah Keluarga',
+                                    )
+                                }}
                             </span>
                         </h2>
                     </div>
@@ -2655,7 +2688,7 @@ function onPreloaderFinished() {
                                 <span>{{
                                     getSetting(
                                         'tree_guide_title',
-                                        'Panduan Membaca Diagram',
+                                        'Panduan Membaca Pohon Silsilah',
                                     )
                                 }}</span>
                             </div>
@@ -2706,7 +2739,7 @@ function onPreloaderFinished() {
                                     >{{
                                         getSetting(
                                             'tree_step1_label',
-                                            '1. Arah Vertikal:',
+                                            'Arah Vertikal :',
                                         )
                                     }}</strong
                                 >
@@ -2716,13 +2749,13 @@ function onPreloaderFinished() {
                                     {{
                                         getSetting(
                                             'tree_step1_desc',
-                                            'Generasi pendiri di paling atas, garis anak menurun ke bawah.',
+                                            'Generasi awal ditempatkan paling atas, garis anak atau keturunan digambarkan dengan panah dibawahnya.',
                                         )
                                     }}
                                 </p>
                             </div>
 
-                            <!-- Bagian 2: Garis Keturunan -->
+                            <!-- Bagian 2: Kotak Simbol -->
                             <div
                                 class="relative rounded-xl p-3 transition-all"
                                 :class="
@@ -2753,7 +2786,7 @@ function onPreloaderFinished() {
                                     >{{
                                         getSetting(
                                             'tree_step2_label',
-                                            '2. Garis Keturunan:',
+                                            'Kotak Simbol :',
                                         )
                                     }}</strong
                                 >
@@ -2763,13 +2796,13 @@ function onPreloaderFinished() {
                                     {{
                                         getSetting(
                                             'tree_step2_desc',
-                                            'Menghubungkan orang tua dengan anak kandungnya.',
+                                            'Simbol Orang tua digambarkan dengan Kotak Biru simbol ayah kandung dan Kotak Merah Simbol Ibu kandung.',
                                         )
                                     }}
                                 </p>
                             </div>
 
-                            <!-- Bagian 3: Tingkat Generasi -->
+                            <!-- Bagian 3: Garis Keturunan -->
                             <div
                                 class="relative rounded-xl p-3 transition-all"
                                 :class="
@@ -2800,7 +2833,7 @@ function onPreloaderFinished() {
                                     >{{
                                         getSetting(
                                             'tree_step3_label',
-                                            '3. Tingkat Generasi:',
+                                            'Garis Keturunan :',
                                         )
                                     }}</strong
                                 >
@@ -2810,7 +2843,7 @@ function onPreloaderFinished() {
                                     {{
                                         getSetting(
                                             'tree_step3_desc',
-                                            'Setiap baris mengelompokkan generasi keturunan yang setara.',
+                                            'Garis Keturunan langsung dari orang tua kandung digambarkan dengan garis tebal berwarna biru gelap.',
                                         )
                                     }}
                                 </p>
@@ -2847,7 +2880,7 @@ function onPreloaderFinished() {
                                     >{{
                                         getSetting(
                                             'tree_step4_label',
-                                            '4. Klik Kartu:',
+                                            'Klik Kartu :',
                                         )
                                     }}</strong
                                 >
@@ -2857,7 +2890,7 @@ function onPreloaderFinished() {
                                     {{
                                         getSetting(
                                             'tree_step4_desc',
-                                            'Klik kotak nama untuk membuka rincian riwayat lengkap.',
+                                            'Klik Kotak pada nama keturunan Inti, kemudian masukan id keanggotaan KWS untuk memperoleh riwayat silsilah.',
                                         )
                                     }}
                                 </p>
@@ -3411,16 +3444,16 @@ function onPreloaderFinished() {
                         <span>{{
                             getSetting(
                                 'faq_btn_text',
-                                'Lihat Semua 20 Tanya Jawab (FAQ) Lengkap',
+                                'Lihat Semua Tanya Jawab (FAQ) Lengkap',
                             )
                         }}</span>
                         <ArrowRight class="h-3.5 w-3.5" />
                     </a>
                 </div>
 
-                <!-- 2-Column Balanced Grid: Left 5 FAQ Cards & Right Call to Action Card -->
+                <!-- 2-Column Balanced Grid: Left FAQ Cards & Right Call to Action Card -->
                 <div class="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
-                    <!-- Left: 5 FAQ Accordion Cards -->
+                    <!-- Left: FAQ Accordion Cards -->
                     <div class="relative flex flex-col space-y-3 lg:col-span-7">
                         <!-- In Customizer Mode: Pill bar to manage Master FAQ -->
                         <div
@@ -3429,7 +3462,10 @@ function onPreloaderFinished() {
                         >
                             <span class="flex items-center gap-2">
                                 <HelpCircle class="h-4 w-4" />
-                                <span>Pratinjau 5 Tanya Jawab Teratas</span>
+                                <span
+                                    >Pratinjau {{ faqs.length }} Tanya Jawab
+                                    Teratas</span
+                                >
                             </span>
                             <div class="flex items-center gap-2">
                                 <button
@@ -3871,36 +3907,6 @@ function onPreloaderFinished() {
                                         placeholder="Contoh: /faq"
                                         @input="updateFaqQuickForm"
                                     />
-                                </div>
-                            </div>
-
-                            <div
-                                class="rounded-2xl border border-emerald-200 bg-[#EEF3EE]/80 p-3.5 dark:border-emerald-800/60 dark:bg-zinc-800/60"
-                            >
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <div
-                                            class="text-xs font-bold text-[#1B4D20] dark:text-[#52c25e]"
-                                        >
-                                            Kelola Butir Tanya Jawab (Master
-                                            FAQ)
-                                        </div>
-                                        <p
-                                            class="text-[11px] text-zinc-600 dark:text-zinc-400"
-                                        >
-                                            Tambah pertanyaan baru, susun
-                                            urutan, atau aktifkan/nonaktifkan
-                                            FAQ.
-                                        </p>
-                                    </div>
-                                    <a
-                                        href="/superadmin/faq"
-                                        target="_blank"
-                                        class="shadow-xs inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                    >
-                                        <span>Buka Master FAQ</span>
-                                        <ExternalLink class="h-3.5 w-3.5" />
-                                    </a>
                                 </div>
                             </div>
 

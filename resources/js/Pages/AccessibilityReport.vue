@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import {
     CheckCircle2,
     ChevronDown,
@@ -101,10 +101,27 @@ function handleSubmit() {
     }
 
     isSubmitting.value = true;
-    setTimeout(() => {
-        isSubmitting.value = false;
-        isSubmitted.value = true;
-    }, 600);
+    router.post(
+        '/laporkan-masalah',
+        {
+            category: selectedCategory.value,
+            page_url: location.value,
+            description: description.value,
+            reporter_name: contactName.value,
+            reporter_email: contactInfo.value,
+            severity: 'normal',
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                isSubmitting.value = false;
+                isSubmitted.value = true;
+            },
+            onError: () => {
+                isSubmitting.value = false;
+            },
+        },
+    );
 }
 
 function sendWhatsApp() {
