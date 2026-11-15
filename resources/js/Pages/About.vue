@@ -8,8 +8,13 @@ import {
     Building2,
     Calendar,
     Check,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ChevronUp,
     Compass,
     Flame,
+    GripVertical,
     HeartHandshake,
     HelpCircle,
     History,
@@ -135,7 +140,13 @@ const currentEditingTimelineIdx = ref<number | null>(null);
 const currentEditingSiteIdx = ref<number | null>(null);
 const currentEditingFalsafahIdx = ref<number | null>(null);
 const currentEditingProgramIdx = ref<number | null>(null);
+const currentEditingPrincipleIdx = ref<number | null>(null);
+const currentEditingMisiIdx = ref<number | null>(null);
 const isQuickUploading = ref(false);
+
+const draggedCardType = ref<string | null>(null);
+const draggedCardIdx = ref<number | null>(null);
+const dropTargetCardIdx = ref<number | null>(null);
 
 async function handleQuickImageUpload(event: Event, field: QuickEditField) {
     const input = event.target as HTMLInputElement;
@@ -201,6 +212,16 @@ function openQuickEdit(section: string, targetKey?: string) {
     }
     if (!section.startsWith('about_program_')) {
         currentEditingProgramIdx.value = null;
+    }
+    if (!section.startsWith('about_principle_') && !section.startsWith('about_p')) {
+        currentEditingPrincipleIdx.value = null;
+    }
+    if (
+        !section.startsWith('about_misi_item_') &&
+        !section.startsWith('about_misi_') &&
+        !section.match(/^about_misi\d+$/)
+    ) {
+        currentEditingMisiIdx.value = null;
     }
 
     if (
@@ -388,33 +409,40 @@ function openQuickEdit(section: string, targetKey?: string) {
             },
         ];
     } else if (
+        section.startsWith('about_principle_') ||
         section.startsWith('about_p') ||
-        (targetKey && targetKey.startsWith('about_p'))
+        (targetKey &&
+            (targetKey.startsWith('about_principle_') ||
+                targetKey.startsWith('about_p')))
     ) {
         const rawKey = targetKey || section;
-        const match = rawKey.match(/about_p([1-4])/);
-        const num = match ? parseInt(match[1], 10) : 1;
-        const idx = Math.max(0, Math.min(3, num - 1));
-        quickEditTitle.value = `Edit Prinsip 0${num}`;
-        focusKey = targetKey || `about_p${num}_title`;
+        const match = rawKey.match(/about_(?:principle_|p)(\d+)/);
+        let idx = 0;
+        if (match) {
+            const rawNum = parseInt(match[1], 10);
+            idx = rawKey.includes('about_principle_') ? rawNum : rawNum - 1;
+        }
+        idx = Math.max(0, idx);
+        currentEditingPrincipleIdx.value = idx;
+        const p = keyPrinciples.value[idx] || {
+            title: '',
+            desc: '',
+        };
+        const displayNum = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
+        quickEditTitle.value = `Edit Prinsip ${displayNum} (${p.title || 'Prinsip KWS'})`;
+        focusKey = targetKey || `about_principle_${idx}_title`;
         quickEditFields.value = [
             {
-                key: `about_p${num}_title`,
-                label: `Prinsip 0${num} - Judul`,
+                key: `about_principle_${idx}_title`,
+                label: `Prinsip ${displayNum} - Judul`,
                 type: 'text',
-                value: getSetting(
-                    `about_p${num}_title`,
-                    defaultKeyPrinciples[idx].title,
-                ),
+                value: p.title,
             },
             {
-                key: `about_p${num}_desc`,
-                label: `Prinsip 0${num} - Deskripsi`,
+                key: `about_principle_${idx}_desc`,
+                label: `Prinsip ${displayNum} - Deskripsi`,
                 type: 'textarea',
-                value: getSetting(
-                    `about_p${num}_desc`,
-                    defaultKeyPrinciples[idx].desc,
-                ),
+                value: p.desc,
             },
         ];
     } else if (
@@ -616,27 +644,34 @@ function openQuickEdit(section: string, targetKey?: string) {
         ];
     } else if (
         section.startsWith('about_misi_') ||
-        (targetKey && targetKey.match(/about_misi[1-5]/))
+        section.startsWith('about_misi_item_') ||
+        (targetKey && targetKey.match(/about_misi/))
     ) {
         const rawKey = targetKey || section;
-        const match = rawKey.match(/about_misi_?(\d+)/);
-        const num = match ? parseInt(match[1], 10) : 1;
-        const item = misiList.value[num - 1] || {
-            title: `Misi ${num}:`,
+        const match = rawKey.match(/about_misi(?:_item)?_?(\d+)/);
+        let idx = 0;
+        if (match) {
+            const rawNum = parseInt(match[1], 10);
+            idx = rawKey.includes('about_misi_item_') ? rawNum : rawNum - 1;
+        }
+        idx = Math.max(0, idx);
+        currentEditingMisiIdx.value = idx;
+        const item = misiList.value[idx] || {
+            title: `Misi ${idx + 1}:`,
             desc: '',
         };
-        quickEditTitle.value = `Edit Misi #${num}`;
-        focusKey = targetKey || `about_misi${num}_title`;
+        quickEditTitle.value = `Edit Misi #${idx + 1} (${item.title || 'Misi Paguyuban'})`;
+        focusKey = targetKey || `about_misi_item_${idx}_title`;
         quickEditFields.value = [
             {
-                key: `about_misi${num}_title`,
-                label: `Judul Misi #${num}`,
+                key: `about_misi_item_${idx}_title`,
+                label: `Judul Misi #${idx + 1}`,
                 type: 'text',
                 value: item.title,
             },
             {
-                key: `about_misi${num}_desc`,
-                label: `Uraian Misi #${num}`,
+                key: `about_misi_item_${idx}_desc`,
+                label: `Uraian Misi #${idx + 1}`,
                 type: 'textarea',
                 value: item.desc,
             },
@@ -881,6 +916,122 @@ function openQuickEdit(section: string, targetKey?: string) {
 }
 
 function onQuickFieldChange(key: string, value: string) {
+    if (
+        key.startsWith('about_principle_') ||
+        key.match(/^about_p\d+_(title|desc)$/)
+    ) {
+        let itemIdx = 0;
+        let itemProp = '';
+        const match = key.match(/about_principle_(\d+)_(title|desc)/);
+        if (match) {
+            itemIdx = parseInt(match[1], 10);
+            itemProp = match[2];
+        } else {
+            const pMatch = key.match(/about_p(\d+)_(title|desc)/);
+            if (pMatch) {
+                itemIdx = parseInt(pMatch[1], 10) - 1;
+                itemProp = pMatch[2];
+            }
+        }
+        if (itemProp) {
+            const currentPrinciples = JSON.parse(
+                JSON.stringify(
+                    keyPrinciples.value.map((p) => ({
+                        title: p.title,
+                        desc: p.desc,
+                    })),
+                ),
+            );
+            while (currentPrinciples.length <= itemIdx) {
+                currentPrinciples.push({
+                    title: '',
+                    desc: '',
+                });
+            }
+            currentPrinciples[itemIdx][itemProp] = value;
+            customizerOverrides.value = {
+                ...customizerOverrides.value,
+                about_key_principles: currentPrinciples,
+                [key]: value,
+            };
+            if (
+                typeof window !== 'undefined' &&
+                window.parent &&
+                window.parent !== window
+            ) {
+                window.parent.postMessage(
+                    {
+                        type: 'KWS_CMS_SETTINGS_UPDATE',
+                        settings: {
+                            about_key_principles: currentPrinciples,
+                            [key]: value,
+                        },
+                    },
+                    '*',
+                );
+            }
+            return;
+        }
+    }
+
+    if (
+        key.startsWith('about_misi_item_') ||
+        key.match(/^about_misi\d+_(title|desc)$/)
+    ) {
+        let itemIdx = 0;
+        let itemProp = '';
+        const match = key.match(/about_misi_item_(\d+)_(title|desc)/);
+        if (match) {
+            itemIdx = parseInt(match[1], 10);
+            itemProp = match[2];
+        } else {
+            const mMatch = key.match(/about_misi(\d+)_(title|desc)/);
+            if (mMatch) {
+                itemIdx = parseInt(mMatch[1], 10) - 1;
+                itemProp = mMatch[2];
+            }
+        }
+        if (itemProp) {
+            const currentMisi = JSON.parse(
+                JSON.stringify(
+                    misiList.value.map((m) => ({
+                        title: m.title,
+                        desc: m.desc,
+                    })),
+                ),
+            );
+            while (currentMisi.length <= itemIdx) {
+                currentMisi.push({
+                    title: '',
+                    desc: '',
+                });
+            }
+            currentMisi[itemIdx][itemProp] = value;
+            customizerOverrides.value = {
+                ...customizerOverrides.value,
+                about_misi_list: currentMisi,
+                [key]: value,
+            };
+            if (
+                typeof window !== 'undefined' &&
+                window.parent &&
+                window.parent !== window
+            ) {
+                window.parent.postMessage(
+                    {
+                        type: 'KWS_CMS_SETTINGS_UPDATE',
+                        settings: {
+                            about_misi_list: currentMisi,
+                            [key]: value,
+                        },
+                    },
+                    '*',
+                );
+            }
+            return;
+        }
+    }
+
     if (key.startsWith('about_timeline_')) {
         const match = key.match(/about_timeline_(\d+)_(year|era|title|desc)/);
         if (match) {
@@ -1081,6 +1232,190 @@ function onQuickFieldChange(key: string, value: string) {
     }
 }
 
+// ==========================================
+// CARD REORDERING, DRAG & DROP AND DYNAMIC CARD CRUD
+// ==========================================
+function reorderArray<T>(list: T[], fromIdx: number, toIdx: number): T[] {
+    const copy = [...list];
+    const [removed] = copy.splice(fromIdx, 1);
+    copy.splice(toIdx, 0, removed);
+    return copy;
+}
+
+function onCardDragStart(e: DragEvent, type: string, idx: number) {
+    if (!isCustomizerMode.value) return;
+    draggedCardType.value = type;
+    draggedCardIdx.value = idx;
+    if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', `${type}:${idx}`);
+    }
+}
+
+function onCardDragOver(e: DragEvent, type: string, idx: number) {
+    if (!isCustomizerMode.value) return;
+    if (draggedCardType.value !== type || draggedCardIdx.value === null) return;
+    if (draggedCardIdx.value === idx) return;
+    dropTargetCardIdx.value = idx;
+}
+
+function onCardDragLeave(e: DragEvent, type: string, idx: number) {
+    if (dropTargetCardIdx.value === idx) {
+        dropTargetCardIdx.value = null;
+    }
+}
+
+function onCardDragEnd() {
+    draggedCardType.value = null;
+    draggedCardIdx.value = null;
+    dropTargetCardIdx.value = null;
+}
+
+function onCardDrop(e: DragEvent, type: string, targetIdx: number) {
+    if (!isCustomizerMode.value) return;
+    if (draggedCardType.value !== type || draggedCardIdx.value === null) return;
+    const sourceIdx = draggedCardIdx.value;
+    if (sourceIdx === targetIdx) {
+        onCardDragEnd();
+        return;
+    }
+
+    if (type === 'principle') {
+        const current = keyPrinciples.value.map((p) => ({
+            title: p.title,
+            desc: p.desc,
+        }));
+        updatePrinciples(reorderArray(current, sourceIdx, targetIdx));
+    } else if (type === 'milestone') {
+        const current = milestones.value.map((m) => ({
+            year: m.year,
+            era: m.era,
+            title: m.title,
+            desc: m.desc,
+        }));
+        updateMilestones(reorderArray(current, sourceIdx, targetIdx));
+    } else if (type === 'site') {
+        const current = heritageSites.value.map((s) => ({
+            name: s.name,
+            subtitle: s.title,
+            location: s.location,
+            desc: s.desc,
+        }));
+        updateSites(reorderArray(current, sourceIdx, targetIdx));
+    } else if (type === 'misi') {
+        const current = misiList.value.map((m) => ({
+            title: m.title,
+            desc: m.desc,
+        }));
+        updateMisiList(reorderArray(current, sourceIdx, targetIdx));
+    } else if (type === 'philosophy') {
+        const current = philosophies.value.map((p) => ({
+            title: p.title,
+            tagline: p.tagline,
+            desc: p.desc,
+        }));
+        updatePhilosophies(reorderArray(current, sourceIdx, targetIdx));
+    } else if (type === 'program') {
+        const current = programs.value.map((p) => ({
+            title: p.title,
+            desc: p.desc,
+        }));
+        updatePrograms(reorderArray(current, sourceIdx, targetIdx));
+    }
+
+    onCardDragEnd();
+}
+
+// 1. Principles (Hakikat & Prinsip) CRUD
+function updatePrinciples(list: any[]) {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_key_principles: list,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { about_key_principles: list },
+            },
+            '*',
+        );
+    }
+}
+
+function movePrinciple(idx: number, direction: 'prev' | 'next') {
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= keyPrinciples.value.length) return;
+    const current = keyPrinciples.value.map((p) => ({
+        title: p.title,
+        desc: p.desc,
+    }));
+    updatePrinciples(reorderArray(current, idx, targetIdx));
+}
+
+function deletePrinciple(idx: number) {
+    if (keyPrinciples.value.length <= 1) return;
+    const current = keyPrinciples.value.map((p) => ({
+        title: p.title,
+        desc: p.desc,
+    }));
+    current.splice(idx, 1);
+    updatePrinciples(current);
+    currentEditingPrincipleIdx.value = null;
+    showQuickEditModal.value = false;
+}
+
+function addNewPrinciple() {
+    const current = keyPrinciples.value.map((p) => ({
+        title: p.title,
+        desc: p.desc,
+    }));
+    const newIdx = current.length;
+    current.push({
+        title: 'Prinsip Penjagaan Marwah Baru',
+        desc: 'Tuliskan deskripsi prinsip dasar keberadaan dan perjuangan KWS di sini...',
+    });
+    updatePrinciples(current);
+    openQuickEdit('about_principle_' + newIdx);
+}
+
+// 2. Milestones (Kronik Sejarah) CRUD
+function updateMilestones(list: any[]) {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_history_timeline: list,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { about_history_timeline: list },
+            },
+            '*',
+        );
+    }
+}
+
+function moveMilestone(idx: number, direction: 'prev' | 'next') {
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= milestones.value.length) return;
+    const current = milestones.value.map((m) => ({
+        year: m.year,
+        era: m.era,
+        title: m.title,
+        desc: m.desc,
+    }));
+    updateMilestones(reorderArray(current, idx, targetIdx));
+}
+
 function addNewMilestone() {
     const currentTimeline = JSON.parse(JSON.stringify(milestones.value));
     const newIdx = currentTimeline.length;
@@ -1090,25 +1425,7 @@ function addNewMilestone() {
         title: 'Peristiwa Sejarah Baru',
         desc: 'Tuliskan catatan dan uraian peristiwa sejarah di sini...',
     });
-    customizerOverrides.value = {
-        ...customizerOverrides.value,
-        about_history_timeline: currentTimeline,
-    };
-    if (
-        typeof window !== 'undefined' &&
-        window.parent &&
-        window.parent !== window
-    ) {
-        window.parent.postMessage(
-            {
-                type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_history_timeline: currentTimeline,
-                },
-            },
-            '*',
-        );
-    }
+    updateMilestones(currentTimeline);
     openQuickEdit('about_timeline_' + newIdx);
 }
 
@@ -1116,9 +1433,16 @@ function deleteMilestone(idx: number) {
     const currentTimeline = JSON.parse(JSON.stringify(milestones.value));
     if (currentTimeline.length <= 1) return;
     currentTimeline.splice(idx, 1);
+    updateMilestones(currentTimeline);
+    currentEditingTimelineIdx.value = null;
+    showQuickEditModal.value = false;
+}
+
+// 3. Heritage Sites (Situs & Kabuyutan) CRUD
+function updateSites(list: any[]) {
     customizerOverrides.value = {
         ...customizerOverrides.value,
-        about_history_timeline: currentTimeline,
+        about_karuhun_sites: list,
     };
     if (
         typeof window !== 'undefined' &&
@@ -1128,15 +1452,23 @@ function deleteMilestone(idx: number) {
         window.parent.postMessage(
             {
                 type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_history_timeline: currentTimeline,
-                },
+                settings: { about_karuhun_sites: list },
             },
             '*',
         );
     }
-    currentEditingTimelineIdx.value = null;
-    showQuickEditModal.value = false;
+}
+
+function moveSite(idx: number, direction: 'prev' | 'next') {
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= heritageSites.value.length) return;
+    const current = heritageSites.value.map((s) => ({
+        name: s.name,
+        subtitle: s.title,
+        location: s.location,
+        desc: s.desc,
+    }));
+    updateSites(reorderArray(current, idx, targetIdx));
 }
 
 function addNewSite() {
@@ -1157,25 +1489,7 @@ function addNewSite() {
         location: 'Kabupaten Tasikmalaya',
         desc: 'Tuliskan deskripsi dan riwayat sejarah situs di sini...',
     });
-    customizerOverrides.value = {
-        ...customizerOverrides.value,
-        about_karuhun_sites: currentSites,
-    };
-    if (
-        typeof window !== 'undefined' &&
-        window.parent &&
-        window.parent !== window
-    ) {
-        window.parent.postMessage(
-            {
-                type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_karuhun_sites: currentSites,
-                },
-            },
-            '*',
-        );
-    }
+    updateSites(currentSites);
     openQuickEdit('about_site_' + newIdx);
 }
 
@@ -1192,9 +1506,16 @@ function deleteSite(idx: number) {
     );
     if (currentSites.length <= 1) return;
     currentSites.splice(idx, 1);
+    updateSites(currentSites);
+    currentEditingSiteIdx.value = null;
+    showQuickEditModal.value = false;
+}
+
+// 4. Misi Strategis CRUD
+function updateMisiList(list: any[]) {
     customizerOverrides.value = {
         ...customizerOverrides.value,
-        about_karuhun_sites: currentSites,
+        about_misi_list: list,
     };
     if (
         typeof window !== 'undefined' &&
@@ -1204,15 +1525,79 @@ function deleteSite(idx: number) {
         window.parent.postMessage(
             {
                 type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_karuhun_sites: currentSites,
-                },
+                settings: { about_misi_list: list },
             },
             '*',
         );
     }
-    currentEditingSiteIdx.value = null;
+}
+
+function moveMisi(idx: number, direction: 'prev' | 'next') {
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= misiList.value.length) return;
+    const current = misiList.value.map((m) => ({
+        title: m.title,
+        desc: m.desc,
+    }));
+    updateMisiList(reorderArray(current, idx, targetIdx));
+}
+
+function deleteMisi(idx: number) {
+    if (misiList.value.length <= 1) return;
+    const current = misiList.value.map((m) => ({
+        title: m.title,
+        desc: m.desc,
+    }));
+    current.splice(idx, 1);
+    updateMisiList(current);
+    currentEditingMisiIdx.value = null;
     showQuickEditModal.value = false;
+}
+
+function addNewMisi() {
+    const current = misiList.value.map((m) => ({
+        title: m.title,
+        desc: m.desc,
+    }));
+    const newIdx = current.length;
+    current.push({
+        title: 'Misi Strategis Baru:',
+        desc: 'Tuliskan deskripsi misi strategis paguyuban di sini...',
+    });
+    updateMisiList(current);
+    openQuickEdit('about_misi_item_' + newIdx);
+}
+
+// 5. Falsafah Luhur CRUD
+function updatePhilosophies(list: any[]) {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        about_cultural_values: list,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: { about_cultural_values: list },
+            },
+            '*',
+        );
+    }
+}
+
+function movePhilosophy(idx: number, direction: 'prev' | 'next') {
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= philosophies.value.length) return;
+    const current = philosophies.value.map((p) => ({
+        title: p.title,
+        tagline: p.tagline,
+        desc: p.desc,
+    }));
+    updatePhilosophies(reorderArray(current, idx, targetIdx));
 }
 
 function addNewPhilosophy() {
@@ -1231,25 +1616,7 @@ function addNewPhilosophy() {
         tagline: 'Falsafah Luhur Kasukapuraan',
         desc: 'Tuliskan amanat atau penjabaran nilai falsafah hidup di sini...',
     });
-    customizerOverrides.value = {
-        ...customizerOverrides.value,
-        about_cultural_values: currentPhilosophies,
-    };
-    if (
-        typeof window !== 'undefined' &&
-        window.parent &&
-        window.parent !== window
-    ) {
-        window.parent.postMessage(
-            {
-                type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_cultural_values: currentPhilosophies,
-                },
-            },
-            '*',
-        );
-    }
+    updatePhilosophies(currentPhilosophies);
     openQuickEdit('about_falsafah_' + newIdx);
 }
 
@@ -1265,9 +1632,16 @@ function deletePhilosophy(idx: number) {
     );
     if (currentPhilosophies.length <= 1) return;
     currentPhilosophies.splice(idx, 1);
+    updatePhilosophies(currentPhilosophies);
+    currentEditingFalsafahIdx.value = null;
+    showQuickEditModal.value = false;
+}
+
+// 6. Program Kerja CRUD
+function updatePrograms(list: any[]) {
     customizerOverrides.value = {
         ...customizerOverrides.value,
-        about_cultural_values: currentPhilosophies,
+        about_programs: list,
     };
     if (
         typeof window !== 'undefined' &&
@@ -1277,15 +1651,21 @@ function deletePhilosophy(idx: number) {
         window.parent.postMessage(
             {
                 type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_cultural_values: currentPhilosophies,
-                },
+                settings: { about_programs: list },
             },
             '*',
         );
     }
-    currentEditingFalsafahIdx.value = null;
-    showQuickEditModal.value = false;
+}
+
+function moveProgram(idx: number, direction: 'prev' | 'next') {
+    const targetIdx = direction === 'prev' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= programs.value.length) return;
+    const current = programs.value.map((p) => ({
+        title: p.title,
+        desc: p.desc,
+    }));
+    updatePrograms(reorderArray(current, idx, targetIdx));
 }
 
 function addNewProgram() {
@@ -1302,25 +1682,7 @@ function addNewProgram() {
         title: 'Program Kerja Baru',
         desc: 'Tuliskan deskripsi agenda kegiatan nyata paguyuban di sini...',
     });
-    customizerOverrides.value = {
-        ...customizerOverrides.value,
-        about_programs: currentPrograms,
-    };
-    if (
-        typeof window !== 'undefined' &&
-        window.parent &&
-        window.parent !== window
-    ) {
-        window.parent.postMessage(
-            {
-                type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_programs: currentPrograms,
-                },
-            },
-            '*',
-        );
-    }
+    updatePrograms(currentPrograms);
     openQuickEdit('about_program_' + newIdx);
 }
 
@@ -1335,25 +1697,7 @@ function deleteProgram(idx: number) {
     );
     if (currentPrograms.length <= 1) return;
     currentPrograms.splice(idx, 1);
-    customizerOverrides.value = {
-        ...customizerOverrides.value,
-        about_programs: currentPrograms,
-    };
-    if (
-        typeof window !== 'undefined' &&
-        window.parent &&
-        window.parent !== window
-    ) {
-        window.parent.postMessage(
-            {
-                type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: {
-                    about_programs: currentPrograms,
-                },
-            },
-            '*',
-        );
-    }
+    updatePrograms(currentPrograms);
     currentEditingProgramIdx.value = null;
     showQuickEditModal.value = false;
 }
@@ -1621,28 +1965,47 @@ const programs = computed(() => {
 // ==========================================
 // 4 PRINSIP DASAR PENJAGAAN MARWAH (COMPUTED)
 // ==========================================
-const keyPrinciples = computed(() => [
-    {
-        number: '1',
-        title: getSetting('about_p1_title', defaultKeyPrinciples[0].title),
-        desc: getSetting('about_p1_desc', defaultKeyPrinciples[0].desc),
-    },
-    {
-        number: '2',
-        title: getSetting('about_p2_title', defaultKeyPrinciples[1].title),
-        desc: getSetting('about_p2_desc', defaultKeyPrinciples[1].desc),
-    },
-    {
-        number: '3',
-        title: getSetting('about_p3_title', defaultKeyPrinciples[2].title),
-        desc: getSetting('about_p3_desc', defaultKeyPrinciples[2].desc),
-    },
-    {
-        number: '4',
-        title: getSetting('about_p4_title', defaultKeyPrinciples[3].title),
-        desc: getSetting('about_p4_desc', defaultKeyPrinciples[3].desc),
-    },
-]);
+const keyPrinciples = computed(() => {
+    let raw =
+        customizerOverrides.value.about_key_principles ||
+        siteSettings.value.about_key_principles;
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch {
+            // ignore
+        }
+    }
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map((p: any, idx: number) => ({
+            number: String(idx + 1),
+            title: p.title || '',
+            desc: p.desc || '',
+        }));
+    }
+    return [
+        {
+            number: '1',
+            title: getSetting('about_p1_title', defaultKeyPrinciples[0].title),
+            desc: getSetting('about_p1_desc', defaultKeyPrinciples[0].desc),
+        },
+        {
+            number: '2',
+            title: getSetting('about_p2_title', defaultKeyPrinciples[1].title),
+            desc: getSetting('about_p2_desc', defaultKeyPrinciples[1].desc),
+        },
+        {
+            number: '3',
+            title: getSetting('about_p3_title', defaultKeyPrinciples[2].title),
+            desc: getSetting('about_p3_desc', defaultKeyPrinciples[2].desc),
+        },
+        {
+            number: '4',
+            title: getSetting('about_p4_title', defaultKeyPrinciples[3].title),
+            desc: getSetting('about_p4_desc', defaultKeyPrinciples[3].desc),
+        },
+    ];
+});
 
 // ==========================================
 // 5 MISI STRATEGIS PAGUYUBAN
@@ -1675,33 +2038,52 @@ const defaultMisiList = [
     },
 ];
 
-const misiList = computed(() => [
-    {
-        num: 1,
-        title: getSetting('about_misi1_title', defaultMisiList[0].title),
-        desc: getSetting('about_misi1_desc', defaultMisiList[0].desc),
-    },
-    {
-        num: 2,
-        title: getSetting('about_misi2_title', defaultMisiList[1].title),
-        desc: getSetting('about_misi2_desc', defaultMisiList[1].desc),
-    },
-    {
-        num: 3,
-        title: getSetting('about_misi3_title', defaultMisiList[2].title),
-        desc: getSetting('about_misi3_desc', defaultMisiList[2].desc),
-    },
-    {
-        num: 4,
-        title: getSetting('about_misi4_title', defaultMisiList[3].title),
-        desc: getSetting('about_misi4_desc', defaultMisiList[3].desc),
-    },
-    {
-        num: 5,
-        title: getSetting('about_misi5_title', defaultMisiList[4].title),
-        desc: getSetting('about_misi5_desc', defaultMisiList[4].desc),
-    },
-]);
+const misiList = computed(() => {
+    let raw =
+        customizerOverrides.value.about_misi_list ||
+        siteSettings.value.about_misi_list;
+    if (typeof raw === 'string') {
+        try {
+            raw = JSON.parse(raw);
+        } catch {
+            // ignore
+        }
+    }
+    if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map((m: any, idx: number) => ({
+            num: idx + 1,
+            title: m.title || '',
+            desc: m.desc || '',
+        }));
+    }
+    return [
+        {
+            num: 1,
+            title: getSetting('about_misi1_title', defaultMisiList[0].title),
+            desc: getSetting('about_misi1_desc', defaultMisiList[0].desc),
+        },
+        {
+            num: 2,
+            title: getSetting('about_misi2_title', defaultMisiList[1].title),
+            desc: getSetting('about_misi2_desc', defaultMisiList[1].desc),
+        },
+        {
+            num: 3,
+            title: getSetting('about_misi3_title', defaultMisiList[2].title),
+            desc: getSetting('about_misi3_desc', defaultMisiList[2].desc),
+        },
+        {
+            num: 4,
+            title: getSetting('about_misi4_title', defaultMisiList[3].title),
+            desc: getSetting('about_misi4_desc', defaultMisiList[3].desc),
+        },
+        {
+            num: 5,
+            title: getSetting('about_misi5_title', defaultMisiList[4].title),
+            desc: getSetting('about_misi5_desc', defaultMisiList[4].desc),
+        },
+    ];
+});
 </script>
 
 <template>
@@ -1939,17 +2321,35 @@ const misiList = computed(() => [
 
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
                         <div
-                            v-for="p in keyPrinciples"
-                            :key="p.number"
+                            v-for="(p, idx) in keyPrinciples"
+                            :key="idx"
+                            :draggable="isCustomizerMode"
                             class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
-                            :class="
+                            :class="[
                                 isCustomizerMode
-                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-white hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50'
+                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-white hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50',
+                                draggedCardType === 'principle' &&
+                                draggedCardIdx === idx
+                                    ? 'opacity-40 scale-[0.98]'
+                                    : '',
+                                draggedCardType === 'principle' &&
+                                dropTargetCardIdx === idx
+                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
+                                    : '',
+                            ]"
+                            @dragstart="onCardDragStart($event, 'principle', idx)"
+                            @dragover.prevent="
+                                onCardDragOver($event, 'principle', idx)
                             "
+                            @dragleave="
+                                onCardDragLeave($event, 'principle', idx)
+                            "
+                            @drop="onCardDrop($event, 'principle', idx)"
+                            @dragend="onCardDragEnd"
                             @click.stop="
                                 isCustomizerMode
-                                    ? openQuickEdit('about_p' + p.number)
+                                    ? openQuickEdit('about_principle_' + idx)
                                     : null
                             "
                         >
@@ -1958,39 +2358,92 @@ const misiList = computed(() => [
                                 class="pointer-events-none absolute -right-2 -top-4 select-none text-7xl font-black text-zinc-100/80 transition-all duration-300 group-hover:text-emerald-50 dark:text-zinc-800/25 dark:group-hover:text-zinc-700/30"
                                 aria-hidden="true"
                             >
-                                0{{ p.number }}
+                                0{{ idx + 1 }}
                             </span>
 
                             <div class="relative z-10">
-                                <div class="flex items-center justify-between">
-                                    <div
-                                        class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F5B800]/40 bg-[#1B4D20] text-sm font-black tracking-wide text-[#F5B800] shadow-sm transition duration-300 group-hover:scale-105 group-hover:border-[#F5B800] dark:border-[#1B4D20]/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                    >
-                                        0{{ p.number }}
-                                    </div>
+                                <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
+                                        <!-- Reorder & Drag Controls in Customizer Mode -->
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            @click.stop
+                                        >
+                                            <div
+                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
+                                                title="Tahan & geser untuk mengubah urutan"
+                                            >
+                                                <GripVertical class="h-3.5 w-3.5" />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                :disabled="idx === 0"
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sebelum"
+                                                @click.stop="
+                                                    movePrinciple(idx, 'prev')
+                                                "
+                                            >
+                                                <ChevronLeft class="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    idx ===
+                                                    keyPrinciples.length - 1
+                                                "
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sesudah"
+                                                @click.stop="
+                                                    movePrinciple(idx, 'next')
+                                                "
+                                            >
+                                                <ChevronRight class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
+                                        <div
+                                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F5B800]/40 bg-[#1B4D20] text-sm font-black tracking-wide text-[#F5B800] shadow-sm transition duration-300 group-hover:scale-105 group-hover:border-[#F5B800] dark:border-[#1B4D20]/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        >
+                                            0{{ idx + 1 }}
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-1.5">
                                         <button
                                             v-if="isCustomizerMode"
                                             type="button"
-                                            class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                            title="Edit Prinsip Ini"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            :title="'Edit Prinsip ' + (idx + 1)"
                                             @click.stop="
                                                 openQuickEdit(
-                                                    'about_p' + p.number,
+                                                    'about_principle_' + idx,
                                                 )
                                             "
                                         >
                                             <Pencil class="h-2.5 w-2.5" />
-                                            <span
-                                                >Edit Prinsip 0{{
-                                                    p.number
-                                                }}</span
-                                            >
+                                            <span>Edit 0{{ idx + 1 }}</span>
+                                        </button>
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            :disabled="keyPrinciples.length <= 1"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            title="Hapus kartu prinsip ini"
+                                            @click.stop="deletePrinciple(idx)"
+                                        >
+                                            <Trash2 class="h-3 w-3" />
                                         </button>
                                         <span
                                             class="rounded-full border border-zinc-200/80 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400"
                                         >
-                                            0{{ p.number }} / 04
+                                            0{{ idx + 1 }} /
+                                            {{
+                                                keyPrinciples.length < 10
+                                                    ? '0' + keyPrinciples.length
+                                                    : keyPrinciples.length
+                                            }}
                                         </span>
                                     </div>
                                 </div>
@@ -2007,6 +2460,30 @@ const misiList = computed(() => [
                                 </p>
                             </div>
                         </div>
+
+                        <!-- Tambah Prinsip Baru Button in Customizer Mode -->
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40"
+                            @click.stop="addNewPrinciple"
+                        >
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                            >
+                                <Plus class="h-5 w-5" />
+                            </div>
+                            <span
+                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                            >
+                                + Tambah Prinsip Baru
+                            </span>
+                            <span
+                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
+                            >
+                                Tambah pilar penjagaan marwah KWS
+                            </span>
+                        </button>
                     </div>
                 </section>
 
@@ -2067,12 +2544,30 @@ const misiList = computed(() => [
                         <div
                             v-for="(m, idx) in milestones"
                             :key="idx"
+                            :draggable="isCustomizerMode"
                             class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300"
-                            :class="
+                            :class="[
                                 isCustomizerMode
-                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50'
+                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50',
+                                draggedCardType === 'milestone' &&
+                                draggedCardIdx === idx
+                                    ? 'opacity-40 scale-[0.98]'
+                                    : '',
+                                draggedCardType === 'milestone' &&
+                                dropTargetCardIdx === idx
+                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
+                                    : '',
+                            ]"
+                            @dragstart="onCardDragStart($event, 'milestone', idx)"
+                            @dragover.prevent="
+                                onCardDragOver($event, 'milestone', idx)
                             "
+                            @dragleave="
+                                onCardDragLeave($event, 'milestone', idx)
+                            "
+                            @drop="onCardDrop($event, 'milestone', idx)"
+                            @dragend="onCardDragEnd"
                             @click.stop="
                                 isCustomizerMode
                                     ? openQuickEdit('about_timeline_' + idx)
@@ -2080,18 +2575,62 @@ const misiList = computed(() => [
                             "
                         >
                             <div>
-                                <div class="flex items-center justify-between">
-                                    <span
-                                        class="text-xs font-black tracking-wider text-[#A36B24] dark:text-[#F5B800]"
-                                    >
-                                        {{ m.year }}
-                                    </span>
+                                <div
+                                    class="flex items-center justify-between gap-1.5"
+                                >
+                                    <div class="flex items-center gap-1.5">
+                                        <!-- Reorder & Drag Controls in Customizer Mode -->
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            @click.stop
+                                        >
+                                            <div
+                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
+                                                title="Tahan & geser untuk mengubah urutan"
+                                            >
+                                                <GripVertical class="h-3.5 w-3.5" />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                :disabled="idx === 0"
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sebelum"
+                                                @click.stop="
+                                                    moveMilestone(idx, 'prev')
+                                                "
+                                            >
+                                                <ChevronLeft class="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    idx ===
+                                                    milestones.length - 1
+                                                "
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sesudah"
+                                                @click.stop="
+                                                    moveMilestone(idx, 'next')
+                                                "
+                                            >
+                                                <ChevronRight class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
+                                        <span
+                                            class="text-xs font-black tracking-wider text-[#A36B24] dark:text-[#F5B800]"
+                                        >
+                                            {{ m.year }}
+                                        </span>
+                                    </div>
+
                                     <div class="flex items-center gap-1.5">
                                         <button
                                             v-if="isCustomizerMode"
                                             type="button"
-                                            class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                            title="Edit Kartu Tonggak Ini"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            :title="'Edit Kartu ' + (idx + 1)"
                                             @click.stop="
                                                 openQuickEdit(
                                                     'about_timeline_' + idx,
@@ -2099,7 +2638,17 @@ const misiList = computed(() => [
                                             "
                                         >
                                             <Pencil class="h-2.5 w-2.5" />
-                                            <span>Edit Kartu #{{ idx + 1 }}</span>
+                                            <span>Edit #{{ idx + 1 }}</span>
+                                        </button>
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            :disabled="milestones.length <= 1"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            title="Hapus kartu tonggak ini"
+                                            @click.stop="deleteMilestone(idx)"
+                                        >
+                                            <Trash2 class="h-3 w-3" />
                                         </button>
                                         <span
                                             class="rounded-md bg-zinc-200/60 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700/60 dark:text-zinc-300"
@@ -2204,12 +2753,28 @@ const misiList = computed(() => [
                         <div
                             v-for="(site, idx) in heritageSites"
                             :key="idx"
+                            :draggable="isCustomizerMode"
                             class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
-                            :class="
+                            :class="[
                                 isCustomizerMode
-                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10'
+                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10',
+                                draggedCardType === 'site' &&
+                                draggedCardIdx === idx
+                                    ? 'opacity-40 scale-[0.98]'
+                                    : '',
+                                draggedCardType === 'site' &&
+                                dropTargetCardIdx === idx
+                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
+                                    : '',
+                            ]"
+                            @dragstart="onCardDragStart($event, 'site', idx)"
+                            @dragover.prevent="
+                                onCardDragOver($event, 'site', idx)
                             "
+                            @dragleave="onCardDragLeave($event, 'site', idx)"
+                            @drop="onCardDrop($event, 'site', idx)"
+                            @dragend="onCardDragEnd"
                             @click.stop="
                                 isCustomizerMode
                                     ? openQuickEdit('about_site_' + idx)
@@ -2217,8 +2782,49 @@ const misiList = computed(() => [
                             "
                         >
                             <div>
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center gap-2.5">
+                                <div
+                                    class="flex items-center justify-between gap-2"
+                                >
+                                    <div class="flex items-center gap-2">
+                                        <!-- Reorder & Drag Controls in Customizer Mode -->
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            @click.stop
+                                        >
+                                            <div
+                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
+                                                title="Tahan & geser untuk mengubah urutan"
+                                            >
+                                                <GripVertical class="h-3.5 w-3.5" />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                :disabled="idx === 0"
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sebelum"
+                                                @click.stop="
+                                                    moveSite(idx, 'prev')
+                                                "
+                                            >
+                                                <ChevronLeft class="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    idx ===
+                                                    heritageSites.length - 1
+                                                "
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sesudah"
+                                                @click.stop="
+                                                    moveSite(idx, 'next')
+                                                "
+                                            >
+                                                <ChevronRight class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
                                         <div
                                             class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800] dark:bg-[#1B4D20]/80"
                                         >
@@ -2241,20 +2847,34 @@ const misiList = computed(() => [
                                         </div>
                                     </div>
 
-                                    <button
-                                        v-if="isCustomizerMode"
-                                        type="button"
-                                        class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                        title="Edit Situs Ini"
-                                        @click.stop="
-                                            openQuickEdit(
-                                                'about_site_' + idx,
-                                            )
-                                        "
-                                    >
-                                        <Pencil class="h-2.5 w-2.5" />
-                                        <span>Edit Situs #{{ idx + 1 }}</span>
-                                    </button>
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            :title="'Edit Situs ' + (idx + 1)"
+                                            @click.stop="
+                                                openQuickEdit(
+                                                    'about_site_' + idx,
+                                                )
+                                            "
+                                        >
+                                            <Pencil class="h-2.5 w-2.5" />
+                                            <span>Edit #{{ idx + 1 }}</span>
+                                        </button>
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            :disabled="
+                                                heritageSites.length <= 1
+                                            "
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            title="Hapus situs cagar budaya ini"
+                                            @click.stop="deleteSite(idx)"
+                                        >
+                                            <Trash2 class="h-3 w-3" />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <p
@@ -2448,7 +3068,10 @@ const misiList = computed(() => [
                                     {{
                                         getSetting(
                                             'about_misi_title',
-                                            '5 Misi Strategis Paguyuban',
+                                            `${misiList.length} Misi Strategis Paguyuban`,
+                                        ).replace(
+                                            /^\d+(\s+Misi)/i,
+                                            `${misiList.length}$1`,
                                         )
                                     }}
                                 </h2>
@@ -2459,48 +3082,139 @@ const misiList = computed(() => [
                                 class="mt-4 space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
                             >
                                 <li
-                                    v-for="m in misiList"
-                                    :key="m.num"
+                                    v-for="(m, idx) in misiList"
+                                    :key="idx"
+                                    :draggable="isCustomizerMode"
                                     class="group relative flex items-start justify-between gap-3 rounded-2xl transition-all duration-300"
-                                    :class="
+                                    :class="[
                                         isCustomizerMode
-                                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 p-3.5 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                            : 'p-1'
+                                            ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 p-3.5 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                            : 'p-1',
+                                        draggedCardType === 'misi' &&
+                                        draggedCardIdx === idx
+                                            ? 'opacity-40 scale-[0.98]'
+                                            : '',
+                                        draggedCardType === 'misi' &&
+                                        dropTargetCardIdx === idx
+                                            ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
+                                            : '',
+                                    ]"
+                                    @dragstart="onCardDragStart($event, 'misi', idx)"
+                                    @dragover.prevent="
+                                        onCardDragOver($event, 'misi', idx)
                                     "
+                                    @dragleave="
+                                        onCardDragLeave($event, 'misi', idx)
+                                    "
+                                    @drop="onCardDrop($event, 'misi', idx)"
+                                    @dragend="onCardDragEnd"
                                     @click.stop="
                                         isCustomizerMode
-                                            ? openQuickEdit('about_misi_' + m.num)
+                                            ? openQuickEdit(
+                                                  'about_misi_item_' + idx,
+                                              )
                                             : null
                                     "
                                 >
-                                    <div class="flex min-w-0 flex-1 items-start gap-3">
+                                    <div
+                                        class="flex min-w-0 flex-1 items-start gap-2.5"
+                                    >
+                                        <!-- Reorder & Drag Controls in Customizer Mode -->
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            @click.stop
+                                        >
+                                            <div
+                                                class="cursor-grab p-0.5 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
+                                                title="Tahan & geser untuk mengubah urutan"
+                                            >
+                                                <GripVertical class="h-3.5 w-3.5" />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                :disabled="idx === 0"
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke atas"
+                                                @click.stop="
+                                                    moveMisi(idx, 'prev')
+                                                "
+                                            >
+                                                <ChevronUp class="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    idx === misiList.length - 1
+                                                "
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke bawah"
+                                                @click.stop="
+                                                    moveMisi(idx, 'next')
+                                                "
+                                            >
+                                                <ChevronDown class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
                                         <span
                                             class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
                                         >
-                                            {{ m.num }}
+                                            {{ idx + 1 }}
                                         </span>
                                         <span class="leading-relaxed">
-                                            <strong class="text-zinc-900 dark:text-white">
+                                            <strong
+                                                class="text-zinc-900 dark:text-white"
+                                            >
                                                 {{ m.title }}
                                             </strong>
                                             <span> {{ m.desc }}</span>
                                         </span>
                                     </div>
 
-                                    <button
-                                        v-if="isCustomizerMode"
-                                        type="button"
-                                        class="shadow-xs pointer-events-none shrink-0 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                        :title="'Edit Misi ' + m.num"
-                                        @click.stop="
-                                            openQuickEdit('about_misi_' + m.num)
-                                        "
+                                    <div
+                                        class="flex shrink-0 items-center gap-1.5"
                                     >
-                                        <Pencil class="h-2.5 w-2.5" />
-                                        <span>Edit Misi {{ m.num }}</span>
-                                    </button>
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            :title="
+                                                'Edit Misi ' + (idx + 1)
+                                            "
+                                            @click.stop="
+                                                openQuickEdit(
+                                                    'about_misi_item_' + idx,
+                                                )
+                                            "
+                                        >
+                                            <Pencil class="h-2.5 w-2.5" />
+                                            <span>Edit #{{ idx + 1 }}</span>
+                                        </button>
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            :disabled="misiList.length <= 1"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            title="Hapus butir misi ini"
+                                            @click.stop="deleteMisi(idx)"
+                                        >
+                                            <Trash2 class="h-3 w-3" />
+                                        </button>
+                                    </div>
                                 </li>
                             </ul>
+
+                            <!-- Tambah Misi Baru Button in Customizer Mode -->
+                            <button
+                                v-if="isCustomizerMode"
+                                type="button"
+                                class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-2.5 text-center text-xs font-bold text-[#1B4D20] transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:text-[#F5B800] dark:hover:bg-emerald-950/40"
+                                @click.stop="addNewMisi"
+                            >
+                                <Plus class="h-4 w-4" />
+                                <span>+ Tambah Butir Misi Baru</span>
+                            </button>
                         </div>
                     </div>
                 </section>
@@ -2562,12 +3276,30 @@ const misiList = computed(() => [
                         <div
                             v-for="(p, pIdx) in philosophies"
                             :key="pIdx"
+                            :draggable="isCustomizerMode"
                             class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
-                            :class="
+                            :class="[
                                 isCustomizerMode
-                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10'
+                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10',
+                                draggedCardType === 'philosophy' &&
+                                draggedCardIdx === pIdx
+                                    ? 'opacity-40 scale-[0.98]'
+                                    : '',
+                                draggedCardType === 'philosophy' &&
+                                dropTargetCardIdx === pIdx
+                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
+                                    : '',
+                            ]"
+                            @dragstart="onCardDragStart($event, 'philosophy', pIdx)"
+                            @dragover.prevent="
+                                onCardDragOver($event, 'philosophy', pIdx)
                             "
+                            @dragleave="
+                                onCardDragLeave($event, 'philosophy', pIdx)
+                            "
+                            @drop="onCardDrop($event, 'philosophy', pIdx)"
+                            @dragend="onCardDragEnd"
                             @click.stop="
                                 isCustomizerMode
                                     ? openQuickEdit('about_falsafah_' + pIdx)
@@ -2575,27 +3307,89 @@ const misiList = computed(() => [
                             "
                         >
                             <div>
-                                <div class="flex items-center justify-between">
-                                    <div
-                                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800] dark:bg-[#1B4D20]/80"
-                                    >
-                                        <component :is="p.icon" class="h-5 w-5" />
+                                <div
+                                    class="flex items-center justify-between gap-2"
+                                >
+                                    <div class="flex items-center gap-2">
+                                        <!-- Reorder & Drag Controls in Customizer Mode -->
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            @click.stop
+                                        >
+                                            <div
+                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
+                                                title="Tahan & geser untuk mengubah urutan"
+                                            >
+                                                <GripVertical class="h-3.5 w-3.5" />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                :disabled="pIdx === 0"
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sebelum"
+                                                @click.stop="
+                                                    movePhilosophy(pIdx, 'prev')
+                                                "
+                                            >
+                                                <ChevronLeft class="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    pIdx ===
+                                                    philosophies.length - 1
+                                                "
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sesudah"
+                                                @click.stop="
+                                                    movePhilosophy(pIdx, 'next')
+                                                "
+                                            >
+                                                <ChevronRight class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
+                                        <div
+                                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800] dark:bg-[#1B4D20]/80"
+                                        >
+                                            <component
+                                                :is="p.icon"
+                                                class="h-5 w-5"
+                                            />
+                                        </div>
                                     </div>
 
-                                    <button
-                                        v-if="isCustomizerMode"
-                                        type="button"
-                                        class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                        :title="'Edit Falsafah ' + (pIdx + 1)"
-                                        @click.stop="
-                                            openQuickEdit(
-                                                'about_falsafah_' + pIdx,
-                                            )
-                                        "
-                                    >
-                                        <Pencil class="h-2.5 w-2.5" />
-                                        <span>Edit Falsafah #{{ pIdx + 1 }}</span>
-                                    </button>
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            :title="
+                                                'Edit Falsafah ' + (pIdx + 1)
+                                            "
+                                            @click.stop="
+                                                openQuickEdit(
+                                                    'about_falsafah_' + pIdx,
+                                                )
+                                            "
+                                        >
+                                            <Pencil class="h-2.5 w-2.5" />
+                                            <span>Edit #{{ pIdx + 1 }}</span>
+                                        </button>
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            :disabled="
+                                                philosophies.length <= 1
+                                            "
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            title="Hapus falsafah ini"
+                                            @click.stop="deletePhilosophy(pIdx)"
+                                        >
+                                            <Trash2 class="h-3 w-3" />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <h3
@@ -2699,12 +3493,30 @@ const misiList = computed(() => [
                         <div
                             v-for="(prog, pIdx) in programs"
                             :key="pIdx"
+                            :draggable="isCustomizerMode"
                             class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300"
-                            :class="
+                            :class="[
                                 isCustomizerMode
-                                    ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50'
+                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                    : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50',
+                                draggedCardType === 'program' &&
+                                draggedCardIdx === pIdx
+                                    ? 'opacity-40 scale-[0.98]'
+                                    : '',
+                                draggedCardType === 'program' &&
+                                dropTargetCardIdx === pIdx
+                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
+                                    : '',
+                            ]"
+                            @dragstart="onCardDragStart($event, 'program', pIdx)"
+                            @dragover.prevent="
+                                onCardDragOver($event, 'program', pIdx)
                             "
+                            @dragleave="
+                                onCardDragLeave($event, 'program', pIdx)
+                            "
+                            @drop="onCardDrop($event, 'program', pIdx)"
+                            @dragend="onCardDragEnd"
                             @click.stop="
                                 isCustomizerMode
                                     ? openQuickEdit('about_program_' + pIdx)
@@ -2712,30 +3524,86 @@ const misiList = computed(() => [
                             "
                         >
                             <div>
-                                <div class="flex items-center justify-between">
-                                    <div
-                                        class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                                    >
-                                        <component
-                                            :is="prog.icon"
-                                            class="h-4 w-4"
-                                        />
+                                <div
+                                    class="flex items-center justify-between gap-1.5"
+                                >
+                                    <div class="flex items-center gap-1.5">
+                                        <!-- Reorder & Drag Controls in Customizer Mode -->
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800/95"
+                                            @click.stop
+                                        >
+                                            <div
+                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
+                                                title="Tahan & geser untuk mengubah urutan"
+                                            >
+                                                <GripVertical class="h-3.5 w-3.5" />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                :disabled="pIdx === 0"
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sebelum"
+                                                @click.stop="
+                                                    moveProgram(pIdx, 'prev')
+                                                "
+                                            >
+                                                <ChevronLeft class="h-3 w-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    pIdx === programs.length - 1
+                                                "
+                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                                                title="Geser posisi ke sesudah"
+                                                @click.stop="
+                                                    moveProgram(pIdx, 'next')
+                                                "
+                                            >
+                                                <ChevronRight class="h-3 w-3" />
+                                            </button>
+                                        </div>
+
+                                        <div
+                                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                        >
+                                            <component
+                                                :is="prog.icon"
+                                                class="h-4 w-4"
+                                            />
+                                        </div>
                                     </div>
 
-                                    <button
-                                        v-if="isCustomizerMode"
-                                        type="button"
-                                        class="shadow-xs pointer-events-none inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                        :title="'Edit Program ' + (pIdx + 1)"
-                                        @click.stop="
-                                            openQuickEdit(
-                                                'about_program_' + pIdx,
-                                            )
-                                        "
-                                    >
-                                        <Pencil class="h-2.5 w-2.5" />
-                                        <span>Edit Program #{{ pIdx + 1 }}</span>
-                                    </button>
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            :title="
+                                                'Edit Program ' + (pIdx + 1)
+                                            "
+                                            @click.stop="
+                                                openQuickEdit(
+                                                    'about_program_' + pIdx,
+                                                )
+                                            "
+                                        >
+                                            <Pencil class="h-2.5 w-2.5" />
+                                            <span>Edit #{{ pIdx + 1 }}</span>
+                                        </button>
+                                        <button
+                                            v-if="isCustomizerMode"
+                                            type="button"
+                                            :disabled="programs.length <= 1"
+                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30 disabled:cursor-not-allowed dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                            title="Hapus program kerja ini"
+                                            @click.stop="deleteProgram(pIdx)"
+                                        >
+                                            <Trash2 class="h-3 w-3" />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <h3
@@ -3224,6 +4092,34 @@ const misiList = computed(() => [
                         class="flex items-center justify-between border-t border-zinc-100 p-4 dark:border-zinc-800"
                     >
                         <div class="flex items-center gap-2">
+                            <button
+                                v-if="
+                                    currentEditingPrincipleIdx !== null &&
+                                    keyPrinciples.length > 1
+                                "
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                                title="Hapus prinsip dasar ini"
+                                @click="
+                                    deletePrinciple(currentEditingPrincipleIdx)
+                                "
+                            >
+                                <Trash2 class="h-3.5 w-3.5" />
+                                <span>Hapus Prinsip Ini</span>
+                            </button>
+                            <button
+                                v-if="
+                                    currentEditingMisiIdx !== null &&
+                                    misiList.length > 1
+                                "
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                                title="Hapus butir misi ini"
+                                @click="deleteMisi(currentEditingMisiIdx)"
+                            >
+                                <Trash2 class="h-3.5 w-3.5" />
+                                <span>Hapus Misi Ini</span>
+                            </button>
                             <button
                                 v-if="
                                     currentEditingTimelineIdx !== null &&

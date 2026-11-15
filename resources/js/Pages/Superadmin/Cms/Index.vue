@@ -641,6 +641,44 @@ const form = useForm({
         about_p4_desc:
             props.settings.about_p4_desc ||
             'Meneladani budi pekerti para leluhur kasukapuraan dalam memberikan sumbangsih positif bagi pendidikan, keagamaan, budaya, dan kemajuan bangsa.',
+        about_key_principles:
+            Array.isArray(props.settings.about_key_principles) &&
+            props.settings.about_key_principles.length > 0
+                ? JSON.parse(JSON.stringify(props.settings.about_key_principles))
+                : [
+                      {
+                          title:
+                              props.settings.about_p1_title ||
+                              'Satu Titik Temu Seluruh Dzuriah',
+                          desc:
+                              props.settings.about_p1_desc ||
+                              'Menjadi wadah berhimpun resmi bagi seluruh keturunan keluarga besar Sukapura tanpa membedakan status sosial, ekonomi, maupun wilayah domisili tinggal.',
+                      },
+                      {
+                          title:
+                              props.settings.about_p2_title ||
+                              'Merawat Obor Silsilah Abadi',
+                          desc:
+                              props.settings.about_p2_desc ||
+                              'Mencegah terjadinya pareumeun obor (terputusnya rantai ingatan silsilah) melalui dokumentasi digital yang akurat, terstruktur, dan mudah ditelusuri.',
+                      },
+                      {
+                          title:
+                              props.settings.about_p3_title ||
+                              'Menjaga Keaslian Sejarah Tasikmalaya',
+                          desc:
+                              props.settings.about_p3_desc ||
+                              'Mengawal orisinalitas narasi sejarah berdirinya Kadipaten Sukapura sejak 26 Juli 1632 sebagai akar peradaban Kabupaten dan Kota Tasikmalaya hari ini.',
+                      },
+                      {
+                          title:
+                              props.settings.about_p4_title ||
+                              'Pengabdian Nyata untuk Masyarakat',
+                          desc:
+                              props.settings.about_p4_desc ||
+                              'Meneladani budi pekerti para leluhur kasukapuraan dalam memberikan sumbangsih positif bagi pendidikan, keagamaan, budaya, dan kemajuan bangsa.',
+                      },
+                  ],
 
         about_history_title:
             props.settings.about_history_title ||
@@ -774,6 +812,52 @@ const form = useForm({
         about_misi5_desc:
             props.settings.about_misi5_desc ||
             'Mengembangkan dana sosial gotong royong, santunan kemanusiaan, serta pemberian beasiswa pendidikan bagi keluarga besar wargi yang membutuhkan.',
+        about_misi_list:
+            Array.isArray(props.settings.about_misi_list) &&
+            props.settings.about_misi_list.length > 0
+                ? JSON.parse(JSON.stringify(props.settings.about_misi_list))
+                : [
+                      {
+                          title:
+                              props.settings.about_misi1_title ||
+                              'Dokumentasi & Digitalisasi Silsilah:',
+                          desc:
+                              props.settings.about_misi1_desc ||
+                              'Menjaga, memperbarui, dan memvalidasi keaslian naskah silsilah keluarga secara komprehensif melalui platform teknologi digital terpadu.',
+                      },
+                      {
+                          title:
+                              props.settings.about_misi2_title ||
+                              'Silaturahmi Lintas Generasi:',
+                          desc:
+                              props.settings.about_misi2_desc ||
+                              'Menyelenggarakan pertemuan rutin, halalbihalal akbar tahunan, dan sarasehan kebudayaan agar generasi muda tetap terhubung erat dengan akar keluarga.',
+                      },
+                      {
+                          title:
+                              props.settings.about_misi3_title ||
+                              'Pelestarian Cagar Budaya & Makam:',
+                          desc:
+                              props.settings.about_misi3_desc ||
+                              'Memelihara situs-situs makam karuhun (Baganjing, Tanjungmalaya, Pamijahan), artefak sejarah, serta nilai-nilai adat kasukapuraan.',
+                      },
+                      {
+                          title:
+                              props.settings.about_misi4_title ||
+                              'Pelestarian Seni & Nilai Budaya:',
+                          desc:
+                              props.settings.about_misi4_desc ||
+                              'Menghidupkan seni tradisi Sunda kasukapuraan (mamaos, kacapi suling), tata krama sopan santun bahasa lemes, dan falsafah hidup warisan karuhun.',
+                      },
+                      {
+                          title:
+                              props.settings.about_misi5_title ||
+                              'Kepedulian Sosial & Kebajikan Wargi:',
+                          desc:
+                              props.settings.about_misi5_desc ||
+                              'Mengembangkan dana sosial gotong royong, santunan kemanusiaan, serta pemberian beasiswa pendidikan bagi keluarga besar wargi yang membutuhkan.',
+                      },
+                  ],
 
         about_falsafah_title:
             props.settings.about_falsafah_title ||
