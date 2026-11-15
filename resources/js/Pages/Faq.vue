@@ -4,12 +4,15 @@ import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     AlertCircle,
+    ArrowDown,
+    ArrowUp,
     Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
     Edit2,
     ExternalLink,
+    GripVertical,
     HelpCircle,
     Loader2,
     MessageCircle,
@@ -309,12 +312,21 @@ onBeforeUnmount(() => {
 // ==========================================
 // DYNAMIC FAQS & CATEGORIES
 // ==========================================
-const allFaqs = computed<FaqItem[]>(() => {
-    if (props.dbFaqs && props.dbFaqs.length > 0) {
-        return props.dbFaqs;
-    }
-    return defaultFaqs;
-});
+const localFaqs = ref<FaqItem[]>([
+    ...(props.dbFaqs && props.dbFaqs.length > 0 ? props.dbFaqs : defaultFaqs),
+]);
+
+watch(
+    () => props.dbFaqs,
+    (newVal) => {
+        if (newVal && newVal.length > 0) {
+            localFaqs.value = [...newVal];
+        }
+    },
+    { deep: true },
+);
+
+const allFaqs = computed<FaqItem[]>(() => localFaqs.value);
 
 const availableCategories = computed(() => {
     const cats = new Set<string>();
@@ -424,6 +436,130 @@ function scrollToFaqTop() {
     const el = document.getElementById('faq-list-container');
     if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+// ==========================================
+// DRAG & DROP AND REORDERING FAQS
+// ==========================================
+const draggedFaqId = ref<number | null>(null);
+const dropTargetFaqId = ref<number | null>(null);
+const isDraggingFaq = ref(false);
+
+function onFaqDragStart(e: DragEvent, faq: FaqItem) {
+    if (!canManageFaq.value) return;
+    draggedFaqId.value = faq.id;
+    isDraggingFaq.value = true;
+    if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(faq.id));
+    }
+}
+
+function onFaqDragOver(e: DragEvent, faq: FaqItem) {
+    if (!canManageFaq.value || draggedFaqId.value === null) return;
+    if (draggedFaqId.value === faq.id) return;
+    dropTargetFaqId.value = faq.id;
+}
+
+function onFaqDragEnd() {
+    draggedFaqId.value = null;
+    dropTargetFaqId.value = null;
+    isDraggingFaq.value = false;
+}
+
+function onFaqDrop(e: DragEvent, targetFaq: FaqItem) {
+    if (!canManageFaq.value || draggedFaqId.value === null) return;
+    const sourceId = draggedFaqId.value;
+    const targetId = targetFaq.id;
+    if (sourceId === targetId) {
+        onFaqDragEnd();
+        return;
+    }
+
+    const sourceIndex = localFaqs.value.findIndex((f) => f.id === sourceId);
+    const targetIndex = localFaqs.value.findIndex((f) => f.id === targetId);
+
+    if (sourceIndex === -1 || targetIndex === -1) {
+        onFaqDragEnd();
+        return;
+    }
+
+    const item = localFaqs.value.splice(sourceIndex, 1)[0];
+    localFaqs.value.splice(targetIndex, 0, item);
+
+    localFaqs.value.forEach((f, idx) => {
+        f.order = idx + 1;
+    });
+
+    onFaqDragEnd();
+    persistFaqOrder();
+}
+
+function moveFaq(faq: FaqItem, direction: 'up' | 'down') {
+    if (!canManageFaq.value) return;
+    const currentLocalIdx = localFaqs.value.findIndex((f) => f.id === faq.id);
+    if (currentLocalIdx === -1) return;
+
+    const currentFilteredIdx = filteredFaqs.value.findIndex((f) => f.id === faq.id);
+    if (currentFilteredIdx === -1) return;
+
+    const targetFilteredIdx =
+        direction === 'up' ? currentFilteredIdx - 1 : currentFilteredIdx + 1;
+    if (targetFilteredIdx < 0 || targetFilteredIdx >= filteredFaqs.value.length) return;
+
+    const targetFaq = filteredFaqs.value[targetFilteredIdx];
+    const targetLocalIdx = localFaqs.value.findIndex((f) => f.id === targetFaq.id);
+    if (targetLocalIdx === -1) return;
+
+    const item = localFaqs.value.splice(currentLocalIdx, 1)[0];
+    localFaqs.value.splice(targetLocalIdx, 0, item);
+
+    localFaqs.value.forEach((f, idx) => {
+        f.order = idx + 1;
+    });
+
+    persistFaqOrder();
+}
+
+function isFirstFaq(faq: FaqItem): boolean {
+    const idx = filteredFaqs.value.findIndex((f) => f.id === faq.id);
+    return idx <= 0;
+}
+
+function isLastFaq(faq: FaqItem): boolean {
+    const idx = filteredFaqs.value.findIndex((f) => f.id === faq.id);
+    return idx === -1 || idx === filteredFaqs.value.length - 1;
+}
+
+async function persistFaqOrder() {
+    if (!canManageFaq.value) return;
+    const orderIds = localFaqs.value.map((f) => f.id);
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+        const reorderUrl =
+            typeof route === 'function'
+                ? route('superadmin.faq.reorder')
+                : '/superadmin/faq/reorder';
+
+        const res = await fetch(reorderUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ order: orderIds }),
+        });
+        if (res.ok) {
+            showToast('Urutan pertanyaan (FAQ) berhasil diperbarui!');
+        } else {
+            showToast('Gagal menyimpan urutan FAQ ke server.', 'error');
+        }
+    } catch {
+        showToast('Gagal menyimpan urutan FAQ ke server.', 'error');
     }
 }
 
@@ -1103,12 +1239,21 @@ function executeDeleteFaq() {
                     <div
                         v-for="(faq, index) in paginatedFaqs"
                         :key="faq.id"
+                        :draggable="canManageFaq"
                         class="shadow-xs overflow-hidden rounded-2xl border transition-all duration-300"
                         :class="[
-                            openFaqId === faq.id
-                                ? 'border-[#1B4D20]/40 bg-white shadow-md dark:border-[#52c25e]/40 dark:bg-zinc-900'
-                                : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
+                            dropTargetFaqId === faq.id
+                                ? 'border-[#1B4D20] ring-2 ring-[#1B4D20]/40 scale-[1.005] bg-emerald-50/40 dark:bg-emerald-950/20'
+                                : draggedFaqId === faq.id
+                                  ? 'opacity-40 border-dashed border-emerald-400'
+                                  : openFaqId === faq.id
+                                    ? 'border-[#1B4D20]/40 bg-white shadow-md dark:border-[#52c25e]/40 dark:bg-zinc-900'
+                                    : 'border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700',
                         ]"
+                        @dragstart="onFaqDragStart($event, faq)"
+                        @dragover.prevent="onFaqDragOver($event, faq)"
+                        @drop.prevent="onFaqDrop($event, faq)"
+                        @dragend="onFaqDragEnd"
                     >
                         <button
                             type="button"
@@ -1116,7 +1261,17 @@ function executeDeleteFaq() {
                             :aria-expanded="openFaqId === faq.id"
                             @click="toggleFaq(faq.id)"
                         >
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <!-- Drag Handle for Superadmin -->
+                                <div
+                                    v-if="canManageFaq"
+                                    class="cursor-grab text-zinc-400 hover:text-[#1B4D20] active:cursor-grabbing p-1 -ml-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                                    title="Tahan dan geser untuk mengubah urutan"
+                                    @click.stop
+                                >
+                                    <GripVertical class="h-4 w-4" />
+                                </div>
+
                                 <span
                                     class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1B4D20]/10 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
                                 >
@@ -1150,9 +1305,27 @@ function executeDeleteFaq() {
                                 <!-- Superadmin Quick Actions per FAQ -->
                                 <div
                                     v-if="canManageFaq"
-                                    class="mr-1 flex items-center gap-1"
+                                    class="mr-1 flex items-center gap-0.5"
                                     @click.stop
                                 >
+                                    <button
+                                        type="button"
+                                        title="Pindah ke Atas"
+                                        :disabled="isFirstFaq(faq)"
+                                        class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-[#F5B800]"
+                                        @click.stop="moveFaq(faq, 'up')"
+                                    >
+                                        <ArrowUp class="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        title="Pindah ke Bawah"
+                                        :disabled="isLastFaq(faq)"
+                                        class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-emerald-50 hover:text-[#1B4D20] disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-[#F5B800]"
+                                        @click.stop="moveFaq(faq, 'down')"
+                                    >
+                                        <ArrowDown class="h-3.5 w-3.5" />
+                                    </button>
                                     <button
                                         type="button"
                                         title="Sunting Pertanyaan"

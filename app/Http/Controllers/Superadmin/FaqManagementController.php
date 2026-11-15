@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -48,6 +49,29 @@ class FaqManagementController extends Controller
         Faq::create($validated);
 
         return back()->with('success', 'Butir Tanya Jawab (FAQ) berhasil ditambahkan!');
+    }
+
+    public function reorder(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'order' => ['required', 'array'],
+            'order.*' => ['required', 'integer'],
+        ]);
+
+        foreach ($validated['order'] as $index => $id) {
+            Faq::where('id', $id)->update([
+                'order' => $index + 1,
+            ]);
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Urutan pertanyaan (FAQ) berhasil diperbarui!',
+            ]);
+        }
+
+        return back()->with('success', 'Urutan pertanyaan (FAQ) berhasil diperbarui!');
     }
 
     public function update(Request $request, Faq $faq): RedirectResponse

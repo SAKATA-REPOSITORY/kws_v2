@@ -292,6 +292,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         // 7. Tanya Jawab (FAQ)
         Route::get('/faq', [FaqManagementController::class, 'index'])->name('faq.index');
         Route::post('/faq', [FaqManagementController::class, 'store'])->name('faq.store');
+        Route::post('/faq/reorder', [FaqManagementController::class, 'reorder'])->name('faq.reorder');
         Route::put('/faq/{faq}', [FaqManagementController::class, 'update'])->name('faq.update');
         Route::delete('/faq/{faq}', [FaqManagementController::class, 'destroy'])->name('faq.destroy');
 
