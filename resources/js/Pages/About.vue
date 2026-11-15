@@ -24,6 +24,7 @@ import {
     ShieldCheck,
     Trash2,
     TreeDeciduous,
+    Upload,
     Users,
     X,
 } from 'lucide-vue-next';
@@ -123,7 +124,7 @@ const defaultKeyPrinciples = [
 interface QuickEditField {
     key: string;
     label: string;
-    type: 'text' | 'textarea';
+    type: 'text' | 'textarea' | 'image';
     value: string;
 }
 
@@ -134,6 +135,39 @@ const currentEditingTimelineIdx = ref<number | null>(null);
 const currentEditingSiteIdx = ref<number | null>(null);
 const currentEditingFalsafahIdx = ref<number | null>(null);
 const currentEditingProgramIdx = ref<number | null>(null);
+const isQuickUploading = ref(false);
+
+async function handleQuickImageUpload(event: Event, field: QuickEditField) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+    isQuickUploading.value = true;
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+        const res = await fetch('/superadmin/cms/upload-media', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+        const data = await res.json();
+        if (data.success && data.url) {
+            field.value = data.url;
+            onQuickFieldChange(field.key, data.url);
+        }
+    } catch (e) {
+        console.error('Upload media error:', e);
+    } finally {
+        isQuickUploading.value = false;
+        input.value = '';
+    }
+}
 
 function notifyCustomizer(fieldKey: string) {
     if (!isCustomizerMode.value) return;
@@ -694,34 +728,62 @@ function openQuickEdit(section: string, targetKey?: string) {
                 ),
             },
         ];
-    } else if (section === 'about_center') {
-        quickEditTitle.value = 'Sekretariat & Graha Kasukapuraan';
-        if (!focusKey) {
-            focusKey = 'about_center_title';
-        }
+    } else if (
+        section === 'about_center_card' ||
+        (targetKey && targetKey.startsWith('about_center_card'))
+    ) {
+        quickEditTitle.value = 'Kartu Wadah Tunggal & Logo';
+        focusKey = targetKey || 'about_center_card_title';
         quickEditFields.value = [
             {
-                key: 'about_center_badge',
-                label: 'Badge Gedung',
+                key: 'about_center_card_logo',
+                label: 'Logo / Lambang Gambar Kartu',
+                type: 'image',
+                value: getSetting('about_center_card_logo', ''),
+            },
+            {
+                key: 'about_center_card_title',
+                label: 'Judul Kartu',
                 type: 'text',
                 value: getSetting(
-                    'about_center_badge',
-                    'Pusat Koordinasi & Arsip',
+                    'about_center_card_title',
+                    'Satu Wadah, Satu Leluhur',
                 ),
             },
             {
+                key: 'about_center_card_desc',
+                label: 'Deskripsi Kartu',
+                type: 'textarea',
+                value: getSetting(
+                    'about_center_card_desc',
+                    'Menghimpun seluruh keturunan wargi Sukapura di manapun berada dalam satu ikatan silaturahmi terpusat.',
+                ),
+            },
+        ];
+    } else if (
+        section === 'about_center_info' ||
+        (section === 'about_center' &&
+            (!targetKey || !targetKey.includes('card')))
+    ) {
+        quickEditTitle.value = 'Info Pusat Sekretariat Sukapura';
+        focusKey = targetKey || 'about_center_title';
+        quickEditFields.value = [
+            {
                 key: 'about_center_title',
-                label: 'Judul Gedung',
+                label: 'Judul Utama',
                 type: 'text',
-                value: getSetting('about_center_title', 'Graha Kasukapuraan'),
+                value: getSetting(
+                    'about_center_title',
+                    'Pusat Paguyuban Sukapura Tasikmalaya',
+                ),
             },
             {
                 key: 'about_center_desc',
-                label: 'Deskripsi Gedung',
+                label: 'Deskripsi Penjelasan',
                 type: 'textarea',
                 value: getSetting(
                     'about_center_desc',
-                    'Pusat pelayanan administrasi keanggotaan dzuriah, preservasi arsip naskah kuno, serta ruang pertemuan silaturahmi wargi lintas cabang.',
+                    'Kumpulan Wargi Sukapura (KWS) berdiri sebagai satu kesatuan paguyuban tunggal yang berpusat di tanah leluhur Sukapura, Tasikmalaya, Jawa Barat. Seluruh arsip fisik, catatan silsilah resmi, dan koordinasi kekeluargaan dihimpun langsung di sekretariat pusat Sukapura untuk menjaga keotentikan sejarah garis keturunan Wiradadaha.',
                 ),
             },
             {
@@ -730,7 +792,16 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'text',
                 value: getSetting(
                     'about_center_location',
-                    'Tasikmalaya, Jawa Barat - Indonesia',
+                    'Sukapura, Kab. Tasikmalaya, Jawa Barat',
+                ),
+            },
+            {
+                key: 'about_center_badge',
+                label: 'Status / Badge Arsip',
+                type: 'text',
+                value: getSetting(
+                    'about_center_badge',
+                    'Pusat Arsip Tunggal & Terverifikasi',
                 ),
             },
         ];
@@ -2708,31 +2779,37 @@ const misiList = computed(() => [
 
                 <!-- Section 7: Pusat Paguyuban Tunggal Sukapura -->
                 <section
-                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
-                    :class="
-                        isCustomizerMode
-                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
-                    "
-                    @click="
-                        isCustomizerMode ? openQuickEdit('about_center') : null
-                    "
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Customizer Edit Badge -->
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="openQuickEdit('about_center')"
-                    >
-                        <Pencil class="h-3 w-3" />
-                        <span>Edit Sekretariat Pusat</span>
-                    </button>
-
                     <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
-                        <div class="lg:col-span-8">
+                        <!-- Kolom Kiri: Info Sekretariat Pusat (Editable) -->
+                        <div
+                            class="relative rounded-2xl transition-all duration-300 lg:col-span-8"
+                            :class="
+                                isCustomizerMode
+                                    ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                    : ''
+                            "
+                            @click="
+                                isCustomizerMode
+                                    ? openQuickEdit('about_center_info')
+                                    : null
+                            "
+                        >
+                            <!-- Customizer Edit Badge for Info -->
+                            <button
+                                v-if="isCustomizerMode"
+                                type="button"
+                                class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                @click.stop="openQuickEdit('about_center_info')"
+                            >
+                                <Pencil class="h-3 w-3" />
+                                <span>Edit Info Sekretariat</span>
+                            </button>
+
                             <h2
                                 class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                                :class="isCustomizerMode ? 'pr-36' : ''"
                             >
                                 {{
                                     getSetting(
@@ -2782,15 +2859,61 @@ const misiList = computed(() => [
                             </div>
                         </div>
 
+                        <!-- Kolom Kanan: Kartu Wadah Tunggal & Ganti Logo (Editable) -->
                         <div class="lg:col-span-4">
                             <div
-                                class="rounded-2xl border border-[#1B4D20]/20 bg-emerald-50/50 p-5 text-center dark:border-zinc-800 dark:bg-zinc-800/50"
+                                class="group relative flex flex-col items-center justify-center rounded-2xl p-6 text-center transition-all duration-300 sm:p-7"
+                                :class="
+                                    isCustomizerMode
+                                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                        : 'border border-[#1B4D20]/20 bg-emerald-50/50 dark:border-zinc-800 dark:bg-zinc-800/50'
+                                "
+                                @click.stop="
+                                    isCustomizerMode
+                                        ? openQuickEdit('about_center_card')
+                                        : null
+                                "
                             >
-                                <Landmark
-                                    class="mx-auto h-8 w-8 text-[#1B4D20] dark:text-[#F5B800]"
-                                />
+                                <button
+                                    v-if="isCustomizerMode"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Kartu Wadah & Ganti Logo"
+                                    @click.stop="
+                                        openQuickEdit('about_center_card')
+                                    "
+                                >
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    <span>Edit Kartu & Logo</span>
+                                </button>
+
+                                <!-- Logo / Icon (Bisa diganti dengan gambar logo baru) -->
+                                <div
+                                    class="flex items-center justify-center"
+                                >
+                                    <img
+                                        v-if="
+                                            getSetting(
+                                                'about_center_card_logo',
+                                                '',
+                                            )
+                                        "
+                                        :src="
+                                            getSetting('about_center_card_logo')
+                                        "
+                                        alt="Logo Wadah"
+                                        class="mx-auto h-12 w-auto max-w-[120px] object-contain transition duration-200 group-hover:scale-105"
+                                    />
+                                    <div
+                                        v-else
+                                        class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                    >
+                                        <Landmark class="h-6 w-6" />
+                                    </div>
+                                </div>
+
                                 <h3
-                                    class="mt-2 text-sm font-bold text-zinc-900 dark:text-white"
+                                    class="mt-3 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
                                 >
                                     {{
                                         getSetting(
@@ -3019,6 +3142,70 @@ const misiList = computed(() => [
                                     onQuickFieldChange(field.key, field.value)
                                 "
                             />
+                            <div
+                                v-else-if="field.type === 'image'"
+                                class="space-y-2"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <input
+                                        :id="'quick-' + field.key"
+                                        v-model="field.value"
+                                        type="text"
+                                        placeholder="URL gambar (cth: /images/logo-kws.png)"
+                                        class="shadow-2xs w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-900 transition focus:border-[#1B4D20] focus:outline-none focus:ring-2 focus:ring-[#1B4D20]/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]/20"
+                                        @input="
+                                            onQuickFieldChange(
+                                                field.key,
+                                                field.value,
+                                            )
+                                        "
+                                    />
+                                    <label
+                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-100 px-3.5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                    >
+                                        <Upload class="h-3.5 w-3.5" />
+                                        <span v-if="isQuickUploading">...</span>
+                                        <span v-else>Unggah</span>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            class="hidden"
+                                            :disabled="isQuickUploading"
+                                            @change="
+                                                handleQuickImageUpload(
+                                                    $event,
+                                                    field,
+                                                )
+                                            "
+                                        />
+                                    </label>
+                                </div>
+                                <div
+                                    v-if="field.value"
+                                    class="flex items-center gap-2.5 rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                >
+                                    <img
+                                        :src="field.value"
+                                        alt="Preview Logo"
+                                        class="h-10 w-10 rounded-lg border border-zinc-200 bg-white object-contain p-1 dark:border-zinc-700 dark:bg-zinc-900"
+                                    />
+                                    <span
+                                        class="flex-1 truncate text-[11px] text-zinc-500"
+                                    >
+                                        {{ field.value }}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        class="px-1 text-xs font-bold text-rose-500 hover:text-rose-700"
+                                        @click="
+                                            field.value = '';
+                                            onQuickFieldChange(field.key, '');
+                                        "
+                                    >
+                                        Hapus
+                                    </button>
+                                </div>
+                            </div>
                             <input
                                 v-else
                                 :id="'quick-' + field.key"

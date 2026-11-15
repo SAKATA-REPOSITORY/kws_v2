@@ -860,6 +860,8 @@ const form = useForm({
         about_center_badge:
             props.settings.about_center_badge ||
             'Pusat Arsip Tunggal & Terverifikasi',
+        about_center_card_logo:
+            props.settings.about_center_card_logo || '',
         about_center_card_title:
             props.settings.about_center_card_title ||
             'Satu Wadah, Satu Leluhur',
@@ -1412,6 +1414,13 @@ function handleMessageEvent(e: MessageEvent) {
                 ) {
                     inputEl = document.getElementById('input-about_visi_title');
                 }
+                else if (
+                    key === 'about_center_card' ||
+                    key.startsWith('about_center_card')
+                )
+                    inputEl = document.getElementById(
+                        'input-about_center_card_title',
+                    );
                 else if (key.startsWith('about_center'))
                     inputEl = document.getElementById(
                         'input-about_center_title',
@@ -6211,6 +6220,67 @@ watch(
                                                 class="text-[11px] font-bold text-[#1B4D20] dark:text-[#F5B800]"
                                                 >Kartu Wadah Tunggal</span
                                             >
+                                            <div>
+                                                <label class="block text-[10px] font-bold text-zinc-500">Logo / Lambang Gambar</label>
+                                                <div class="mt-1 flex items-center gap-2">
+                                                    <input
+                                                        id="input-about_center_card_logo"
+                                                        v-model="
+                                                            form.settings
+                                                                .about_center_card_logo
+                                                        "
+                                                        type="text"
+                                                        placeholder="URL gambar (kosongkan untuk ikon default)"
+                                                        class="w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                    <label
+                                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-100 px-2.5 py-1 text-xs font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                    >
+                                                        <Upload class="h-3 w-3" />
+                                                        <span
+                                                            v-if="
+                                                                isUploading ===
+                                                                'about_center_card_logo'
+                                                            "
+                                                            >...</span
+                                                        >
+                                                        <span v-else class="text-[11px]">Upload</span>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            class="hidden"
+                                                            :disabled="
+                                                                isUploading !== null
+                                                            "
+                                                            @change="
+                                                                (e) =>
+                                                                    uploadFile(
+                                                                        e,
+                                                                        'about_center_card_logo',
+                                                                    )
+                                                            "
+                                                        />
+                                                    </label>
+                                                </div>
+                                                <div
+                                                    v-if="form.settings.about_center_card_logo"
+                                                    class="mt-1.5 flex items-center gap-2 rounded-lg border border-zinc-200 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800"
+                                                >
+                                                    <img
+                                                        :src="form.settings.about_center_card_logo"
+                                                        alt="Preview"
+                                                        class="h-8 w-8 rounded object-contain"
+                                                    />
+                                                    <span class="flex-1 truncate text-[10px] text-zinc-500">{{ form.settings.about_center_card_logo }}</span>
+                                                    <button
+                                                        type="button"
+                                                        class="text-[10px] font-bold text-rose-500 hover:text-rose-700"
+                                                        @click="form.settings.about_center_card_logo = ''"
+                                                    >
+                                                        Hapus
+                                                    </button>
+                                                </div>
+                                            </div>
                                             <input
                                                 id="input-about_center_card_title"
                                                 v-model="
