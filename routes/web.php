@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\SuperadminAuthController;
+use App\Http\Controllers\GalleryPublicSubmissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Superadmin\AboutManagementController;
 use App\Http\Controllers\Superadmin\CategoriesManagementController;
@@ -100,7 +101,11 @@ Route::get('/about', function () {
 
 Route::get('/galeri', function () {
     $galleryItems = Schema::hasTable('gallery_items')
-        ? GalleryItem::orderByDesc('is_pinned')
+        ? GalleryItem::where(function ($query) {
+            $query->where('status', 'approved')
+                ->orWhereNull('status');
+        })
+            ->orderByDesc('is_pinned')
             ->orderBy('sort_order')
             ->orderByDesc('id')
             ->get()
@@ -111,6 +116,7 @@ Route::get('/galeri', function () {
         'databaseItems' => $galleryItems,
     ]);
 })->name('gallery');
+Route::post('/galeri/titip', [GalleryPublicSubmissionController::class, 'store'])->name('gallery.public-submit');
 Route::get('/gallery', function () {
     return redirect('/galeri');
 });
@@ -278,6 +284,7 @@ Route::prefix('superadmin')->name('superadmin.')->group(function () {
         Route::post('/gallery', [GalleryController::class, 'store'])->name('gallery.store');
         Route::post('/gallery/reorder', [GalleryController::class, 'reorder'])->name('gallery.reorder');
         Route::put('/gallery/{gallery}', [GalleryController::class, 'update'])->name('gallery.update');
+        Route::patch('/gallery/{gallery}/status', [GalleryController::class, 'updateStatus'])->name('gallery.update-status');
         Route::delete('/gallery/{gallery}', [GalleryController::class, 'destroy'])->name('gallery.destroy');
         Route::patch('/gallery/{gallery}/toggle-featured', [GalleryController::class, 'toggleFeatured'])->name('gallery.toggle-featured');
         Route::patch('/gallery/{gallery}/toggle-pin', [GalleryController::class, 'togglePin'])->name('gallery.toggle-pin');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\GalleryItem;
 use App\Models\IssueReport;
 use App\Models\SiteSetting;
 use App\Models\Testimonial;
@@ -58,6 +59,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'siteSettings' => Schema::hasTable('site_settings') ? SiteSetting::allKeyed() : [],
             'cmsCounts' => [
+                'pendingGallery' => Schema::hasTable('gallery_items') ? GalleryItem::where('status', 'pending')->count() : 0,
                 'pendingTestimonials' => Schema::hasTable('testimonials') ? Testimonial::where('status', 'pending')->count() : 0,
                 'openIssues' => Schema::hasTable('issue_reports') ? IssueReport::where('status', 'baru')->count() : 0,
             ],

@@ -190,4 +190,103 @@ class SuperadminGalleryManagementTest extends TestCase
             ->where('galleryItems.1.id', $unpinnedA->id)
         );
     }
+
+    public function test_public_gallery_page_only_shows_approved_items(): void
+    {
+        GalleryItem::truncate();
+
+        $approved = GalleryItem::factory()->create([
+            'title' => 'Foto Terbit',
+            'status' => 'approved',
+        ]);
+        $pending = GalleryItem::factory()->create([
+            'title' => 'Foto Pending',
+            'status' => 'pending',
+        ]);
+        $rejected = GalleryItem::factory()->create([
+            'title' => 'Foto Ditolak',
+            'status' => 'rejected',
+        ]);
+
+        $response = $this->get('/galeri');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('Gallery')
+            ->has('galleryItems', 1)
+            ->where('galleryItems.0.id', $approved->id)
+        );
+    }
+
+    public function test_public_user_can_submit_memory_for_moderation(): void
+    {
+        $response = $this->post('/galeri/titip', [
+            'title' => 'Foto Keluarga Dalem Sawidak',
+            'category' => 'foto_lawas',
+            'year' => '1920',
+            'location' => 'Manonjaya',
+            'name' => 'Raden Ahmad',
+            'phone' => '081234567890',
+            'lineage' => 'Trah Wiradadaha IV',
+            'description' => 'Foto bersama keluarga besar di pendopo Manonjaya.',
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('gallery_items', [
+            'title' => 'Foto Keluarga Dalem Sawidak',
+            'category' => 'foto_lawas',
+            'period' => '1920',
+            'status' => 'pending',
+            'submitted_by' => 'Raden Ahmad',
+            'submitter_phone' => '081234567890',
+            'submitter_lineage' => 'Trah Wiradadaha IV',
+        ]);
+    }
+
+    public function test_superadmin_can_approve_and_reject_submission(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+        $pendingItem = GalleryItem::factory()->create([
+            'title' => 'Foto Nenek Moyang',
+            'status' => 'pending',
+        ]);
+
+        // ACC / Setujui
+        $responseApprove = $this->actingAs($superadmin)
+            ->patch("/superadmin/gallery/{$pendingItem->id}/status", [
+                'status' => 'approved',
+            ]);
+
+        $responseApprove->assertSessionHas('success');
+        $this->assertEquals('approved', $pendingItem->fresh()->status);
+
+        // Tolak
+        $responseReject = $this->actingAs($superadmin)
+            ->patch("/superadmin/gallery/{$pendingItem->id}/status", [
+                'status' => 'rejected',
+                'rejection_reason' => 'Data silsilah belum lengkap.',
+            ]);
+
+        $responseReject->assertSessionHas('success');
+        $this->assertEquals('rejected', $pendingItem->fresh()->status);
+        $this->assertEquals('Data silsilah belum lengkap.', $pendingItem->fresh()->rejection_reason);
+    }
+
+    public function test_superadmin_can_view_gallery_index_with_counts(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        GalleryItem::factory()->create(['status' => 'approved']);
+        GalleryItem::factory()->create(['status' => 'pending']);
+
+        $response = $this->actingAs($superadmin)->get('/superadmin/gallery');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->component('Superadmin/Gallery/Index')
+            ->has('galleryItems')
+            ->has('counts')
+            ->where('counts.pending', 1)
+        );
+    }
 }

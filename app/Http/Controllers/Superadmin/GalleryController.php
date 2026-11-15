@@ -15,15 +15,25 @@ class GalleryController extends Controller
     /**
      * Display the gallery items list in the Superadmin CMS.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $galleryItems = GalleryItem::orderByDesc('is_pinned')
             ->orderBy('sort_order')
             ->orderByDesc('id')
             ->get();
 
+        $counts = [
+            'all' => $galleryItems->count(),
+            'approved' => GalleryItem::where(function ($q) {
+                $q->where('status', 'approved')->orWhereNull('status');
+            })->count(),
+            'pending' => GalleryItem::where('status', 'pending')->count(),
+            'rejected' => GalleryItem::where('status', 'rejected')->count(),
+        ];
+
         return Inertia::render('Superadmin/Gallery/Index', [
             'galleryItems' => $galleryItems,
+            'counts' => $counts,
         ]);
     }
 
@@ -45,6 +55,11 @@ class GalleryController extends Controller
             'is_featured' => ['nullable', 'boolean'],
             'is_pinned' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer'],
+            'status' => ['nullable', 'string', 'in:approved,pending,rejected'],
+            'submitted_by' => ['nullable', 'string', 'max:255'],
+            'submitter_phone' => ['nullable', 'string', 'max:50'],
+            'submitter_lineage' => ['nullable', 'string', 'max:255'],
+            'rejection_reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         if (empty($validated['category_label'])) {
@@ -104,6 +119,11 @@ class GalleryController extends Controller
             'is_featured' => ['nullable', 'boolean'],
             'is_pinned' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer'],
+            'status' => ['nullable', 'string', 'in:approved,pending,rejected'],
+            'submitted_by' => ['nullable', 'string', 'max:255'],
+            'submitter_phone' => ['nullable', 'string', 'max:50'],
+            'submitter_lineage' => ['nullable', 'string', 'max:255'],
+            'rejection_reason' => ['nullable', 'string', 'max:500'],
         ]);
 
         if (empty($validated['category_label'])) {
@@ -181,6 +201,40 @@ class GalleryController extends Controller
                 'success' => true,
                 'message' => $msg,
                 'is_pinned' => $gallery->is_pinned,
+            ]);
+        }
+
+        return back()->with('success', $msg);
+    }
+
+    /**
+     * Update moderation status of the gallery item (ACC / Tolak).
+     */
+    public function updateStatus(Request $request, GalleryItem $gallery): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:approved,pending,rejected'],
+            'rejection_reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $gallery->update([
+            'status' => $validated['status'],
+            'rejection_reason' => $validated['rejection_reason'] ?? null,
+        ]);
+
+        $statusLabel = match ($validated['status']) {
+            'approved' => 'disetujui (ACC) dan diterbitkan ke galeri publik',
+            'rejected' => 'ditolak',
+            default => 'diubah menjadi status menunggu kurasi',
+        };
+
+        $msg = "Kenangan '{$gallery->title}' berhasil {$statusLabel}.";
+
+        if (! $request->header('X-Inertia') && ($request->wantsJson() || $request->ajax())) {
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'status' => $gallery->status,
             ]);
         }
 

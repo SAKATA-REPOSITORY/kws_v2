@@ -22,6 +22,11 @@ use Illuminate\Database\Eloquent\Model;
     'is_featured',
     'is_pinned',
     'sort_order',
+    'status',
+    'submitted_by',
+    'submitter_phone',
+    'submitter_lineage',
+    'rejection_reason',
 ])]
 class GalleryItem extends Model
 {

@@ -92,6 +92,10 @@ const openIssuesCount = computed(() => {
     return (page.props.cmsCounts as any)?.openIssues ?? 0;
 });
 
+const pendingGalleryCount = computed(() => {
+    return (page.props.cmsCounts as any)?.pendingGallery ?? 0;
+});
+
 // Profile Management Modal State
 const isProfileModalOpen = ref(false);
 const activeProfileTab = ref<'info' | 'security'>('info');
@@ -205,17 +209,19 @@ function handleLinkClick() {
     }
 }
 
-function isCurrent(routeName?: string, path?: string): boolean {
+function isCurrent(routeName?: string, ...paths: (string | undefined)[]): boolean {
     if (props.activeItem) {
         if (routeName && props.activeItem === routeName) return true;
-        if (path && props.activeItem === path) return true;
+        for (const p of paths) {
+            if (p && props.activeItem === p) return true;
+        }
     }
     // Match both /dashboard and /superadmin/dashboard interchangeably
     if (
         routeName === 'superadmin.dashboard' ||
         routeName === 'dashboard' ||
-        path === '/superadmin/dashboard' ||
-        path === '/dashboard'
+        paths.includes('/superadmin/dashboard') ||
+        paths.includes('/dashboard')
     ) {
         try {
             if (
@@ -246,8 +252,10 @@ function isCurrent(routeName?: string, path?: string): boolean {
             // ignore
         }
     }
-    if (path && (page.url === path || page.url.startsWith(path))) {
-        return true;
+    for (const p of paths) {
+        if (p && (page.url === p || page.url.startsWith(p))) {
+            return true;
+        }
     }
     return false;
 }
@@ -396,10 +404,11 @@ function executeLogout() {
                 </p>
                 <Link
                     :href="route('superadmin.gallery.index')"
-                    class="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-medium transition"
+                    class="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-medium transition"
                     :class="[
                         isCurrent(
                             'superadmin.gallery.index',
+                            '/superadmin/gallery',
                             '/superadmin/galeri',
                         )
                             ? 'bg-[#1B4D20]/10 font-bold text-[#1B4D20] dark:bg-[#F5B800]/15 dark:text-[#F5B800]'
@@ -407,18 +416,27 @@ function executeLogout() {
                     ]"
                     @click="handleLinkClick"
                 >
-                    <ImageIcon
-                        class="h-4 w-4"
-                        :class="[
-                            isCurrent(
-                                'superadmin.gallery.index',
-                                '/superadmin/galeri',
-                            )
-                                ? 'text-[#1B4D20] dark:text-[#F5B800]'
-                                : 'text-blue-500',
-                        ]"
-                    />
-                    <span>Galeri Kenangan</span>
+                    <div class="flex items-center gap-2.5">
+                        <ImageIcon
+                            class="h-4 w-4"
+                            :class="[
+                                isCurrent(
+                                    'superadmin.gallery.index',
+                                    '/superadmin/gallery',
+                                    '/superadmin/galeri',
+                                )
+                                    ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                    : 'text-blue-500',
+                            ]"
+                        />
+                        <span>Galeri Kenangan</span>
+                    </div>
+                    <span
+                        v-if="pendingGalleryCount > 0"
+                        class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+                    >
+                        {{ pendingGalleryCount }}
+                    </span>
                 </Link>
                 <Link
                     :href="route('superadmin.testimonials.index')"

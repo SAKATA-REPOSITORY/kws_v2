@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { onClickOutside } from '@vueuse/core';
 import {
     Award,
@@ -1008,6 +1008,7 @@ const newMemorySubmitter = ref('');
 const newMemoryLineage = ref('');
 const newMemoryStory = ref('');
 const newMemoryPhone = ref('');
+const newMemoryFile = ref<File | null>(null);
 const newMemoryImagePreview = ref<string | null>(null);
 const isSubmitting = ref(false);
 const submissionSuccess = ref(false);
@@ -1016,6 +1017,7 @@ function handleImageUpload(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
         const file = input.files[0];
+        newMemoryFile.value = file;
         newMemoryImagePreview.value = URL.createObjectURL(file);
     }
 }
@@ -1031,44 +1033,37 @@ function submitNewMemory() {
 
     isSubmitting.value = true;
 
-    setTimeout(() => {
-        const categoryLabels: Record<GalleryMemory['category'], string> = {
-            situs: 'Situs & Kabuyutan',
-            naskah: 'Naskah & Piagam Kuno',
-            silaturahmi: 'Silaturahmi Akbar',
-            pusaka: 'Pusaka & Artefak',
-            foto_lawas: 'Foto Lawas Menak',
-        };
+    const formData = new FormData();
+    formData.append('title', newMemoryTitle.value.trim());
+    formData.append('category', newMemoryCategory.value);
+    formData.append(
+        'period',
+        newMemoryYear.value.trim() || 'Tahun Tidak Diketahui',
+    );
+    formData.append(
+        'location',
+        newMemoryLocation.value.trim() || 'Koleksi Pribadi Wargi Sukapura',
+    );
+    formData.append('description', newMemoryStory.value.trim());
+    formData.append('submitted_by', newMemorySubmitter.value.trim());
+    formData.append('submitter_lineage', newMemoryLineage.value.trim());
+    formData.append('submitter_phone', newMemoryPhone.value.trim());
 
-        const newEntry: GalleryMemory = {
-            id: 'user-' + Date.now(),
-            title: newMemoryTitle.value.trim(),
-            category: newMemoryCategory.value,
-            categoryLabel: categoryLabels[newMemoryCategory.value],
-            year: newMemoryYear.value.trim() || 'Tahun Tidak Diketahui',
-            location:
-                newMemoryLocation.value.trim() ||
-                'Koleksi Pribadi Wargi Sukapura',
-            badge: 'Kenangan Baru Wargi',
-            summary: newMemoryStory.value.trim().substring(0, 160) + '...',
-            description: newMemoryStory.value.trim(),
-            figure:
-                newMemoryLineage.value.trim() ||
-                `Dzuriah ${newMemorySubmitter.value.trim()}`,
-            verifiedStatus: 'Menunggu Kurasi Dewan Arsiparis KWS',
-            imageUrl: newMemoryImagePreview.value || '/images/hero-poster.jpg',
-            isUserSubmitted: true,
-            submittedBy: newMemorySubmitter.value.trim(),
-            likesCount: 1,
-            gradient: 'from-emerald-950 via-zinc-900 to-black',
-        };
+    if (newMemoryFile.value) {
+        formData.append('image', newMemoryFile.value);
+    }
 
-        // Masukkan ke daftar memori paling atas
-        memories.value.unshift(newEntry);
-
-        isSubmitting.value = false;
-        submissionSuccess.value = true;
-    }, 600);
+    router.post(route('gallery.public-submit'), formData, {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            isSubmitting.value = false;
+            submissionSuccess.value = true;
+        },
+        onError: () => {
+            isSubmitting.value = false;
+        },
+    });
 }
 
 function resetUploadForm() {
@@ -1080,6 +1075,7 @@ function resetUploadForm() {
     newMemoryLineage.value = '';
     newMemoryStory.value = '';
     newMemoryPhone.value = '';
+    newMemoryFile.value = null;
     newMemoryImagePreview.value = null;
     submissionSuccess.value = false;
     isUploadModalOpen.value = false;
