@@ -477,6 +477,90 @@ function openQuickEdit(section: string, targetKey?: string) {
                 ),
             },
         ];
+    } else if (section === 'about_visi') {
+        quickEditTitle.value = 'Visi Kami';
+        focusKey = targetKey || 'about_visi_title';
+        quickEditFields.value = [
+            {
+                key: 'about_visi_title',
+                label: 'Judul Visi',
+                type: 'text',
+                value: getSetting('about_visi_title', 'Visi Kami'),
+            },
+            {
+                key: 'about_visi_quote',
+                label: 'Kutipan Pernyataan Visi',
+                type: 'textarea',
+                value: getSetting(
+                    'about_visi_quote',
+                    'Terwujudnya ikatan kekeluargaan Wargi Sukapura yang rukun, guyub, berakar kokoh pada keluhuran budi pekerti leluhur, serta adaptif dan berdaya guna dalam kemajuan peradaban bangsa.',
+                ),
+            },
+        ];
+    } else if (section === 'about_visi_commitment') {
+        quickEditTitle.value = 'Komitmen Otentisitas Nasab';
+        focusKey = targetKey || 'about_visi_commitment_title';
+        quickEditFields.value = [
+            {
+                key: 'about_visi_commitment_title',
+                label: 'Judul Komitmen',
+                type: 'text',
+                value: getSetting(
+                    'about_visi_commitment_title',
+                    'Komitmen Otentisitas Nasab',
+                ),
+            },
+            {
+                key: 'about_visi_commitment_desc',
+                label: 'Uraian Komitmen Otentisitas',
+                type: 'textarea',
+                value: getSetting(
+                    'about_visi_commitment_desc',
+                    'Setiap nama dan hubungan keluarga yang tertera dalam diagram pohon silsilah telah diverifikasi melalui kitab catatan nasab resmi dan persetujuan para sesepuh wargi Sukapura.',
+                ),
+            },
+        ];
+    } else if (section === 'about_misi_header') {
+        quickEditTitle.value = 'Judul Misi Strategis';
+        focusKey = targetKey || 'about_misi_title';
+        quickEditFields.value = [
+            {
+                key: 'about_misi_title',
+                label: 'Judul Misi',
+                type: 'text',
+                value: getSetting(
+                    'about_misi_title',
+                    '5 Misi Strategis Paguyuban',
+                ),
+            },
+        ];
+    } else if (
+        section.startsWith('about_misi_') ||
+        (targetKey && targetKey.match(/about_misi[1-5]/))
+    ) {
+        const rawKey = targetKey || section;
+        const match = rawKey.match(/about_misi_?(\d+)/);
+        const num = match ? parseInt(match[1], 10) : 1;
+        const item = misiList.value[num - 1] || {
+            title: `Misi ${num}:`,
+            desc: '',
+        };
+        quickEditTitle.value = `Edit Misi #${num}`;
+        focusKey = targetKey || `about_misi${num}_title`;
+        quickEditFields.value = [
+            {
+                key: `about_misi${num}_title`,
+                label: `Judul Misi #${num}`,
+                type: 'text',
+                value: item.title,
+            },
+            {
+                key: `about_misi${num}_desc`,
+                label: `Uraian Misi #${num}`,
+                type: 'textarea',
+                value: item.desc,
+            },
+        ];
     } else if (section === 'about_visi_misi') {
         quickEditTitle.value = 'Visi & Misi Paguyuban';
         if (!focusKey) {
@@ -487,7 +571,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 key: 'about_visi_title',
                 label: 'Judul Visi',
                 type: 'text',
-                value: getSetting('about_visi_title', 'Visi Luhur Paguyuban'),
+                value: getSetting('about_visi_title', 'Visi Kami'),
             },
             {
                 key: 'about_visi_quote',
@@ -495,7 +579,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'textarea',
                 value: getSetting(
                     'about_visi_quote',
-                    'Menjadi wadah kekeluargaan dzuriah Sukapura yang kokoh, berakhlak mulia, berdaya guna, serta terdepan dalam merawat marwah sejarah leluhur dan memajukan kesejahteraan umat.',
+                    'Terwujudnya ikatan kekeluargaan Wargi Sukapura yang rukun, guyub, berakar kokoh pada keluhuran budi pekerti leluhur, serta adaptif dan berdaya guna dalam kemajuan peradaban bangsa.',
                 ),
             },
             {
@@ -504,7 +588,7 @@ function openQuickEdit(section: string, targetKey?: string) {
                 type: 'text',
                 value: getSetting(
                     'about_misi_title',
-                    'Panca Misi Perjuangan KWS',
+                    '5 Misi Strategis Paguyuban',
                 ),
             },
         ];
@@ -1828,106 +1912,203 @@ const misiList = computed(() => [
 
                 <!-- Section 4: Visi & Misi Paguyuban -->
                 <section
-                    class="relative rounded-3xl p-6 shadow-sm sm:p-10"
-                    :class="
-                        isCustomizerMode
-                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                            : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90'
-                    "
-                    @click="
-                        isCustomizerMode
-                            ? openQuickEdit('about_visi_misi')
-                            : null
-                    "
+                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Customizer Edit Badge -->
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                        @click.stop="openQuickEdit('about_visi_misi')"
-                    >
-                        <Pencil class="h-3 w-3" />
-                        <span>Edit Visi & Misi</span>
-                    </button>
-
                     <div class="grid gap-8 lg:grid-cols-12">
-                        <div class="lg:col-span-5">
-                            <h2
-                                class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                            >
-                                {{
-                                    getSetting('about_visi_title', 'Visi Kami')
-                                }}
-                            </h2>
-                            <blockquote
-                                class="mt-4 rounded-2xl border-l-4 border-[#1B4D20] bg-emerald-50/60 p-5 text-xs font-medium italic leading-relaxed text-zinc-800 dark:border-[#F5B800] dark:bg-zinc-800/80 dark:text-zinc-200 sm:text-sm"
-                            >
-                                "{{
-                                    getSetting(
-                                        'about_visi_quote',
-                                        'Terwujudnya ikatan kekeluargaan Wargi Sukapura yang rukun, guyub, berakar kokoh pada keluhuran budi pekerti leluhur, serta adaptif dan berdaya guna dalam kemajuan peradaban bangsa.',
-                                    )
-                                }}"
-                            </blockquote>
-
-                            <div
-                                class="mt-6 rounded-2xl border border-zinc-100 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-800/40"
-                            >
+                        <!-- Kolom Kiri: Visi & Komitmen -->
+                        <div class="flex flex-col justify-between lg:col-span-5">
+                            <div>
+                                <!-- Kartu Visi Kami (Editable per Card) -->
                                 <div
-                                    class="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-white"
+                                    class="relative rounded-2xl transition-all duration-300"
+                                    :class="
+                                        isCustomizerMode
+                                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                            : ''
+                                    "
+                                    @click="
+                                        isCustomizerMode
+                                            ? openQuickEdit('about_visi')
+                                            : null
+                                    "
                                 >
-                                    <ShieldCheck
-                                        class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
-                                    />
-                                    <span>{{
-                                        getSetting(
-                                            'about_visi_commitment_title',
-                                            'Komitmen Otentisitas Nasab',
-                                        )
-                                    }}</span>
+                                    <!-- Customizer Edit Badge for Visi -->
+                                    <button
+                                        v-if="isCustomizerMode"
+                                        type="button"
+                                        class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        title="Edit Visi Kami"
+                                        @click.stop="openQuickEdit('about_visi')"
+                                    >
+                                        <Pencil class="h-2.5 w-2.5" />
+                                        <span>Edit Visi</span>
+                                    </button>
+
+                                    <h2
+                                        class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                                        :class="isCustomizerMode ? 'pr-20' : ''"
+                                    >
+                                        {{
+                                            getSetting(
+                                                'about_visi_title',
+                                                'Visi Kami',
+                                            )
+                                        }}
+                                    </h2>
+                                    <blockquote
+                                        class="mt-4 rounded-2xl border-l-4 border-[#1B4D20] bg-emerald-50/60 p-5 text-xs font-medium italic leading-relaxed text-zinc-800 dark:border-[#F5B800] dark:bg-zinc-800/80 dark:text-zinc-200 sm:text-sm"
+                                    >
+                                        "{{
+                                            getSetting(
+                                                'about_visi_quote',
+                                                'Terwujudnya ikatan kekeluargaan Wargi Sukapura yang rukun, guyub, berakar kokoh pada keluhuran budi pekerti leluhur, serta adaptif dan berdaya guna dalam kemajuan peradaban bangsa.',
+                                            )
+                                        }}"
+                                    </blockquote>
                                 </div>
-                                <p
-                                    class="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400"
+
+                                <!-- Kartu Komitmen Otentisitas Nasab (Editable per Card) -->
+                                <div
+                                    class="relative mt-6 rounded-2xl p-4 transition-all duration-300"
+                                    :class="
+                                        isCustomizerMode
+                                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                            : 'border border-zinc-100 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/40'
+                                    "
+                                    @click="
+                                        isCustomizerMode
+                                            ? openQuickEdit('about_visi_commitment')
+                                            : null
+                                    "
                                 >
-                                    {{
-                                        getSetting(
-                                            'about_visi_commitment_desc',
-                                            'Setiap nama dan hubungan keluarga yang tertera dalam diagram pohon silsilah telah diverifikasi melalui kitab catatan nasab resmi dan persetujuan para sesepuh wargi Sukapura.',
-                                        )
-                                    }}
-                                </p>
+                                    <!-- Customizer Edit Badge for Komitmen -->
+                                    <button
+                                        v-if="isCustomizerMode"
+                                        type="button"
+                                        class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        title="Edit Komitmen Otentisitas"
+                                        @click.stop="
+                                            openQuickEdit('about_visi_commitment')
+                                        "
+                                    >
+                                        <Pencil class="h-2.5 w-2.5" />
+                                        <span>Edit Komitmen</span>
+                                    </button>
+
+                                    <div
+                                        class="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-white"
+                                        :class="isCustomizerMode ? 'pr-28' : ''"
+                                    >
+                                        <ShieldCheck
+                                            class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                        />
+                                        <span>{{
+                                            getSetting(
+                                                'about_visi_commitment_title',
+                                                'Komitmen Otentisitas Nasab',
+                                            )
+                                        }}</span>
+                                    </div>
+                                    <p
+                                        class="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400"
+                                    >
+                                        {{
+                                            getSetting(
+                                                'about_visi_commitment_desc',
+                                                'Setiap nama dan hubungan keluarga yang tertera dalam diagram pohon silsilah telah diverifikasi melalui kitab catatan nasab resmi dan persetujuan para sesepuh wargi Sukapura.',
+                                            )
+                                        }}
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
+                        <!-- Kolom Kanan: Judul Misi & 5 Kartu Misi -->
                         <div class="lg:col-span-7">
-                            <h2
-                                class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            <!-- Judul Misi Strategis (Editable Header) -->
+                            <div
+                                class="relative rounded-2xl transition-all duration-300"
+                                :class="
+                                    isCustomizerMode
+                                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                        : ''
+                                "
+                                @click="
+                                    isCustomizerMode
+                                        ? openQuickEdit('about_misi_header')
+                                        : null
+                                "
                             >
-                                {{
-                                    getSetting(
-                                        'about_misi_title',
-                                        '5 Misi Strategis Paguyuban',
-                                    )
-                                }}
-                            </h2>
+                                <!-- Customizer Edit Badge for Misi Header -->
+                                <button
+                                    v-if="isCustomizerMode"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute right-3 top-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Judul Misi"
+                                    @click.stop="openQuickEdit('about_misi_header')"
+                                >
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    <span>Edit Judul Misi</span>
+                                </button>
+
+                                <h2
+                                    class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                                    :class="isCustomizerMode ? 'pr-28' : ''"
+                                >
+                                    {{
+                                        getSetting(
+                                            'about_misi_title',
+                                            '5 Misi Strategis Paguyuban',
+                                        )
+                                    }}
+                                </h2>
+                            </div>
+
+                            <!-- List Misi (Editable per Card) -->
                             <ul
-                                class="mt-4 space-y-3.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                                class="mt-4 space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
                             >
                                 <li
                                     v-for="m in misiList"
                                     :key="m.num"
-                                    class="flex items-start gap-3"
+                                    class="group relative flex items-start justify-between gap-3 rounded-2xl transition-all duration-300"
+                                    :class="
+                                        isCustomizerMode
+                                            ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 p-3.5 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                            : 'p-1'
+                                    "
+                                    @click.stop="
+                                        isCustomizerMode
+                                            ? openQuickEdit('about_misi_' + m.num)
+                                            : null
+                                    "
                                 >
-                                    <span
-                                        class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
+                                    <div class="flex min-w-0 flex-1 items-start gap-3">
+                                        <span
+                                            class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
+                                        >
+                                            {{ m.num }}
+                                        </span>
+                                        <span class="leading-relaxed">
+                                            <strong class="text-zinc-900 dark:text-white">
+                                                {{ m.title }}
+                                            </strong>
+                                            <span> {{ m.desc }}</span>
+                                        </span>
+                                    </div>
+
+                                    <button
+                                        v-if="isCustomizerMode"
+                                        type="button"
+                                        class="shadow-xs pointer-events-none shrink-0 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                        :title="'Edit Misi ' + m.num"
+                                        @click.stop="
+                                            openQuickEdit('about_misi_' + m.num)
+                                        "
                                     >
-                                        {{ m.num }}
-                                    </span>
-                                    <span>
-                                        <strong>{{ m.title }}</strong>
-                                        {{ m.desc }}
-                                    </span>
+                                        <Pencil class="h-2.5 w-2.5" />
+                                        <span>Edit Misi {{ m.num }}</span>
+                                    </button>
                                 </li>
                             </ul>
                         </div>

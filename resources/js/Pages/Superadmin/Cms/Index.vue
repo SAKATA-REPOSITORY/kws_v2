@@ -1328,10 +1328,38 @@ function handleMessageEvent(e: MessageEvent) {
                     }
                 }
                 else if (
+                    key === 'about_visi_commitment' ||
+                    key.startsWith('about_visi_commitment')
+                ) {
+                    inputEl = document.getElementById(
+                        'input-about_visi_commitment_title',
+                    );
+                } else if (
+                    key === 'about_misi_header' ||
+                    key === 'about_misi_title'
+                ) {
+                    inputEl = document.getElementById('input-about_misi_title');
+                } else if (
+                    key.startsWith('about_misi_') ||
+                    key.match(/about_misi\d+/)
+                ) {
+                    const match = key.match(/about_misi_?(\d+)/);
+                    if (match) {
+                        inputEl = document.getElementById(
+                            `input-about_misi${match[1]}_title`,
+                        );
+                    }
+                    if (!inputEl) {
+                        inputEl = document.getElementById(
+                            'input-about_misi_title',
+                        );
+                    }
+                } else if (
                     key.startsWith('about_visi') ||
                     key.startsWith('about_misi')
-                )
+                ) {
                     inputEl = document.getElementById('input-about_visi_title');
+                }
                 else if (key.startsWith('about_center'))
                     inputEl = document.getElementById(
                         'input-about_center_title',
