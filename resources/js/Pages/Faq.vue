@@ -1053,13 +1053,13 @@ function executeDeleteFaq() {
                     <div class="text-xs text-zinc-500 dark:text-zinc-400">
                         Menampilkan
                         <strong class="font-bold text-zinc-900 dark:text-white">
-                            Section {{ activeSection }}
-                        </strong>
-                        dari {{ totalSections }} (Pertanyaan
-                        <strong class="font-bold text-zinc-900 dark:text-white">
                             {{ sectionStartIndex }}–{{ sectionEndIndex }}
                         </strong>
-                        dari total {{ filteredFaqs.length }})
+                        dari total
+                        <strong class="font-bold text-zinc-900 dark:text-white">
+                            {{ filteredFaqs.length }}
+                        </strong>
+                        pertanyaan
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5">
