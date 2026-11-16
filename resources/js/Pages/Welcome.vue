@@ -381,7 +381,7 @@ function updateTreeGuideQuickForm() {
 // ==========================================
 const showFaqQuickEdit = ref(false);
 const faqQuickTab = ref<
-    'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'faq6' | 'cta'
+    'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'cta'
 >('header');
 const faqQuickForm = ref({
     faq_badge: '',
@@ -399,8 +399,6 @@ const faqQuickForm = ref({
     faq_item_4_a: '',
     faq_item_5_q: '',
     faq_item_5_a: '',
-    faq_item_6_q: '',
-    faq_item_6_a: '',
     faq_cta_badge: '',
     faq_cta_title: '',
     faq_cta_desc: '',
@@ -420,13 +418,12 @@ function openFaqQuickEditItem(index: number) {
         | 'faq2'
         | 'faq3'
         | 'faq4'
-        | 'faq5'
-        | 'faq6';
+        | 'faq5';
     openFaqQuickEdit(tab);
 }
 
 function switchFaqTab(
-    tab: 'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'faq6' | 'cta',
+    tab: 'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'cta',
 ) {
     faqQuickTab.value = tab;
     let focusKey = 'faq_title';
@@ -436,7 +433,6 @@ function switchFaqTab(
     else if (tab === 'faq3') focusKey = 'faq_item_3_q';
     else if (tab === 'faq4') focusKey = 'faq_item_4_q';
     else if (tab === 'faq5') focusKey = 'faq_item_5_q';
-    else if (tab === 'faq6') focusKey = 'faq_item_6_q';
     notifyCustomizer(focusKey);
 }
 
@@ -485,13 +481,6 @@ function openFaqQuickEdit(targetKey?: string) {
         targetKey === 'faq_item_5_a'
     ) {
         faqQuickTab.value = 'faq5';
-    } else if (
-        targetKey === 'faq6' ||
-        targetKey === 'faq_item_6' ||
-        targetKey === 'faq_item_6_q' ||
-        targetKey === 'faq_item_6_a'
-    ) {
-        faqQuickTab.value = 'faq6';
     } else {
         faqQuickTab.value = 'header';
     }
@@ -550,14 +539,6 @@ function openFaqQuickEdit(targetKey?: string) {
         faq_item_5_a: getSetting(
             'faq_item_5_a',
             currentFaqs[4]?.a || defaultFaqs[4]?.a || '',
-        ),
-        faq_item_6_q: getSetting(
-            'faq_item_6_q',
-            currentFaqs[5]?.q || defaultFaqs[5]?.q || '',
-        ),
-        faq_item_6_a: getSetting(
-            'faq_item_6_a',
-            currentFaqs[5]?.a || defaultFaqs[5]?.a || '',
         ),
 
         faq_cta_badge: getSetting('faq_cta_badge', 'Layanan Anggota'),
@@ -1205,10 +1186,6 @@ const defaultFaqs = [
     {
         q: 'Bagaimana mencari anggota keluarga?',
         a: 'Saat ini pencarian anggota keluarga dapat dilihat pada saat sudah terdaftar sebagai anggota keluarga sukapura, dengan menu yang disediakan setelah login maka terdapat fitur yang memungkinkan anda mencari anggota keluarga yang dicari dengan mengetikan nama pada bagian pencarian.',
-    },
-    {
-        q: 'Bagaimana Cara agar saya bisa terdaftar dalam pohon keluarga?',
-        a: 'Saat ini anda dapat mendaftar pada website ini untuk selanjutnya dilakukan verifikasi data terlebih dahulu, pihak pengelola website akan segera menghubungi anda untuk memberikan beberapa pertanyaan konfirmasi untuk selanjutnya data akan dikirimkan kepada bagian tim verifikator yang ditunjuk oleh pengurus kumpulan wargi Sukapura.',
     },
 ];
 
@@ -3843,18 +3820,6 @@ function onPreloaderFinished() {
                         </button>
                         <button
                             type="button"
-                            class="border-b-2 px-2.5 py-2 text-xs font-bold transition sm:px-3"
-                            :class="
-                                faqQuickTab === 'faq6'
-                                    ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
-                                    : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-                            "
-                            @click="switchFaqTab('faq6')"
-                        >
-                            Butir #6
-                        </button>
-                        <button
-                            type="button"
                             class="border-b-2 px-3 py-2 text-xs font-bold transition sm:px-4"
                             :class="
                                 faqQuickTab === 'cta'
@@ -4505,117 +4470,6 @@ function onPreloaderFinished() {
                                     @click="switchFaqTab('faq4')"
                                 >
                                     <span>← Ke Butir #4</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                    @click="switchFaqTab('faq6')"
-                                >
-                                    <span>Ke Butir #6 →</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Tab: Butir FAQ #6 -->
-                        <div v-show="faqQuickTab === 'faq6'" class="space-y-4">
-                            <div
-                                class="flex items-center justify-between rounded-xl border border-emerald-200 bg-[#EEF3EE]/80 px-3.5 py-2.5 dark:border-emerald-800/60 dark:bg-zinc-800/60"
-                            >
-                                <div>
-                                    <div
-                                        class="text-xs font-bold text-[#1B4D20] dark:text-[#52c25e]"
-                                    >
-                                        Sunting Butir FAQ #6
-                                    </div>
-                                    <p
-                                        class="text-[11px] text-zinc-600 dark:text-zinc-400"
-                                    >
-                                        Pertanyaan dan jawaban keenam pada
-                                        deretan FAQ di beranda.
-                                    </p>
-                                </div>
-                                <a
-                                    href="/superadmin/faq"
-                                    target="_blank"
-                                    class="shadow-xs inline-flex items-center gap-1.5 rounded-lg border border-[#1B4D20]/30 bg-white px-2.5 py-1 text-[11px] font-bold text-[#1B4D20] hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
-                                >
-                                    <ExternalLink class="h-3 w-3" />
-                                    <span>Master FAQ</span>
-                                </a>
-                            </div>
-
-                            <div>
-                                <label
-                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                                >
-                                    Pertanyaan (FAQ #6)
-                                </label>
-                                <input
-                                    v-model="faqQuickForm.faq_item_6_q"
-                                    type="text"
-                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                    placeholder="Contoh: Bagaimana Cara agar saya bisa terdaftar dalam pohon keluarga?"
-                                    @input="updateFaqQuickForm"
-                                />
-                            </div>
-
-                            <div>
-                                <label
-                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
-                                >
-                                    Jawaban Lengkap (FAQ #6)
-                                </label>
-                                <textarea
-                                    v-model="faqQuickForm.faq_item_6_a"
-                                    rows="4"
-                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                    placeholder="Tuliskan jawaban yang informatif..."
-                                    @input="updateFaqQuickForm"
-                                ></textarea>
-                            </div>
-
-                            <!-- Live Preview Card -->
-                            <div>
-                                <div
-                                    class="mb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                                >
-                                    Pratinjau Tampilan Kartu:
-                                </div>
-                                <div
-                                    class="overflow-hidden rounded-2xl border border-[#1B4D20]/40 bg-white shadow-sm dark:border-[#52c25e]/40 dark:bg-zinc-900"
-                                >
-                                    <div
-                                        class="flex items-center justify-between px-4 py-3 font-bold text-zinc-900 dark:text-white"
-                                    >
-                                        <span class="text-xs sm:text-sm">
-                                            {{
-                                                faqQuickForm.faq_item_6_q ||
-                                                'Pertanyaan belum diisi'
-                                            }}
-                                        </span>
-                                        <ChevronDown
-                                            class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
-                                        />
-                                    </div>
-                                    <div
-                                        class="border-t border-zinc-100 bg-zinc-50/80 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-300"
-                                    >
-                                        {{
-                                            faqQuickForm.faq_item_6_a ||
-                                            'Jawaban belum diisi'
-                                        }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Nav buttons -->
-                            <div class="flex items-center justify-between pt-2">
-                                <button
-                                    type="button"
-                                    class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                                    @click="switchFaqTab('faq5')"
-                                >
-                                    <span>← Ke Butir #5</span>
                                 </button>
                                 <button
                                     type="button"
