@@ -1029,40 +1029,14 @@ function executeDeleteFaq() {
 
             <!-- FAQs List Accordion -->
             <div id="faq-list-container" class="mt-8 scroll-mt-24">
-                <!-- Result Count -->
+                <!-- Filter Reset Action -->
                 <div
-                    class="mb-4 flex flex-col gap-2 px-1 text-xs text-zinc-500 dark:text-zinc-400 sm:flex-row sm:items-center sm:justify-between"
+                    v-if="selectedCategory !== 'Semua' || searchQuery"
+                    class="mb-4 flex justify-end px-1 text-xs"
                 >
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span>
-                            Menampilkan
-                            <strong
-                                class="font-bold text-zinc-900 dark:text-white"
-                            >
-                                <template v-if="totalSections > 1">
-                                    {{ sectionStartIndex }}–{{
-                                        sectionEndIndex
-                                    }}
-                                </template>
-                                <template v-else>
-                                    {{ filteredFaqs.length }}
-                                </template>
-                            </strong>
-                            <template v-if="totalSections > 1">
-                                dari total
-                                <strong
-                                    class="font-bold text-zinc-900 dark:text-white"
-                                >
-                                    {{ filteredFaqs.length }}
-                                </strong>
-                            </template>
-                            pertanyaan
-                        </span>
-                    </div>
                     <button
-                        v-if="selectedCategory !== 'Semua' || searchQuery"
                         type="button"
-                        class="self-start font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800] sm:self-auto"
+                        class="font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
                         @click="
                             selectedCategory = 'Semua';
                             searchQuery = '';
@@ -1253,33 +1227,12 @@ function executeDeleteFaq() {
                     </div>
                 </div>
 
-                <!-- Bottom Pagination (Matching Gallery Style) -->
+                <!-- Bottom Pagination (Centered Page Navigation) -->
                 <div
                     v-if="totalSections > 1"
-                    class="shadow-xs mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row"
+                    class="shadow-xs mt-6 flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
-                    <!-- Left: Counter Info -->
-                    <div
-                        class="flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400"
-                    >
-                        <span>
-                            Menampilkan
-                            <strong
-                                class="font-bold text-zinc-900 dark:text-white"
-                            >
-                                {{ sectionStartIndex }}–{{ sectionEndIndex }}
-                            </strong>
-                            dari
-                            <strong
-                                class="font-bold text-zinc-900 dark:text-white"
-                            >
-                                {{ filteredFaqs.length }}
-                            </strong>
-                            pertanyaan
-                        </span>
-                    </div>
-
-                    <!-- Right: Numbered Page Navigation Buttons -->
+                    <!-- Numbered Page Navigation Buttons -->
                     <div class="flex items-center gap-1.5">
                         <button
                             type="button"
