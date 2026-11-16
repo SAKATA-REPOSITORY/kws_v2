@@ -3457,9 +3457,9 @@ function onPreloaderFinished() {
                 </div>
 
                 <!-- 2-Column Balanced Grid: Left FAQ Cards & Right Call to Action Card -->
-                <div class="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+                <div class="grid items-start gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8">
                     <!-- Left: FAQ Accordion Cards -->
-                    <div class="relative flex flex-col space-y-3 lg:col-span-7">
+                    <div class="relative flex h-full flex-col justify-between space-y-3 lg:col-span-7">
                         <!-- In Customizer Mode: Pill bar to manage Master FAQ -->
                         <div
                             v-if="isCustomizer"
@@ -3571,7 +3571,7 @@ function onPreloaderFinished() {
                     <!-- Right: Call to Action Card (Compact & Sticky at Top) -->
                     <div
                         id="hubungi-kami"
-                        class="group/faq-cta relative self-start lg:sticky lg:top-28 lg:col-span-5"
+                        class="group/faq-cta relative flex h-full flex-col lg:col-span-5"
                     >
                         <!-- In Customizer Mode: Pill Badge to Edit CTA -->
                         <button
@@ -3585,7 +3585,7 @@ function onPreloaderFinished() {
                         </button>
 
                         <div
-                            class="relative flex flex-col overflow-hidden rounded-3xl p-6 shadow-xl transition-all duration-300 dark:shadow-2xl sm:p-7"
+                            class="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-6 shadow-xl transition-all duration-300 dark:shadow-2xl sm:p-7"
                             :class="[
                                 isCustomizer
                                     ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'

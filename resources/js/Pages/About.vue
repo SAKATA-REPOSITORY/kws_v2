@@ -3808,14 +3808,14 @@ const misiList = computed(() => {
                 <section
                     class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+                    <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
                         <!-- Kolom Kiri: Info Sekretariat Pusat (Editable) -->
                         <div
-                            class="relative rounded-2xl transition-all duration-300 lg:col-span-8"
+                            class="relative flex h-full flex-col justify-between rounded-2xl transition-all duration-300 lg:col-span-8"
                             :class="
                                 isCustomizerMode
-                                    ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                                    : ''
+                                    ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-5 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20 sm:p-7'
+                                    : 'p-1'
                             "
                             @click="
                                 isCustomizerMode
@@ -3834,29 +3834,32 @@ const misiList = computed(() => {
                                 <span>Edit Info Sekretariat</span>
                             </button>
 
-                            <h2
-                                class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                                :class="isCustomizerMode ? 'pr-36' : ''"
-                            >
-                                {{
-                                    getSetting(
-                                        'about_center_title',
-                                        'Pusat Paguyuban Sukapura Tasikmalaya',
-                                    )
-                                }}
-                            </h2>
-                            <p
-                                class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                            >
-                                {{
-                                    getSetting(
-                                        'about_center_desc',
-                                        'Kumpulan Wargi Sukapura (KWS) berdiri sebagai satu kesatuan paguyuban tunggal yang berpusat di tanah leluhur Sukapura, Tasikmalaya, Jawa Barat. Seluruh arsip fisik, catatan silsilah resmi, dan koordinasi kekeluargaan dihimpun langsung di sekretariat pusat Sukapura untuk menjaga keotentikan sejarah garis keturunan Wiradadaha.',
-                                    )
-                                }}
-                            </p>
+                            <div>
+                                <h2
+                                    class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                                    :class="isCustomizerMode ? 'pr-36' : ''"
+                                >
+                                    {{
+                                        getSetting(
+                                            'about_center_title',
+                                            'Pusat Paguyuban Sukapura Tasikmalaya',
+                                        )
+                                    }}
+                                </h2>
+                                <p
+                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
+                                >
+                                    {{
+                                        getSetting(
+                                            'about_center_desc',
+                                            'Kumpulan Wargi Sukapura (KWS) berdiri sebagai satu kesatuan paguyuban tunggal yang berpusat di tanah leluhur Sukapura, Tasikmalaya, Jawa Barat. Seluruh arsip fisik, catatan silsilah resmi, dan koordinasi kekeluargaan dihimpun langsung di sekretariat pusat Sukapura untuk menjaga keotentikan sejarah garis keturunan Wiradadaha.',
+                                        )
+                                    }}
+                                </p>
+                            </div>
+
                             <div
-                                class="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                                class="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
                             >
                                 <div class="flex items-center gap-1.5">
                                     <MapPin
@@ -3887,9 +3890,9 @@ const misiList = computed(() => {
                         </div>
 
                         <!-- Kolom Kanan: Kartu Wadah Tunggal & Ganti Logo (Editable) -->
-                        <div class="lg:col-span-4">
+                        <div class="h-full lg:col-span-4">
                             <div
-                                class="group relative flex flex-col items-center justify-center rounded-2xl p-6 text-center transition-all duration-300 sm:p-7"
+                                class="group relative flex h-full flex-col items-center justify-center rounded-2xl p-6 text-center transition-all duration-300 sm:p-7"
                                 :class="
                                     isCustomizerMode
                                         ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
