@@ -186,6 +186,15 @@ class CmsInitialDataSeeder extends Seeder
             ['key' => 'gallery_meta4_label', 'group' => 'gallery', 'value' => 'Ribuan Dzuriah Wargi', 'type' => 'text', 'label' => 'Statistik 4 Keterangan'],
             ['key' => 'gallery_meta4_icon', 'group' => 'gallery', 'value' => 'TreeDeciduous', 'type' => 'text', 'label' => 'Statistik 4 Ikon'],
 
+            // Banner Ajakan Titip Kenangan Galeri (CTA)
+            ['key' => 'gallery_cta_title', 'group' => 'gallery', 'value' => 'Apakah Anda Memiliki Foto Leluhur atau Dokumen Silsilah?', 'type' => 'text', 'label' => 'Judul Banner Ajakan Titip Kenangan'],
+            ['key' => 'gallery_cta_description', 'group' => 'gallery', 'value' => 'Jangan biarkan kisah dan potret leluhur kita hilang ditelan zaman (ulah pareumeun obor). Wargi keluarga besar Sukapura dapat menitipkan foto makam leluhur, naskah piagam kuno, pohon silsilah keluarga, maupun foto pertemuan wargi agar tersimpan aman dalam khazanah arsip digital KWS.', 'type' => 'textarea', 'label' => 'Deskripsi Banner Ajakan Titip Kenangan'],
+            ['key' => 'gallery_cta_badge1', 'group' => 'gallery', 'value' => 'Kurasi resmi oleh Dewan Arsiparis KWS', 'type' => 'text', 'label' => 'Keunggulan 1 Banner Titip Kenangan'],
+            ['key' => 'gallery_cta_badge2', 'group' => 'gallery', 'value' => 'Aman & terlindungi hak cipta keluarga', 'type' => 'text', 'label' => 'Keunggulan 2 Banner Titip Kenangan'],
+            ['key' => 'gallery_cta_btn1_text', 'group' => 'gallery', 'value' => 'Titipkan Kenangan Sekarang', 'type' => 'text', 'label' => 'Teks Tombol 1 Titip Kenangan'],
+            ['key' => 'gallery_cta_btn2_text', 'group' => 'gallery', 'value' => 'Kirim Melalui WhatsApp Sekretariat', 'type' => 'text', 'label' => 'Teks Tombol 2 WhatsApp Sekretariat'],
+            ['key' => 'gallery_cta_wa_url', 'group' => 'gallery', 'value' => 'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.', 'type' => 'text', 'label' => 'Link WhatsApp Titip Kenangan'],
+
             // About Us Complex Sections (JSON)
             [
                 'key' => 'about_history_timeline',

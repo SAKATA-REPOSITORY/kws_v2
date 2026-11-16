@@ -1180,6 +1180,30 @@ const form = useForm({
             props.settings.gallery_meta4_label || 'Ribuan Dzuriah Wargi',
         gallery_meta4_icon:
             props.settings.gallery_meta4_icon || 'TreeDeciduous',
+
+        // Banner Ajakan Titip Kenangan (CTA)
+        gallery_cta_title:
+            props.settings.gallery_cta_title ||
+            'Apakah Anda Memiliki Foto Leluhur atau Dokumen Silsilah?',
+        gallery_cta_description:
+            props.settings.gallery_cta_description ||
+            'Jangan biarkan kisah dan potret leluhur kita hilang ditelan zaman (ulah pareumeun obor). Wargi keluarga besar Sukapura dapat menitipkan foto makam leluhur, naskah piagam kuno, pohon silsilah keluarga, maupun foto pertemuan wargi agar tersimpan aman dalam khazanah arsip digital KWS.',
+        gallery_cta_badge1:
+            props.settings.gallery_cta_badge1 ||
+            'Kurasi resmi oleh Dewan Arsiparis KWS',
+        gallery_cta_badge2:
+            props.settings.gallery_cta_badge2 ||
+            'Aman & terlindungi hak cipta keluarga',
+        gallery_cta_btn1_text:
+            props.settings.gallery_cta_btn1_text ||
+            'Titipkan Kenangan Sekarang',
+        gallery_cta_btn2_text:
+            props.settings.gallery_cta_btn2_text ||
+            'Kirim Melalui WhatsApp Sekretariat',
+        gallery_cta_wa_url:
+            props.settings.gallery_cta_wa_url ||
+            props.settings.gallery_wa_url ||
+            'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.',
     },
 });
 
@@ -1477,6 +1501,8 @@ function handleMessageEvent(e: MessageEvent) {
                 target = 'gallery_stats';
             } else if (key.startsWith('gallery_reorder')) {
                 target = 'gallery_reorder';
+            } else if (key.startsWith('gallery_cta') || key === 'gallery_cta') {
+                target = 'gallery_cta';
             } else {
                 target = 'gallery_hero';
             }
@@ -1692,6 +1718,13 @@ function handleMessageEvent(e: MessageEvent) {
                     key === 'gallery_hero'
                 )
                     inputEl = document.getElementById('input-gallery_title');
+                else if (
+                    key.startsWith('gallery_cta') ||
+                    key === 'gallery_cta'
+                )
+                    inputEl = document.getElementById(
+                        'input-gallery_cta_title',
+                    );
                 else if (key.startsWith('gallery_meta'))
                     inputEl =
                         document.getElementById(`input-${key}_val`) ||
@@ -7328,6 +7361,179 @@ watch(
                                                     Lengkap</span
                                                 >
                                             </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Accordion Galeri 4: Banner Titip Kenangan (CTA) -->
+                                <div
+                                    id="accordion-gallery_cta"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'gallery_cta'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white hover:bg-zinc-50/50 dark:bg-zinc-900 dark:hover:bg-zinc-800/40'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between p-3.5 text-left transition"
+                                        @click="
+                                            activeAccordion =
+                                                activeAccordion ===
+                                                'gallery_cta'
+                                                    ? ''
+                                                    : 'gallery_cta'
+                                        "
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <div
+                                                class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-[#1B4D20] dark:bg-emerald-950/80 dark:text-emerald-300"
+                                            >
+                                                <Upload class="h-3.5 w-3.5" />
+                                            </div>
+                                            <div>
+                                                <h4
+                                                    class="text-xs font-bold text-zinc-900 dark:text-white"
+                                                >
+                                                    Banner Ajakan Titip Kenangan (CTA)
+                                                </h4>
+                                                <p
+                                                    class="text-[10px] text-zinc-400"
+                                                >
+                                                    Judul, narasi, keunggulan & tombol kirim
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <ChevronDown
+                                            class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                            :class="
+                                                activeAccordion ===
+                                                'gallery_cta'
+                                                    ? 'rotate-180 text-[#1B4D20] dark:text-[#F5B800]'
+                                                    : ''
+                                            "
+                                        />
+                                    </button>
+
+                                    <div
+                                        v-show="
+                                            activeAccordion === 'gallery_cta'
+                                        "
+                                        class="space-y-3.5 border-t border-zinc-100 p-3.5 dark:border-zinc-800/60"
+                                    >
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-500"
+                                                >Judul Banner Ajakan</label
+                                            >
+                                            <input
+                                                id="input-gallery_cta_title"
+                                                v-model="
+                                                    form.settings.gallery_cta_title
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                placeholder="Apakah Anda Memiliki Foto Leluhur..."
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-500"
+                                                >Deskripsi / Paragraf Ajakan</label
+                                            >
+                                            <textarea
+                                                id="input-gallery_cta_description"
+                                                v-model="
+                                                    form.settings.gallery_cta_description
+                                                "
+                                                rows="3"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                placeholder="Jangan biarkan kisah dan potret leluhur..."
+                                            ></textarea>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Keunggulan 1</label
+                                                >
+                                                <input
+                                                    id="input-gallery_cta_badge1"
+                                                    v-model="
+                                                        form.settings.gallery_cta_badge1
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    placeholder="Kurasi resmi oleh..."
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Keunggulan 2</label
+                                                >
+                                                <input
+                                                    id="input-gallery_cta_badge2"
+                                                    v-model="
+                                                        form.settings.gallery_cta_badge2
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    placeholder="Aman & terlindungi..."
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Teks Tombol 1 (Titip)</label
+                                                >
+                                                <input
+                                                    id="input-gallery_cta_btn1_text"
+                                                    v-model="
+                                                        form.settings.gallery_cta_btn1_text
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    placeholder="Titipkan Kenangan Sekarang"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Teks Tombol 2 (WA)</label
+                                                >
+                                                <input
+                                                    id="input-gallery_cta_btn2_text"
+                                                    v-model="
+                                                        form.settings.gallery_cta_btn2_text
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    placeholder="Kirim Melalui WhatsApp"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-bold text-zinc-500"
+                                                >Tautan / Link WhatsApp Sekretariat</label
+                                            >
+                                            <input
+                                                id="input-gallery_cta_wa_url"
+                                                v-model="
+                                                    form.settings.gallery_cta_wa_url
+                                                "
+                                                type="text"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-mono text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                placeholder="https://wa.me/6281234567890?text=..."
+                                            />
                                         </div>
                                     </div>
                                 </div>

@@ -949,6 +949,75 @@ function openQuickEdit(section: string) {
         ];
         notifyCustomizer(`gallery_meta${num}`);
         showQuickEditModal.value = true;
+    } else if (section === 'gallery_cta') {
+        quickEditTitle.value = 'Banner Ajakan Titip Kenangan (CTA)';
+        quickEditFields.value = [
+            {
+                key: 'gallery_cta_title',
+                label: 'Judul Banner Ajakan',
+                type: 'text',
+                value: getSetting(
+                    'gallery_cta_title',
+                    'Apakah Anda Memiliki Foto Leluhur atau Dokumen Silsilah?',
+                ),
+            },
+            {
+                key: 'gallery_cta_description',
+                label: 'Deskripsi / Narasi Ajakan',
+                type: 'textarea',
+                value: getSetting(
+                    'gallery_cta_description',
+                    'Jangan biarkan kisah dan potret leluhur kita hilang ditelan zaman (ulah pareumeun obor). Wargi keluarga besar Sukapura dapat menitipkan foto makam leluhur, naskah piagam kuno, pohon silsilah keluarga, maupun foto pertemuan wargi agar tersimpan aman dalam khazanah arsip digital KWS.',
+                ),
+            },
+            {
+                key: 'gallery_cta_badge1',
+                label: 'Keunggulan 1 (Badge Kiri)',
+                type: 'text',
+                value: getSetting(
+                    'gallery_cta_badge1',
+                    'Kurasi resmi oleh Dewan Arsiparis KWS',
+                ),
+            },
+            {
+                key: 'gallery_cta_badge2',
+                label: 'Keunggulan 2 (Badge Kanan)',
+                type: 'text',
+                value: getSetting(
+                    'gallery_cta_badge2',
+                    'Aman & terlindungi hak cipta keluarga',
+                ),
+            },
+            {
+                key: 'gallery_cta_btn1_text',
+                label: 'Teks Tombol Titip Kenangan',
+                type: 'text',
+                value: getSetting(
+                    'gallery_cta_btn1_text',
+                    'Titipkan Kenangan Sekarang',
+                ),
+            },
+            {
+                key: 'gallery_cta_btn2_text',
+                label: 'Teks Tombol WhatsApp',
+                type: 'text',
+                value: getSetting(
+                    'gallery_cta_btn2_text',
+                    'Kirim Melalui WhatsApp Sekretariat',
+                ),
+            },
+            {
+                key: 'gallery_cta_wa_url',
+                label: 'Link / URL WhatsApp Sekretariat',
+                type: 'text',
+                value: getSetting(
+                    'gallery_cta_wa_url',
+                    'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.',
+                ),
+            },
+        ];
+        notifyCustomizer('gallery_cta');
+        showQuickEditModal.value = true;
     }
 }
 
@@ -1090,6 +1159,17 @@ Saya wargi Sukapura ingin mengonfirmasi / menyumbang data tambahan terkait arsip
 Mohon arahan dan verifikasinya. Terima kasih.`;
     const url = `https://wa.me/6281234567890?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
+}
+
+function openCtaWhatsApp() {
+    const waUrl = getSetting(
+        'gallery_cta_wa_url',
+        getSetting(
+            'gallery_wa_url',
+            'https://wa.me/6281234567890?text=Halo%20Pengurus%20KWS,%20saya%20ingin%20mengirimkan%20arsip%20foto%20leluhur%20Sukapura.',
+        ),
+    );
+    window.open(waUrl, '_blank');
 }
 </script>
 
@@ -1960,28 +2040,53 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                 </div>
             </div>
 
-            <!-- Section 2: Banner Kirim Kenangan Keluarga (Matching Tentang Kami Style) -->
+            <!-- Section 2: Banner Kirim Kenangan Keluarga (Matching Tentang Kami Style & Dynamic CMS) -->
             <div
                 id="section-kirim-kenangan"
-                class="mt-16 scroll-mt-24 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="relative mt-16 scroll-mt-24 rounded-3xl p-6 shadow-sm transition-all duration-200 sm:p-10"
+                :class="[
+                    isCustomizerMode
+                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                        : 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/90',
+                ]"
+                @click="isCustomizerMode ? openQuickEdit('gallery_cta') : null"
             >
+                <!-- Quick Edit Pill in Live Customizer Mode -->
+                <div
+                    v-if="isCustomizerMode"
+                    class="pointer-events-none absolute -top-3.5 right-6 z-30 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:opacity-100"
+                >
+                    <button
+                        type="button"
+                        class="flex items-center gap-1.5 rounded-full bg-amber-500 px-3.5 py-1 text-xs font-black text-zinc-950 shadow-md ring-2 ring-white transition hover:scale-105 active:scale-95"
+                        @click.stop="openQuickEdit('gallery_cta')"
+                    >
+                        <Pencil class="h-3 w-3" />
+                        <span>Edit Banner Titip Kenangan</span>
+                    </button>
+                </div>
+
                 <div class="grid items-center gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
                         <h2
                             class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-3xl"
                         >
-                            Apakah Anda Memiliki Foto Leluhur atau Dokumen
-                            Silsilah?
+                            {{
+                                getSetting(
+                                    'gallery_cta_title',
+                                    'Apakah Anda Memiliki Foto Leluhur atau Dokumen Silsilah?',
+                                )
+                            }}
                         </h2>
                         <p
                             class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300"
                         >
-                            Jangan biarkan kisah dan potret leluhur kita hilang
-                            ditelan zaman (<em>ulah pareumeun obor</em>). Wargi
-                            keluarga besar Sukapura dapat menitipkan foto makam
-                            leluhur, naskah piagam kuno, pohon silsilah
-                            keluarga, maupun foto pertemuan wargi agar tersimpan
-                            aman dalam khazanah arsip digital KWS.
+                            {{
+                                getSetting(
+                                    'gallery_cta_description',
+                                    'Jangan biarkan kisah dan potret leluhur kita hilang ditelan zaman (ulah pareumeun obor). Wargi keluarga besar Sukapura dapat menitipkan foto makam leluhur, naskah piagam kuno, pohon silsilah keluarga, maupun foto pertemuan wargi agar tersimpan aman dalam khazanah arsip digital KWS.',
+                                )
+                            }}
                         </p>
                         <div
                             class="mt-4 flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400"
@@ -1990,13 +2095,23 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                                 <CheckCircle2
                                     class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                 />
-                                Kurasi resmi oleh Dewan Arsiparis KWS
+                                {{
+                                    getSetting(
+                                        'gallery_cta_badge1',
+                                        'Kurasi resmi oleh Dewan Arsiparis KWS',
+                                    )
+                                }}
                             </span>
                             <span class="flex items-center gap-1.5">
                                 <CheckCircle2
                                     class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
                                 />
-                                Aman & terlindungi hak cipta keluarga
+                                {{
+                                    getSetting(
+                                        'gallery_cta_badge2',
+                                        'Aman & terlindungi hak cipta keluarga',
+                                    )
+                                }}
                             </span>
                         </div>
                     </div>
@@ -2008,15 +2123,25 @@ Mohon arahan dan verifikasinya. Terima kasih.`;
                             @click="isUploadModalOpen = true"
                         >
                             <Upload class="h-4 w-4" />
-                            <span>Titipkan Kenangan Sekarang</span>
+                            <span>{{
+                                getSetting(
+                                    'gallery_cta_btn1_text',
+                                    'Titipkan Kenangan Sekarang',
+                                )
+                            }}</span>
                         </button>
                         <button
                             type="button"
                             class="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-zinc-300 bg-white px-5 py-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:w-auto"
-                            @click="openWhatsAppArchivist(memories[0])"
+                            @click="openCtaWhatsApp"
                         >
                             <MessageCircle class="h-4 w-4 text-emerald-600" />
-                            <span>Kirim Melalui WhatsApp Sekretariat</span>
+                            <span>{{
+                                getSetting(
+                                    'gallery_cta_btn2_text',
+                                    'Kirim Melalui WhatsApp Sekretariat',
+                                )
+                            }}</span>
                         </button>
                     </div>
                 </div>
