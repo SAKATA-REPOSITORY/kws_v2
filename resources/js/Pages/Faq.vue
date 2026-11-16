@@ -297,6 +297,21 @@ const sectionEndIndex = computed(() => {
     );
 });
 
+const visibleSections = computed(() => {
+    const total = totalSections.value;
+    const current = activeSection.value;
+    if (total <= 5) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    if (current <= 3) {
+        return [1, 2, 3, 4, 5];
+    }
+    if (current >= total - 2) {
+        return [total - 4, total - 3, total - 2, total - 1, total];
+    }
+    return [current - 2, current - 1, current, current + 1, current + 2];
+});
+
 function getSectionRange(sec: number): string {
     const start = (sec - 1) * perSection + 1;
     const end = Math.min(sec * perSection, filteredFaqs.value.length);
@@ -1291,63 +1306,65 @@ function executeDeleteFaq() {
                     </div>
                 </div>
 
-                <!-- Bottom Section Selector (per 10 data FAQ) -->
+                <!-- Bottom Pagination (Matching Gallery Style) -->
                 <div
                     v-if="totalSections > 1"
-                    class="shadow-2xs mt-6 flex flex-col gap-3 rounded-2xl border border-zinc-200/90 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between sm:p-4"
+                    class="shadow-xs mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row"
                 >
-                    <div class="text-xs text-zinc-500 dark:text-zinc-400">
-                        Menampilkan
-                        <strong class="font-bold text-zinc-900 dark:text-white">
-                            {{ sectionStartIndex }}–{{ sectionEndIndex }}
-                        </strong>
-                        dari total
-                        <strong class="font-bold text-zinc-900 dark:text-white">
-                            {{ filteredFaqs.length }}
-                        </strong>
-                        pertanyaan
+                    <!-- Left: Counter Info -->
+                    <div
+                        class="flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400"
+                    >
+                        <span>
+                            Menampilkan
+                            <strong
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                {{ sectionStartIndex }}–{{ sectionEndIndex }}
+                            </strong>
+                            dari
+                            <strong
+                                class="font-bold text-zinc-900 dark:text-white"
+                            >
+                                {{ filteredFaqs.length }}
+                            </strong>
+                            pertanyaan
+                        </span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <!-- Right: Numbered Page Navigation Buttons -->
+                    <div class="flex items-center gap-1.5">
                         <button
                             type="button"
                             :disabled="activeSection === 1"
-                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             @click="goToSection(activeSection - 1)"
                         >
                             <ChevronLeft class="h-3.5 w-3.5" />
                             <span>Sebelumnya</span>
                         </button>
 
-                        <button
-                            v-for="sec in totalSections"
-                            :key="sec"
-                            type="button"
-                            class="inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition"
-                            :class="[
-                                activeSection === sec
-                                    ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
-                                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
-                            ]"
-                            @click="goToSection(sec)"
-                        >
-                            <span>Section {{ sec }}</span>
-                            <span
-                                class="text-[10px] font-normal"
-                                :class="
-                                    activeSection === sec
-                                        ? 'text-emerald-100 opacity-90 dark:text-zinc-900'
-                                        : 'text-zinc-500 dark:text-zinc-400'
-                                "
+                        <div class="flex items-center gap-1">
+                            <button
+                                v-for="page in visibleSections"
+                                :key="page"
+                                type="button"
+                                class="h-8 min-w-[32px] rounded-xl px-2 text-xs font-bold transition"
+                                :class="[
+                                    activeSection === page
+                                        ? 'shadow-xs bg-[#1B4D20] text-white dark:bg-[#F5B800] dark:text-zinc-950'
+                                        : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
+                                ]"
+                                @click="goToSection(page)"
                             >
-                                ({{ getSectionRange(sec) }})
-                            </span>
-                        </button>
+                                {{ page }}
+                            </button>
+                        </div>
 
                         <button
                             type="button"
                             :disabled="activeSection === totalSections"
-                            class="shadow-2xs inline-flex h-8 items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             @click="goToSection(activeSection + 1)"
                         >
                             <span>Selanjutnya</span>
