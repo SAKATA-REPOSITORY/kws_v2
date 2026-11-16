@@ -145,8 +145,8 @@ const customLocation = ref('');
 
 function initDetectedPage() {
     detectedPage.value = detectCurrentPageInfo();
-    if (!selectedLocation.value || selectedLocation.value.startsWith('📍 Halaman Saat Ini:')) {
-        selectedLocation.value = `📍 Halaman Saat Ini: ${detectedPage.value.name}`;
+    if (!selectedLocation.value || selectedLocation.value.startsWith('Halaman Saat Ini:')) {
+        selectedLocation.value = `Halaman Saat Ini: ${detectedPage.value.name}`;
     }
 }
 
@@ -1808,11 +1808,11 @@ onUnmounted(() => {
                                         v-model="selectedLocation"
                                         class="w-full appearance-none rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 pr-8 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                                     >
-                                        <optgroup label="📍 Otomatis Terdeteksi">
+                                        <optgroup label="Otomatis Terdeteksi">
                                             <option
-                                                :value="`📍 Halaman Saat Ini: ${detectedPage.name}`"
+                                                :value="`Halaman Saat Ini: ${detectedPage.name}`"
                                             >
-                                                📍 Halaman Saat Ini: {{ detectedPage.name }}
+                                                Halaman Saat Ini: {{ detectedPage.name }}
                                             </option>
                                         </optgroup>
                                         <optgroup

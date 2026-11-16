@@ -166,7 +166,7 @@ onMounted(() => {
                     }
 
                     if (referrerLocation.value) {
-                        selectedLocation.value = `📍 Halaman Asal: ${referrerLocation.value}`;
+                        selectedLocation.value = `Halaman Asal: ${referrerLocation.value}`;
                     }
                 }
             } catch {
@@ -425,14 +425,14 @@ function resetForm() {
                             >
                                 <optgroup
                                     v-if="referrerLocation"
-                                    label="📍 Halaman Asal Terdeteksi"
+                                    label="Halaman Asal Terdeteksi"
                                     class="font-bold text-[#1B4D20] dark:text-[#F5B800]"
                                 >
                                     <option
-                                        :value="`📍 Halaman Asal: ${referrerLocation}`"
+                                        :value="`Halaman Asal: ${referrerLocation}`"
                                         class="font-medium text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
                                     >
-                                        📍 Halaman Asal: {{ referrerLocation }}
+                                        Halaman Asal: {{ referrerLocation }}
                                     </option>
                                 </optgroup>
                                 <optgroup
