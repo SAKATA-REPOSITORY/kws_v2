@@ -6,6 +6,7 @@ import {
     Accessibility,
     ArrowLeft,
     CheckCircle2,
+    ChevronDown,
     Contrast,
     Droplet,
     ExternalLink,
@@ -29,7 +30,6 @@ const currentView = ref<'options' | 'statement' | 'report'>('options');
 
 // In-widget report form state
 const reportCategory = ref('Teks & Ukuran Huruf');
-const reportLocation = ref('');
 const reportDesc = ref('');
 const reportContact = ref('');
 const isReportSubmitted = ref(false);
@@ -44,6 +44,128 @@ const reportCategories = [
     'Lainnya / Saran',
 ];
 
+interface LocationOptionGroup {
+    group: string;
+    items: string[];
+}
+
+const locationOptions: LocationOptionGroup[] = [
+    {
+        group: 'Halaman & Fitur Utama',
+        items: [
+            'Beranda / Landing Page Utama',
+            'Bagan Pohon Silsilah Keluarga (Tree Diagram)',
+            'Pencarian Silsilah & Garis Keturunan',
+            'Tanya Jawab (FAQ)',
+            'Galeri & Khazanah Arsip Foto',
+            'Tentang KWS & Sejarah Sukapura',
+            'Hubungi Kami / Kontak Sekretariat',
+        ],
+    },
+    {
+        group: 'Layanan & Keanggotaan',
+        items: [
+            'Formulir Pendaftaran Anggota (Wargi)',
+            'Formulir Registrasi Kepala Keluarga',
+            'Halaman Masuk (Login)',
+            'Profil & Pengaturan Akun',
+            'Formulir Titip Kenangan / Foto Galeri',
+        ],
+    },
+    {
+        group: 'Komponen & Tampilan',
+        items: [
+            'Menu Navigasi (Header / Bilah Atas)',
+            'Bilah Bawah (Footer)',
+            'Widget Alat Bantu Aksesibilitas',
+            'Tampilan Layar Ponsel (Mobile)',
+        ],
+    },
+    {
+        group: 'Pilihan Lainnya',
+        items: [
+            'Lainnya (Ketik Manual / Spesifik)',
+        ],
+    },
+];
+
+function detectCurrentPageInfo(): { name: string; path: string } {
+    if (typeof window === 'undefined') {
+        return { name: 'Beranda / Landing Page Utama', path: '/' };
+    }
+    const path = window.location.pathname;
+    if (path === '/' || path === '') {
+        return { name: 'Beranda / Landing Page Utama', path: '/' };
+    }
+    if (path.startsWith('/galeri') || path.startsWith('/gallery')) {
+        return { name: 'Galeri & Khazanah Arsip Foto', path: '/galeri' };
+    }
+    if (path.startsWith('/faq')) {
+        return { name: 'Tanya Jawab (FAQ)', path: '/faq' };
+    }
+    if (path.startsWith('/tentang-kami') || path.startsWith('/about')) {
+        return { name: 'Tentang KWS & Sejarah Sukapura', path: '/tentang-kami' };
+    }
+    if (path.startsWith('/kontak') || path.startsWith('/contact')) {
+        return { name: 'Hubungi Kami / Kontak Sekretariat', path: '/kontak' };
+    }
+    if (path.startsWith('/register/kepala-keluarga')) {
+        return { name: 'Formulir Registrasi Kepala Keluarga', path: '/register/kepala-keluarga' };
+    }
+    if (path.startsWith('/register')) {
+        return { name: 'Formulir Pendaftaran Anggota (Wargi)', path: '/register' };
+    }
+    if (path.startsWith('/login')) {
+        return { name: 'Halaman Masuk (Login)', path: '/login' };
+    }
+    if (path.startsWith('/profile')) {
+        return { name: 'Profil & Pengaturan Akun', path: '/profile' };
+    }
+    if (path.startsWith('/kebijakan-privasi') || path.startsWith('/privacy-policy')) {
+        return { name: 'Kebijakan Privasi', path: '/kebijakan-privasi' };
+    }
+    if (path.startsWith('/ketentuan-layanan') || path.startsWith('/terms-of-service')) {
+        return { name: 'Ketentuan Layanan', path: '/ketentuan-layanan' };
+    }
+    if (path.startsWith('/pernyataan-aksesibilitas')) {
+        return { name: 'Pernyataan Aksesibilitas', path: '/pernyataan-aksesibilitas' };
+    }
+    if (path.startsWith('/laporkan-masalah')) {
+        return { name: 'Formulir Laporan Masalah', path: '/laporkan-masalah' };
+    }
+    if (path.startsWith('/superadmin')) {
+        return { name: `Panel Superadmin (${path})`, path };
+    }
+    return { name: document.title ? document.title.split('|')[0].trim() : path, path };
+}
+
+const detectedPage = ref({ name: 'Beranda / Landing Page Utama', path: '/' });
+const selectedLocation = ref('');
+const customLocation = ref('');
+
+function initDetectedPage() {
+    detectedPage.value = detectCurrentPageInfo();
+    if (!selectedLocation.value || selectedLocation.value.startsWith('📍 Halaman Saat Ini:')) {
+        selectedLocation.value = `📍 Halaman Saat Ini: ${detectedPage.value.name}`;
+    }
+}
+
+const effectiveReportLocation = computed(() => {
+    if (selectedLocation.value === 'Lainnya (Ketik Manual / Spesifik)') {
+        return customLocation.value.trim() || 'Bagian / Halaman Lainnya';
+    }
+    return (
+        selectedLocation.value ||
+        (typeof window !== 'undefined' ? window.location.pathname : 'Umum')
+    );
+});
+
+watch(currentView, (val) => {
+    if (val === 'report') {
+        initDetectedPage();
+    }
+});
+
 function submitWidgetReport() {
     if (!reportDesc.value.trim()) {
         return;
@@ -53,9 +175,7 @@ function submitWidgetReport() {
         '/laporkan-masalah',
         {
             category: reportCategory.value,
-            page_url:
-                reportLocation.value ||
-                (typeof window !== 'undefined' ? window.location.pathname : ''),
+            page_url: effectiveReportLocation.value,
             description: reportDesc.value,
             reporter_name: 'Wargi (via Widget Aksesibilitas)',
             reporter_email: reportContact.value,
@@ -79,7 +199,7 @@ function submitWidgetReport() {
 function sendWidgetWhatsApp() {
     const text = `Halo Pengurus KWS, saya ingin melaporkan kendala aksesibilitas di web Silsilah KWS:
 - Kategori: ${reportCategory.value}
-- Bagian: ${reportLocation.value || 'Umum'}
+- Bagian: ${effectiveReportLocation.value}
 - Kendala: ${reportDesc.value || '-'}
 - Kontak: ${reportContact.value || '-'}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
@@ -87,9 +207,10 @@ function sendWidgetWhatsApp() {
 
 function resetWidgetReport() {
     isReportSubmitted.value = false;
-    reportLocation.value = '';
+    customLocation.value = '';
     reportDesc.value = '';
     reportContact.value = '';
+    initDetectedPage();
 }
 
 interface A11ySettings {
@@ -745,6 +866,7 @@ function resetSettings() {
 }
 
 onMounted(() => {
+    initDetectedPage();
     if (typeof window !== 'undefined') {
         window.addEventListener('keydown', handleKeyDown);
         document.addEventListener('pointerover', handlePointerOver, {
@@ -1650,18 +1772,25 @@ onUnmounted(() => {
                                         >*</span
                                     >
                                 </label>
-                                <select
-                                    v-model="reportCategory"
-                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
-                                >
-                                    <option
-                                        v-for="(cat, idx) in reportCategories"
-                                        :key="idx"
-                                        :value="cat"
+                                <div class="relative mt-1">
+                                    <select
+                                        v-model="reportCategory"
+                                        class="w-full appearance-none rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 pr-8 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                                     >
-                                        {{ cat }}
-                                    </option>
-                                </select>
+                                        <option
+                                            v-for="(cat, idx) in reportCategories"
+                                            :key="idx"
+                                            :value="cat"
+                                        >
+                                            {{ cat }}
+                                        </option>
+                                    </select>
+                                    <div
+                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-zinc-400"
+                                    >
+                                        <ChevronDown class="h-3.5 w-3.5" />
+                                    </div>
+                                </div>
                             </div>
 
                             <div>
@@ -1669,13 +1798,59 @@ onUnmounted(() => {
                                     class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
                                 >
                                     Bagian / Halaman
+                                    <span
+                                        class="text-[#B48200] dark:text-[#F5B800]"
+                                        >*</span
+                                    >
                                 </label>
-                                <input
-                                    v-model="reportLocation"
-                                    type="text"
-                                    placeholder="Misal: Bagan Silsilah, Form Cari"
-                                    class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
-                                />
+                                <div class="relative mt-1">
+                                    <select
+                                        v-model="selectedLocation"
+                                        class="w-full appearance-none rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 pr-8 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                                    >
+                                        <optgroup label="📍 Otomatis Terdeteksi">
+                                            <option
+                                                :value="`📍 Halaman Saat Ini: ${detectedPage.name}`"
+                                            >
+                                                📍 Halaman Saat Ini: {{ detectedPage.name }}
+                                            </option>
+                                        </optgroup>
+                                        <optgroup
+                                            v-for="grp in locationOptions"
+                                            :key="grp.group"
+                                            :label="grp.group"
+                                        >
+                                            <option
+                                                v-for="item in grp.items"
+                                                :key="item"
+                                                :value="item"
+                                            >
+                                                {{ item }}
+                                            </option>
+                                        </optgroup>
+                                    </select>
+                                    <div
+                                        class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-zinc-400"
+                                    >
+                                        <ChevronDown class="h-3.5 w-3.5" />
+                                    </div>
+                                </div>
+
+                                <!-- Input manual jika memilih opsi 'Lainnya (Ketik Manual / Spesifik)' -->
+                                <div
+                                    v-if="
+                                        selectedLocation ===
+                                        'Lainnya (Ketik Manual / Spesifik)'
+                                    "
+                                    class="mt-1.5"
+                                >
+                                    <input
+                                        v-model="customLocation"
+                                        type="text"
+                                        placeholder="Tuliskan nama bagian atau halaman spesifik..."
+                                        class="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
+                                    />
+                                </div>
                             </div>
 
                             <div>
@@ -1741,7 +1916,7 @@ onUnmounted(() => {
 
                             <div class="pt-2 text-center">
                                 <a
-                                    href="/laporkan-masalah"
+                                    :href="`/laporkan-masalah?halaman=${encodeURIComponent(effectiveReportLocation)}`"
                                     class="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-500 transition hover:text-[#1B4D20] dark:text-zinc-400 dark:hover:text-[#F5B800]"
                                 >
                                     <span>Buka Formulir di Halaman Penuh</span>

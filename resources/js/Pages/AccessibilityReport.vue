@@ -9,7 +9,7 @@ import {
     Send,
     Tag,
 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 const { t } = useLocale();
 
@@ -87,7 +87,102 @@ const categoryGroups: CategoryGroup[] = [
 ];
 
 const selectedCategory = ref(categoryGroups[0].items[0]);
-const location = ref('');
+
+interface LocationOptionGroup {
+    group: string;
+    items: string[];
+}
+
+const locationOptions: LocationOptionGroup[] = [
+    {
+        group: 'Halaman & Fitur Utama',
+        items: [
+            'Bagan Pohon Silsilah Keluarga (Tree Diagram)',
+            'Pencarian Silsilah & Garis Keturunan',
+            'Beranda / Landing Page Utama',
+            'Tanya Jawab (FAQ)',
+            'Galeri & Khazanah Arsip Foto',
+            'Tentang KWS & Sejarah Sukapura',
+            'Hubungi Kami / Kontak Sekretariat',
+        ],
+    },
+    {
+        group: 'Layanan & Keanggotaan',
+        items: [
+            'Formulir Pendaftaran Anggota (Wargi)',
+            'Formulir Registrasi Kepala Keluarga',
+            'Halaman Masuk (Login)',
+            'Profil & Pengaturan Akun',
+            'Formulir Titip Kenangan / Foto Galeri',
+        ],
+    },
+    {
+        group: 'Komponen & Tampilan',
+        items: [
+            'Menu Navigasi (Header / Bilah Atas)',
+            'Bilah Bawah (Footer)',
+            'Widget Alat Bantu Aksesibilitas',
+            'Tampilan Layar Ponsel (Mobile)',
+        ],
+    },
+    {
+        group: 'Pilihan Lainnya',
+        items: [
+            'Lainnya (Ketik Manual / Spesifik)',
+        ],
+    },
+];
+
+const selectedLocation = ref(locationOptions[0].items[0]);
+const customLocation = ref('');
+const referrerLocation = ref<string | null>(null);
+
+onMounted(() => {
+    if (typeof window !== 'undefined') {
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryHalaman = urlParams.get('halaman') || urlParams.get('page');
+        if (queryHalaman) {
+            referrerLocation.value = queryHalaman;
+            selectedLocation.value = queryHalaman;
+        } else if (document.referrer) {
+            try {
+                const refUrl = new URL(document.referrer);
+                if (refUrl.origin === window.location.origin) {
+                    const refPath = refUrl.pathname;
+                    if (refPath.includes('galeri')) {
+                        referrerLocation.value = 'Galeri & Khazanah Arsip Foto';
+                    } else if (refPath.includes('faq')) {
+                        referrerLocation.value = 'Tanya Jawab (FAQ)';
+                    } else if (refPath.includes('tentang')) {
+                        referrerLocation.value = 'Tentang KWS & Sejarah Sukapura';
+                    } else if (refPath.includes('kontak')) {
+                        referrerLocation.value = 'Hubungi Kami / Kontak Sekretariat';
+                    } else if (refPath.includes('register')) {
+                        referrerLocation.value = 'Formulir Pendaftaran Anggota (Wargi)';
+                    } else if (refPath.includes('login')) {
+                        referrerLocation.value = 'Halaman Masuk (Login)';
+                    } else if (refPath === '/') {
+                        referrerLocation.value = 'Beranda / Landing Page Utama';
+                    }
+
+                    if (referrerLocation.value) {
+                        selectedLocation.value = `📍 Halaman Asal: ${referrerLocation.value}`;
+                    }
+                }
+            } catch {
+                // Ignore
+            }
+        }
+    }
+});
+
+const effectiveLocation = computed(() => {
+    if (selectedLocation.value === 'Lainnya (Ketik Manual / Spesifik)') {
+        return customLocation.value.trim() || 'Bagian / Halaman Lainnya';
+    }
+    return selectedLocation.value;
+});
+
 const description = ref('');
 const contactName = ref('');
 const contactInfo = ref('');
@@ -105,7 +200,7 @@ function handleSubmit() {
         '/laporkan-masalah',
         {
             category: selectedCategory.value,
-            page_url: location.value,
+            page_url: effectiveLocation.value,
             description: description.value,
             reporter_name: contactName.value,
             reporter_email: contactInfo.value,
@@ -127,7 +222,7 @@ function handleSubmit() {
 function sendWhatsApp() {
     const text = `Halo Pengurus KWS, saya ingin melaporkan kendala aksesibilitas di web Silsilah KWS:
 - Kategori: ${selectedCategory.value}
-- Bagian/Halaman: ${location.value || 'Umum'}
+- Bagian/Halaman: ${effectiveLocation.value || 'Umum'}
 - Kendala: ${description.value || '-'}
 - Pengirim: ${contactName.value || 'Wargi KWS'} (${contactInfo.value || '-'})`;
 
@@ -137,7 +232,8 @@ function sendWhatsApp() {
 
 function resetForm() {
     isSubmitted.value = false;
-    location.value = '';
+    selectedLocation.value = locationOptions[0].items[0];
+    customLocation.value = '';
     description.value = '';
     contactName.value = '';
     contactInfo.value = '';
@@ -321,13 +417,60 @@ function resetForm() {
                         >
                             2. Bagian / Halaman yang Mengalami Kendala
                         </label>
-                        <input
-                            id="location"
-                            v-model="location"
-                            type="text"
-                            placeholder="Contoh: Bagan Pohon Silsilah, Form Pencarian Wargi, Modal Detail Anggota"
-                            class="mt-2 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
-                        />
+                        <div class="relative mt-2">
+                            <select
+                                id="location"
+                                v-model="selectedLocation"
+                                class="w-full appearance-none rounded-2xl border border-zinc-200 bg-zinc-50 py-3 pl-4 pr-10 text-xs font-medium text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
+                            >
+                                <optgroup
+                                    v-if="referrerLocation"
+                                    label="📍 Halaman Asal Terdeteksi"
+                                    class="font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                >
+                                    <option
+                                        :value="`📍 Halaman Asal: ${referrerLocation}`"
+                                        class="font-medium text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                                    >
+                                        📍 Halaman Asal: {{ referrerLocation }}
+                                    </option>
+                                </optgroup>
+                                <optgroup
+                                    v-for="grp in locationOptions"
+                                    :key="grp.group"
+                                    :label="grp.group"
+                                    class="font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                >
+                                    <option
+                                        v-for="item in grp.items"
+                                        :key="item"
+                                        :value="item"
+                                        class="font-medium text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                                    >
+                                        {{ item }}
+                                    </option>
+                                </optgroup>
+                            </select>
+
+                            <div
+                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-zinc-400"
+                            >
+                                <ChevronDown class="h-4 w-4" />
+                            </div>
+                        </div>
+
+                        <!-- Manual input if 'Lainnya' selected -->
+                        <div
+                            v-if="selectedLocation === 'Lainnya (Ketik Manual / Spesifik)'"
+                            class="mt-2.5"
+                        >
+                            <input
+                                v-model="customLocation"
+                                type="text"
+                                placeholder="Contoh: Tombol zoom silsilah, Form Cari, Modal Detail Leluhur..."
+                                class="w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800] sm:text-sm"
+                            />
+                        </div>
                     </div>
 
                     <!-- Detailed Description -->
