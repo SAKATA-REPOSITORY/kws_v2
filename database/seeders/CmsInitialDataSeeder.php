@@ -274,8 +274,6 @@ class CmsInitialDataSeeder extends Seeder
         // ==========================================
         // 2. FAQS (TANYA JAWAB)
         // ==========================================
-        Faq::truncate();
-
         $faqs = [
             [
                 'category' => 'Tentang Silsilah',
@@ -316,13 +314,15 @@ class CmsInitialDataSeeder extends Seeder
         ];
 
         foreach ($faqs as $f) {
-            Faq::create([
-                'question' => $f['question'],
-                'category' => $f['category'],
-                'answer' => $f['answer'],
-                'order' => $f['order'],
-                'is_published' => true,
-            ]);
+            Faq::updateOrCreate(
+                ['order' => $f['order']],
+                [
+                    'question' => $f['question'],
+                    'category' => $f['category'],
+                    'answer' => $f['answer'],
+                    'is_published' => true,
+                ]
+            );
         }
 
         // ==========================================

@@ -341,7 +341,7 @@ function openFooterQuickEdit(
         ),
         footer_phone: getSetting(
             'footer_phone',
-            siteSettings.value.contact_phone || '+62 265 334 1920',
+            siteSettings.value.contact_phone || '08xx-xxx-xxx',
         ),
         footer_email: getSetting(
             'footer_email',
@@ -350,7 +350,7 @@ function openFooterQuickEdit(
         footer_address: getSetting(
             'footer_address',
             siteSettings.value.contact_address ||
-                'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
+                'Pendopo Kabupaten Tasikmalaya, Jalan RAA Wiratanuningrat No. 1, Kelurahan Empangsari, Kecamatan Tawang, Kota Tasikmalaya, Jawa Barat 46113',
         ),
         footer_copyright: getSetting(
             'footer_copyright',
@@ -770,7 +770,7 @@ function notifyCustomizer(key: string) {
                                     getSetting(
                                         'footer_phone',
                                         siteSettings.contact_phone ||
-                                            '+62 265 334 1920',
+                                            '08xx-xxx-xxx',
                                     )
                                 }}</span>
                             </li>
@@ -794,7 +794,7 @@ function notifyCustomizer(key: string) {
                                     getSetting(
                                         'footer_address',
                                         siteSettings.contact_address ||
-                                            'Bale Kasepuhan Sukapura, Jl. Mayor Elang Subandar No. 1920, Tasikmalaya, Jawa Barat',
+                                            'Pendopo Kabupaten Tasikmalaya, Jalan RAA Wiratanuningrat No. 1, Kelurahan Empangsari, Kecamatan Tawang, Kota Tasikmalaya, Jawa Barat 46113',
                                     )
                                 }}</span>
                             </li>

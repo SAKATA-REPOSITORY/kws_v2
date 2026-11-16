@@ -4670,6 +4670,51 @@ watch(
                                                     </div>
                                                 </div>
                                             </div>
+
+                                            <div
+                                                id="input-faq_item_6_container"
+                                                class="rounded-2xl border border-zinc-200/80 bg-zinc-50/50 p-3 transition-colors dark:border-zinc-700 dark:bg-zinc-800/40"
+                                            >
+                                                <div
+                                                    class="mb-2 text-[11px] font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                                >
+                                                    Butir FAQ #6
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Pertanyaan #6</label
+                                                        >
+                                                        <input
+                                                            id="input-faq_item_6_q"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_6_q
+                                                            "
+                                                            type="text"
+                                                            placeholder="Contoh: Bagaimana Cara agar saya bisa terdaftar dalam pohon keluarga?"
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                            >Jawaban #6</label
+                                                        >
+                                                        <textarea
+                                                            id="input-faq_item_6_a"
+                                                            v-model="
+                                                                form.settings
+                                                                    .faq_item_6_a
+                                                            "
+                                                            rows="2"
+                                                            placeholder="Tuliskan jawaban..."
+                                                            class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        ></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
 
                                         <!-- Section 3: Kartu Layanan Anggota (Kanan) -->

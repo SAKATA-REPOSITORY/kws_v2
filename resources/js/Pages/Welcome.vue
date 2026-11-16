@@ -180,7 +180,7 @@ function openStatsQuickEdit(target?: 1 | 2 | 3 | 4 | string) {
             'stat_members_label',
             t('stats_members') || 'Anggota Keluarga',
         ),
-        stat_records_percent: getSetting('stat_records_percent', '98%'),
+        stat_records_percent: getSetting('stat_records_percent', '100%'),
         stat_records_label: getSetting(
             'stat_records_label',
             t('stats_verified_records') || 'Data Terverifikasi',
@@ -188,12 +188,12 @@ function openStatsQuickEdit(target?: 1 | 2 | 3 | 4 | string) {
         stat_generations_count: getSetting('stat_generations_count', '14'),
         stat_generations_label: getSetting(
             'stat_generations_label',
-            t('stats_generations') || 'Tingkat Generasi',
+            t('stats_generations') || 'Tingkatan Generasi',
         ),
-        stat_branches_count: getSetting('stat_branches_count', '14'),
+        stat_branches_count: getSetting('stat_branches_count', '1920'),
         stat_branches_label: getSetting(
             'stat_branches_label',
-            t('stats_heritage_years') || 'Tahun Warisan Sejarah',
+            t('stats_heritage_years') || 'Tahun Pendirian Bersejarah',
         ),
     };
     showStatsQuickEdit.value = true;
@@ -298,30 +298,30 @@ function openTreeGuideQuickEdit(
     treeGuideQuickForm.value = {
         tree_guide_title: getSetting(
             'tree_guide_title',
-            'Panduan Membaca Diagram',
+            'Panduan Membaca Pohon Silsilah',
         ),
-        tree_step1_label: getSetting('tree_step1_label', '1. Arah Vertikal:'),
+        tree_step1_label: getSetting('tree_step1_label', 'Arah Vertikal :'),
         tree_step1_desc: getSetting(
             'tree_step1_desc',
-            'Generasi pendiri di paling atas, garis anak menurun ke bawah.',
+            'Generasi awal ditempatkan paling atas, garis anak atau keturunan digambarkan dengan panah dibawahnya.',
         ),
-        tree_step2_label: getSetting('tree_step2_label', '2. Garis Keturunan:'),
+        tree_step2_label: getSetting('tree_step2_label', 'Kotak Simbol :'),
         tree_step2_desc: getSetting(
             'tree_step2_desc',
-            'Menghubungkan orang tua dengan anak kandungnya.',
+            'Simbol Orang tua digambarkan dengan Kotak Biru simbol ayah kandung dan Kotak Merah Simbol Ibu kandung.',
         ),
         tree_step3_label: getSetting(
             'tree_step3_label',
-            '3. Tingkat Generasi:',
+            'Garis Keturunan :',
         ),
         tree_step3_desc: getSetting(
             'tree_step3_desc',
-            'Setiap baris mengelompokkan generasi keturunan yang setara.',
+            'Garis Keturunan langsung dari orang tua kandung digambarkan dengan garis tebal berwarna biru gelap.',
         ),
-        tree_step4_label: getSetting('tree_step4_label', '4. Klik Kartu:'),
+        tree_step4_label: getSetting('tree_step4_label', 'Klik Kartu :'),
         tree_step4_desc: getSetting(
             'tree_step4_desc',
-            'Klik kotak nama untuk membuka rincian riwayat lengkap.',
+            'Klik Kotak pada nama keturunan Inti, kemudian masukan id keanggotaan KWS untuk memperoleh riwayat silsilah.',
         ),
     };
     showTreeGuideQuickEdit.value = true;
@@ -381,7 +381,7 @@ function updateTreeGuideQuickForm() {
 // ==========================================
 const showFaqQuickEdit = ref(false);
 const faqQuickTab = ref<
-    'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'cta'
+    'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'faq6' | 'cta'
 >('header');
 const faqQuickForm = ref({
     faq_badge: '',
@@ -399,6 +399,8 @@ const faqQuickForm = ref({
     faq_item_4_a: '',
     faq_item_5_q: '',
     faq_item_5_a: '',
+    faq_item_6_q: '',
+    faq_item_6_a: '',
     faq_cta_badge: '',
     faq_cta_title: '',
     faq_cta_desc: '',
@@ -413,12 +415,18 @@ const faqQuickForm = ref({
 });
 
 function openFaqQuickEditItem(index: number) {
-    const tab = `faq${index + 1}` as 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5';
+    const tab = `faq${index + 1}` as
+        | 'faq1'
+        | 'faq2'
+        | 'faq3'
+        | 'faq4'
+        | 'faq5'
+        | 'faq6';
     openFaqQuickEdit(tab);
 }
 
 function switchFaqTab(
-    tab: 'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'cta',
+    tab: 'header' | 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5' | 'faq6' | 'cta',
 ) {
     faqQuickTab.value = tab;
     let focusKey = 'faq_title';
@@ -428,6 +436,7 @@ function switchFaqTab(
     else if (tab === 'faq3') focusKey = 'faq_item_3_q';
     else if (tab === 'faq4') focusKey = 'faq_item_4_q';
     else if (tab === 'faq5') focusKey = 'faq_item_5_q';
+    else if (tab === 'faq6') focusKey = 'faq_item_6_q';
     notifyCustomizer(focusKey);
 }
 
@@ -476,6 +485,13 @@ function openFaqQuickEdit(targetKey?: string) {
         targetKey === 'faq_item_5_a'
     ) {
         faqQuickTab.value = 'faq5';
+    } else if (
+        targetKey === 'faq6' ||
+        targetKey === 'faq_item_6' ||
+        targetKey === 'faq_item_6_q' ||
+        targetKey === 'faq_item_6_a'
+    ) {
+        faqQuickTab.value = 'faq6';
     } else {
         faqQuickTab.value = 'header';
     }
@@ -497,43 +513,51 @@ function openFaqQuickEdit(targetKey?: string) {
 
         faq_item_1_q: getSetting(
             'faq_item_1_q',
-            currentFaqs[0]?.q || defaultFaqs[0].q,
+            currentFaqs[0]?.q || defaultFaqs[0]?.q || '',
         ),
         faq_item_1_a: getSetting(
             'faq_item_1_a',
-            currentFaqs[0]?.a || defaultFaqs[0].a,
+            currentFaqs[0]?.a || defaultFaqs[0]?.a || '',
         ),
         faq_item_2_q: getSetting(
             'faq_item_2_q',
-            currentFaqs[1]?.q || defaultFaqs[1].q,
+            currentFaqs[1]?.q || defaultFaqs[1]?.q || '',
         ),
         faq_item_2_a: getSetting(
             'faq_item_2_a',
-            currentFaqs[1]?.a || defaultFaqs[1].a,
+            currentFaqs[1]?.a || defaultFaqs[1]?.a || '',
         ),
         faq_item_3_q: getSetting(
             'faq_item_3_q',
-            currentFaqs[2]?.q || defaultFaqs[2].q,
+            currentFaqs[2]?.q || defaultFaqs[2]?.q || '',
         ),
         faq_item_3_a: getSetting(
             'faq_item_3_a',
-            currentFaqs[2]?.a || defaultFaqs[2].a,
+            currentFaqs[2]?.a || defaultFaqs[2]?.a || '',
         ),
         faq_item_4_q: getSetting(
             'faq_item_4_q',
-            currentFaqs[3]?.q || defaultFaqs[3].q,
+            currentFaqs[3]?.q || defaultFaqs[3]?.q || '',
         ),
         faq_item_4_a: getSetting(
             'faq_item_4_a',
-            currentFaqs[3]?.a || defaultFaqs[3].a,
+            currentFaqs[3]?.a || defaultFaqs[3]?.a || '',
         ),
         faq_item_5_q: getSetting(
             'faq_item_5_q',
-            currentFaqs[4]?.q || defaultFaqs[4].q,
+            currentFaqs[4]?.q || defaultFaqs[4]?.q || '',
         ),
         faq_item_5_a: getSetting(
             'faq_item_5_a',
-            currentFaqs[4]?.a || defaultFaqs[4].a,
+            currentFaqs[4]?.a || defaultFaqs[4]?.a || '',
+        ),
+        faq_item_6_q: getSetting(
+            'faq_item_6_q',
+            currentFaqs[5]?.q || defaultFaqs[5]?.q || '',
+        ),
+        faq_item_6_a: getSetting(
+            'faq_item_6_a',
+            currentFaqs[5]?.a || defaultFaqs[5]?.a || '',
         ),
 
         faq_cta_badge: getSetting('faq_cta_badge', 'Layanan Anggota'),
@@ -1181,6 +1205,10 @@ const defaultFaqs = [
     {
         q: 'Bagaimana mencari anggota keluarga?',
         a: 'Saat ini pencarian anggota keluarga dapat dilihat pada saat sudah terdaftar sebagai anggota keluarga sukapura, dengan menu yang disediakan setelah login maka terdapat fitur yang memungkinkan anda mencari anggota keluarga yang dicari dengan mengetikan nama pada bagian pencarian.',
+    },
+    {
+        q: 'Bagaimana Cara agar saya bisa terdaftar dalam pohon keluarga?',
+        a: 'Saat ini anda dapat mendaftar pada website ini untuk selanjutnya dilakukan verifikasi data terlebih dahulu, pihak pengelola website akan segera menghubungi anda untuk memberikan beberapa pertanyaan konfirmasi untuk selanjutnya data akan dikirimkan kepada bagian tim verifikator yang ditunjuk oleh pengurus kumpulan wargi Sukapura.',
     },
 ];
 
@@ -1851,7 +1879,7 @@ function onPreloaderFinished() {
                             <div
                                 class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                             >
-                                {{ getSetting('stat_records_percent', '98%') }}
+                                {{ getSetting('stat_records_percent', '100%') }}
                             </div>
                             <div
                                 class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
@@ -1931,7 +1959,7 @@ function onPreloaderFinished() {
                             <div
                                 class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-[#F5B800] sm:text-2xl lg:text-3xl"
                             >
-                                {{ getSetting('stat_branches_count', '14') }}
+                                {{ getSetting('stat_branches_count', '1920') }}
                             </div>
                             <div
                                 class="mt-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300"
@@ -2169,7 +2197,7 @@ function onPreloaderFinished() {
                                     "
                                     type="text"
                                     class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                    placeholder="Tingkat Generasi"
+                                    placeholder="Tingkatan Generasi"
                                     @input="updateStatsQuickForm"
                                 />
                             </div>
@@ -2184,13 +2212,13 @@ function onPreloaderFinished() {
                                 <label
                                     class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
                                 >
-                                    Nilai / Angka (Contoh: 14)
+                                    Nilai / Angka (Contoh: 1920)
                                 </label>
                                 <input
                                     v-model="statsQuickForm.stat_branches_count"
                                     type="text"
                                     class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-bold text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                    placeholder="14"
+                                    placeholder="1920"
                                     @input="updateStatsQuickForm"
                                 />
                             </div>
@@ -2204,7 +2232,7 @@ function onPreloaderFinished() {
                                     v-model="statsQuickForm.stat_branches_label"
                                     type="text"
                                     class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 focus:border-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                    placeholder="Tahun Warisan Sejarah"
+                                    placeholder="Tahun Pendirian Bersejarah"
                                     @input="updateStatsQuickForm"
                                 />
                             </div>
@@ -2229,12 +2257,12 @@ function onPreloaderFinished() {
                                               '1.240+'
                                             : activeStatsBagan === 2
                                               ? statsQuickForm.stat_records_percent ||
-                                                '98%'
+                                                '100%'
                                               : activeStatsBagan === 3
                                                 ? statsQuickForm.stat_generations_count ||
                                                   '14'
                                                 : statsQuickForm.stat_branches_count ||
-                                                  '14'
+                                                  '1920'
                                     }}
                                 </div>
                                 <div
@@ -2249,9 +2277,9 @@ function onPreloaderFinished() {
                                                 'Data Terverifikasi'
                                               : activeStatsBagan === 3
                                                 ? statsQuickForm.stat_generations_label ||
-                                                  'Tingkat Generasi'
+                                                  'Tingkatan Generasi'
                                                 : statsQuickForm.stat_branches_label ||
-                                                  'Tahun Warisan Sejarah'
+                                                  'Tahun Pendirian Bersejarah'
                                     }}
                                 </div>
                             </div>
@@ -2458,13 +2486,13 @@ function onPreloaderFinished() {
                             {{
                                 getSetting(
                                     'intro_card1_desc',
-                                    'Navigasi vertikal memudahkan melihat jalur keturunan dari kakek-nenek buyut hingga cicit.',
+                                    'Navigasi vertikal mempermudah melihat jalur keturunan setiap anggota keluarga, fitur rinci ini tidak terbuka untuk umum namun hanya bisa dilihat oleh perwakilan keluarga yang terdaftar.',
                                 )
                             }}
                         </p>
                     </div>
 
-                    <!-- Kartu 2: Arsip Kisah & Riwayat -->
+                    <!-- Kartu 2: Arsip Kisah dan Cerita -->
                     <div
                         class="group relative flex flex-col items-center rounded-3xl p-5 text-center shadow-sm backdrop-blur-md transition hover:-translate-y-1 hover:shadow-md sm:p-6"
                         :class="[
@@ -2510,7 +2538,7 @@ function onPreloaderFinished() {
                             {{
                                 getSetting(
                                     'intro_card2_title',
-                                    'Arsip Kisah & Riwayat',
+                                    'Arsip Kisah dan Cerita',
                                 )
                             }}
                         </h3>
@@ -2520,7 +2548,7 @@ function onPreloaderFinished() {
                             {{
                                 getSetting(
                                     'intro_card2_desc',
-                                    'Simpan memori, tempat/tanggal lahir, serta catatan perjuangan keluarga besar Sukapura.',
+                                    'Simpan memori dan kenangan yang indah dari setiap keluarga melalui catatan kisah dan cerita perjuangan keluarga besar sukapura',
                                 )
                             }}
                         </p>
@@ -2582,7 +2610,7 @@ function onPreloaderFinished() {
                             {{
                                 getSetting(
                                     'intro_card3_desc',
-                                    'Memudahkan anggota keluarga yang merantau untuk tetap saling mengenal saudara satu garis keturunan.',
+                                    'Memudahkan anggota keluarga terhubung dan saling mengenal antar keluarga dalam satu garis keturunan',
                                 )
                             }}
                         </p>
@@ -2637,7 +2665,7 @@ function onPreloaderFinished() {
                             <span
                                 class="text-xs font-bold uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
                                 >{{
-                                    getSetting('tree_badge', 'Diagram Silsilah')
+                                    getSetting('tree_badge', 'DIAGRAM SILSILAH')
                                 }}</span
                             >
                             <h2
@@ -2646,7 +2674,7 @@ function onPreloaderFinished() {
                                 {{
                                     getSetting(
                                         'tree_title',
-                                        'Pohon Silsilah Keluarga',
+                                        'POHON SILSILAH KELUARGA',
                                     )
                                 }}
                             </h2>
@@ -2656,7 +2684,7 @@ function onPreloaderFinished() {
                                 {{
                                     getSetting(
                                         'tree_subtitle',
-                                        'Klik pada salah satu kotak anggota keluarga untuk melihat rincian biodata lengkap',
+                                        'Klik pada salah satu kotak anggota keluarga untuk melihat garis keturunan rinci serta biodata lengkap (Fitur ini tidak tersedia publik namun dapat diakses oleh keluarga yang terdaftar)',
                                     )
                                 }}
                             </p>
@@ -3815,6 +3843,18 @@ function onPreloaderFinished() {
                         </button>
                         <button
                             type="button"
+                            class="border-b-2 px-2.5 py-2 text-xs font-bold transition sm:px-3"
+                            :class="
+                                faqQuickTab === 'faq6'
+                                    ? 'border-[#1B4D20] text-[#1B4D20] dark:border-[#F5B800] dark:text-[#F5B800]'
+                                    : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                            "
+                            @click="switchFaqTab('faq6')"
+                        >
+                            Butir #6
+                        </button>
+                        <button
+                            type="button"
                             class="border-b-2 px-3 py-2 text-xs font-bold transition sm:px-4"
                             :class="
                                 faqQuickTab === 'cta'
@@ -4465,6 +4505,117 @@ function onPreloaderFinished() {
                                     @click="switchFaqTab('faq4')"
                                 >
                                     <span>← Ke Butir #4</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-lg bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    @click="switchFaqTab('faq6')"
+                                >
+                                    <span>Ke Butir #6 →</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tab: Butir FAQ #6 -->
+                        <div v-show="faqQuickTab === 'faq6'" class="space-y-4">
+                            <div
+                                class="flex items-center justify-between rounded-xl border border-emerald-200 bg-[#EEF3EE]/80 px-3.5 py-2.5 dark:border-emerald-800/60 dark:bg-zinc-800/60"
+                            >
+                                <div>
+                                    <div
+                                        class="text-xs font-bold text-[#1B4D20] dark:text-[#52c25e]"
+                                    >
+                                        Sunting Butir FAQ #6
+                                    </div>
+                                    <p
+                                        class="text-[11px] text-zinc-600 dark:text-zinc-400"
+                                    >
+                                        Pertanyaan dan jawaban keenam pada
+                                        deretan FAQ di beranda.
+                                    </p>
+                                </div>
+                                <a
+                                    href="/superadmin/faq"
+                                    target="_blank"
+                                    class="shadow-xs inline-flex items-center gap-1.5 rounded-lg border border-[#1B4D20]/30 bg-white px-2.5 py-1 text-[11px] font-bold text-[#1B4D20] hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                                >
+                                    <ExternalLink class="h-3 w-3" />
+                                    <span>Master FAQ</span>
+                                </a>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Pertanyaan (FAQ #6)
+                                </label>
+                                <input
+                                    v-model="faqQuickForm.faq_item_6_q"
+                                    type="text"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Contoh: Bagaimana Cara agar saya bisa terdaftar dalam pohon keluarga?"
+                                    @input="updateFaqQuickForm"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Jawaban Lengkap (FAQ #6)
+                                </label>
+                                <textarea
+                                    v-model="faqQuickForm.faq_item_6_a"
+                                    rows="4"
+                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                    placeholder="Tuliskan jawaban yang informatif..."
+                                    @input="updateFaqQuickForm"
+                                ></textarea>
+                            </div>
+
+                            <!-- Live Preview Card -->
+                            <div>
+                                <div
+                                    class="mb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                >
+                                    Pratinjau Tampilan Kartu:
+                                </div>
+                                <div
+                                    class="overflow-hidden rounded-2xl border border-[#1B4D20]/40 bg-white shadow-sm dark:border-[#52c25e]/40 dark:bg-zinc-900"
+                                >
+                                    <div
+                                        class="flex items-center justify-between px-4 py-3 font-bold text-zinc-900 dark:text-white"
+                                    >
+                                        <span class="text-xs sm:text-sm">
+                                            {{
+                                                faqQuickForm.faq_item_6_q ||
+                                                'Pertanyaan belum diisi'
+                                            }}
+                                        </span>
+                                        <ChevronDown
+                                            class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                        />
+                                    </div>
+                                    <div
+                                        class="border-t border-zinc-100 bg-zinc-50/80 px-4 py-3 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-300"
+                                    >
+                                        {{
+                                            faqQuickForm.faq_item_6_a ||
+                                            'Jawaban belum diisi'
+                                        }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Nav buttons -->
+                            <div class="flex items-center justify-between pt-2">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                    @click="switchFaqTab('faq5')"
+                                >
+                                    <span>← Ke Butir #5</span>
                                 </button>
                                 <button
                                     type="button"
