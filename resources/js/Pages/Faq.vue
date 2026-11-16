@@ -933,59 +933,6 @@ function executeDeleteFaq() {
                 </span>
             </nav>
 
-            <!-- Superadmin / Customizer Mode Management Bar -->
-            <div
-                v-if="canManageFaq"
-                class="mb-6 flex flex-wrap items-center justify-between gap-3.5 rounded-3xl border border-emerald-300/80 bg-gradient-to-r from-emerald-50 via-white to-emerald-50/70 p-4 shadow-sm dark:border-emerald-800/60 dark:from-emerald-950/40 dark:via-zinc-900 dark:to-emerald-950/20"
-            >
-                <div class="flex items-center gap-3">
-                    <div
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1B4D20] text-[#F5B800] shadow-sm dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                    >
-                        <HelpCircle class="h-5 w-5" />
-                    </div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span
-                                class="text-xs font-black uppercase tracking-wider text-[#1B4D20] dark:text-[#52c25e]"
-                            >
-                                Mode Pengelolaan FAQ Aktif
-                            </span>
-                            <span
-                                class="rounded-full bg-emerald-200/80 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-200"
-                            >
-                                {{ allFaqs.length }} Pertanyaan
-                            </span>
-                        </div>
-                        <p
-                            class="text-[11px] text-zinc-600 dark:text-zinc-300 sm:text-xs"
-                        >
-                            Tambahkan pertanyaan baru atau kelola daftar tanya
-                            jawab langsung dari halaman ini.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        class="inline-flex items-center gap-1.5 rounded-2xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] hover:shadow-lg active:scale-95 dark:bg-[#F5B800] dark:text-[#1B4D20] dark:hover:bg-[#dfa600]"
-                        @click="openAddModal"
-                    >
-                        <Plus class="h-4 w-4" />
-                        <span>+ Tambah Pertanyaan (FAQ)</span>
-                    </button>
-                    <a
-                        :href="route('superadmin.faq.index')"
-                        target="_blank"
-                        class="shadow-xs inline-flex items-center gap-1.5 rounded-2xl border border-emerald-300 bg-white px-3 py-2 text-xs font-bold text-[#1B4D20] transition hover:bg-emerald-50 active:scale-95 dark:border-emerald-800 dark:bg-zinc-900 dark:text-emerald-300 dark:hover:bg-zinc-800"
-                    >
-                        <span>Master FAQ</span>
-                        <ExternalLink class="h-3.5 w-3.5" />
-                    </a>
-                </div>
-            </div>
-
             <!-- Hero Header Box -->
             <div
                 class="relative mb-8 rounded-3xl p-6 shadow-xl transition-all duration-200 sm:p-10"
