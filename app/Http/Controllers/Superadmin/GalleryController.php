@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
+use App\Services\FileSecurityValidator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -78,7 +79,18 @@ class GalleryController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('gallery', 'public');
+            $uploadedFile = $request->file('image');
+            $securityCheck = FileSecurityValidator::validateUploadedImage($uploadedFile, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+            if (! $securityCheck['valid']) {
+                return back()->with('error', $securityCheck['message']);
+            }
+
+            FileSecurityValidator::ensureShieldFiles(
+                storage_path('app/public/gallery'),
+                storage_path('app/public')
+            );
+
+            $path = $uploadedFile->store('gallery', 'public');
             $validated['image_url'] = '/storage/'.$path;
         } elseif (empty($validated['image_url'])) {
             $validated['image_url'] = '/images/hero-poster.jpg';
@@ -150,7 +162,18 @@ class GalleryController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('gallery', 'public');
+            $uploadedFile = $request->file('image');
+            $securityCheck = FileSecurityValidator::validateUploadedImage($uploadedFile, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+            if (! $securityCheck['valid']) {
+                return back()->with('error', $securityCheck['message']);
+            }
+
+            FileSecurityValidator::ensureShieldFiles(
+                storage_path('app/public/gallery'),
+                storage_path('app/public')
+            );
+
+            $path = $uploadedFile->store('gallery', 'public');
             $validated['image_url'] = '/storage/'.$path;
         } elseif (empty($validated['image_url'])) {
             unset($validated['image_url']);

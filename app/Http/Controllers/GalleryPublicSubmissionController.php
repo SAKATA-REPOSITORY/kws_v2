@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GalleryItem;
+use App\Services\FileSecurityValidator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,25 @@ class GalleryPublicSubmissionController extends Controller
 
         $imageUrl = '/images/hero-poster.jpg';
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('gallery', 'public');
+            $uploadedFile = $request->file('image');
+            $securityCheck = FileSecurityValidator::validateUploadedImage($uploadedFile);
+            if (! $securityCheck['valid']) {
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $securityCheck['message'],
+                    ], 422);
+                }
+
+                return back()->withErrors(['image' => $securityCheck['message']]);
+            }
+
+            FileSecurityValidator::ensureShieldFiles(
+                storage_path('app/public/gallery'),
+                storage_path('app/public')
+            );
+
+            $path = $uploadedFile->store('gallery', 'public');
             $imageUrl = '/storage/'.$path;
         } elseif (! empty($validated['image_url'])) {
             $imageUrl = $validated['image_url'];

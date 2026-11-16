@@ -30,10 +30,7 @@ class SuperadminAuthController extends Controller
 
         return Inertia::render('Auth/SuperadminLogin', [
             'status' => session('status'),
-            'defaultCredentials' => [
-                'email' => 'superadmin@kws.id',
-                'password' => 'PasswordKWS1920!',
-            ],
+            'defaultCredentials' => null,
         ]);
     }
 

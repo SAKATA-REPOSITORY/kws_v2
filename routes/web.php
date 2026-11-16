@@ -54,7 +54,9 @@ Route::get('/pernyataan-aksesibilitas', function () {
 Route::get('/laporkan-masalah', function () {
     return Inertia::render('AccessibilityReport');
 })->name('accessibility.report');
-Route::post('/laporkan-masalah', [IssueReportPublicSubmissionController::class, 'store'])->name('accessibility.report.store');
+Route::post('/laporkan-masalah', [IssueReportPublicSubmissionController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('accessibility.report.store');
 
 Route::get('/faq', function (Request $request) {
     $user = $request->user();
@@ -117,7 +119,9 @@ Route::get('/galeri', function () {
         'databaseItems' => $galleryItems,
     ]);
 })->name('gallery');
-Route::post('/galeri/titip', [GalleryPublicSubmissionController::class, 'store'])->name('gallery.public-submit');
+Route::post('/galeri/titip', [GalleryPublicSubmissionController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('gallery.public-submit');
 Route::get('/gallery', function () {
     return redirect('/galeri');
 });
@@ -153,7 +157,7 @@ Route::get('/error/{status?}', function (?string $status = '404') {
 })->name('error.preview');
 
 Route::get('/dashboard', [SuperadminAuthController::class, 'dashboard'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'superadmin'])
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -180,9 +184,10 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
     }
 
     $rawSessionId = $request->session()->getId();
-    $tabId = $data['tab_id'] ?? $request->input('tab_id');
+    $rawTabId = $data['tab_id'] ?? $request->input('tab_id');
+    $tabId = ! empty($rawTabId) ? substr(preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) $rawTabId), 0, 64) : null;
     $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
-    $visitorId = ! empty($tabId) ? (string) $tabId : $baseId;
+    $visitorId = ! empty($tabId) ? $tabId : $baseId;
 
     $ua = strtolower((string) $request->userAgent());
     $device = 'desktop';
@@ -201,12 +206,19 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
         '/ketentuan-layanan', '/terms-of-service' => 'Ketentuan Layanan',
         '/laporkan-masalah' => 'Laporkan Masalah',
         '/pernyataan-aksesibilitas' => 'Pernyataan Aksesibilitas',
-        default => 'Halaman: '.$path,
+        default => 'Halaman: '.substr($path, 0, 80),
     };
 
     $visitors = Cache::get('kws_public_active_visitors', []);
+    if (! is_array($visitors)) {
+        $visitors = [];
+    }
 
-    // Hapus entri generik sementara tanpa tabId atau format lama jika ada
+    // Prune stale visitors older than 3 minutes to prevent cache growth
+    $now = now()->timestamp;
+    $visitors = array_filter($visitors, fn ($v) => is_array($v) && ($v['last_seen'] ?? 0) >= ($now - 180));
+
+    // Remove legacy generic entry if tabId is provided
     if ($tabId) {
         unset($visitors[$baseId], $visitors[$baseId.'_'.$tabId]);
     }
@@ -216,13 +228,18 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
         'path' => $path,
         'page_name' => $pageName,
         'device' => $device,
-        'last_seen' => now()->timestamp,
+        'last_seen' => $now,
     ];
+
+    // Cap at 500 active tabs to prevent memory exhaustion
+    if (count($visitors) > 500) {
+        $visitors = array_slice($visitors, -500, null, true);
+    }
 
     Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
 
     return response()->json(['status' => 'recorded', 'online' => count($visitors)]);
-})->name('visitor.ping');
+})->middleware('throttle:60,1')->name('visitor.ping');
 
 // Public Visitor Leave (Tab closed)
 Route::match(['get', 'post'], '/api/visitor-leave', function (Request $request) {
@@ -235,23 +252,24 @@ Route::match(['get', 'post'], '/api/visitor-leave', function (Request $request) 
     }
 
     $rawSessionId = $request->session()->getId();
-    $tabId = $data['tab_id'] ?? $request->input('tab_id');
+    $rawTabId = $data['tab_id'] ?? $request->input('tab_id');
+    $tabId = ! empty($rawTabId) ? substr(preg_replace('/[^a-zA-Z0-9_\-]/', '', (string) $rawTabId), 0, 64) : null;
     $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
-    $visitorId = ! empty($tabId) ? (string) $tabId : $baseId;
+    $visitorId = ! empty($tabId) ? $tabId : $baseId;
 
     $visitors = Cache::get('kws_public_active_visitors', []);
-
-    if (isset($visitors[$visitorId])) {
-        unset($visitors[$visitorId]);
+    if (is_array($visitors)) {
+        if (isset($visitors[$visitorId])) {
+            unset($visitors[$visitorId]);
+        }
+        if ($tabId && isset($visitors[$baseId.'_'.$tabId])) {
+            unset($visitors[$baseId.'_'.$tabId]);
+        }
+        Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
     }
-    if ($tabId && isset($visitors[$baseId.'_'.$tabId])) {
-        unset($visitors[$baseId.'_'.$tabId]);
-    }
-
-    Cache::put('kws_public_active_visitors', $visitors, now()->addMinutes(5));
 
     return response()->json(['status' => 'left']);
-})->name('visitor.leave');
+})->middleware('throttle:60,1')->name('visitor.leave');
 
 // Superadmin Portal Routes
 Route::prefix('superadmin')->name('superadmin.')->group(function () {

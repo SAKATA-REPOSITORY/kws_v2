@@ -8,6 +8,9 @@
     # Block access to hidden files (.env, .git, .htaccess, etc.)
     RewriteRule ^(\.git|\.env|\.composer|composer\.|package\.) - [F,L]
 
+    # Defense-in-depth: Block direct execution of any script files in uploads/ or storage/
+    RewriteRule ^(uploads|storage)/.*\.(php[0-9]*|phtml|phar|inc|cgi|pl|py|sh|bash|exe|bat|cmd|dll|jsp|asp|aspx|config|env|htaccess|htpasswd|node|js)$ - [F,L,NC]
+
     # Block TRACE / TRACK HTTP methods
     RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK)
     RewriteRule .* - [F]
