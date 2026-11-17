@@ -25,6 +25,8 @@ class IssueReportPublicSubmissionController extends Controller
             'reporter_email' => ['nullable', 'string', 'max:255'],
             'contact' => ['nullable', 'string', 'max:255'],
             'severity' => ['nullable', 'string', 'in:rendah,normal,tinggi,darurat'],
+            'screenshot' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp,heic', 'max:5120'],
+            'image' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp,heic', 'max:5120'],
         ]);
 
         $category = $validated['category'] ?? $validated['issue_type'] ?? 'Aksesibilitas';
@@ -33,6 +35,12 @@ class IssueReportPublicSubmissionController extends Controller
         $contact = $validated['reporter_email'] ?? $validated['contact'] ?? null;
         $severity = $validated['severity'] ?? 'normal';
 
+        $screenshotFile = $request->file('screenshot') ?? $request->file('image');
+        $screenshotPath = null;
+        if ($screenshotFile && $screenshotFile->isValid()) {
+            $screenshotPath = $screenshotFile->store('issue-reports', 'public');
+        }
+
         $report = IssueReport::create([
             'reporter_name' => $name,
             'reporter_email' => $contact,
@@ -40,6 +48,7 @@ class IssueReportPublicSubmissionController extends Controller
             'issue_type' => $category,
             'severity' => $severity,
             'description' => $validated['description'],
+            'screenshot_path' => $screenshotPath,
             'status' => 'baru',
             'admin_notes' => null,
         ]);

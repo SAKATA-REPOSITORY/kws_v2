@@ -5,6 +5,7 @@ import { onClickOutside, useMouse } from '@vueuse/core';
 import {
     Accessibility,
     ArrowLeft,
+    Camera,
     CheckCircle2,
     ChevronDown,
     Contrast,
@@ -34,6 +35,42 @@ const reportDesc = ref('');
 const reportContact = ref('');
 const isReportSubmitted = ref(false);
 const isSubmittingReport = ref(false);
+const reportScreenshot = ref<File | null>(null);
+const screenshotPreview = ref<string | null>(null);
+const fileInputRef = ref<HTMLInputElement | null>(null);
+const uploadError = ref<string | null>(null);
+
+function handleFileChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+    uploadError.value = null;
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        uploadError.value = 'File bukti harus berupa gambar (JPG, PNG, WEBP).';
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        uploadError.value = 'Ukuran gambar maksimal 5 MB.';
+        return;
+    }
+
+    reportScreenshot.value = file;
+    screenshotPreview.value = URL.createObjectURL(file);
+}
+
+function removeScreenshot() {
+    reportScreenshot.value = null;
+    if (screenshotPreview.value) {
+        URL.revokeObjectURL(screenshotPreview.value);
+        screenshotPreview.value = null;
+    }
+    if (fileInputRef.value) {
+        fileInputRef.value.value = '';
+    }
+    uploadError.value = null;
+}
 
 const reportCategories = [
     'Teks & Ukuran Huruf',
@@ -171,36 +208,52 @@ function submitWidgetReport() {
         return;
     }
     isSubmittingReport.value = true;
+    uploadError.value = null;
+
+    const payload: Record<string, any> = {
+        category: reportCategory.value,
+        page_url: effectiveReportLocation.value,
+        description: reportDesc.value,
+        reporter_name: 'Wargi (via Widget Aksesibilitas)',
+        reporter_email: reportContact.value,
+        severity: 'normal',
+    };
+
+    if (reportScreenshot.value) {
+        payload.screenshot = reportScreenshot.value;
+    }
+
     router.post(
         '/laporkan-masalah',
-        {
-            category: reportCategory.value,
-            page_url: effectiveReportLocation.value,
-            description: reportDesc.value,
-            reporter_name: 'Wargi (via Widget Aksesibilitas)',
-            reporter_email: reportContact.value,
-            severity: 'normal',
-        },
+        payload,
         {
             preserveScroll: true,
             preserveState: true,
+            forceFormData: true,
             onSuccess: () => {
                 isSubmittingReport.value = false;
                 isReportSubmitted.value = true;
             },
-            onError: () => {
+            onError: (errors: Record<string, string>) => {
                 isSubmittingReport.value = false;
-                isReportSubmitted.value = true;
+                if (errors.screenshot || errors.image) {
+                    uploadError.value = errors.screenshot || errors.image;
+                } else {
+                    isReportSubmitted.value = true;
+                }
             },
         },
     );
 }
 
 function sendWidgetWhatsApp() {
+    const hasImageText = reportScreenshot.value
+        ? `\n- Bukti Gambar: ${reportScreenshot.value.name} (terlampir di tiket web)`
+        : '';
     const text = `Halo Pengurus KWS, saya ingin melaporkan kendala aksesibilitas di web Silsilah KWS:
 - Kategori: ${reportCategory.value}
 - Bagian: ${effectiveReportLocation.value}
-- Kendala: ${reportDesc.value || '-'}
+- Kendala: ${reportDesc.value || '-'}${hasImageText}
 - Kontak: ${reportContact.value || '-'}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
@@ -210,6 +263,7 @@ function resetWidgetReport() {
     customLocation.value = '';
     reportDesc.value = '';
     reportContact.value = '';
+    removeScreenshot();
     initDetectedPage();
 }
 
@@ -1870,6 +1924,67 @@ onUnmounted(() => {
                                     placeholder="Tuliskan teks mana yang sulit dibaca atau tombol yang tidak merespons..."
                                     class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 transition focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800] dark:focus:ring-[#F5B800]"
                                 ></textarea>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400"
+                                >
+                                    Foto Bukti / Tangkapan Layar (Opsional)
+                                </label>
+
+                                <input
+                                    ref="fileInputRef"
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                                    class="hidden"
+                                    @change="handleFileChange"
+                                />
+
+                                <div v-if="!screenshotPreview" class="mt-1">
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-300 bg-zinc-50/80 px-2.5 py-2 text-xs font-semibold text-zinc-600 transition hover:border-[#1B4D20] hover:bg-emerald-50/40 hover:text-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:border-[#F5B800] dark:hover:text-[#F5B800]"
+                                        @click="fileInputRef?.click()"
+                                    >
+                                        <Camera class="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                                        <span>Unggah Tangkapan Layar (Maks 5MB)</span>
+                                    </button>
+                                </div>
+
+                                <div
+                                    v-else
+                                    class="mt-1 flex items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1.5 dark:border-zinc-800 dark:bg-zinc-800/80"
+                                >
+                                    <div class="flex items-center gap-2 overflow-hidden">
+                                        <img
+                                            :src="screenshotPreview"
+                                            alt="Preview bukti"
+                                            class="h-9 w-9 shrink-0 rounded-lg border border-zinc-200 object-cover dark:border-zinc-700"
+                                        />
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
+                                                {{ reportScreenshot?.name }}
+                                            </p>
+                                            <p class="text-[10px] text-zinc-400">
+                                                {{ reportScreenshot ? (reportScreenshot.size / 1024).toFixed(0) + ' KB' : '' }}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="shrink-0 rounded-lg p-1 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                                        title="Hapus foto"
+                                        @click="removeScreenshot"
+                                    >
+                                        <X class="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+
+                                <p v-if="uploadError" class="mt-1 text-[10px] font-medium text-rose-600 dark:text-rose-400">
+                                    {{ uploadError }}
+                                </p>
                             </div>
 
                             <div>

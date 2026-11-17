@@ -3,11 +3,14 @@ import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import {
+    Camera,
     CheckCircle2,
     ChevronDown,
     MessageCircle,
     Send,
     Tag,
+    Upload,
+    X,
 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
@@ -186,6 +189,42 @@ const effectiveLocation = computed(() => {
 const description = ref('');
 const contactName = ref('');
 const contactInfo = ref('');
+const screenshotFile = ref<File | null>(null);
+const screenshotPreview = ref<string | null>(null);
+const fileInputRef = ref<HTMLInputElement | null>(null);
+const uploadError = ref<string | null>(null);
+
+function handleFileChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const file = target.files?.[0];
+    uploadError.value = null;
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        uploadError.value = 'File bukti harus berupa gambar (JPG, PNG, WEBP).';
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        uploadError.value = 'Ukuran gambar maksimal 5 MB.';
+        return;
+    }
+
+    screenshotFile.value = file;
+    screenshotPreview.value = URL.createObjectURL(file);
+}
+
+function removeScreenshot() {
+    screenshotFile.value = null;
+    if (screenshotPreview.value) {
+        URL.revokeObjectURL(screenshotPreview.value);
+        screenshotPreview.value = null;
+    }
+    if (fileInputRef.value) {
+        fileInputRef.value.value = '';
+    }
+    uploadError.value = null;
+}
 
 const isSubmitted = ref(false);
 const isSubmitting = ref(false);
@@ -196,34 +235,49 @@ function handleSubmit() {
     }
 
     isSubmitting.value = true;
+    uploadError.value = null;
+
+    const payload: Record<string, any> = {
+        category: selectedCategory.value,
+        page_url: effectiveLocation.value,
+        description: description.value,
+        reporter_name: contactName.value,
+        reporter_email: contactInfo.value,
+        severity: 'normal',
+    };
+
+    if (screenshotFile.value) {
+        payload.screenshot = screenshotFile.value;
+    }
+
     router.post(
         '/laporkan-masalah',
-        {
-            category: selectedCategory.value,
-            page_url: effectiveLocation.value,
-            description: description.value,
-            reporter_name: contactName.value,
-            reporter_email: contactInfo.value,
-            severity: 'normal',
-        },
+        payload,
         {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => {
                 isSubmitting.value = false;
                 isSubmitted.value = true;
             },
-            onError: () => {
+            onError: (err: Record<string, string>) => {
                 isSubmitting.value = false;
+                if (err.screenshot || err.image) {
+                    uploadError.value = err.screenshot || err.image;
+                }
             },
         },
     );
 }
 
 function sendWhatsApp() {
+    const hasImageText = screenshotFile.value
+        ? `\n- Bukti Gambar: ${screenshotFile.value.name} (terlampir di tiket web)`
+        : '';
     const text = `Halo Pengurus KWS, saya ingin melaporkan kendala aksesibilitas di web Silsilah KWS:
 - Kategori: ${selectedCategory.value}
 - Bagian/Halaman: ${effectiveLocation.value || 'Umum'}
-- Kendala: ${description.value || '-'}
+- Kendala: ${description.value || '-'}${hasImageText}
 - Pengirim: ${contactName.value || 'Wargi KWS'} (${contactInfo.value || '-'})`;
 
     const encoded = encodeURIComponent(text);
@@ -237,6 +291,7 @@ function resetForm() {
     description.value = '';
     contactName.value = '';
     contactInfo.value = '';
+    removeScreenshot();
     selectedCategory.value = categoryGroups[0].items[0];
 }
 </script>
@@ -494,6 +549,86 @@ function resetForm() {
                         ></textarea>
                     </div>
 
+                    <!-- Screenshot / Image Upload Proof -->
+                    <div>
+                        <label
+                            class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                        >
+                            4. Foto Bukti / Tangkapan Layar Kendala (Opsional)
+                        </label>
+
+                        <input
+                            ref="fileInputRef"
+                            type="file"
+                            accept="image/png,image/jpeg,image/jpg,image/webp"
+                            class="hidden"
+                            @change="handleFileChange"
+                        />
+
+                        <!-- Upload Trigger Box -->
+                        <div v-if="!screenshotPreview" class="mt-2">
+                            <div
+                                class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50/70 p-6 transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-[#F5B800] dark:hover:bg-zinc-800/60"
+                                @click="fileInputRef?.click()"
+                            >
+                                <div
+                                    class="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-100 text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]"
+                                >
+                                    <Camera class="h-6 w-6" />
+                                </div>
+                                <p
+                                    class="mt-2 text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                                >
+                                    Klik untuk Mengunggah Tangkapan Layar (Screenshot)
+                                </p>
+                                <p class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                                    Format: PNG, JPG, JPEG, atau WEBP (Maksimal 5 MB)
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Image Preview Box -->
+                        <div
+                            v-else
+                            class="mt-2 flex items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900"
+                        >
+                            <div class="flex items-center gap-3 overflow-hidden">
+                                <img
+                                    :src="screenshotPreview"
+                                    alt="Preview bukti kendala"
+                                    class="h-16 w-16 shrink-0 rounded-xl border border-zinc-200 object-cover dark:border-zinc-700"
+                                />
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                                        {{ screenshotFile?.name }}
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] text-zinc-500">
+                                        Ukuran: {{ screenshotFile ? (screenshotFile.size / 1024).toFixed(0) + ' KB' : '' }}
+                                    </p>
+                                    <span class="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                        Siap Terkirim
+                                    </span>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                                @click="removeScreenshot"
+                            >
+                                <X class="h-3.5 w-3.5" />
+                                <span>Hapus</span>
+                            </button>
+                        </div>
+
+                        <p
+                            v-if="uploadError"
+                            class="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                        >
+                            {{ uploadError }}
+                        </p>
+                    </div>
+
                     <!-- Contact Info (Optional) -->
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
@@ -501,7 +636,7 @@ function resetForm() {
                                 for="contactName"
                                 class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                             >
-                                4. Nama Anda (Opsional)
+                                5. Nama Anda (Opsional)
                             </label>
                             <input
                                 id="contactName"
@@ -517,7 +652,7 @@ function resetForm() {
                                 for="contactInfo"
                                 class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
                             >
-                                5. No. WhatsApp / Email (Opsional)
+                                6. No. WhatsApp / Email (Opsional)
                             </label>
                             <input
                                 id="contactInfo"

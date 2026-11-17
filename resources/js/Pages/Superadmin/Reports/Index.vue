@@ -5,8 +5,11 @@ import AdminSidebar from '@/Components/AdminSidebar.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import {
     AlertCircle,
+    Camera,
     CheckCircle2,
     Edit2,
+    ExternalLink,
+    Maximize2,
     RefreshCw,
     Trash2,
     X,
@@ -21,6 +24,8 @@ interface IssueReport {
     issue_type: string;
     severity: string;
     description: string;
+    screenshot_path?: string | null;
+    screenshot_url?: string | null;
     status: 'baru' | 'proses' | 'selesai';
     admin_notes: string | null;
     created_at?: string;
@@ -38,6 +43,15 @@ const isEditModalOpen = ref(false);
 const selectedReport = ref<IssueReport | null>(null);
 const isDeleteConfirmOpen = ref(false);
 const itemToDelete = ref<IssueReport | null>(null);
+const previewImageUrl = ref<string | null>(null);
+
+function openImagePreview(url: string) {
+    previewImageUrl.value = url;
+}
+
+function closeImagePreview() {
+    previewImageUrl.value = null;
+}
 
 const form = useForm({
     status: 'baru',
@@ -281,6 +295,30 @@ function executeDelete() {
                                 Lokasi Halaman: {{ report.page_url }}
                             </p>
 
+                            <!-- Screenshot Proof Thumbnail -->
+                            <div v-if="report.screenshot_url" class="mt-2.5">
+                                <div class="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                    <Camera class="h-3 w-3 text-[#1B4D20] dark:text-[#F5B800]" />
+                                    <span>Bukti Tangkapan Layar:</span>
+                                </div>
+                                <div
+                                    class="group relative inline-block cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 shadow-2xs transition hover:border-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800"
+                                    @click="openImagePreview(report.screenshot_url)"
+                                >
+                                    <img
+                                        :src="report.screenshot_url"
+                                        alt="Bukti kendala"
+                                        class="h-24 w-auto max-w-xs rounded-xl object-cover transition duration-300 group-hover:scale-105"
+                                    />
+                                    <div
+                                        class="absolute inset-0 flex items-center justify-center gap-1 bg-black/50 text-[11px] font-bold text-white opacity-0 transition group-hover:opacity-100"
+                                    >
+                                        <Maximize2 class="h-3.5 w-3.5" />
+                                        <span>Perbesar Gambar</span>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div
                                 v-if="report.admin_notes"
                                 class="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300"
@@ -364,6 +402,36 @@ function executeDelete() {
                     </div>
 
                     <form @submit.prevent="submitStatus" class="mt-4 space-y-4">
+                        <!-- Bukti Screenshot jika ada -->
+                        <div
+                            v-if="selectedReport?.screenshot_url"
+                            class="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800/60"
+                        >
+                            <div class="mb-2 flex items-center justify-between">
+                                <span class="flex items-center gap-1.5 text-xs font-bold text-zinc-700 dark:text-zinc-300">
+                                    <Camera class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]" />
+                                    <span>Bukti Tangkapan Layar Pelapor:</span>
+                                </span>
+                                <button
+                                    type="button"
+                                    class="text-xs font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
+                                    @click="openImagePreview(selectedReport.screenshot_url)"
+                                >
+                                    Perbesar
+                                </button>
+                            </div>
+                            <div
+                                class="cursor-pointer overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700"
+                                @click="openImagePreview(selectedReport.screenshot_url)"
+                            >
+                                <img
+                                    :src="selectedReport.screenshot_url"
+                                    alt="Bukti kendala"
+                                    class="max-h-48 w-full object-contain bg-zinc-900/10 dark:bg-zinc-950/40"
+                                />
+                            </div>
+                        </div>
+
                         <div>
                             <label
                                 class="block text-xs font-bold text-zinc-700 dark:text-zinc-300"
@@ -473,6 +541,55 @@ function executeDelete() {
                             Ya, Hapus
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </Teleport>
+
+    <!-- IMAGE LIGHTBOX / ZOOM MODAL -->
+    <Teleport to="body">
+        <div
+            v-if="previewImageUrl"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+        >
+            <div
+                class="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+                @click="closeImagePreview"
+            />
+            <div
+                class="relative z-10 flex max-h-[90vh] max-w-4xl flex-col items-center overflow-hidden rounded-2xl bg-zinc-900 p-2 shadow-2xl"
+            >
+                <div class="flex w-full items-center justify-between px-3 py-2 text-white">
+                    <span class="flex items-center gap-1.5 text-xs font-bold">
+                        <Camera class="h-4 w-4 text-[#F5B800]" />
+                        <span>Bukti Tangkapan Layar Kendala</span>
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <a
+                            :href="previewImageUrl"
+                            target="_blank"
+                            class="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/20"
+                        >
+                            <span>Tab Baru</span>
+                            <ExternalLink class="h-3.5 w-3.5" />
+                        </a>
+                        <button
+                            type="button"
+                            class="rounded-lg p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+                            @click="closeImagePreview"
+                        >
+                            <X class="h-5 w-5" />
+                        </button>
+                    </div>
+                </div>
+                <div class="max-h-[80vh] overflow-auto p-2">
+                    <img
+                        :src="previewImageUrl"
+                        alt="Bukti kendala diperbesar"
+                        class="max-h-[75vh] w-auto rounded-lg object-contain"
+                    />
                 </div>
             </div>
         </div>

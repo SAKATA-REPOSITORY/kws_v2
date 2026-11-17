@@ -7,6 +7,7 @@ use App\Models\IssueReport;
 use App\Services\AdminActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -45,6 +46,11 @@ class IssueReportManagementController extends Controller
     {
         $reportId = $report->id;
         $reportType = $report->issue_type;
+
+        if ($report->screenshot_path && Storage::disk('public')->exists($report->screenshot_path)) {
+            Storage::disk('public')->delete($report->screenshot_path);
+        }
+
         $report->delete();
 
         AdminActivityLogger::log(
