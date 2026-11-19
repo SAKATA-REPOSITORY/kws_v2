@@ -2043,7 +2043,7 @@ function openCtaWhatsApp() {
             <!-- Section 2: Banner Kirim Kenangan Keluarga (Matching Tentang Kami Style & Dynamic CMS) -->
             <div
                 id="section-kirim-kenangan"
-                class="relative mt-16 scroll-mt-24 rounded-3xl p-6 shadow-sm transition-all duration-200 sm:p-10"
+                class="relative mt-12 sm:mt-16 scroll-mt-24 rounded-2xl sm:rounded-3xl p-5 xs:p-6 sm:p-10 shadow-sm transition-all duration-200"
                 :class="[
                     isCustomizerMode
                         ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
@@ -2066,10 +2066,10 @@ function openCtaWhatsApp() {
                     </button>
                 </div>
 
-                <div class="grid items-center gap-8 lg:grid-cols-12">
+                <div class="grid items-center gap-6 sm:gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
                         <h2
-                            class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-3xl"
+                            class="text-xl xs:text-2xl sm:text-3xl font-black tracking-tight text-[#1B4D20] dark:text-white"
                         >
                             {{
                                 getSetting(
@@ -2079,7 +2079,7 @@ function openCtaWhatsApp() {
                             }}
                         </h2>
                         <p
-                            class="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300"
+                            class="mt-3 text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-300"
                         >
                             {{
                                 getSetting(
@@ -2089,7 +2089,7 @@ function openCtaWhatsApp() {
                             }}
                         </p>
                         <div
-                            class="mt-4 flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400"
+                            class="mt-4 flex flex-col xs:flex-row flex-wrap items-start xs:items-center gap-2.5 xs:gap-4 text-xs text-zinc-500 dark:text-zinc-400"
                         >
                             <span class="flex items-center gap-1.5">
                                 <CheckCircle2

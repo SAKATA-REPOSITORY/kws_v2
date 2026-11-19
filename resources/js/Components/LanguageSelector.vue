@@ -86,7 +86,7 @@ const displayCode = computed(() => {
         <button
             v-else
             type="button"
-            class="notranslate relative inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-300 focus:outline-none active:scale-95"
+            class="notranslate relative inline-flex h-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition-all duration-300 focus:outline-none active:scale-95"
             translate="no"
             :class="[
                 isOpen

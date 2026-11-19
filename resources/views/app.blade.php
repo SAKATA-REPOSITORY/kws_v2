@@ -92,12 +92,16 @@
         <div id="google_translate_element" style="display:none"></div>
         <script type="text/javascript">
             function googleTranslateElementInit() {
-                if (window.google && window.google.translate) {
-                    new window.google.translate.TranslateElement({
-                        pageLanguage: 'id',
-                        includedLanguages: 'id,en,su',
-                        autoDisplay: false
-                    }, 'google_translate_element');
+                try {
+                    if (window.google && window.google.translate) {
+                        new window.google.translate.TranslateElement({
+                            pageLanguage: 'id',
+                            includedLanguages: 'id,en,su',
+                            autoDisplay: false
+                        }, 'google_translate_element');
+                    }
+                } catch (e) {
+                    // Suppress translation init error if blocked by client extension
                 }
             }
         </script>

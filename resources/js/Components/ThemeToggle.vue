@@ -74,7 +74,7 @@ function toggleTheme() {
         type="button"
         role="switch"
         :aria-checked="isDark"
-        class="relative inline-flex h-8 w-16 cursor-pointer select-none items-center justify-between rounded-full p-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] active:scale-95 dark:focus-visible:ring-[#F5B800]"
+        class="relative inline-flex h-8 w-[58px] sm:w-16 cursor-pointer select-none items-center justify-between rounded-full p-1 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] active:scale-95 dark:focus-visible:ring-[#F5B800]"
         :class="[
             isNavbarLight
                 ? 'border border-zinc-300/70 bg-zinc-200/50 shadow-inner'
@@ -92,7 +92,7 @@ function toggleTheme() {
             class="absolute left-1 top-1 flex h-6 w-6 items-center justify-center rounded-full shadow-md transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
             :class="[
                 isDark
-                    ? 'translate-x-8 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[#1B4D20]/50'
+                    ? 'translate-x-[26px] sm:translate-x-8 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[#1B4D20]/50'
                     : 'translate-x-0 bg-gradient-to-tr from-[#F5B800] via-[#ffd54f] to-[#e0a600] text-[#123616] shadow-[#F5B800]/40',
             ]"
         >

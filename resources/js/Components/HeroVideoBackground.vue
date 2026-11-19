@@ -94,13 +94,20 @@ defineExpose({
 <template>
     <div
         ref="containerRef"
-        class="pointer-events-none absolute inset-0 overflow-hidden"
+        class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+        style="
+            border-radius: inherit;
+            isolation: isolate;
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
+            mask-image: radial-gradient(white, black);
+            transform: translateZ(0);
+        "
     >
         <!-- High-Resolution Poster Image (Displays immediately before video loads or on fallback) -->
         <div
-            class="absolute inset-0 bg-cover bg-center transition-opacity duration-1000"
+            class="absolute inset-0 rounded-[inherit] bg-cover bg-center transition-opacity duration-1000"
             :class="isLoaded && !hasError ? 'opacity-30' : 'opacity-80'"
-            :style="{ backgroundImage: `url(${poster})` }"
+            :style="{ backgroundImage: `url(${poster})`, borderRadius: 'inherit' }"
         ></div>
 
         <!-- Background Looping Video with Smooth Fade-in & Optimized Brightness -->
@@ -113,8 +120,9 @@ defineExpose({
             preload="auto"
             :poster="poster"
             :src="src"
-            class="h-full w-full object-cover object-center brightness-[1.12] contrast-[1.05] transition-opacity duration-1000"
+            class="h-full w-full rounded-[inherit] object-cover object-center brightness-[1.12] contrast-[1.05] transition-opacity duration-1000"
             :class="isLoaded && !hasError ? 'opacity-100' : 'opacity-0'"
+            style="border-radius: inherit; transform: translateZ(0);"
             @canplay="onVideoLoaded"
             @loadeddata="onVideoLoaded"
             @error="onVideoError"
@@ -125,19 +133,24 @@ defineExpose({
 
         <!-- Dark Atmospheric Scrim (Deep neutral black shadow overlay with dynamic opacity) -->
         <div
-            class="absolute inset-0 bg-gradient-to-b from-black/85 via-black/60 to-black/90 transition-opacity duration-500"
-            :style="{ opacity: Number(overlayOpacity || 75) / 100 }"
+            class="absolute inset-0 rounded-[inherit] bg-gradient-to-b from-black/85 via-black/60 to-black/90 transition-opacity duration-500"
+            :style="{
+                opacity: Number(overlayOpacity || 75) / 100,
+                borderRadius: 'inherit',
+            }"
         ></div>
 
         <!-- Soft Radial Vignette for Cinematic Dark Shadow -->
         <div
-            class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.15)_0%,_rgba(0,0,0,0.8)_100%)]"
+            class="absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.15)_0%,_rgba(0,0,0,0.8)_100%)]"
+            style="border-radius: inherit;"
         ></div>
 
         <!-- Genealogy Architectural Grid Texture -->
         <div
-            class="absolute inset-0 opacity-10"
+            class="absolute inset-0 rounded-[inherit] opacity-10"
             style="
+                border-radius: inherit;
                 background-image:
                     linear-gradient(
                         to right,

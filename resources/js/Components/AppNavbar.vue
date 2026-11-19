@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import LanguageSelector from '@/Components/LanguageSelector.vue';
+import MobileBottomNav from '@/Components/MobileBottomNav.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { useLocale } from '@/composables/useLocale';
 import { defaultMembers, type FamilyMember } from '@/data/familyData';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { Menu, Search, X } from 'lucide-vue-next';
+import { Search, X } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 export type { FamilyMember };
@@ -45,16 +46,8 @@ function onHomeClick() {
     }
 }
 
-function onMobileHomeClick() {
-    isMobileMenuOpen.value = false;
-    if (typeof window !== 'undefined' && window.location.pathname === '/') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-}
-
 const searchQuery = ref('');
 const isSearchOpen = ref(false);
-const isMobileMenuOpen = ref(false);
 const searchInputRef = ref<HTMLInputElement | null>(null);
 
 const isScrolled = ref(
@@ -261,7 +254,6 @@ function onSearchBlur() {
 function selectMember(member: FamilyMember) {
     emit('select-member', member);
     isSearchOpen.value = false;
-    isMobileMenuOpen.value = false;
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
         router.visit(`/?member=${member.id}`);
     }
@@ -275,14 +267,15 @@ defineExpose({
 <template>
     <header
         class="pointer-events-none fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-in-out"
-        :class="isScrolled ? 'pt-2.5 sm:pt-3' : 'pt-3.5 sm:pt-5 lg:pt-6'"
+        :class="isScrolled ? 'pt-2 sm:pt-3' : 'pt-2.5 sm:pt-5 lg:pt-6'"
     >
         <div
-            class="pointer-events-auto mx-auto w-full max-w-[1720px] px-3 sm:px-6 lg:px-8 2xl:px-10"
+            class="pointer-events-auto mx-auto w-full max-w-[1720px] px-2.5 xs:px-3 sm:px-6 lg:px-8 2xl:px-10"
         >
             <!-- Capsule Glassmorphism Navbar (Smooth Adaptive Light / Dark Glass) -->
             <nav
-                class="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 shadow-2xl backdrop-blur-2xl transition-all duration-500 ease-in-out sm:gap-5 sm:px-6 sm:py-2.5 md:py-3"
+                data-navbar="true"
+                class="mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full px-2.5 py-1.5 shadow-2xl backdrop-blur-2xl transition-all duration-500 ease-in-out xs:gap-2 xs:px-3 sm:gap-4 sm:px-6 sm:py-2.5 md:gap-5 md:py-3"
                 :class="[
                     isNavbarLight
                         ? 'border border-zinc-200/80 bg-white/85 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.08),inset_0_1px_1px_0_rgba(255,255,255,1)]'
@@ -295,28 +288,22 @@ defineExpose({
                     data-brand-logo="true"
                     data-tooltip-title="Lambang Resmi KWS (1920)"
                     data-tooltip-desc="Identitas lambang kebesaran Kumpulan Wargi Sukapura yang berdiri sejak tahun 1920."
-                    class="flex flex-shrink-0 cursor-default select-none items-center gap-2.5 pr-1"
+                    class="flex flex-shrink-0 cursor-default select-none items-center"
                 >
                     <img
                         src="/images/logo-kws.png?v=3"
                         alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
-                        class="h-8 w-8 object-contain drop-shadow-sm sm:h-9 sm:w-9"
+                        class="h-7 w-7 object-contain drop-shadow-sm xs:h-7.5 xs:w-7.5 sm:h-8 sm:w-8 md:h-9 md:w-9"
                     />
-                    <span
-                        class="text-lg font-black tracking-tight transition-colors duration-500 sm:text-xl"
-                        :class="isNavbarLight ? 'text-zinc-950' : 'text-white'"
-                    >
-                        KWS
-                    </span>
                 </div>
 
                 <!-- CENTER: Live Family Search Bar -->
                 <div
-                    class="relative mx-1 max-w-[240px] flex-1 sm:max-w-xs md:max-w-sm lg:max-w-md"
+                    class="relative min-w-0 flex-1 max-w-[180px] xs:max-w-[210px] sm:max-w-xs md:max-w-sm lg:max-w-md"
                 >
-                    <div class="group relative">
+                    <div class="group relative flex items-center">
                         <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#1B4D20] dark:group-focus-within:text-emerald-400"
+                            class="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#1B4D20] dark:group-focus-within:text-emerald-400 xs:left-3 sm:left-3.5 sm:h-4 sm:w-4"
                             :class="
                                 isNavbarLight
                                     ? 'text-zinc-500'
@@ -330,7 +317,7 @@ defineExpose({
                             data-tooltip-title="Pencarian Silsilah Keluarga"
                             data-tooltip-desc="Ketik nama anggota, nama panggilan, atau kota kelahiran untuk menemukan posisinya di diagram silsilah."
                             :placeholder="t('nav_search_placeholder')"
-                            class="w-full rounded-full py-1.5 pl-10 pr-8 text-xs ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-emerald-400 dark:focus:ring-emerald-400 sm:py-2 sm:text-sm"
+                            class="w-full min-w-0 truncate rounded-full py-1 pl-7 pr-6 text-[11px] ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-emerald-400 dark:focus:ring-emerald-400 xs:py-1.5 xs:pl-8 xs:pr-7 xs:text-xs sm:py-2 sm:pl-10 sm:pr-8 sm:text-sm"
                             :class="[
                                 isNavbarLight
                                     ? 'border border-zinc-300/70 bg-white/50 text-zinc-900 placeholder-zinc-500 focus:bg-white/90'
@@ -343,7 +330,7 @@ defineExpose({
                         <button
                             v-if="searchQuery"
                             type="button"
-                            class="absolute right-3 top-1/2 z-10 -translate-y-1/2 transition-colors duration-200"
+                            class="absolute right-2 top-1/2 z-10 -translate-y-1/2 transition-colors duration-200 xs:right-2.5"
                             :class="
                                 isNavbarLight
                                     ? 'text-zinc-400 hover:text-zinc-800'
@@ -354,7 +341,7 @@ defineExpose({
                                 isSearchOpen = false;
                             "
                         >
-                            <X class="h-3.5 w-3.5" />
+                            <X class="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                         </button>
                     </div>
 
@@ -451,12 +438,10 @@ defineExpose({
 
                 <!-- Right Navigation Links & Controls -->
                 <div
-                    class="flex flex-shrink-0 items-center gap-2.5 text-xs font-semibold sm:gap-4 sm:text-sm md:gap-5"
+                    class="flex flex-shrink-0 items-center gap-1.5 xs:gap-2 sm:gap-4 md:gap-5 text-xs font-semibold sm:text-sm"
                 >
                     <Link
                         href="/"
-                        data-tooltip-title="Beranda Silsilah"
-                        data-tooltip-desc="Kembali ke halaman utama dan tampilan silsilah pohon keluarga KWS."
                         class="notranslate hidden px-2 py-1 transition-colors duration-200 md:inline"
                         translate="no"
                         :class="[
@@ -476,8 +461,6 @@ defineExpose({
                     </Link>
                     <Link
                         href="/tentang-kami"
-                        data-tooltip-title="Tentang Sukapura"
-                        data-tooltip-desc="Menuju ringkasan sejarah, nilai leluhur, dan falsafah Kumpulan Wargi Sukapura (1920)."
                         class="notranslate hidden px-2 py-1 transition-colors duration-200 md:inline"
                         translate="no"
                         :class="[
@@ -496,8 +479,6 @@ defineExpose({
                     </Link>
                     <Link
                         href="/galeri"
-                        data-tooltip-title="Galeri Kenangan Sukapura"
-                        data-tooltip-desc="Jelajahi dokumentasi foto bersejarah, naskah kuno, makam karuhun, dan kenangan dzuriah Sukapura."
                         class="notranslate hidden px-2 py-1 transition-colors duration-200 md:inline"
                         translate="no"
                         :class="[
@@ -516,9 +497,7 @@ defineExpose({
                     </Link>
                     <Link
                         href="/faq"
-                        data-tooltip-title="Tanya Jawab (FAQ)"
-                        data-tooltip-desc="Jawaban atas pertanyaan umum seputar silsilah, tata cara baca bagan pohon keluarga, dan arsip."
-                        class="notranslate hidden px-2 py-1 transition-colors duration-200 sm:inline"
+                        class="notranslate hidden px-2 py-1 transition-colors duration-200 md:inline"
                         translate="no"
                         :class="[
                             isFaqActive
@@ -540,13 +519,14 @@ defineExpose({
                         data-theme-toggle="true"
                         data-tooltip-title="Ganti Mode Tampilan (Tema)"
                         data-tooltip-desc="Beralih antara Mode Terang (kanvas hangat) dan Mode Gelap (warna hitam netral zinc-950)."
+                        class="flex items-center"
                     >
                         <ThemeToggle :is-navbar-light="isNavbarLight" />
                     </div>
 
                     <!-- Vertical Divider Line | -->
                     <div
-                        class="h-5 w-px self-center rounded-full transition-colors duration-300"
+                        class="h-4 w-px self-center rounded-full transition-colors duration-300 sm:h-5"
                         :class="isNavbarLight ? 'bg-zinc-300' : 'bg-white/20'"
                         aria-hidden="true"
                     />
@@ -556,141 +536,17 @@ defineExpose({
                         data-lang-selector="true"
                         data-tooltip-title="Pilihan Bahasa Situs"
                         data-tooltip-desc="Mengubah bahasa tampilan website antara Bahasa Indonesia, English (US), dan Basa Sunda."
+                        class="flex items-center"
                     >
-                        <LanguageSelector :is-navbar-light="isNavbarLight" />
-                    </div>
-
-                    <!-- Mobile Menu Toggle Button -->
-                    <button
-                        type="button"
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-300 sm:hidden"
-                        :class="[
-                            isNavbarLight
-                                ? 'border border-zinc-300/70 bg-zinc-200/50 text-zinc-800 hover:bg-zinc-200/80'
-                                : 'border border-white/20 bg-white/10 text-zinc-100 hover:bg-white/20',
-                        ]"
-                        :aria-label="
-                            isMobileMenuOpen ? 'Tutup Menu' : 'Buka Menu'
-                        "
-                        @click="isMobileMenuOpen = !isMobileMenuOpen"
-                    >
-                        <X v-if="isMobileMenuOpen" class="h-4 w-4" />
-                        <Menu v-else class="h-4 w-4" />
-                    </button>
-                </div>
-            </nav>
-
-            <!-- Mobile Dropdown Navigation Menu -->
-            <div
-                v-if="isMobileMenuOpen"
-                class="mx-auto mt-2 max-w-sm rounded-2xl p-4 shadow-2xl backdrop-blur-2xl transition-all duration-200 sm:hidden"
-                :class="[
-                    isNavbarLight
-                        ? 'border border-zinc-200/90 bg-white/95 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)]'
-                        : 'border border-zinc-800/90 bg-zinc-900/95 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)]',
-                ]"
-            >
-                <div class="flex flex-col gap-3 text-sm font-semibold">
-                    <Link
-                        href="/"
-                        class="notranslate rounded-xl px-3 py-2 transition"
-                        translate="no"
-                        :class="[
-                            isHomeActive
-                                ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
-                                : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
-                        ]"
-                        @click="onMobileHomeClick"
-                    >
-                        <span class="notranslate" translate="no">{{
-                            t('nav_home')
-                        }}</span>
-                    </Link>
-                    <Link
-                        href="/tentang-kami"
-                        class="notranslate rounded-xl px-3 py-2 transition"
-                        translate="no"
-                        :class="[
-                            isAboutActive
-                                ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
-                                : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
-                        ]"
-                        @click="isMobileMenuOpen = false"
-                    >
-                        <span class="notranslate" translate="no">{{
-                            t('nav_about')
-                        }}</span>
-                    </Link>
-                    <Link
-                        href="/galeri"
-                        class="notranslate rounded-xl px-3 py-2 transition"
-                        translate="no"
-                        :class="[
-                            isGalleryActive
-                                ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
-                                : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
-                        ]"
-                        @click="isMobileMenuOpen = false"
-                    >
-                        <span class="notranslate" translate="no">{{
-                            t('nav_gallery')
-                        }}</span>
-                    </Link>
-                    <Link
-                        href="/faq"
-                        class="notranslate rounded-xl px-3 py-2 text-left transition"
-                        translate="no"
-                        :class="[
-                            isFaqActive
-                                ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20]'
-                                    : 'font-bold text-emerald-400'
-                                : isNavbarLight
-                                  ? 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950'
-                                  : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
-                        ]"
-                        @click="isMobileMenuOpen = false"
-                    >
-                        <span class="notranslate" translate="no">{{
-                            t('nav_faq')
-                        }}</span>
-                    </Link>
-
-                    <!-- Mobile Language Selector Row -->
-                    <div
-                        class="flex items-center justify-between border-t pt-3"
-                        :class="
-                            isNavbarLight
-                                ? 'border-zinc-200'
-                                : 'border-white/10'
-                        "
-                    >
-                        <span
-                            class="text-xs font-semibold"
-                            :class="
-                                isNavbarLight
-                                    ? 'text-zinc-600'
-                                    : 'text-zinc-400'
-                            "
-                        >
-                            {{ t('lang_title') }}
-                        </span>
                         <LanguageSelector :is-navbar-light="isNavbarLight" />
                     </div>
                 </div>
-            </div>
+            </nav>
         </div>
     </header>
+
+    <!-- Mobile Bottom Navigation (Native App Style with Smooth Hover Notch) -->
+    <Teleport to="body">
+        <MobileBottomNav />
+    </Teleport>
 </template>

@@ -12,6 +12,12 @@ export default {
     ],
 
     theme: {
+        screens: {
+            '2xs': '320px', // HP Kecil (Small Mobile: 320px – 374px)
+            'xs': '375px', // HP Standar / Besar (Mobile: 375px – 599px)
+            ...defaultTheme.screens, // sm: 640px, md: 768px, lg: 1024px, xl: 1280px, 2xl: 1536px
+            '3xl': '1920px', // Desktop Ultra Wide / Monitor PC Eksternal (1920px+)
+        },
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],

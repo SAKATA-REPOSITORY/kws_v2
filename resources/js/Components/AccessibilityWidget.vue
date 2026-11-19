@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useLocale, type LocaleCode } from '@/composables/useLocale';
+import { usePreloader } from '@/composables/usePreloader';
+import { useVirtualKeyboard } from '@/composables/useVirtualKeyboard';
 import { router } from '@inertiajs/vue3';
 import { onClickOutside, useMouse } from '@vueuse/core';
 import {
@@ -28,6 +30,8 @@ import {
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const currentView = ref<'options' | 'statement' | 'report'>('options');
+const { isPreloaderActive } = usePreloader();
+const { isKeyboardOpen } = useVirtualKeyboard();
 
 // In-widget report form state
 const reportCategory = ref('Teks & Ukuran Huruf');
@@ -303,6 +307,298 @@ const isOpen = ref(false);
 const isHidden = ref(false);
 const widgetRef = ref<HTMLElement | null>(null);
 
+// =========================================================================
+// DRAGGABLE FLOATING ACCESSIBILITY BUTTON (MOBILE & DESKTOP FREELY MOVABLE)
+// =========================================================================
+interface Point {
+    x: number;
+    y: number;
+}
+
+const btnPos = ref<{ x: number | null; y: number | null }>({
+    x: null,
+    y: null,
+});
+
+const isMobile = ref(typeof window !== 'undefined' ? window.innerWidth < 640 : false);
+const isDragging = ref(false);
+let isPointerPressed = false;
+let dragStartX = 0;
+let dragStartY = 0;
+let initialBtnX = 0;
+let initialBtnY = 0;
+let hasMoved = false;
+let ignoreNextClick = false;
+let activeTouchMoveHandler: ((e: TouchEvent) => void) | null = null;
+let activeTouchEndHandler: ((e: TouchEvent) => void) | null = null;
+
+function cleanupTouchListeners() {
+    if (typeof window !== 'undefined') {
+        if (activeTouchMoveHandler) {
+            window.removeEventListener('touchmove', activeTouchMoveHandler);
+            activeTouchMoveHandler = null;
+        }
+        if (activeTouchEndHandler) {
+            window.removeEventListener('touchend', activeTouchEndHandler);
+            window.removeEventListener('touchcancel', activeTouchEndHandler);
+            activeTouchEndHandler = null;
+        }
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        document.body.style.overscrollBehavior = '';
+        document.body.style.userSelect = '';
+        document.body.style.touchAction = '';
+    }
+}
+
+function getButtonDimensions() {
+    if (typeof window === 'undefined') return { width: 48, height: 48 };
+    const isSmall = window.innerWidth < 375;
+    const isMedium = window.innerWidth >= 375 && window.innerWidth < 640;
+    const size = isSmall ? 44 : isMedium ? 48 : 56;
+    return { width: size, height: size };
+}
+
+function clampPosition(x: number, y: number): Point {
+    if (typeof window === 'undefined') return { x, y };
+    const { width, height } = getButtonDimensions();
+    const margin = 12;
+    const minX = margin;
+    const maxX = Math.max(margin, window.innerWidth - width - margin);
+    const minY = 65; // Clear of top capsule navbar
+    const maxY = Math.max(minY, window.innerHeight - height - 85); // Clear of bottom navbar
+
+    return {
+        x: Math.max(minX, Math.min(maxX, x)),
+        y: Math.max(minY, Math.min(maxY, y)),
+    };
+}
+
+function snapToEdge(currentX: number, currentY: number): Point {
+    if (typeof window === 'undefined') return { x: currentX, y: currentY };
+    const { width } = getButtonDimensions();
+    const margin = 14;
+    const centerX = currentX + width / 2;
+    const targetX =
+        centerX < window.innerWidth / 2 ? margin : Math.max(margin, window.innerWidth - width - margin);
+    const clamped = clampPosition(targetX, currentY);
+    return { x: targetX, y: clamped.y };
+}
+
+function initBtnPos() {
+    if (typeof window === 'undefined') return;
+    isMobile.value = window.innerWidth < 640;
+
+    // Desktop mode: position is strictly fixed at bottom-6 left-6 (managed via CSS)
+    if (!isMobile.value) {
+        btnPos.value = { x: null, y: null };
+        return;
+    }
+
+    try {
+        const saved = localStorage.getItem('kws-a11y-btn-pos');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+                btnPos.value = clampPosition(parsed.x, parsed.y);
+                return;
+            }
+        }
+    } catch {
+        // Fallback
+    }
+
+    // Default position on mobile: middle-right side (away from bottom bar and left headings)
+    const { width } = getButtonDimensions();
+    const defaultX = Math.max(14, window.innerWidth - width - 14);
+    const defaultY = Math.round(window.innerHeight * 0.58);
+    btnPos.value = clampPosition(defaultX, defaultY);
+}
+
+function onTouchStart(e: TouchEvent) {
+    if (e.touches.length !== 1) return;
+
+    // CRITICAL: Immediately prevent default on the initial touch event!
+    // Per W3C Touch Events spec: "If touchstart is canceled, no scrolling or zooming gestures will be started by the user agent."
+    if (e.cancelable) {
+        e.preventDefault();
+    }
+    e.stopPropagation();
+
+    const touch = e.touches[0];
+    startDrag(touch.clientX, touch.clientY);
+
+    // Clean up any stale listeners first
+    cleanupTouchListeners();
+
+    activeTouchMoveHandler = (moveEvt: TouchEvent) => {
+        if (!isPointerPressed) return;
+        // CRITICAL: Stop mobile browser from initiating background page scroll!
+        if (moveEvt.cancelable) {
+            moveEvt.preventDefault();
+        }
+        moveEvt.stopPropagation();
+
+        if (moveEvt.touches.length === 1) {
+            const currentTouch = moveEvt.touches[0];
+            handleMove(currentTouch.clientX, currentTouch.clientY);
+        }
+    };
+
+    activeTouchEndHandler = (endEvt: TouchEvent) => {
+        const touch = endEvt.changedTouches?.[0];
+        const endX = touch ? touch.clientX : dragStartX;
+        const endY = touch ? touch.clientY : dragStartY;
+        const totalDist = Math.hypot(endX - dragStartX, endY - dragStartY);
+
+        cleanupTouchListeners();
+
+        if (!hasMoved && totalDist <= 6) {
+            // It was a tap! Open/close accessibility menu directly
+            isPointerPressed = false;
+            isDragging.value = false;
+            ignoreNextClick = true;
+            isOpen.value = !isOpen.value;
+            setTimeout(() => {
+                ignoreNextClick = false;
+            }, 300);
+        } else {
+            // It was an intentional drag
+            endDrag();
+        }
+    };
+
+    window.addEventListener('touchmove', activeTouchMoveHandler, { passive: false });
+    window.addEventListener('touchend', activeTouchEndHandler, { passive: false });
+    window.addEventListener('touchcancel', activeTouchEndHandler, { passive: false });
+}
+
+function onMouseDown(e: MouseEvent) {
+    if (e.button !== 0) return;
+    // Desktop button is strictly fixed; do not allow mouse dragging
+    if (!isMobile.value) return;
+
+    if (e.cancelable) {
+        e.preventDefault();
+    }
+    e.stopPropagation();
+
+    startDrag(e.clientX, e.clientY);
+
+    const onMouseMove = (moveEvent: MouseEvent) => {
+        if (moveEvent.cancelable) {
+            moveEvent.preventDefault();
+        }
+        moveEvent.stopPropagation();
+        handleMove(moveEvent.clientX, moveEvent.clientY);
+    };
+
+    const onMouseUp = (upEvent: MouseEvent) => {
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('mouseup', onMouseUp);
+        cleanupTouchListeners();
+
+        const totalDist = Math.hypot(upEvent.clientX - dragStartX, upEvent.clientY - dragStartY);
+        if (!hasMoved && totalDist <= 6) {
+            isPointerPressed = false;
+            isDragging.value = false;
+            isOpen.value = !isOpen.value;
+            ignoreNextClick = true;
+            setTimeout(() => {
+                ignoreNextClick = false;
+            }, 300);
+        } else {
+            endDrag();
+        }
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: false });
+    window.addEventListener('mouseup', onMouseUp);
+}
+
+function startDrag(clientX: number, clientY: number) {
+    isPointerPressed = true;
+    hasMoved = false;
+    dragStartX = clientX;
+    dragStartY = clientY;
+
+    if (btnPos.value.x === null || btnPos.value.y === null) {
+        initBtnPos();
+    }
+
+    initialBtnX = btnPos.value.x ?? (window.innerWidth - 48 - 14);
+    initialBtnY = btnPos.value.y ?? Math.round(window.innerHeight * 0.58);
+}
+
+function handleMove(clientX: number, clientY: number) {
+    if (!isPointerPressed) return;
+    const dx = clientX - dragStartX;
+    const dy = clientY - dragStartY;
+
+    if (!hasMoved && Math.hypot(dx, dy) > 4) {
+        hasMoved = true;
+        isDragging.value = true;
+        if (typeof document !== 'undefined') {
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+            document.body.style.overscrollBehavior = 'none';
+            document.body.style.userSelect = 'none';
+            document.body.style.touchAction = 'none';
+        }
+    }
+
+    if (hasMoved) {
+        btnPos.value = clampPosition(initialBtnX + dx, initialBtnY + dy);
+    }
+}
+
+function endDrag() {
+    if (!isPointerPressed) return;
+    isPointerPressed = false;
+
+    if (hasMoved) {
+        ignoreNextClick = true;
+        isDragging.value = false;
+
+        if (btnPos.value.x !== null && btnPos.value.y !== null) {
+            const snapped = snapToEdge(btnPos.value.x, btnPos.value.y);
+            btnPos.value = snapped;
+            try {
+                localStorage.setItem('kws-a11y-btn-pos', JSON.stringify(snapped));
+            } catch {}
+        }
+
+        setTimeout(() => {
+            ignoreNextClick = false;
+        }, 300);
+    } else {
+        isDragging.value = false;
+    }
+}
+
+function handleBtnClick() {
+    if (ignoreNextClick) return;
+    isOpen.value = !isOpen.value;
+}
+
+function handleWindowResize() {
+    if (typeof window === 'undefined') return;
+    const prevMobile = isMobile.value;
+    isMobile.value = window.innerWidth < 640;
+
+    if (!isMobile.value) {
+        // Desktop: button is strictly fixed at bottom-6 left-6
+        btnPos.value = { x: null, y: null };
+        isDragging.value = false;
+        cleanupTouchListeners();
+    } else if (!prevMobile && isMobile.value) {
+        // Transitioned from desktop to mobile: initialize mobile position
+        initBtnPos();
+    } else if (btnPos.value.x !== null && btnPos.value.y !== null) {
+        btnPos.value = clampPosition(btnPos.value.x, btnPos.value.y);
+    }
+}
+
 const settings = ref<A11ySettings>({ ...defaultSettings });
 
 // Reading guide mouse tracker
@@ -478,6 +774,15 @@ function hideTooltip() {
 function findTooltipData(
     el: HTMLElement,
 ): { title: string; desc: string; hint?: string } | null {
+    // Navigation elements never show tooltip preview boxes
+    if (
+        el.closest('[data-mobile-bottom-nav]') ||
+        el.closest('[data-navbar]') ||
+        el.closest('nav')
+    ) {
+        return null;
+    }
+
     // 1. Explicit data attributes on element or its parents
     const explicitDesc =
         el.getAttribute('data-tooltip-desc') || el.getAttribute('data-tooltip');
@@ -629,68 +934,6 @@ function findTooltipData(
         };
     }
 
-    if (
-        href === '/' ||
-        text === 'Beranda' ||
-        text === 'Home' ||
-        el.closest('a[href="/"]')
-    ) {
-        return {
-            title: 'Halaman Beranda',
-            desc: 'Kembali ke halaman utama dan diagram pohon silsilah keluarga Kumpulan Wargi Sukapura.',
-            hint: 'Klik untuk ke beranda',
-        };
-    }
-
-    if (
-        href === '/#about-kws' ||
-        text === 'Tentang Kami' ||
-        text === 'Tentang Sukapura'
-    ) {
-        return {
-            title: 'Tentang Sukapura',
-            desc: 'Menuju bagian penjelasan sejarah, falsafah leluhur, dan latar belakang Kumpulan Wargi Sukapura.',
-            hint: 'Klik untuk melihat riwayat KWS',
-        };
-    }
-
-    if (
-        href === '/galeri' ||
-        href === '/gallery' ||
-        text === 'Galeri' ||
-        text === 'Gallery'
-    ) {
-        return {
-            title: 'Galeri Kenangan & Khazanah Karuhun',
-            desc: 'Koleksi dokumentasi foto bersejarah, makam karuhun, naskah kuno, dan momen silaturahmi dzuriah Sukapura.',
-            hint: 'Klik untuk membuka Galeri Kenangan',
-        };
-    }
-
-    if (
-        href === '/#hubungi-kami' ||
-        text === 'Kontak' ||
-        text === 'Hubungi Kami'
-    ) {
-        return {
-            title: 'Hubungi Kami',
-            desc: 'Menuju bagian formulir kontak dan layanan konsultasi untuk permohonan data silsilah keluarga.',
-            hint: 'Klik untuk menghubungi pengurus',
-        };
-    }
-
-    if (
-        href === '/faq' ||
-        text === 'FAQ' ||
-        text?.includes('Pertanyaan Umum')
-    ) {
-        return {
-            title: 'Tanya Jawab (FAQ)',
-            desc: 'Halaman kumpulan pertanyaan yang sering ditanyakan seputar arsip dan struktur silsilah keluarga.',
-            hint: 'Klik untuk membuka halaman FAQ',
-        };
-    }
-
     if (el.closest('[data-theme-toggle]') || el.closest('#theme-toggle')) {
         return {
             title: 'Ganti Mode Tampilan (Tema)',
@@ -833,7 +1076,18 @@ function findTooltipData(
 
 function handlePointerOver(e: Event) {
     if (!settings.value.tooltips) return;
-    const target = (e.target as HTMLElement)?.closest(
+    const rawTarget = e.target as HTMLElement | null;
+    if (
+        !rawTarget ||
+        rawTarget.closest('[data-mobile-bottom-nav]') ||
+        rawTarget.closest('[data-navbar]') ||
+        rawTarget.closest('nav')
+    ) {
+        hideTooltip();
+        return;
+    }
+
+    const target = rawTarget.closest(
         'button, a, input, select, textarea, [data-tooltip], [title], [aria-label], [data-a11y-opt], [role="button"]',
     ) as HTMLElement | null;
 
@@ -922,6 +1176,8 @@ function resetSettings() {
 onMounted(() => {
     initDetectedPage();
     if (typeof window !== 'undefined') {
+        initBtnPos();
+        window.addEventListener('resize', handleWindowResize, { passive: true });
         window.addEventListener('keydown', handleKeyDown);
         document.addEventListener('pointerover', handlePointerOver, {
             passive: true,
@@ -951,7 +1207,9 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    cleanupTouchListeners();
     if (typeof window !== 'undefined') {
+        window.removeEventListener('resize', handleWindowResize);
         window.removeEventListener('keydown', handleKeyDown);
         document.removeEventListener('pointerover', handlePointerOver);
         document.removeEventListener('pointerout', handlePointerOut);
@@ -977,13 +1235,13 @@ onUnmounted(() => {
             >
                 <div
                     v-if="showTooltipBanner && settings.tooltips"
-                    class="fixed inset-x-3 top-4 z-[999999] mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border-2 border-[#F5B800] bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c1b10] p-3 text-white shadow-2xl backdrop-blur-md sm:inset-x-0 sm:p-3.5"
+                    class="fixed inset-x-2.5 top-3 z-[999999] mx-auto flex max-w-xl items-center justify-between gap-2.5 rounded-2xl border-2 border-[#F5B800] bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c1b10] p-2.5 text-white shadow-2xl backdrop-blur-md xs:inset-x-3 xs:p-3 sm:inset-x-0 sm:top-4 sm:p-3.5"
                 >
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2.5 sm:gap-3">
                         <div
-                            class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#F5B800] text-[#123616] shadow-sm"
+                            class="flex h-8 w-8 xs:h-9 xs:w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[#F5B800] text-[#123616] shadow-sm"
                         >
-                            <Info class="h-5 w-5" />
+                            <Info class="h-4 w-4 xs:h-5 xs:w-5" />
                         </div>
                         <div>
                             <div class="flex items-center gap-2">
@@ -1003,7 +1261,7 @@ onUnmounted(() => {
 
                     <button
                         type="button"
-                        class="flex-shrink-0 rounded-lg bg-white/20 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#F5B800] hover:text-[#123616] active:scale-95"
+                        class="flex-shrink-0 rounded-lg bg-white/20 px-2.5 py-1.5 xs:px-3 text-xs font-bold text-white transition hover:bg-[#F5B800] hover:text-[#123616] active:scale-95"
                         @click="showTooltipBanner = false"
                     >
                         Mengerti
@@ -1022,7 +1280,7 @@ onUnmounted(() => {
             >
                 <div
                     v-if="settings.tooltips && activeTooltip.visible"
-                    class="pointer-events-none fixed z-[999999] w-[290px] rounded-2xl border-2 border-[#F5B800] bg-[#0c1b10]/95 p-3.5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-75"
+                    class="pointer-events-none fixed z-[999999] w-[calc(100vw-24px)] max-w-[290px] rounded-2xl border-2 border-[#F5B800] bg-[#0c1b10]/95 p-3 xs:p-3.5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-75"
                     :style="{
                         left: `${activeTooltip.x}px`,
                         top: `${activeTooltip.y}px`,
@@ -1087,35 +1345,64 @@ onUnmounted(() => {
                 aria-hidden="true"
             />
 
-            <!-- Floating Accessibility Trigger Button (Bottom-Left) -->
-            <button
-                v-if="!isHidden"
-                type="button"
-                data-a11y-trigger="true"
-                class="fixed bottom-6 left-6 z-[9999] flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-[#F5B800]/50 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[0_8px_30px_rgba(27,77,32,0.45)] transition-all duration-300 hover:scale-110 hover:shadow-[0_12px_36px_rgba(27,77,32,0.7)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1B4D20]/40 active:scale-95 sm:h-14 sm:w-14"
-                :aria-expanded="isOpen"
-                :aria-label="t('a11y_title')"
-                :title="t('a11y_title')"
-                @click="isOpen = !isOpen"
+            <!-- Floating Accessibility Trigger Button (Fixed on Desktop, Draggable on Mobile) -->
+            <Transition
+                enter-active-class="transition duration-400 ease-out"
+                enter-from-class="opacity-0 scale-75"
+                enter-to-class="opacity-100 scale-100"
+                leave-active-class="transition duration-200 ease-in"
+                leave-from-class="opacity-100 scale-100"
+                leave-to-class="opacity-0 scale-75"
             >
-                <Accessibility
-                    class="h-6 w-6 transition-transform duration-300 sm:h-7 sm:w-7"
-                />
-
-                <!-- Active Features Count Badge (Golden Accent) -->
-                <span
-                    v-if="activeFeaturesCount > 0"
-                    class="absolute -right-1 -top-1 flex h-5 w-5 animate-bounce items-center justify-center rounded-full bg-[#F5B800] text-[10px] font-black text-[#123616] shadow ring-2 ring-white dark:ring-zinc-950"
+                <button
+                    v-if="!isHidden && !isPreloaderActive && !isKeyboardOpen"
+                    type="button"
+                    data-a11y-trigger="true"
+                    class="fixed z-[9999] flex h-11 w-11 xs:h-12 xs:w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-[#F5B800]/50 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[0_8px_30px_rgba(27,77,32,0.45)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1B4D20]/40 select-none touch-none"
+                    :class="[
+                        isMobile && isDragging
+                            ? 'transition-none scale-105 shadow-[0_12px_36px_rgba(27,77,32,0.7)] cursor-grabbing'
+                            : 'transition-all duration-300 hover:scale-110 hover:shadow-[0_12px_36px_rgba(27,77,32,0.7)] active:scale-95',
+                        isMobile
+                            ? (btnPos.x === null ? 'bottom-28 right-3.5 cursor-grab' : 'cursor-grab')
+                            : 'bottom-6 left-6 cursor-pointer',
+                    ]"
+                    :style="{
+                        ...(isMobile && btnPos.x !== null
+                            ? { left: `${btnPos.x}px`, top: `${btnPos.y}px` }
+                            : {}),
+                        touchAction: 'none',
+                        userSelect: 'none',
+                        WebkitUserSelect: 'none',
+                    }"
+                    :aria-expanded="isOpen"
+                    :aria-label="t('a11y_title')"
+                    :title="t('a11y_title')"
+                    @click="handleBtnClick"
+                    @touchstart.prevent="onTouchStart"
+                    @mousedown="onMouseDown"
                 >
-                    {{ activeFeaturesCount }}
-                </span>
-            </button>
+                    <Accessibility
+                        class="h-5 w-5 xs:h-6 xs:w-6 sm:h-7 sm:w-7 transition-transform duration-300 pointer-events-none"
+                    />
+
+                    <!-- Active Features Count Badge (Golden Accent) -->
+                    <span
+                        v-if="activeFeaturesCount > 0"
+                        class="absolute -right-1 -top-1 flex h-4.5 w-4.5 xs:h-5 xs:w-5 animate-bounce items-center justify-center rounded-full bg-[#F5B800] text-[9px] xs:text-[10px] font-black text-[#123616] shadow ring-2 ring-white dark:ring-zinc-950 pointer-events-none"
+                    >
+                        {{ activeFeaturesCount }}
+                    </span>
+                </button>
+            </Transition>
 
             <!-- Unhide Small Restore Pill if Hidden -->
             <button
-                v-else
+                v-if="isHidden && !isPreloaderActive && !isKeyboardOpen"
                 type="button"
-                class="fixed bottom-3 left-3 z-[9999] flex items-center gap-1 rounded-full border border-zinc-300 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-zinc-700 shadow-md backdrop-blur-md transition hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                data-a11y-trigger-pill="true"
+                class="fixed z-[9999] flex items-center gap-1 rounded-full border border-zinc-300 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-zinc-700 shadow-md backdrop-blur-md transition hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                :class="isMobile ? 'bottom-28 right-3.5' : 'bottom-6 left-6'"
                 @click="isHidden = false"
             >
                 <Accessibility
@@ -1134,8 +1421,8 @@ onUnmounted(() => {
                 leave-to-class="transform translate-y-6 scale-95 opacity-0"
             >
                 <div
-                    v-if="isOpen"
-                    class="fixed bottom-24 left-6 z-[9999] flex max-h-[calc(100vh-125px)] w-[350px] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900 sm:w-[390px]"
+                    v-if="isOpen && !isPreloaderActive"
+                    class="fixed bottom-22 xs:bottom-24 inset-x-2.5 xs:inset-x-3 sm:inset-x-auto sm:left-6 sm:bottom-24 z-[9999] flex max-h-[calc(100dvh-100px)] sm:max-h-[calc(100vh-125px)] w-auto sm:w-[390px] max-w-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900"
                     role="dialog"
                     :aria-label="t('a11y_title')"
                 >
@@ -1237,16 +1524,16 @@ onUnmounted(() => {
                     <!-- 2. Scrollable Body: Options Grid -->
                     <div
                         v-if="currentView === 'options'"
-                        class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5"
+                        class="flex-1 space-y-3.5 xs:space-y-4 overflow-y-auto p-3 xs:p-4 sm:p-5"
                     >
                         <!-- SECTION 1: CONTENT -->
                         <div>
                             <h3
-                                class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                class="mb-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 xs:mb-2.5"
                             >
                                 {{ t('a11y_section_content') }}
                             </h3>
-                            <div class="grid grid-cols-3 gap-2.5">
+                            <div class="grid grid-cols-3 gap-2 xs:gap-2.5">
                                 <!-- Bigger Text (Multi-step with 4 dashes) -->
                                 <button
                                     type="button"
@@ -1378,7 +1665,7 @@ onUnmounted(() => {
                             >
                                 {{ t('a11y_section_colors') }}
                             </h3>
-                            <div class="grid grid-cols-3 gap-2.5">
+                            <div class="grid grid-cols-3 gap-2 xs:gap-2.5">
                                 <!-- Invert Colors -->
                                 <button
                                     type="button"
@@ -1530,7 +1817,7 @@ onUnmounted(() => {
                             >
                                 {{ t('a11y_section_navigation') }}
                             </h3>
-                            <div class="grid grid-cols-3 gap-2.5">
+                            <div class="grid grid-cols-3 gap-2 xs:gap-2.5">
                                 <!-- Reading Guide (Horizontal Pill/Line Icon) -->
                                 <button
                                     type="button"

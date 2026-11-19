@@ -1230,18 +1230,18 @@ function executeDeleteFaq() {
                 <!-- Bottom Pagination (Centered Page Navigation) -->
                 <div
                     v-if="totalSections > 1"
-                    class="shadow-xs mt-6 flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90"
+                    class="shadow-xs mt-6 flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-3 xs:p-4 dark:border-zinc-800 dark:bg-zinc-900/90"
                 >
                     <!-- Numbered Page Navigation Buttons -->
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1 xs:gap-1.5">
                         <button
                             type="button"
                             :disabled="activeSection === 1"
-                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 xs:px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             @click="goToSection(activeSection - 1)"
                         >
                             <ChevronLeft class="h-3.5 w-3.5" />
-                            <span>Sebelumnya</span>
+                            <span class="hidden xs:inline">Sebelumnya</span>
                         </button>
 
                         <div class="flex items-center gap-1">
@@ -1264,10 +1264,10 @@ function executeDeleteFaq() {
                         <button
                             type="button"
                             :disabled="activeSection === totalSections"
-                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 xs:px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                             @click="goToSection(activeSection + 1)"
                         >
-                            <span>Selanjutnya</span>
+                            <span class="hidden xs:inline">Selanjutnya</span>
                             <ChevronRight class="h-3.5 w-3.5" />
                         </button>
                     </div>

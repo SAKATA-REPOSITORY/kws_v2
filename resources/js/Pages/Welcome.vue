@@ -3,6 +3,7 @@ import AccessibilityWidget from '@/Components/AccessibilityWidget.vue';
 import AppFooter from '@/Components/AppFooter.vue';
 import AppNavbar from '@/Components/AppNavbar.vue';
 import AppPreloader from '@/Components/AppPreloader.vue';
+import { usePreloader } from '@/composables/usePreloader';
 import FamilyTreeDrawio from '@/Components/FamilyTreeDrawio.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { useLocale } from '@/composables/useLocale';
@@ -1118,6 +1119,7 @@ onMounted(() => {
             try {
                 if (
                     window.parent &&
+                    window.parent !== window &&
                     window.parent.location.pathname.startsWith(
                         '/superadmin/cms',
                     )
@@ -1129,12 +1131,15 @@ onMounted(() => {
             }
 
             const validToken = (page.props.auth as any)?.cmsPreviewToken;
-            const hasValidToken =
-                Boolean(validToken && params.get('kws_sec') === validToken) ||
-                params.get('live_customizer') === '1';
+            const hasValidToken = Boolean(
+                validToken &&
+                params.get('kws_sec') === validToken &&
+                params.get('live_customizer') === '1',
+            );
 
-            isCustomizerRequested.value =
-                isInsideCms || hasValidToken || window.self !== window.top;
+            // Only activate customizer when explicitly verified to be inside Superadmin CMS builder
+            // Never activate solely because the site is rendered in an iframe/responsive preview tool
+            isCustomizerRequested.value = isInsideCms || hasValidToken;
         }
 
         window.addEventListener('message', (event) => {
@@ -1260,12 +1265,29 @@ function smoothScrollToY(targetY: number, duration: number = 1500) {
 
 function scrollToTree(duration?: number | Event) {
     const dur = typeof duration === 'number' ? duration : 1500;
-    const target = document.getElementById('pohon-keluarga');
+    const target =
+        document.getElementById('pohon-keluarga') ||
+        document.getElementById('about-kws');
     if (target) {
         const navbarOffset = 80;
         const targetY =
             target.getBoundingClientRect().top + window.scrollY - navbarOffset;
         smoothScrollToY(targetY, dur);
+    }
+}
+
+function scrollToAbout(duration?: number | Event) {
+    const dur = typeof duration === 'number' ? duration : 1200;
+    const target =
+        document.getElementById('about-kws') ||
+        document.querySelector('[data-stats-row]');
+    if (target) {
+        const navbarOffset = 70;
+        const targetY =
+            target.getBoundingClientRect().top + window.scrollY - navbarOffset;
+        smoothScrollToY(targetY, dur);
+    } else {
+        smoothScrollToY(window.innerHeight, dur);
     }
 }
 
@@ -1289,6 +1311,7 @@ function closeMemberDetail() {
 }
 
 const shouldShowPreloader = ref(true);
+const { setPreloaderActive } = usePreloader();
 
 if (typeof window !== 'undefined') {
     // Hapus flag permanen lama jika masih tersimpan di sessionStorage browser
@@ -1299,13 +1322,17 @@ if (typeof window !== 'undefined') {
     if (skipOnce) {
         sessionStorage.removeItem('kws_skip_preloader');
         shouldShowPreloader.value = false;
+        setPreloaderActive(false);
     } else if (isCustomizer.value) {
         shouldShowPreloader.value = false;
+        setPreloaderActive(false);
+    } else {
+        setPreloaderActive(true);
     }
 }
 
 function onPreloaderFinished() {
-    // Preloader selesai tayang dengan animasi halus
+    setPreloaderActive(false);
 }
 </script>
 
@@ -1353,12 +1380,18 @@ function onPreloaderFinished() {
         <!-- VIEWPORT 1 (1 SCREEN PAS): Hero Section Card + 4 Stats Cards   -->
         <!-- ============================================================== -->
         <div
-            class="relative mx-auto flex min-h-[100dvh] w-full max-w-[1720px] flex-col justify-between px-3 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5 2xl:px-10"
+            class="relative mx-auto flex min-h-[100dvh] w-full max-w-[1720px] flex-col justify-between px-2.5 pb-2.5 pt-2.5 xs:px-3 xs:pb-3 xs:pt-3 sm:px-6 sm:pb-4 sm:pt-4 lg:px-8 lg:pb-5 2xl:px-10"
         >
             <!-- HERO CONTAINER CARD (Flex-1 to gracefully fill the viewport, top-padded for floating navbar) -->
             <div
-                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:pt-28"
+                class="relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2.5rem] bg-zinc-950 pt-20 text-white shadow-2xl transition-all sm:rounded-[2.5rem] sm:pt-24 lg:rounded-[3rem] lg:pt-28"
                 :class="isCustomizer ? 'group/hero' : ''"
+                style="
+                    isolation: isolate;
+                    -webkit-mask-image: -webkit-radial-gradient(white, black);
+                    mask-image: radial-gradient(white, black);
+                    transform: translateZ(0);
+                "
             >
                 <!-- Dedicated Hero Video Background Component (with poster, intersection observer & smooth fade-in) -->
                 <HeroVideoBackground
@@ -1474,50 +1507,51 @@ function onPreloaderFinished() {
                                 <path d="M50 10 L 62 12 L 58 24" />
                             </svg>
                         </div>
+
+                        <!-- Hero Subtitle / Description: Clean, elegant, right beneath the title -->
+                        <div
+                            class="relative mx-auto mt-2.5 max-w-2xl px-2 text-center sm:mt-3.5"
+                            :class="[
+                                isCustomizer
+                                    ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2 transition hover:bg-[#F5B800]/20'
+                                    : '',
+                            ]"
+                            @click="notifyCustomizer('hero_description')"
+                        >
+                            <span
+                                v-if="isCustomizer"
+                                class="pointer-events-none absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] opacity-0 shadow-md ring-1 ring-black/20 transition-all duration-200 group-hover/hero-desc:pointer-events-auto group-hover/hero-desc:opacity-100"
+                            >
+                                <Pencil class="h-2.5 w-2.5" />
+                                Edit Deskripsi
+                            </span>
+                            <div
+                                class="prose prose-sm prose-invert mx-auto text-xs font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-sm md:text-base"
+                                v-html="
+                                    getSetting('hero_description') ||
+                                    t('hero_desc')
+                                "
+                            />
+                        </div>
                     </div>
                 </div>
 
-                <!-- 2. MIDDLE SECTION: WIDE OPEN CENTER FOR BACKGROUND VIDEO (Tengah kosong leluasa untuk video) -->
+                <!-- 2. MIDDLE SECTION: WIDE OPEN CENTER FOR BACKGROUND VIDEO (Tengah kosong leluasa agar video terlihat jelas) -->
                 <div
-                    class="pointer-events-none relative z-0 min-h-[48px] flex-1 sm:min-h-[80px] lg:min-h-[120px] xl:min-h-[160px]"
+                    class="pointer-events-none relative z-0 flex-1 min-h-[140px] xs:min-h-[180px] sm:min-h-[220px] lg:min-h-[260px]"
                 ></div>
 
-                <!-- 3. BOTTOM SECTION: LOWER COLUMNS (Kiri & Kanan dikebawahkan) + SCROLL INDICATOR -->
+                <!-- 3. BOTTOM SECTION: DESKTOP SIDEBARS & CENTERED SCROLL INDICATOR -->
                 <div
-                    class="relative z-10 px-5 pb-3 sm:px-8 sm:pb-4 lg:px-12 lg:pb-5"
+                    class="relative z-10 px-4 pb-3 sm:px-8 sm:pb-4 lg:px-12 lg:pb-5"
                 >
-                    <!-- 2-COLUMN LOWER ROW (Baseline-aligned for visual elegance & balance) -->
-                    <div class="grid items-end gap-6 sm:gap-8 lg:grid-cols-12">
-                        <!-- LEFT COLUMN: Description & Quick Access Buttons -->
+                    <!-- Desktop-Only Lower Row: Left Column (Quick Access) & Right Column (Rating Card) -->
+                    <div
+                        class="hidden items-end justify-between gap-6 lg:grid lg:grid-cols-12"
+                    >
+                        <!-- LEFT COLUMN: Quick Access Buttons (Desktop only - Mobile uses top search & bottom nav) -->
                         <div class="text-left lg:col-span-7">
                             <div
-                                class="relative inline-block"
-                                :class="[
-                                    isCustomizer
-                                        ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
-                                        : '',
-                                ]"
-                                @click="notifyCustomizer('hero_description')"
-                            >
-                                <span
-                                    v-if="isCustomizer"
-                                    class="pointer-events-none absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] opacity-0 shadow-md ring-1 ring-black/20 transition-all duration-200 group-hover/hero-desc:pointer-events-auto group-hover/hero-desc:opacity-100"
-                                >
-                                    <Pencil class="h-2.5 w-2.5" />
-                                    Edit Deskripsi
-                                </span>
-                                <div
-                                    class="prose prose-sm prose-invert max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base"
-                                    v-html="
-                                        getSetting('hero_description') ||
-                                        t('hero_desc')
-                                    "
-                                />
-                            </div>
-
-                            <!-- Akses Cepat (Quick Access Buttons with Customizer Hotspot) -->
-                            <div
-                                class="mt-3.5 sm:mt-4"
                                 :class="[
                                     isCustomizer
                                         ? 'group/qa relative cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-3 transition hover:bg-[#F5B800]/20'
@@ -1550,26 +1584,9 @@ function onPreloaderFinished() {
                                 >
                                     <button
                                         type="button"
-                                        data-tooltip-title="Jelajahi Pohon Silsilah"
-                                        data-tooltip-desc="Lompat langsung ke bagan pohon silsilah keluarga interaktif secara vertikal."
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
-                                        @click="scrollToTree"
-                                    >
-                                        <span>{{
-                                            getSetting(
-                                                'hero_btn1_text',
-                                                t('btn_tree'),
-                                            )
-                                        }}</span>
-                                        <ArrowUpRight
-                                            class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
-                                        />
-                                    </button>
-                                    <button
-                                        type="button"
                                         data-tooltip-title="Pencarian Cepat Wargi"
                                         data-tooltip-desc="Fokus langsung ke kolom pencarian di bagian atas untuk menyaring nama keluarga."
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95"
                                         @click="focusNavbarSearch"
                                     >
                                         <span>{{
@@ -1586,7 +1603,7 @@ function onPreloaderFinished() {
                                         type="button"
                                         data-tooltip-title="Konsultasi Pengurus Silsilah"
                                         data-tooltip-desc="Kirim pesan langsung atau konsultasikan pengajuan penambahan nama wargi kepada admin."
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95"
                                         @click="scrollToFaq"
                                     >
                                         <span>{{
@@ -1608,7 +1625,7 @@ function onPreloaderFinished() {
                                         "
                                         data-tooltip-title="Tentang KWS (1920)"
                                         data-tooltip-desc="Pelajari sejarah asal-usul dan peran persatuan Kumpulan Wargi Sukapura."
-                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95"
                                     >
                                         <span>{{
                                             getSetting(
@@ -1624,9 +1641,9 @@ function onPreloaderFinished() {
                             </div>
                         </div>
 
-                        <!-- RIGHT COLUMN: Rating & 4+ Generasi (Exact Reference Style: ★★★★★ 5+ Years Experience) -->
+                        <!-- RIGHT COLUMN: Rating & 4+ Generasi (Desktop only) -->
                         <div
-                            class="flex justify-start lg:col-span-5 lg:justify-end"
+                            class="flex justify-end lg:col-span-5"
                         >
                             <div
                                 class="relative w-full max-w-sm rounded-2xl bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
@@ -1660,7 +1677,7 @@ function onPreloaderFinished() {
                                         />
                                     </div>
 
-                                    <!-- Video Toggle Button -->
+                                    <!-- Video Toggle Button on Desktop -->
                                     <button
                                         type="button"
                                         data-video-toggle="true"
@@ -1724,50 +1741,88 @@ function onPreloaderFinished() {
                         </div>
                     </div>
 
-                    <!-- BOTTOM CENTER: SCROLL MOUSE INDICATOR (Enlarged + Realistic Wheel Scroll Animation) -->
+                    <!-- Bottom Bar: Centered Scroll Indicator + Floating Mobile Video Play/Pause -->
                     <div
-                        class="mt-3 flex flex-col items-center justify-center text-center sm:mt-4"
-                        :class="
-                            isCustomizer
-                                ? 'group/scroll cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2 transition hover:bg-[#F5B800]/20'
-                                : ''
-                        "
-                        @click="notifyCustomizer('hero_scroll')"
+                        class="mt-3 flex items-center justify-between sm:mt-4"
                     >
-                        <span
-                            v-if="isCustomizer"
-                            class="pointer-events-none mb-1 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] opacity-0 shadow-md ring-1 ring-black/20 transition-all duration-200 group-hover/scroll:pointer-events-auto group-hover/scroll:opacity-100"
-                        >
-                            <Pencil class="h-2 w-2" />
-                            Edit Scroll
-                        </span>
-                        <a
-                            href="#pohon-keluarga"
-                            class="group inline-flex flex-col items-center gap-1 transition hover:opacity-95"
-                            aria-label="Scroll ke Pohon Silsilah Keluarga"
-                            @click.prevent="scrollToTree(1500)"
+                        <!-- Mobile Left Spacer for Centering -->
+                        <div class="w-16 lg:hidden"></div>
+
+                        <!-- Center: SCROLL INDICATOR -->
+                        <div
+                            class="flex flex-col items-center justify-center text-center"
+                            :class="
+                                isCustomizer
+                                    ? 'group/scroll cursor-pointer rounded-2xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2 transition hover:bg-[#F5B800]/20'
+                                    : ''
+                            "
+                            @click="notifyCustomizer('hero_scroll')"
                         >
                             <span
-                                class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
+                                v-if="isCustomizer"
+                                class="pointer-events-none mb-1 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[9px] font-black text-[#1B4D20] opacity-0 shadow-md ring-1 ring-black/20 transition-all duration-200 group-hover/scroll:pointer-events-auto group-hover/scroll:opacity-100"
                             >
-                                {{ getSetting('hero_scroll_text', 'SCROLL') }}
+                                <Pencil class="h-2 w-2" />
+                                Edit Scroll
                             </span>
-
-                            <!-- Realistic Mouse Body (Enlarged) -->
-                            <div
-                                class="relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-white/70 bg-black/30 p-1 shadow-[0_0_15px_rgba(245,184,0,0.35)] backdrop-blur-md transition group-hover:border-[#F5B800] sm:h-9 sm:w-5"
+                            <a
+                                href="#about-kws"
+                                class="group inline-flex flex-col items-center gap-1 transition hover:opacity-95"
+                                aria-label="Scroll ke profil KWS"
+                                @click.prevent="scrollToAbout(1200)"
                             >
-                                <!-- Animated Scrolling Wheel Dot -->
-                                <div
-                                    class="mouse-wheel-dot h-2 w-1 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800] sm:h-2.5 sm:w-1.5"
-                                ></div>
-                            </div>
+                                <span
+                                    class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
+                                >
+                                    {{ getSetting('hero_scroll_text', 'SCROLL') }}
+                                </span>
 
-                            <!-- Downward Chevron indicator -->
-                            <ChevronDown
-                                class="-mt-0.5 h-3.5 w-3.5 text-[#F5B800] transition-transform duration-300 group-hover:translate-y-1 sm:h-4 sm:w-4"
-                            />
-                        </a>
+                                <!-- Realistic Mouse Body (Enlarged) -->
+                                <div
+                                    class="relative flex h-8 w-5 items-start justify-center rounded-full border-2 border-white/70 bg-black/30 p-1 shadow-[0_0_15px_rgba(245,184,0,0.35)] backdrop-blur-md transition group-hover:border-[#F5B800] sm:h-9 sm:w-5"
+                                >
+                                    <!-- Animated Scrolling Wheel Dot -->
+                                    <div
+                                        class="mouse-wheel-dot h-2 w-1 rounded-full bg-[#F5B800] shadow-[0_0_8px_#F5B800] sm:h-2.5 sm:w-1.5"
+                                    ></div>
+                                </div>
+
+                                <!-- Downward Chevron indicator -->
+                                <ChevronDown
+                                    class="-mt-0.5 h-3.5 w-3.5 text-[#F5B800] transition-transform duration-300 group-hover:translate-y-1 sm:h-4 sm:w-4"
+                                />
+                            </a>
+                        </div>
+
+                        <!-- Mobile-Only Video Play/Pause Glass Button on Far Right -->
+                        <div class="flex w-16 justify-end lg:hidden">
+                            <button
+                                type="button"
+                                data-video-toggle="true"
+                                data-tooltip-title="Kendali Video Latar"
+                                :data-tooltip-desc="
+                                    isVideoPlaying
+                                        ? 'Klik untuk menjeda pemutaran video latar.'
+                                        : 'Klik untuk memutar video latar.'
+                                "
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/50 text-zinc-300 shadow-lg backdrop-blur-md transition hover:bg-black/80 hover:text-white active:scale-95"
+                                :title="
+                                    isVideoPlaying
+                                        ? 'Jeda Video Latar'
+                                        : 'Putar Video Latar'
+                                "
+                                @click.stop="toggleVideoPlayback"
+                            >
+                                <Pause
+                                    v-if="isVideoPlaying"
+                                    class="h-3.5 w-3.5 text-[#F5B800]"
+                                />
+                                <Play
+                                    v-else
+                                    class="h-3.5 w-3.5 text-[#F5B800]"
+                                />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

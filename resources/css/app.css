@@ -150,6 +150,32 @@ html.a11y-tooltips input:not([data-a11y-widget] *):focus-visible {
     box-shadow: 0 0 16px rgba(245, 184, 0, 0.5) !important;
 }
 
+/* Exclude navigation bars from outline boxes and tap highlight boxes */
+[data-mobile-bottom-nav],
+[data-mobile-bottom-nav] *,
+[data-navbar],
+[data-navbar] *,
+nav,
+nav * {
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Accessibility Floating Trigger Button - Absolute gesture isolation (No page scroll) */
+[data-a11y-trigger] {
+    touch-action: none !important;
+    -webkit-touch-callout: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-user-drag: none !important;
+}
+
+html.a11y-tooltips [data-mobile-bottom-nav] *,
+html.a11y-tooltips [data-navbar] *,
+html.a11y-tooltips nav * {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
 /* Large Custom High-Visibility Cursor */
 html.a11y-large-cursor,
 html.a11y-large-cursor * {
@@ -203,3 +229,83 @@ font {
     background-color: transparent !important;
     box-shadow: none !important;
 }
+
+/* ============================================================== */
+/* RESPONSIVE & MOBILE-FIRST STANDARD UTILITIES                   */
+/* ============================================================== */
+
+/* Safe area insets for mobile devices with notches / home indicators */
+.pb-safe {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pt-safe {
+    padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
+/* Accessible minimum tap target size (WCAG 2.5.5 - min 44x44px on touch) */
+.touch-target {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+/* Fluid responsive container */
+.container-responsive {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+    .container-responsive {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .container-responsive {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+@media (min-width: 1536px) {
+    .container-responsive {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+}
+
+/* ============================================================== */
+/* HIDE ACCESSIBILITY WIDGET DURING PRELOADER / SPLASH LOADING     */
+/* ============================================================== */
+body.kws-preloader-active [data-a11y-trigger],
+body.kws-preloader-active [data-a11y-widget],
+body.kws-preloader-active [data-a11y-trigger-pill] {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* ============================================================== */
+/* HIDE FLOATING NAVIGATION & WIDGET WHEN MOBILE KEYBOARD IS OPEN */
+/* ============================================================== */
+body.kws-keyboard-active [data-mobile-bottom-nav] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(6rem) !important;
+    transition: transform 0.25s ease-in, opacity 0.2s ease-in !important;
+}
+
+body.kws-keyboard-active [data-a11y-trigger],
+body.kws-keyboard-active [data-a11y-trigger-pill] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: scale(0.7) !important;
+    transition: transform 0.2s ease-in, opacity 0.2s ease-in !important;
+}
+

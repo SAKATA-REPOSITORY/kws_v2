@@ -143,7 +143,19 @@ if (typeof window !== 'undefined') {
     if (initLocale === 'id') {
         clearGoogleTranslateCookies();
     } else {
-        applyDynamicTranslation(initLocale);
+        setGoogleTranslateCookie(initLocale);
+        // Tunggu combo Google Translate muncul tanpa pernah me-reload halaman
+        const trySelectCombo = (attempts = 0) => {
+            const combo =
+                document.querySelector<HTMLSelectElement>('.goog-te-combo');
+            if (combo) {
+                combo.value = initLocale;
+                combo.dispatchEvent(new Event('change', { bubbles: true }));
+            } else if (attempts < 15) {
+                setTimeout(() => trySelectCombo(attempts + 1), 250);
+            }
+        };
+        trySelectCombo();
     }
 }
 
@@ -163,31 +175,26 @@ export function applyDynamicTranslation(
         // Lewati preloader sementara khusus saat reload bahasa agar instan tanpa jeda
         sessionStorage.setItem('kws_skip_preloader', '1');
 
-        // Periksa apakah halaman sebelumnya pernah diterjemahkan oleh Google Translate
-        const wasTranslated =
-            prevLocale !== 'id' ||
-            document.querySelector('.goog-te-combo') !== null ||
-            document.querySelector('font') !== null ||
-            document.documentElement.classList.contains('translated-ltr') ||
-            document.documentElement.classList.contains('translated-rtl') ||
-            document.cookie.includes('googtrans');
-
-        if (wasTranslated) {
+        // HANYA reload jika pengguna secara manual beralih dari bahasa non-id ke id
+        if (prevLocale && prevLocale !== 'id') {
             window.location.reload();
             return;
         }
     } else {
         setGoogleTranslateCookie(code);
 
-        const combo =
-            document.querySelector<HTMLSelectElement>('.goog-te-combo');
-        if (combo) {
-            combo.value = code;
-            combo.dispatchEvent(new Event('change', { bubbles: true }));
-        } else {
-            sessionStorage.setItem('kws_skip_preloader', '1');
-            window.location.reload();
-        }
+        const tryTriggerTranslate = (attempts = 0) => {
+            const combo =
+                document.querySelector<HTMLSelectElement>('.goog-te-combo');
+            if (combo) {
+                combo.value = code;
+                combo.dispatchEvent(new Event('change', { bubbles: true }));
+            } else if (attempts < 15) {
+                setTimeout(() => tryTriggerTranslate(attempts + 1), 250);
+            }
+        };
+
+        tryTriggerTranslate();
     }
 }
 

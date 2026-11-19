@@ -298,7 +298,7 @@ function resetForm() {
 
 <template>
     <PublicLayout title="Lapor Kendala Aksesibilitas" :has-hero="false">
-        <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+        <div class="mx-auto max-w-4xl px-3 xs:px-4 py-5 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav
                 class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
@@ -326,10 +326,10 @@ function resetForm() {
 
             <!-- Header Card -->
             <div
-                class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                class="rounded-2xl sm:rounded-3xl border border-zinc-200 bg-white p-4 xs:p-6 sm:p-10 shadow-xl dark:border-zinc-800 dark:bg-zinc-900/90"
             >
                 <h1
-                    class="text-2xl font-black tracking-tight text-[#1B4D20] dark:text-white sm:text-3xl"
+                    class="text-xl xs:text-2xl sm:text-3xl font-black tracking-tight text-[#1B4D20] dark:text-white"
                 >
                     Laporkan Kendala Aksesibilitas
                 </h1>
@@ -668,11 +668,11 @@ function resetForm() {
                     <div
                         class="flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between"
                     >
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 sm:gap-2.5">
                             <button
                                 type="submit"
                                 :disabled="isSubmitting || !description.trim()"
-                                class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20] px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#123616] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                                class="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4D20] px-5 sm:px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#123616] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                             >
                                 <Send class="h-4 w-4" />
                                 <span>{{
@@ -684,7 +684,7 @@ function resetForm() {
 
                             <button
                                 type="button"
-                                class="inline-flex items-center gap-2 rounded-full border border-emerald-500 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 sm:text-sm"
+                                class="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-500 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 sm:text-sm"
                                 @click="sendWhatsApp"
                             >
                                 <MessageCircle

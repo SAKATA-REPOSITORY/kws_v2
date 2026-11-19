@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePreloader } from '@/composables/usePreloader';
 import { onMounted, onUnmounted, ref } from 'vue';
 
 interface Props {
@@ -28,12 +29,19 @@ const emit = defineEmits<{
     (e: 'finished'): void;
 }>();
 
+const { setPreloaderActive } = usePreloader();
+
 const isSkipOnce =
     typeof window !== 'undefined' &&
     sessionStorage.getItem('kws_skip_preloader') === '1';
 
 if (isSkipOnce && typeof window !== 'undefined') {
     sessionStorage.removeItem('kws_skip_preloader');
+}
+
+// Immediately notify that preloader is active unless explicitly skipped
+if (!isSkipOnce) {
+    setPreloaderActive(true);
 }
 
 const isLeaving = ref(false);
@@ -63,6 +71,7 @@ function triggerFinish() {
             // 700ms smooth fade transition before unmounting
             setTimeout(() => {
                 isDestroyed.value = true;
+                setPreloaderActive(false);
                 document.body.style.overflow = '';
                 emit('finished');
             }, 700);
@@ -72,10 +81,13 @@ function triggerFinish() {
 
 onMounted(() => {
     if (isSkipOnce) {
+        setPreloaderActive(false);
         document.body.style.overflow = '';
         emit('finished');
         return;
     }
+
+    setPreloaderActive(true);
 
     // Lock scroll during preloader
     document.body.style.overflow = 'hidden';
@@ -105,6 +117,7 @@ onUnmounted(() => {
     if (progressTimer) {
         clearInterval(progressTimer);
     }
+    setPreloaderActive(false);
     document.body.style.overflow = '';
 });
 </script>
@@ -112,7 +125,7 @@ onUnmounted(() => {
 <template>
     <div
         v-if="!isDestroyed"
-        class="fixed inset-0 z-[9999] flex select-none flex-col items-center justify-between bg-[#04060d] px-6 py-12 transition-all duration-700 ease-out sm:py-16"
+        class="fixed inset-0 z-[999999] flex select-none flex-col items-center justify-between bg-[#04060d] px-6 py-12 transition-all duration-700 ease-out sm:py-16"
         :class="[
             isLeaving
                 ? 'pointer-events-none scale-105 opacity-0'

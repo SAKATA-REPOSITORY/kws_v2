@@ -434,7 +434,7 @@ function notifyCustomizer(key: string) {
                     : ''
             "
         >
-            <div class="px-6 py-12 sm:px-10 sm:py-16">
+            <div class="px-6 pt-12 pb-24 sm:px-10 sm:py-16 md:pb-16">
                 <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
                     <!-- Brand Column (Official KWS Shield Logo - Live Customizable) -->
                     <div
