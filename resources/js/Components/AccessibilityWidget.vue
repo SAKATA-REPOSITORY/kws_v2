@@ -989,7 +989,7 @@ function findTooltipData(
     if (el.closest('[data-tree-zoom="reset"]')) {
         return {
             title: 'Atur Ulang Skala Perbesaran',
-            desc: 'Mengembalikan ukuran tampilan pohon silsilah ke perbesaran normal 100%.',
+            desc: 'Mengembalikan ukuran tampilan pohon silsilah ke skala optimal yang pas di layar perangkat.',
             hint: 'Klik untuk mereset skala perbesaran',
         };
     }

@@ -427,21 +427,21 @@ function notifyCustomizer(key: string) {
         </button>
 
         <footer
-            class="relative mt-8 overflow-hidden rounded-t-[2.5rem] border-t border-[#F5B800]/30 bg-[#1B4D20] text-zinc-100 shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 sm:mt-12"
+            class="relative mt-6 overflow-hidden rounded-t-[2rem] border-t border-[#F5B800]/30 bg-[#1B4D20] text-zinc-100 shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 sm:mt-12 sm:rounded-t-[2.5rem]"
             :class="
                 isCustomizerMode
                     ? 'border-dashed hover:ring-2 hover:ring-[#F5B800]/60'
                     : ''
             "
         >
-            <div class="px-6 pt-12 pb-24 sm:px-10 sm:py-16 md:pb-16">
-                <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+            <div class="px-4 pt-5 pb-20 xs:px-5 xs:pt-6 sm:px-10 sm:py-16 md:pb-16">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-8 lg:grid-cols-12 lg:gap-10">
                     <!-- Brand Column (Official KWS Shield Logo - Live Customizable) -->
                     <div
-                        class="group/brand relative rounded-2xl transition lg:col-span-5"
+                        class="group/brand relative rounded-xl transition sm:col-span-2 lg:col-span-5 lg:rounded-2xl"
                         :class="
                             isCustomizerMode
-                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-3 sm:p-4'
                                 : ''
                         "
                     >
@@ -515,7 +515,7 @@ function notifyCustomizer(key: string) {
                                         )
                                     "
                                     alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
-                                    class="h-9 w-9 object-contain drop-shadow transition-transform duration-200 sm:h-10 sm:w-10"
+                                    class="h-7 w-7 object-contain drop-shadow transition-transform duration-200 sm:h-10 sm:w-10"
                                 />
 
                                 <!-- Hover Camera Overlay in Customizer Mode -->
@@ -570,7 +570,7 @@ function notifyCustomizer(key: string) {
                                 "
                             >
                                 <span
-                                    class="text-xl font-black tracking-tight text-white transition hover:text-[#F5B800] sm:text-2xl"
+                                    class="text-lg font-black tracking-tight text-white transition hover:text-[#F5B800] sm:text-2xl"
                                 >
                                     {{
                                         getSetting(
@@ -583,7 +583,7 @@ function notifyCustomizer(key: string) {
                         </div>
 
                         <p
-                            class="mt-3 max-w-sm text-xs leading-relaxed text-zinc-200/90 sm:text-sm"
+                            class="mt-1.5 max-w-sm line-clamp-2 text-[11px] leading-relaxed text-zinc-200/90 sm:mt-3 sm:line-clamp-none sm:text-sm"
                             :class="
                                 isCustomizerMode
                                     ? 'cursor-pointer hover:text-white'
@@ -607,14 +607,16 @@ function notifyCustomizer(key: string) {
                         </p>
                     </div>
 
-                    <!-- Site Map Links (100% Synced with Navbar) -->
-                    <div
-                        class="group/nav relative rounded-2xl transition lg:col-span-3"
-                        :class="
-                            isCustomizerMode
-                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
-                                : ''
-                        "
+                    <!-- 2-Kolom Navigasi Cepat & Hubungi Kami Berdampingan di Mobile (Kiri & Kanan) -->
+                    <div class="grid grid-cols-2 gap-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-7 lg:gap-8">
+                        <!-- Site Map Links (Kiri di Mobile, 3 Kolom di Desktop) -->
+                        <div
+                            class="group/nav relative rounded-xl transition lg:col-span-3 lg:rounded-2xl"
+                            :class="
+                                isCustomizerMode
+                                    ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-3 sm:p-4'
+                                    : ''
+                            "
                         @click="
                             isCustomizerMode
                                 ? openFooterQuickEdit('nav', 'footer_nav_title')
@@ -633,7 +635,7 @@ function notifyCustomizer(key: string) {
                             <span>Edit Navigasi</span>
                         </button>
                         <div
-                            class="text-xs font-bold uppercase tracking-wider text-[#F5B800]"
+                            class="text-[10px] font-bold uppercase tracking-wider text-[#F5B800] sm:text-xs"
                         >
                             <span class="notranslate" translate="no">{{
                                 getSetting(
@@ -642,7 +644,7 @@ function notifyCustomizer(key: string) {
                                 )
                             }}</span>
                         </div>
-                        <ul class="mt-4 space-y-2.5 text-xs sm:text-sm">
+                        <ul class="mt-2 space-y-1.5 text-[11px] sm:mt-4 sm:space-y-2.5 sm:text-sm">
                             <li>
                                 <Link
                                     href="/"
@@ -718,12 +720,12 @@ function notifyCustomizer(key: string) {
                         </ul>
                     </div>
 
-                    <!-- Contact Column -->
+                    <!-- Contact Column (Kanan di Mobile, 4 Kolom di Desktop) -->
                     <div
-                        class="group/contact relative rounded-2xl transition lg:col-span-4"
+                        class="group/contact relative rounded-xl transition lg:col-span-4 lg:rounded-2xl"
                         :class="
                             isCustomizerMode
-                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
+                                ? 'cursor-pointer border-2 border-dashed border-[#F5B800] bg-white/5 p-3 sm:p-4'
                                 : ''
                         "
                         @click="
@@ -750,7 +752,7 @@ function notifyCustomizer(key: string) {
                             <span>Edit Kontak</span>
                         </button>
                         <div
-                            class="text-xs font-bold uppercase tracking-wider text-[#F5B800]"
+                            class="text-[10px] font-bold uppercase tracking-wider text-[#F5B800] sm:text-xs"
                         >
                             {{
                                 getSetting(
@@ -760,13 +762,13 @@ function notifyCustomizer(key: string) {
                             }}
                         </div>
                         <ul
-                            class="mt-4 space-y-2.5 text-xs text-zinc-200 sm:text-sm"
+                            class="mt-2 space-y-1.5 text-[11px] text-zinc-200 sm:mt-4 sm:space-y-2.5 sm:text-sm"
                         >
-                            <li class="flex items-center gap-2">
+                            <li class="flex items-center gap-1.5 sm:gap-2">
                                 <Phone
-                                    class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
+                                    class="h-3 w-3 shrink-0 text-[#F5B800] sm:h-4 sm:w-4"
                                 />
-                                <span>{{
+                                <span class="truncate">{{
                                     getSetting(
                                         'footer_phone',
                                         siteSettings.contact_phone ||
@@ -774,11 +776,11 @@ function notifyCustomizer(key: string) {
                                     )
                                 }}</span>
                             </li>
-                            <li class="flex items-center gap-2">
+                            <li class="flex items-center gap-1.5 sm:gap-2">
                                 <Mail
-                                    class="h-4 w-4 flex-shrink-0 text-[#F5B800]"
+                                    class="h-3 w-3 shrink-0 text-[#F5B800] sm:h-4 sm:w-4"
                                 />
-                                <span>{{
+                                <span class="truncate">{{
                                     getSetting(
                                         'footer_email',
                                         siteSettings.contact_email ||
@@ -786,11 +788,11 @@ function notifyCustomizer(key: string) {
                                     )
                                 }}</span>
                             </li>
-                            <li class="flex items-start gap-2">
+                            <li class="flex items-start gap-1.5 sm:gap-2">
                                 <MapPin
-                                    class="mt-0.5 h-4 w-4 flex-shrink-0 text-[#F5B800]"
+                                    class="mt-0.5 h-3 w-3 shrink-0 text-[#F5B800] sm:h-4 sm:w-4"
                                 />
-                                <span class="leading-relaxed">{{
+                                <span class="line-clamp-2 leading-tight sm:line-clamp-none sm:leading-relaxed">{{
                                     getSetting(
                                         'footer_address',
                                         siteSettings.contact_address ||
@@ -801,81 +803,82 @@ function notifyCustomizer(key: string) {
                         </ul>
                     </div>
                 </div>
-
-                <!-- Bottom Copyright Bar -->
-                <div
-                    class="relative mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#123616] pt-6 text-xs text-zinc-300 transition dark:border-white/10 dark:text-zinc-400 sm:flex-row"
-                    :class="
-                        isCustomizerMode
-                            ? 'cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
-                            : ''
-                    "
-                    @click="
-                        isCustomizerMode
-                            ? openFooterQuickEdit('legal', 'footer_copyright')
-                            : null
-                    "
-                >
-                    <button
-                        v-if="isCustomizerMode"
-                        type="button"
-                        class="absolute -top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md ring-1 ring-black/20"
-                        @click.stop="
-                            openFooterQuickEdit('legal', 'footer_copyright')
-                        "
-                    >
-                        <Pencil class="h-2.5 w-2.5" />
-                        <span>Edit Hak Cipta</span>
-                    </button>
-                    <p class="notranslate" translate="no">
-                        {{
-                            getSetting(
-                                'footer_copyright',
-                                `© ${currentYear} Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.`,
-                            )
-                        }}
-                    </p>
-                    <div class="flex items-center gap-4">
-                        <Link
-                            href="/kebijakan-privasi"
-                            class="transition"
-                            :class="
-                                isPrivacyActive
-                                    ? 'font-semibold text-[#F5B800]'
-                                    : 'hover:text-[#F5B800]'
-                            "
-                        >
-                            <span class="notranslate" translate="no">{{
-                                getSetting(
-                                    'footer_privacy_label',
-                                    t('nav_privacy') || 'Kebijakan Privasi',
-                                )
-                            }}</span>
-                        </Link>
-                        <span>•</span>
-                        <Link
-                            href="/ketentuan-layanan"
-                            class="transition"
-                            :class="
-                                isTermsActive
-                                    ? 'font-semibold text-[#F5B800]'
-                                    : 'hover:text-[#F5B800]'
-                            "
-                        >
-                            <span class="notranslate" translate="no">{{
-                                getSetting(
-                                    'footer_terms_label',
-                                    t('nav_terms') || 'Ketentuan Layanan',
-                                )
-                            }}</span>
-                        </Link>
-                    </div>
-                </div>
             </div>
 
-            <!-- Bottom Kuning Emas Vibrant Accent Stripe (10% Accent) -->
-            <div class="h-2.5 w-full bg-[#F5B800]"></div>
-        </footer>
+            <!-- Bottom Copyright Bar -->
+            <div
+                class="relative mt-4 flex flex-col items-center justify-between gap-2 border-t border-[#123616] pt-3 text-[10px] text-zinc-300 transition dark:border-white/10 dark:text-zinc-400 sm:mt-10 sm:flex-row sm:gap-4 sm:pt-6 sm:text-xs"
+                :class="
+                    isCustomizerMode
+                        ? 'cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-white/5 p-4'
+                        : ''
+                "
+                @click="
+                    isCustomizerMode
+                        ? openFooterQuickEdit('legal', 'footer_copyright')
+                        : null
+                "
+            >
+                <button
+                    v-if="isCustomizerMode"
+                    type="button"
+                    class="absolute -top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full border border-[#F5B800]/40 bg-[#1B4D20] px-2.5 py-0.5 text-[9px] font-black text-[#F5B800] shadow-md ring-1 ring-black/20"
+                    @click.stop="
+                        openFooterQuickEdit('legal', 'footer_copyright')
+                    "
+                >
+                    <Pencil class="h-2.5 w-2.5" />
+                    <span>Edit Hak Cipta</span>
+                </button>
+                <p class="notranslate text-center sm:text-left" translate="no">
+                    {{
+                        getSetting(
+                            'footer_copyright',
+                            `© ${currentYear} Kumpulan Wargi Sukapura. Seluruh hak cipta dilindungi undang-undang.`,
+                        )
+                    }}
+                </p>
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <Link
+                        href="/kebijakan-privasi"
+                        class="transition"
+                        :class="
+                            isPrivacyActive
+                                ? 'font-semibold text-[#F5B800]'
+                                : 'hover:text-[#F5B800]'
+                        "
+                    >
+                        <span class="notranslate" translate="no">{{
+                            getSetting(
+                                'footer_privacy_label',
+                                t('nav_privacy') || 'Kebijakan Privasi',
+                            )
+                        }}</span>
+                    </Link>
+                    <span>•</span>
+                    <Link
+                        href="/ketentuan-layanan"
+                        class="transition"
+                        :class="
+                            isTermsActive
+                                ? 'font-semibold text-[#F5B800]'
+                                : 'hover:text-[#F5B800]'
+                        "
+                    >
+                        <span class="notranslate" translate="no">{{
+                            getSetting(
+                                'footer_terms_label',
+                                t('nav_terms') || 'Ketentuan Layanan',
+                            )
+                        }}</span>
+                    </Link>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Kuning Emas Vibrant Accent Stripe (10% Accent) -->
+        <div class="h-2 w-full bg-[#F5B800] sm:h-2.5"></div>
+    </footer>
 
         <!-- ============================================================== -->
         <!-- QUICK EDIT MODAL FOR FOOTER (LIVE BUILDER)                     -->

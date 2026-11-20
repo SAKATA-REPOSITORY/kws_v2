@@ -78,11 +78,31 @@ const STORAGE_POSITIONS_KEY = 'kws_drawio_tree_positions_v2';
 
 // Canvas Ref & State
 const canvasRef = ref<HTMLDivElement | null>(null);
-const zoomLevel = ref<number>(1);
+
+/**
+ * Dapatkan skala zoom bawaan yang optimal berdasarkan lebar layar:
+ * - Mobile portrait (< 480px, e.g. iPhone, Samsung): 0.60 (60%) agar diagram proporsional & nyaman dilihat
+ * - Mobile landscape / phablet (< 768px): 0.70 (70%)
+ * - Tablet (< 1024px): 0.85 (85%)
+ * - Desktop (>= 1024px): 1.0 (100%)
+ */
+function getDefaultZoom(): number {
+    if (typeof window === 'undefined') return 1;
+    const w = window.innerWidth;
+    if (w < 480) return 0.6;
+    if (w < 768) return 0.7;
+    if (w < 1024) return 0.85;
+    return 1;
+}
+
+const userHasAdjustedZoom = ref<boolean>(false);
+const zoomLevel = ref<number>(
+    typeof window !== 'undefined' ? getDefaultZoom() : 1,
+);
 const isFullscreen = ref<boolean>(false);
 const connectorStyle = ref<'orthogonal' | 'bezier'>('orthogonal'); // 'orthogonal' (Draw.io siku) atau 'bezier' (lengkung halus)
 
-// Canvas Panning State (Geser Halaman Pohon Silsilah via Hand Cursor Grab/Grabbing)
+// Canvas Panning State (Geser Halaman Pohon Silsilah via Hand Cursor Grab/Grabbing & Multi-touch Pinch Zoom)
 const isPanning = ref(false);
 let panStartX = 0;
 let panStartY = 0;
@@ -92,6 +112,12 @@ let panDistance = 0;
 let hasMoved = false;
 let justFinishedPanning = false;
 let panTimer: any = null;
+
+// Multi-touch Pointer tracking untuk pan & pinch-to-zoom di perangkat layar sentuh / mobile
+const activePointers = new Map<number, { clientX: number; clientY: number }>();
+let initialPinchDistance = 0;
+let initialPinchZoom = 1;
+let isPinching = false;
 
 // Node Selection & Keyboard Arrow Movement State (Superadmin)
 const selectedNodeId = ref<number | string | null>(null);
@@ -411,12 +437,37 @@ const edges = computed<FlowEdge[]>(() => {
     return list;
 });
 
+// Kunci Scroll Halaman Luar selama dragging / panning kanvas pohon silsilah
+let lockedScrollY = 0;
+let isScrollLocked = false;
+
+function lockWindowScroll() {
+    if (typeof window === 'undefined') return;
+    lockedScrollY = window.scrollY || window.pageYOffset || 0;
+    isScrollLocked = true;
+    window.addEventListener('scroll', onWindowScrollLocked, {
+        passive: false,
+    });
+}
+
+function onWindowScrollLocked() {
+    if (isScrollLocked && typeof window !== 'undefined') {
+        window.scrollTo(window.scrollX, lockedScrollY);
+    }
+}
+
+function unlockWindowScroll() {
+    isScrollLocked = false;
+    if (typeof window !== 'undefined') {
+        window.removeEventListener('scroll', onWindowScrollLocked);
+    }
+}
+
 /**
- * Handle Canvas Panning (Geser Halaman Pohon Silsilah 60fps dengan Model Cursor Tangan)
+ * Handle Canvas Panning & Multi-touch Pinch to Zoom (Model Cursor Tangan & Layar Sentuh Mobile)
  */
 function onCanvasPointerDown(e: PointerEvent) {
-    // Hanya tangani klik kiri / primary touch
-    if (e.button !== 0) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
 
     // Jangan geser halaman jika sedang mengklik tombol aksi, link, form control, atau kartu anggota di mode edit
     const target = e.target as HTMLElement;
@@ -433,13 +484,45 @@ function onCanvasPointerDown(e: PointerEvent) {
 
     if (!canvasRef.value) return;
 
-    isPanning.value = true;
-    hasMoved = false;
-    panDistance = 0;
-    panStartX = e.clientX;
-    panStartY = e.clientY;
-    panScrollLeft = canvasRef.value.scrollLeft;
-    panScrollTop = canvasRef.value.scrollTop;
+    // 1. Kunci posisi scroll halaman luar secara ketat agar tidak ikut bergeser saat kursor/jari ditarik atas-bawah
+    lockWindowScroll();
+
+    // 2. Cegah browser memulai seleksi teks native atau autoscroll halaman saat drag mouse/cursor
+    if (e.cancelable) {
+        e.preventDefault();
+    }
+
+    // 3. Set Pointer Capture pada kanvas agar semua event gerakan kursor terikat ke kanvas
+    try {
+        canvasRef.value.setPointerCapture(e.pointerId);
+    } catch {}
+
+    // Catat pointer aktif (mendukung multi-touch gesture)
+    activePointers.set(e.pointerId, {
+        clientX: e.clientX,
+        clientY: e.clientY,
+    });
+
+    if (activePointers.size === 2) {
+        // Multi-touch: Mulai Pinch to Zoom di mobile
+        isPinching = true;
+        isPanning.value = false;
+        const pts = Array.from(activePointers.values());
+        initialPinchDistance = Math.hypot(
+            pts[0].clientX - pts[1].clientX,
+            pts[0].clientY - pts[1].clientY,
+        );
+        initialPinchZoom = zoomLevel.value;
+    } else if (activePointers.size === 1) {
+        // Single pointer: Pan / Geser kanvas
+        isPanning.value = true;
+        hasMoved = false;
+        panDistance = 0;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        panScrollLeft = canvasRef.value.scrollLeft;
+        panScrollTop = canvasRef.value.scrollTop;
+    }
 
     window.addEventListener('pointermove', onCanvasPointerMove, {
         passive: false,
@@ -449,7 +532,34 @@ function onCanvasPointerDown(e: PointerEvent) {
 }
 
 function onCanvasPointerMove(e: PointerEvent) {
-    if (!isPanning.value || !canvasRef.value) return;
+    if (!canvasRef.value) return;
+
+    if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, {
+            clientX: e.clientX,
+            clientY: e.clientY,
+        });
+    }
+
+    // 1. Gesture Pinch to Zoom di HP / Layar Sentuh
+    if (isPinching && activePointers.size >= 2) {
+        e.preventDefault();
+        const pts = Array.from(activePointers.values());
+        const currentDist = Math.hypot(
+            pts[0].clientX - pts[1].clientX,
+            pts[0].clientY - pts[1].clientY,
+        );
+        if (initialPinchDistance > 10) {
+            const factor = currentDist / initialPinchDistance;
+            const targetZoom = +(initialPinchZoom * factor).toFixed(2);
+            zoomLevel.value = Math.min(1.8, Math.max(0.3, targetZoom));
+            userHasAdjustedZoom.value = true;
+        }
+        return;
+    }
+
+    // 2. Gesture Pan Kanvas
+    if (!isPanning.value) return;
 
     const dx = e.clientX - panStartX;
     const dy = e.clientY - panStartY;
@@ -466,22 +576,72 @@ function onCanvasPointerMove(e: PointerEvent) {
     canvasRef.value.scrollTop = panScrollTop - dy;
 }
 
-function onCanvasPointerUp() {
-    if (!isPanning.value) return;
-    isPanning.value = false;
+function onCanvasPointerUp(e: PointerEvent) {
+    activePointers.delete(e.pointerId);
 
-    if (hasMoved) {
-        justFinishedPanning = true;
-        if (panTimer) clearTimeout(panTimer);
-        panTimer = setTimeout(() => {
-            justFinishedPanning = false;
-            hasMoved = false;
-        }, 250);
+    try {
+        if (canvasRef.value?.hasPointerCapture(e.pointerId)) {
+            canvasRef.value.releasePointerCapture(e.pointerId);
+        }
+    } catch {}
+
+    if (activePointers.size < 2) {
+        isPinching = false;
     }
 
-    window.removeEventListener('pointermove', onCanvasPointerMove);
-    window.removeEventListener('pointerup', onCanvasPointerUp);
-    window.removeEventListener('pointercancel', onCanvasPointerUp);
+    if (activePointers.size === 0) {
+        unlockWindowScroll();
+
+        if (!isPanning.value && !isPinching) return;
+        isPanning.value = false;
+
+        // Jika hanya klik murni di kartu silsilah tanpa drag (panDistance <= 3)
+        if (!hasMoved && panDistance <= 3) {
+            const target = e.target as HTMLElement;
+            const nodeEl = target?.closest('.family-tree-node') as HTMLElement;
+            if (nodeEl && !canEdit.value) {
+                const nodeId = nodeEl.getAttribute('data-node-id');
+                const clickedNode = nodes.value.find(
+                    (n) => String(n.id) === String(nodeId),
+                );
+                if (clickedNode) {
+                    handleNodeClick(clickedNode);
+                }
+            }
+        }
+
+        if (hasMoved) {
+            justFinishedPanning = true;
+            if (panTimer) clearTimeout(panTimer);
+            panTimer = setTimeout(() => {
+                justFinishedPanning = false;
+                hasMoved = false;
+            }, 250);
+        }
+
+        window.removeEventListener('pointermove', onCanvasPointerMove);
+        window.removeEventListener('pointerup', onCanvasPointerUp);
+        window.removeEventListener('pointercancel', onCanvasPointerUp);
+    }
+}
+
+/**
+ * Zoom halus dengan Ctrl + Wheel atau Pinch Trackpad laptop,
+ * serta scroll kanvas dengan mouse wheel biasa tanpa menggeser halaman luar
+ */
+function onCanvasWheel(e: WheelEvent) {
+    if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        userHasAdjustedZoom.value = true;
+        const delta = e.deltaY < 0 ? 0.05 : -0.05;
+        const nextZoom = +(zoomLevel.value + delta).toFixed(2);
+        zoomLevel.value = Math.min(1.8, Math.max(0.3, nextZoom));
+    } else if (canvasRef.value) {
+        // Cegah halaman luar ikut tergeser saat kursor berada di dalam kanvas silsilah
+        e.preventDefault();
+        canvasRef.value.scrollLeft += e.shiftKey ? e.deltaY : e.deltaX;
+        canvasRef.value.scrollTop += e.shiftKey ? 0 : e.deltaY;
+    }
 }
 
 function onCanvasClick(e: MouseEvent) {
@@ -592,6 +752,9 @@ function onNodePointerDown(e: PointerEvent, node: FlowNode) {
     // Cegah event bubbling agar kanvas tidak ikut ter-pan saat kartu digeser dengan mouse
     e.stopPropagation();
 
+    // Kunci scroll halaman saat node digeser
+    lockWindowScroll();
+
     // Pilih node ini secara aktif
     selectedNodeId.value = node.id;
 
@@ -676,6 +839,7 @@ function onNodePointerUp() {
     }
 
     activeDraggingNodeId.value = null;
+    unlockWindowScroll();
 
     window.removeEventListener('pointermove', onNodePointerMove);
     window.removeEventListener('pointerup', onNodePointerUp);
@@ -733,18 +897,70 @@ function resetAllCustomData() {
 }
 
 /**
- * Zoom Controls
+ * Zoom Controls (Proporsional Desktop & Mobile)
  */
 function zoomIn() {
+    userHasAdjustedZoom.value = true;
     zoomLevel.value = Math.min(1.8, +(zoomLevel.value + 0.1).toFixed(2));
 }
 
 function zoomOut() {
-    zoomLevel.value = Math.max(0.4, +(zoomLevel.value - 0.1).toFixed(2));
+    userHasAdjustedZoom.value = true;
+    zoomLevel.value = Math.max(0.3, +(zoomLevel.value - 0.1).toFixed(2));
 }
 
 function resetZoom() {
-    zoomLevel.value = 1;
+    const def = getDefaultZoom();
+    // Jika sedang di default dan bukan 100%, klik tombol dapat beralih ke 100% (ukuran nyata) atau sebaliknya
+    if (Math.abs(zoomLevel.value - def) < 0.02 && def !== 1) {
+        zoomLevel.value = 1;
+        userHasAdjustedZoom.value = true;
+    } else {
+        zoomLevel.value = def;
+        userHasAdjustedZoom.value = false;
+    }
+    setTimeout(() => {
+        centerRootNode(true);
+    }, 60);
+}
+
+/**
+ * Posisikan akar silsilah (Mbah Sukapura / Generasi 1) tepat di tengah viewport kanvas
+ * Memperhitungkan faktor zoom saat ini secara matematis akurat
+ */
+function centerRootNode(smooth = true) {
+    if (!canvasRef.value) return;
+    const root =
+        nodes.value.find((n) => n.generation === 1) || nodes.value[0];
+    const rootCenterX = root ? root.x + root.width / 2 : 745;
+    const visualRootCenterX = rootCenterX * zoomLevel.value;
+    const targetScrollLeft = Math.max(
+        0,
+        visualRootCenterX - canvasRef.value.clientWidth / 2,
+    );
+    if (smooth) {
+        canvasRef.value.scrollTo({
+            left: targetScrollLeft,
+            top: 0,
+            behavior: 'smooth',
+        });
+    } else {
+        canvasRef.value.scrollLeft = targetScrollLeft;
+        canvasRef.value.scrollTop = 0;
+    }
+}
+
+/**
+ * Adaptasi zoom otomatis saat layar diputar (orientasi portrait / landscape) jika pengguna belum mengubah zoom manual
+ */
+function handleResize() {
+    if (!userHasAdjustedZoom.value) {
+        const nextDefault = getDefaultZoom();
+        if (Math.abs(zoomLevel.value - nextDefault) > 0.01) {
+            zoomLevel.value = nextDefault;
+            centerRootNode(false);
+        }
+    }
 }
 
 /**
@@ -1033,29 +1249,91 @@ function previewMemberBiodata(node: FlowNode) {
     emit('selectMember', familyObj);
 }
 
+let isTouchingCanvas = false;
+
+function onGlobalTouchStart(e: TouchEvent) {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    if (
+        canvasRef.value &&
+        (canvasRef.value === target || canvasRef.value.contains(target))
+    ) {
+        isTouchingCanvas = true;
+    } else {
+        isTouchingCanvas = false;
+    }
+}
+
+function onGlobalTouchMove(e: TouchEvent) {
+    // KUNCI HALAMAN MUTLAK: Jika sentuhan bergerak di dalam kanvas silsilah,
+    // batalkan scroll halaman browser di capture phase agar tidak bocor ke window
+    if (isTouchingCanvas) {
+        if (e.cancelable) {
+            e.preventDefault();
+        }
+    }
+}
+
+function onGlobalTouchEnd() {
+    isTouchingCanvas = false;
+}
+
 onMounted(() => {
     loadNodes();
+    zoomLevel.value = getDefaultZoom();
     window.addEventListener('keydown', onKeyDown);
-    setTimeout(() => {
-        if (canvasRef.value) {
-            // Posisikan awal kanvas agar akar silsilah (Mbah Sukapura) berada di tengah viewport
-            const rootNodeX = 620 + 125;
-            canvasRef.value.scrollLeft = Math.max(
-                0,
-                rootNodeX - canvasRef.value.clientWidth / 2,
-            );
-        }
-    }, 100);
+    window.addEventListener('resize', handleResize);
+
+    // Daftarkan listener touchmove non-passive di capture phase pada window
+    // untuk menghentikan total scroll halaman saat menggeser diagram vertikal/horizontal
+    window.addEventListener('touchstart', onGlobalTouchStart, {
+        passive: true,
+        capture: true,
+    });
+    window.addEventListener('touchmove', onGlobalTouchMove, {
+        passive: false,
+        capture: true,
+    });
+    window.addEventListener('touchend', onGlobalTouchEnd, {
+        passive: true,
+        capture: true,
+    });
+    window.addEventListener('touchcancel', onGlobalTouchEnd, {
+        passive: true,
+        capture: true,
+    });
+
+    requestAnimationFrame(() => {
+        centerRootNode(false);
+        setTimeout(() => {
+            centerRootNode(true);
+        }, 150);
+    });
 });
 
 onUnmounted(() => {
     window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('resize', handleResize);
     window.removeEventListener('pointermove', onCanvasPointerMove);
     window.removeEventListener('pointerup', onCanvasPointerUp);
     window.removeEventListener('pointercancel', onCanvasPointerUp);
     window.removeEventListener('pointermove', onNodePointerMove);
     window.removeEventListener('pointerup', onNodePointerUp);
     window.removeEventListener('pointercancel', onNodePointerUp);
+    window.removeEventListener('touchstart', onGlobalTouchStart, {
+        capture: true,
+    } as any);
+    window.removeEventListener('touchmove', onGlobalTouchMove, {
+        capture: true,
+    } as any);
+    window.removeEventListener('touchend', onGlobalTouchEnd, {
+        capture: true,
+    } as any);
+    window.removeEventListener('touchcancel', onGlobalTouchEnd, {
+        capture: true,
+    } as any);
+    unlockWindowScroll();
+    activePointers.clear();
     if (nodeDragRafId) cancelAnimationFrame(nodeDragRafId);
     if (nudgeSaveTimer) {
         clearTimeout(nudgeSaveTimer);
@@ -1072,15 +1350,15 @@ onUnmounted(() => {
 <template>
     <div
         class="relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/90 bg-[#F8FAF7] shadow-lg transition-all dark:border-zinc-800 dark:bg-zinc-950"
-        :class="[isFullscreen ? 'fixed inset-4 z-[9999] shadow-2xl' : '']"
+        :class="[isFullscreen ? 'fixed inset-2 z-[9999] shadow-2xl sm:inset-4' : '']"
     >
         <!-- Top Draw.io Workspace Toolbar -->
         <div
             class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/85 px-4 py-3 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/85 sm:px-6"
         >
-            <!-- Left: Add New Member Palette (Bisa di-Drag atau di-Klik) -->
+            <!-- Left: Add New Member Palette (Bisa di-Drag atau di-Klik) / Label Silsilah Publik -->
             <div class="flex items-center gap-2">
-                <!-- Add New Member Button -->
+                <!-- Add New Member Button (Superadmin / Mode Edit) -->
                 <button
                     v-if="canEdit"
                     type="button"
@@ -1093,6 +1371,18 @@ onUnmounted(() => {
                     />
                     <span>+ Anggota Baru</span>
                 </button>
+
+                <!-- Label Pohon Silsilah (Tampilan Publik Pengunjung) -->
+                <div v-else class="flex items-center gap-2">
+                    <div
+                        class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-[#1B4D20] dark:bg-emerald-950/60 dark:text-[#52c25e]"
+                    >
+                        <GitBranch class="h-4 w-4" />
+                    </div>
+                    <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                        Pohon Silsilah
+                    </span>
+                </div>
 
                 <!-- Toggle Gaya Alur Konektor (Siku / Lengkung) -->
                 <div
@@ -1146,26 +1436,28 @@ onUnmounted(() => {
                     <span class="hidden sm:inline">Susun Otomatis</span>
                 </button>
 
-                <!-- Zoom Controls -->
+                <!-- Zoom Controls (Proporsional & Bebas Redundan di Layar HP) -->
                 <div
                     class="flex items-center gap-1 border-l border-zinc-200 pl-2 dark:border-zinc-800"
                 >
                     <button
                         type="button"
-                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        data-tree-zoom="out"
+                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                         title="Perkecil (-)"
                         @click="zoomOut"
                     >
                         <ZoomOut class="h-4 w-4" />
                     </button>
                     <span
-                        class="w-12 text-center text-xs font-bold text-zinc-600 dark:text-zinc-300"
+                        class="w-11 select-none text-center text-xs font-bold text-zinc-600 dark:text-zinc-300"
                     >
                         {{ Math.round(zoomLevel * 100) }}%
                     </span>
                     <button
                         type="button"
-                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        data-tree-zoom="in"
+                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                         title="Perbesar (+)"
                         @click="zoomIn"
                     >
@@ -1173,11 +1465,18 @@ onUnmounted(() => {
                     </button>
                     <button
                         type="button"
-                        class="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                        title="Reset ke 100%"
+                        data-tree-zoom="reset"
+                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-50 hover:text-emerald-700 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:text-emerald-400"
+                        :title="
+                            Math.abs(zoomLevel - getDefaultZoom()) < 0.02 &&
+                            getDefaultZoom() !== 1
+                                ? 'Lihat Ukuran Penuh (100%)'
+                                : 'Atur Ulang Skala Pas Layar'
+                        "
                         @click="resetZoom"
                     >
-                        100%
+                        <RotateCcw class="h-3.5 w-3.5" />
+                        <span class="hidden sm:inline">Reset</span>
                     </button>
                 </div>
 
@@ -1210,25 +1509,28 @@ onUnmounted(() => {
         <!-- DRAW.IO INTERACTIVE CANVAS WORKSPACE (MODEL CURSOR TANGAN & GESER HALAMAN) -->
         <div
             ref="canvasRef"
-            class="relative h-[650px] w-full select-none overflow-auto bg-[#F8FAF7] transition-colors dark:bg-zinc-950"
+            class="family-tree-touch-lock relative h-[520px] sm:h-[600px] lg:h-[650px] w-full select-none touch-none overscroll-contain overflow-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden bg-[#F8FAF7] transition-colors dark:bg-zinc-950"
+            style="touch-action: none; overscroll-behavior: contain; -webkit-overflow-scrolling: auto;"
             :class="[
-                isFullscreen ? 'h-[calc(100vh-80px)]' : '',
+                isFullscreen ? '!h-[calc(100vh-80px)]' : '',
                 isPanning ? 'cursor-grabbing select-none' : 'cursor-grab',
             ]"
             @pointerdown="onCanvasPointerDown"
             @click="onCanvasClick"
+            @wheel="onCanvasWheel"
+            @dragstart.prevent
             @dragover="canEdit ? onCanvasDragOver($event) : null"
             @drop="canEdit ? onCanvasDrop($event) : null"
         >
             <!-- Canvas Grid Blueprint Background (Draw.io Grid Matrix) -->
             <div
-                class="pointer-events-none absolute inset-0 min-h-[1500px] min-w-[2000px] bg-[linear-gradient(to_right,#80808018_1px,transparent_1px),linear-gradient(to_bottom,#80808018_1px,transparent_1px)] bg-[size:24px_24px]"
+                class="pointer-events-none absolute inset-0 min-h-[1600px] min-w-[2000px] bg-[linear-gradient(to_right,#80808018_1px,transparent_1px),linear-gradient(to_bottom,#80808018_1px,transparent_1px)] bg-[size:24px_24px]"
                 aria-hidden="true"
             />
 
             <!-- Zoom & Pan Outer Container -->
             <div
-                class="relative min-h-[1400px] min-w-[1900px] transition-transform duration-75"
+                class="relative min-h-[1600px] min-w-[2000px] transition-transform duration-75"
                 :style="{
                     transform: `scale(${zoomLevel})`,
                     transformOrigin: 'top left',
@@ -1326,6 +1628,8 @@ onUnmounted(() => {
                 <div
                     v-for="node in nodes"
                     :key="node.id"
+                    :data-node-id="node.id"
+                    draggable="false"
                     class="family-tree-node absolute flex flex-col rounded-2xl border-2 bg-white text-center shadow-md transition-[border-color,box-shadow,background-color] duration-150 hover:shadow-xl dark:bg-zinc-900"
                     :class="[
                         canEdit && selectedNodeId === node.id
@@ -1523,7 +1827,8 @@ onUnmounted(() => {
                                     v-if="node.photo"
                                     :src="node.photo"
                                     :alt="node.name"
-                                    class="h-full w-full object-cover"
+                                    draggable="false"
+                                    class="pointer-events-none h-full w-full select-none object-cover"
                                 />
 
                                 <!-- Default Silhouette Avatar -->
@@ -1859,3 +2164,13 @@ onUnmounted(() => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.family-tree-touch-lock,
+.family-tree-touch-lock * {
+    touch-action: none !important;
+    overscroll-behavior: contain !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+</style>

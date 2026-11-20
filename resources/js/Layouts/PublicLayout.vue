@@ -45,7 +45,7 @@ withDefaults(defineProps<Props>(), {
         <!-- Main Dynamic Content Slot -->
         <main
             class="relative z-10 flex-1"
-            :class="hasHero ? '' : 'pt-24 sm:pt-28 lg:pt-32'"
+            :class="hasHero ? '' : 'pt-16 sm:pt-20 lg:pt-24'"
         >
             <slot />
         </main>

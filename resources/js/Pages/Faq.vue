@@ -882,7 +882,7 @@ function executeDeleteFaq() {
 
 <template>
     <PublicLayout :title="t('nav_faq')" :has-hero="false">
-        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+        <div class="mx-auto max-w-7xl px-4 pt-2.5 pb-8 sm:px-6 sm:py-10">
             <!-- Toast Notification Floating -->
             <transition
                 enter-active-class="transition duration-300 ease-out"

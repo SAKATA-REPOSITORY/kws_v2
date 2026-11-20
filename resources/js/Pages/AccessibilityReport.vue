@@ -298,10 +298,10 @@ function resetForm() {
 
 <template>
     <PublicLayout title="Lapor Kendala Aksesibilitas" :has-hero="false">
-        <div class="mx-auto max-w-4xl px-3 xs:px-4 py-5 sm:px-6 sm:py-8">
+        <div class="mx-auto max-w-4xl px-3 xs:px-4 pt-2.5 pb-8 sm:px-6 sm:py-8">
             <!-- Breadcrumb Navigation -->
             <nav
-                class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+                class="mb-3.5 sm:mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
                 aria-label="Breadcrumb"
             >
                 <Link

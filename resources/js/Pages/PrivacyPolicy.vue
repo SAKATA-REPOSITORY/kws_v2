@@ -1299,10 +1299,10 @@ function handleFieldInput(key: string, val: any) {
 
 <template>
     <PublicLayout>
-        <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-5xl px-4 pt-2.5 pb-8 sm:px-6 sm:py-10 lg:px-8">
             <!-- Breadcrumbs Nav -->
             <nav
-                class="mb-6 flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400"
+                class="mb-3.5 sm:mb-6 flex items-center gap-2 text-xs font-semibold text-zinc-500 dark:text-zinc-400"
                 aria-label="Breadcrumb"
             >
                 <Link

@@ -1175,10 +1175,10 @@ function openCtaWhatsApp() {
 
 <template>
     <PublicLayout :title="t('nav_gallery')" :has-hero="false">
-        <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
+        <div class="mx-auto max-w-7xl px-4 pt-2.5 pb-8 sm:px-6 sm:py-10">
             <!-- Breadcrumb Navigation -->
             <nav
-                class="mb-4 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+                class="mb-3.5 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:mb-4"
                 aria-label="Breadcrumb"
             >
                 <Link
@@ -1199,7 +1199,7 @@ function openCtaWhatsApp() {
 
             <!-- Hero Header Box (Matching Tentang Kami Style & Dynamic CMS) -->
             <div
-                class="relative mb-8 rounded-3xl p-6 shadow-xl transition-all duration-200 sm:p-10"
+                class="relative mb-8 rounded-3xl p-5 shadow-xl transition-all duration-200 xs:p-6 sm:p-10"
                 :class="[
                     isCustomizerMode
                         ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
@@ -1260,19 +1260,19 @@ function openCtaWhatsApp() {
                         </p>
                     </div>
 
-                    <!-- Call To Action Buttons (Clean & Sleek) -->
+                    <!-- Call To Action Buttons (Clean & Sleek - Sebaris) -->
                     <div
-                        class="flex flex-wrap items-center gap-2.5 sm:shrink-0"
+                        class="flex items-center gap-2 sm:gap-2.5 sm:shrink-0"
                     >
                         <button
                             type="button"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4D20] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-[#123616] active:scale-[0.98] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                            class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-[#123616] active:scale-[0.98] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720] xs:px-4 sm:gap-2"
                             @click.stop="isUploadModalOpen = true"
                         >
                             <PlusCircle
-                                class="h-4 w-4 text-[#F5B800] dark:text-zinc-950"
+                                class="h-3.5 w-3.5 text-[#F5B800] dark:text-zinc-950 sm:h-4 sm:w-4"
                             />
-                            <span>{{
+                            <span class="whitespace-nowrap">{{
                                 getSetting(
                                     'gallery_btn1_text',
                                     '+ Titipkan Kenangan',
@@ -1288,13 +1288,13 @@ function openCtaWhatsApp() {
                                 )
                             "
                             target="_blank"
-                            class="shadow-2xs inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 transition hover:border-[#1B4D20]/40 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 xs:px-3.5 sm:gap-2"
                             @click.stop
                         >
                             <MessageCircle
-                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800] sm:h-4 sm:w-4"
                             />
-                            <span>{{
+                            <span class="whitespace-nowrap">{{
                                 getSetting('gallery_btn2_text', 'Konsultasi WA')
                             }}</span>
                         </a>
@@ -1523,20 +1523,20 @@ function openCtaWhatsApp() {
                 </div>
             </div>
 
-            <!-- Filter & Search Toolbar -->
+            <!-- Filter & Search Toolbar (Sebaris Kiri & Kanan) -->
             <div
-                class="mb-6 flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+                class="mb-6 flex flex-row items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-2.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 xs:p-3 sm:gap-4 sm:p-4"
             >
-                <!-- Category Select Dropdown (Custom Dropdown Mewah & Responsif) -->
+                <!-- Category Select Dropdown (Custom Dropdown Mewah & Responsif - Kiri) -->
                 <div
                     ref="categoryDropdownRef"
-                    class="relative w-full select-none sm:w-64 sm:shrink-0"
+                    class="relative w-[44%] shrink-0 select-none xs:w-48 sm:w-64"
                     @keydown.esc="isCategoryDropdownOpen = false"
                 >
                     <!-- Trigger Capsule Button -->
                     <button
                         type="button"
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl border py-2.5 pl-3.5 pr-3 text-xs font-bold transition-all duration-200 focus:outline-none"
+                        class="flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border px-2.5 text-xs font-bold transition-all duration-200 focus:outline-none xs:px-3 sm:px-3.5"
                         :class="[
                             isCategoryDropdownOpen
                                 ? 'border-[#1B4D20] bg-white text-[#1B4D20] shadow-sm ring-2 ring-[#1B4D20]/15 dark:border-emerald-500 dark:bg-zinc-800 dark:text-emerald-400 dark:ring-emerald-500/20'
@@ -1548,7 +1548,7 @@ function openCtaWhatsApp() {
                             isCategoryDropdownOpen = !isCategoryDropdownOpen
                         "
                     >
-                        <div class="flex items-center gap-2 truncate">
+                        <div class="flex min-w-0 items-center gap-1.5 xs:gap-2">
                             <component
                                 :is="currentCategoryItem.icon"
                                 class="h-3.5 w-3.5 shrink-0"
@@ -1562,7 +1562,7 @@ function openCtaWhatsApp() {
                                 currentCategoryItem.label
                             }}</span>
                         </div>
-                        <div class="flex shrink-0 items-center gap-1.5 pl-1">
+                        <div class="flex shrink-0 items-center gap-1 pl-1 xs:gap-1.5">
                             <span
                                 class="rounded-md px-1.5 py-0.5 text-[10px] font-bold"
                                 :class="[
@@ -1574,7 +1574,7 @@ function openCtaWhatsApp() {
                                 {{ getCategoryCount(selectedCategory) }}
                             </span>
                             <ChevronDown
-                                class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                class="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 sm:h-4 sm:w-4"
                                 :class="{
                                     'rotate-180 text-[#1B4D20] dark:text-emerald-400':
                                         isCategoryDropdownOpen,
@@ -1594,7 +1594,7 @@ function openCtaWhatsApp() {
                     >
                         <div
                             v-if="isCategoryDropdownOpen"
-                            class="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[260px] rounded-2xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:border-zinc-800/90 dark:bg-zinc-900/95"
+                            class="absolute left-0 top-full z-50 mt-1.5 w-64 max-w-[calc(100vw-3rem)] rounded-2xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:border-zinc-800/90 dark:bg-zinc-900/95"
                             role="listbox"
                             aria-label="Daftar Kategori Galeri"
                         >
@@ -1654,17 +1654,17 @@ function openCtaWhatsApp() {
                     </Transition>
                 </div>
 
-                <!-- Right Controls: Live Search Box Stretched & Lengthened to Center -->
-                <div class="w-full flex-1">
+                <!-- Right Controls: Live Search Box (Kanan) -->
+                <div class="min-w-0 flex-1">
                     <div class="relative w-full">
                         <Search
-                            class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+                            class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400 xs:left-3 sm:left-3.5 sm:h-4 sm:w-4"
                         />
                         <input
                             v-model="searchQuery"
                             type="text"
-                            placeholder="Cari kenangan, situs, tokoh, tahun..."
-                            class="w-full rounded-xl border border-zinc-200 bg-zinc-50/80 py-2.5 pl-9 pr-8 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-emerald-400 dark:focus:ring-emerald-400"
+                            placeholder="Cari kenangan, tokoh..."
+                            class="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/80 pl-8 pr-7 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-emerald-400 dark:focus:ring-emerald-400 xs:pl-8.5 xs:pr-8 sm:pl-9"
                         />
                         <button
                             v-if="searchQuery"
@@ -1709,17 +1709,17 @@ function openCtaWhatsApp() {
                 </button>
             </div>
 
-            <!-- Memory Grid Cards -->
+            <!-- Memory Grid Cards (2 Kolom di Mobile, 3-4 di Desktop) -->
             <div
                 v-else
                 id="gallery-memories-grid"
-                class="grid scroll-mt-24 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                class="grid scroll-mt-24 grid-cols-2 gap-3 xs:gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
             >
                 <article
                     v-for="item in paginatedMemories"
                     :key="item.id"
                     :draggable="isCustomizerMode && sortBy === 'custom'"
-                    class="group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 dark:bg-zinc-900"
+                    class="group relative flex flex-col overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 dark:bg-zinc-900 sm:rounded-2xl"
                     :class="[
                         item.is_pinned
                             ? 'border-amber-400/90 shadow-amber-500/10 ring-2 ring-amber-400/40 dark:border-amber-500/70'
@@ -1742,18 +1742,18 @@ function openCtaWhatsApp() {
                     <!-- Dedicated Superadmin Customizer Bar (Drag, Movers, Pin) - ONLY in CMS Customizer Mode -->
                     <div
                         v-if="isCustomizerMode"
-                        class="flex items-center justify-between border-b border-amber-200/70 bg-gradient-to-r from-amber-50/95 via-amber-100/50 to-amber-50/95 px-3 py-1.5 text-xs backdrop-blur-sm dark:border-amber-900/50 dark:from-amber-950/40 dark:via-zinc-900 dark:to-amber-950/40"
+                        class="flex items-center justify-between border-b border-amber-200/70 bg-gradient-to-r from-amber-50/95 via-amber-100/50 to-amber-50/95 px-2 py-1 text-[10px] backdrop-blur-sm dark:border-amber-900/50 dark:from-amber-950/40 dark:via-zinc-900 dark:to-amber-950/40 sm:px-3 sm:py-1.5 sm:text-xs"
                     >
                         <!-- Left: Reorder controls -->
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1 sm:gap-1.5">
                             <!-- Drag Handle (Active in Custom Order) -->
                             <div
                                 v-if="sortBy === 'custom'"
-                                class="shadow-2xs flex cursor-grab items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-zinc-700 ring-1 ring-zinc-200/80 hover:bg-white active:cursor-grabbing dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700"
+                                class="shadow-2xs flex cursor-grab items-center gap-1 rounded bg-white/90 px-1 py-0.5 text-[9px] font-bold text-zinc-700 ring-1 ring-zinc-200/80 hover:bg-white active:cursor-grabbing dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700 sm:px-1.5 sm:text-[10px]"
                                 title="Tahan dan geser (drag) kartu ini untuk mengatur urutan"
                             >
                                 <GripVertical
-                                    class="h-3 w-3 text-zinc-500 dark:text-zinc-400"
+                                    class="h-2.5 w-2.5 text-zinc-500 dark:text-zinc-400 sm:h-3 sm:w-3"
                                 />
                                 <span>Geser</span>
                             </div>
@@ -1775,7 +1775,7 @@ function openCtaWhatsApp() {
                                         )
                                     "
                                 >
-                                    <ChevronLeft class="h-3 w-3" />
+                                    <ChevronLeft class="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                                 </button>
                                 <button
                                     type="button"
@@ -1792,22 +1792,22 @@ function openCtaWhatsApp() {
                                         )
                                     "
                                 >
-                                    <ChevronRight class="h-3 w-3" />
+                                    <ChevronRight class="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                                 </button>
                             </div>
 
                             <span
                                 v-if="sortBy !== 'custom'"
-                                class="text-[10px] font-medium text-amber-800/80 dark:text-amber-300/80"
+                                class="text-[9px] font-medium text-amber-800/80 dark:text-amber-300/80 sm:text-[10px]"
                             >
-                                Urutan: {{ sortBy }}
+                                {{ sortBy }}
                             </span>
                         </div>
 
                         <!-- Right: Pin 4 Foto Teratas Toggle -->
                         <button
                             type="button"
-                            class="shadow-2xs inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold transition active:scale-95"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-bold transition active:scale-95 sm:px-2 sm:text-[10px]"
                             :class="
                                 item.is_pinned
                                     ? 'bg-amber-500 font-black text-zinc-950 ring-1 ring-amber-400 hover:bg-amber-400'
@@ -1830,9 +1830,9 @@ function openCtaWhatsApp() {
                         </button>
                     </div>
 
-                    <!-- Visual Card Cover / Image / Gradient Banner -->
+                    <!-- Visual Card Cover / Image (Proporsional & Tidak Terlalu Besar) -->
                     <div
-                        class="relative h-48 w-full cursor-pointer overflow-hidden bg-zinc-100 dark:bg-zinc-800"
+                        class="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-zinc-100 dark:bg-zinc-800 sm:aspect-auto sm:h-48"
                         @click="openDetailModal(item)"
                     >
                         <!-- Cover Image if exists -->
@@ -1845,36 +1845,36 @@ function openCtaWhatsApp() {
 
                         <!-- Overlay Badge Pills (Top Left) -->
                         <div
-                            class="absolute left-3 top-3 flex flex-wrap items-center gap-1.5"
+                            class="absolute left-1.5 top-1.5 flex flex-wrap items-center gap-1 sm:left-3 sm:top-3 sm:gap-1.5"
                         >
                             <!-- Pinned Badge Indicator (Icon Only) -->
                             <span
                                 v-if="item.is_pinned"
                                 title="Disematkan (Pilihan Utama)"
-                                class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md ring-1 ring-amber-300"
+                                class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md ring-1 ring-amber-300 sm:h-6 sm:w-6 sm:rounded-lg"
                             >
-                                <Pin class="h-3.5 w-3.5 fill-current" />
+                                <Pin class="h-2.5 w-2.5 fill-current sm:h-3.5 sm:w-3.5" />
                             </span>
 
                             <span
-                                class="rounded-lg bg-[#1B4D20] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm"
+                                class="rounded-md bg-[#1B4D20] px-1.5 py-0.5 text-[9px] font-bold text-white shadow-sm xs:text-[10px] sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px]"
                             >
                                 {{ item.categoryLabel }}
                             </span>
                             <span
                                 v-if="item.isUserSubmitted"
-                                class="rounded-lg bg-[#F5B800] px-2 py-1 text-[10px] font-bold text-zinc-950 shadow-sm"
+                                class="rounded-md bg-[#F5B800] px-1.5 py-0.5 text-[8px] font-bold text-zinc-950 shadow-sm xs:text-[9px] sm:rounded-lg sm:px-2 sm:py-1 sm:text-[10px]"
                             >
-                                Kenangan Baru
+                                Baru
                             </span>
                         </div>
 
                         <!-- Year Pill on bottom right -->
-                        <div class="absolute bottom-3 right-3">
+                        <div class="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3">
                             <span
-                                class="flex items-center gap-1 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-bold text-zinc-200 backdrop-blur-md"
+                                class="flex items-center gap-0.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-zinc-200 backdrop-blur-md xs:text-[10px] sm:gap-1 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px]"
                             >
-                                <Calendar class="h-3 w-3 text-[#F5B800]" />
+                                <Calendar class="h-2.5 w-2.5 text-[#F5B800] sm:h-3 sm:w-3" />
                                 <span>{{ item.year }}</span>
                             </span>
                         </div>
@@ -1884,29 +1884,29 @@ function openCtaWhatsApp() {
                             class="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100"
                         >
                             <span
-                                class="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md"
+                                class="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-zinc-900 shadow-md sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
-                                <Info class="h-3.5 w-3.5 text-[#1B4D20]" />
+                                <Info class="h-3 w-3 text-[#1B4D20] sm:h-3.5 sm:w-3.5" />
                                 <span>Lihat Kisah</span>
                             </span>
                         </div>
                     </div>
 
-                    <!-- Card Content Body -->
-                    <div class="flex flex-1 flex-col p-5">
+                    <!-- Card Content Body (Proporsional & Seimbang) -->
+                    <div class="flex flex-1 flex-col p-2.5 xs:p-3 sm:p-5">
                         <!-- Location & Subtitle -->
                         <div
-                            class="mb-2 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400"
+                            class="mb-1 flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400 sm:mb-2 sm:gap-1.5 sm:text-xs"
                         >
                             <MapPin
-                                class="h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800]"
+                                class="h-3 w-3 flex-shrink-0 text-[#1B4D20] dark:text-[#F5B800] sm:h-3.5 sm:w-3.5"
                             />
                             <span class="truncate">{{ item.location }}</span>
                         </div>
 
                         <!-- Title -->
                         <h3
-                            class="cursor-pointer text-base font-extrabold text-zinc-900 transition hover:text-[#1B4D20] dark:text-white dark:hover:text-[#F5B800]"
+                            class="cursor-pointer line-clamp-2 text-xs font-bold leading-snug text-zinc-900 transition hover:text-[#1B4D20] dark:text-white dark:hover:text-[#F5B800] xs:text-sm sm:text-base sm:font-extrabold sm:leading-normal"
                             @click="openDetailModal(item)"
                         >
                             {{ item.title }}
@@ -1914,17 +1914,17 @@ function openCtaWhatsApp() {
 
                         <!-- Summary -->
                         <p
-                            class="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
+                            class="mt-1 line-clamp-2 text-[10px] leading-tight text-zinc-600 dark:text-zinc-300 xs:text-[11px] sm:mt-2 sm:text-xs sm:leading-relaxed"
                         >
                             {{ item.summary }}
                         </p>
 
                         <!-- Figure / Dzuriah tag -->
                         <div
-                            class="mt-4 flex items-center gap-2 rounded-xl bg-zinc-50 p-2.5 text-xs dark:bg-zinc-800/60"
+                            class="mt-2 flex items-center gap-1 rounded-lg bg-zinc-50 p-1.5 text-[9px] dark:bg-zinc-800/60 xs:text-[10px] sm:mt-4 sm:gap-2 sm:rounded-xl sm:p-2.5 sm:text-xs"
                         >
                             <Users
-                                class="h-4 w-4 flex-shrink-0 text-zinc-400 dark:text-zinc-500"
+                                class="h-3 w-3 flex-shrink-0 text-zinc-400 dark:text-zinc-500 sm:h-4 sm:w-4"
                             />
                             <span
                                 class="truncate font-medium text-zinc-700 dark:text-zinc-300"
@@ -1935,29 +1935,29 @@ function openCtaWhatsApp() {
 
                         <!-- Card Footer: Verification & Interactive Actions -->
                         <div
-                            class="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs dark:border-zinc-800"
+                            class="mt-2 flex items-center justify-between border-t border-zinc-100 pt-2 text-xs dark:border-zinc-800 sm:mt-4 sm:pt-3"
                         >
                             <div
-                                class="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"
+                                class="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 xs:text-[10px] sm:gap-1 sm:text-[11px]"
                             >
-                                <ShieldCheck class="h-3.5 w-3.5" />
-                                <span>Sah & Terverifikasi</span>
+                                <ShieldCheck class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                                <span class="truncate">Terverifikasi</span>
                             </div>
 
-                            <div class="flex items-center gap-2">
+                            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
                                 <button
                                     type="button"
-                                    class="flex items-center gap-1 text-xs text-zinc-500 transition hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400"
+                                    class="flex items-center gap-0.5 text-[10px] text-zinc-500 transition hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400 sm:gap-1 sm:text-xs"
                                     title="Suka Kenangan Ini"
                                     @click="toggleLike(item)"
                                 >
-                                    <Heart class="h-3.5 w-3.5" />
+                                    <Heart class="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
                                     <span>{{ item.likesCount }}</span>
                                 </button>
 
                                 <button
                                     type="button"
-                                    class="rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-bold text-zinc-800 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                    class="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold text-zinc-800 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-xs"
                                     @click="openDetailModal(item)"
                                 >
                                     Buka
@@ -1975,11 +1975,11 @@ function openCtaWhatsApp() {
             >
                 <!-- Pagination Toolbar (Strictly 8 Foto per Halaman) -->
                 <div
-                    class="shadow-xs flex flex-col items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90 sm:flex-row"
+                    class="shadow-xs flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90 sm:justify-between sm:p-4"
                 >
-                    <!-- Left: Counter (Strictly 8 Foto per Halaman) -->
+                    <!-- Left: Counter (Strictly 8 Foto per Halaman) - Sembunyikan di Mobile, Tampilkan di Desktop -->
                     <div
-                        class="flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400"
+                        class="hidden sm:flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400"
                     >
                         <span>
                             Menampilkan
