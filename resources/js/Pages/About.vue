@@ -2712,12 +2712,14 @@ const misiList = computed(() => {
                     </div>
 
                     <!-- Timeline Milestones Grid (Cards editable per card) -->
-                    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3"
+                    >
                         <div
                             v-for="(m, idx) in milestones"
                             :key="idx"
                             :draggable="isCustomizerMode"
-                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300"
+                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-3.5 shadow-sm transition-all duration-300 xs:p-4 sm:p-5"
                             :class="[
                                 isCustomizerMode
                                     ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
@@ -2750,9 +2752,11 @@ const misiList = computed(() => {
                         >
                             <div>
                                 <div
-                                    class="flex items-center justify-between gap-1.5"
+                                    class="flex items-center justify-between gap-1 sm:gap-1.5"
                                 >
-                                    <div class="flex items-center gap-1.5">
+                                    <div
+                                        class="flex items-center gap-1 sm:gap-1.5"
+                                    >
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
@@ -2801,11 +2805,13 @@ const misiList = computed(() => {
                                         </span>
                                     </div>
 
-                                    <div class="flex items-center gap-1.5">
+                                    <div
+                                        class="flex items-center gap-1 sm:gap-1.5"
+                                    >
                                         <button
                                             v-if="isCustomizerMode"
                                             type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] sm:px-2.5 sm:text-[10px]"
                                             :title="'Edit Kartu ' + (idx + 1)"
                                             @click.stop="
                                                 openQuickEdit(
@@ -2827,19 +2833,19 @@ const misiList = computed(() => {
                                             <Trash2 class="h-3 w-3" />
                                         </button>
                                         <span
-                                            class="rounded-md bg-zinc-200/60 px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700/60 dark:text-zinc-300"
+                                            class="rounded-md bg-zinc-200/60 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-700 dark:bg-zinc-700/60 dark:text-zinc-300 sm:px-2 sm:text-[10px]"
                                         >
                                             {{ m.era }}
                                         </span>
                                     </div>
                                 </div>
                                 <h3
-                                    class="mt-2 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
+                                    class="mt-2 text-xs font-bold leading-snug text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] xs:text-sm sm:text-base"
                                 >
                                     {{ m.title }}
                                 </h3>
                                 <p
-                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                                    class="mt-1.5 line-clamp-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400 xs:line-clamp-5 sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed"
                                 >
                                     {{ m.desc }}
                                 </p>
