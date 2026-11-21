@@ -1718,10 +1718,7 @@ function handleMessageEvent(e: MessageEvent) {
                     key === 'gallery_hero'
                 )
                     inputEl = document.getElementById('input-gallery_title');
-                else if (
-                    key.startsWith('gallery_cta') ||
-                    key === 'gallery_cta'
-                )
+                else if (key.startsWith('gallery_cta') || key === 'gallery_cta')
                     inputEl = document.getElementById(
                         'input-gallery_cta_title',
                     );
@@ -4717,7 +4714,8 @@ watch(
                                                     <div>
                                                         <label
                                                             class="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400"
-                                                            >Pertanyaan #6</label
+                                                            >Pertanyaan
+                                                            #6</label
                                                         >
                                                         <input
                                                             id="input-faq_item_6_q"
@@ -7396,12 +7394,14 @@ watch(
                                                 <h4
                                                     class="text-xs font-bold text-zinc-900 dark:text-white"
                                                 >
-                                                    Banner Ajakan Titip Kenangan (CTA)
+                                                    Banner Ajakan Titip Kenangan
+                                                    (CTA)
                                                 </h4>
                                                 <p
                                                     class="text-[10px] text-zinc-400"
                                                 >
-                                                    Judul, narasi, keunggulan & tombol kirim
+                                                    Judul, narasi, keunggulan &
+                                                    tombol kirim
                                                 </p>
                                             </div>
                                         </div>
@@ -7430,7 +7430,8 @@ watch(
                                             <input
                                                 id="input-gallery_cta_title"
                                                 v-model="
-                                                    form.settings.gallery_cta_title
+                                                    form.settings
+                                                        .gallery_cta_title
                                                 "
                                                 type="text"
                                                 class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -7441,12 +7442,14 @@ watch(
                                         <div>
                                             <label
                                                 class="block text-[10px] font-bold text-zinc-500"
-                                                >Deskripsi / Paragraf Ajakan</label
+                                                >Deskripsi / Paragraf
+                                                Ajakan</label
                                             >
                                             <textarea
                                                 id="input-gallery_cta_description"
                                                 v-model="
-                                                    form.settings.gallery_cta_description
+                                                    form.settings
+                                                        .gallery_cta_description
                                                 "
                                                 rows="3"
                                                 class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -7463,7 +7466,8 @@ watch(
                                                 <input
                                                     id="input-gallery_cta_badge1"
                                                     v-model="
-                                                        form.settings.gallery_cta_badge1
+                                                        form.settings
+                                                            .gallery_cta_badge1
                                                     "
                                                     type="text"
                                                     class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -7478,7 +7482,8 @@ watch(
                                                 <input
                                                     id="input-gallery_cta_badge2"
                                                     v-model="
-                                                        form.settings.gallery_cta_badge2
+                                                        form.settings
+                                                            .gallery_cta_badge2
                                                     "
                                                     type="text"
                                                     class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -7491,12 +7496,14 @@ watch(
                                             <div>
                                                 <label
                                                     class="block text-[10px] font-bold text-zinc-500"
-                                                    >Teks Tombol 1 (Titip)</label
+                                                    >Teks Tombol 1
+                                                    (Titip)</label
                                                 >
                                                 <input
                                                     id="input-gallery_cta_btn1_text"
                                                     v-model="
-                                                        form.settings.gallery_cta_btn1_text
+                                                        form.settings
+                                                            .gallery_cta_btn1_text
                                                     "
                                                     type="text"
                                                     class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -7511,7 +7518,8 @@ watch(
                                                 <input
                                                     id="input-gallery_cta_btn2_text"
                                                     v-model="
-                                                        form.settings.gallery_cta_btn2_text
+                                                        form.settings
+                                                            .gallery_cta_btn2_text
                                                     "
                                                     type="text"
                                                     class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
@@ -7523,15 +7531,17 @@ watch(
                                         <div>
                                             <label
                                                 class="block text-[10px] font-bold text-zinc-500"
-                                                >Tautan / Link WhatsApp Sekretariat</label
+                                                >Tautan / Link WhatsApp
+                                                Sekretariat</label
                                             >
                                             <input
                                                 id="input-gallery_cta_wa_url"
                                                 v-model="
-                                                    form.settings.gallery_cta_wa_url
+                                                    form.settings
+                                                        .gallery_cta_wa_url
                                                 "
                                                 type="text"
-                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-mono text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
                                                 placeholder="https://wa.me/6281234567890?text=..."
                                             />
                                         </div>
