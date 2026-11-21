@@ -2297,13 +2297,12 @@ function openCtaWhatsApp() {
                                     class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                                     @click="toggleLike(activeDetailMemory)"
                                 >
-                                    <Heart class="h-3.5 w-3.5 text-red-500" />
-                                    <span
-                                        >{{
-                                            activeDetailMemory.likesCount
-                                        }}
-                                        Suka</span
-                                    >
+                                    <Heart
+                                        class="h-3.5 w-3.5 text-red-500"
+                                    />
+                                    <span>{{
+                                        activeDetailMemory.likesCount
+                                    }} Suka</span>
                                 </button>
                                 <button
                                     type="button"
