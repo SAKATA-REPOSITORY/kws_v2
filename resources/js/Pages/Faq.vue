@@ -486,6 +486,18 @@ const ctaBtn1Text = computed(() =>
 const ctaBtn2Text = computed(() =>
     getSetting('faq_cta_btn2_text', 'Kirim Arsip via Email'),
 );
+const mobileCtaBtn1Text = computed(() => {
+    if (ctaBtn1Text.value === 'Chat WhatsApp Admin') {
+        return 'WhatsApp Admin';
+    }
+    return ctaBtn1Text.value;
+});
+const mobileCtaBtn2Text = computed(() => {
+    if (ctaBtn2Text.value === 'Kirim Arsip via Email') {
+        return 'Kirim Email';
+    }
+    return ctaBtn2Text.value;
+});
 const ctaBtn2Url = computed(() => {
     const specificUrl = getSetting('faq_cta_btn2_url');
     if (
@@ -1375,7 +1387,7 @@ function executeDeleteFaq() {
 
             <!-- Bottom Contact & Help Box (Dynamic from CMS) -->
             <div
-                class="relative mt-12 rounded-3xl p-6 text-center shadow-xl transition-all duration-200 sm:p-10"
+                class="relative mt-12 rounded-3xl p-4 text-center shadow-xl transition-all duration-200 xs:p-6 sm:p-10"
                 :class="[
                     isCustomizerMode
                         ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
@@ -1415,16 +1427,23 @@ function executeDeleteFaq() {
                     </p>
 
                     <div
-                        class="mt-6 flex flex-wrap items-center justify-center gap-3"
+                        class="mt-6 flex items-center justify-center gap-2 xs:gap-3"
                     >
                         <a
                             :href="whatsappUrl"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] active:scale-95"
+                            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] active:scale-95 xs:px-4 sm:flex-initial sm:gap-2 sm:px-6"
                         >
-                            <MessageCircle class="h-4 w-4" />
-                            <span>{{ ctaBtn1Text }}</span>
+                            <MessageCircle
+                                class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
+                            />
+                            <span class="hidden sm:inline">{{
+                                ctaBtn1Text
+                            }}</span>
+                            <span class="sm:hidden">{{
+                                mobileCtaBtn1Text
+                            }}</span>
                         </a>
 
                         <a
@@ -1439,9 +1458,14 @@ function executeDeleteFaq() {
                                     ? 'noopener noreferrer'
                                     : undefined
                             "
-                            class="shadow-xs inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-5 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                            class="shadow-xs inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 xs:px-4 sm:flex-initial sm:px-6"
                         >
-                            <span>{{ ctaBtn2Text }}</span>
+                            <span class="hidden sm:inline">{{
+                                ctaBtn2Text
+                            }}</span>
+                            <span class="sm:hidden">{{
+                                mobileCtaBtn2Text
+                            }}</span>
                         </a>
                     </div>
                 </div>
