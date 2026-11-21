@@ -2134,6 +2134,31 @@ const keyPrinciples = computed(() => {
     ];
 });
 
+function getShortDesc(desc: string, idx: number): string {
+    const defaultShorts: Record<number, string> = {
+        0: 'Wadah berhimpun resmi seluruh keturunan Sukapura tanpa sekat sosial atau wilayah.',
+        1: 'Mencegah pareumeun obor melalui arsip silsilah digital yang terstruktur dan akurat.',
+        2: 'Mengawal sejarah Kadipaten Sukapura sejak 1632 sebagai akar peradaban Tasikmalaya.',
+        3: 'Meneladani budi pekerti luhur demi kemaslahatan masyarakat, budaya, dan bangsa.',
+    };
+
+    if (
+        defaultShorts[idx] &&
+        (!desc || desc === defaultKeyPrinciples[idx]?.desc)
+    ) {
+        return defaultShorts[idx];
+    }
+
+    if (desc && desc.length > 85) {
+        const truncated = desc.slice(0, 85);
+        const lastSpace = truncated.lastIndexOf(' ');
+        return (
+            (lastSpace > 55 ? truncated.slice(0, lastSpace) : truncated) + '...'
+        );
+    }
+    return desc;
+}
+
 // ==========================================
 // 5 MISI STRATEGIS PAGUYUBAN
 // ==========================================
@@ -2588,12 +2613,20 @@ const misiList = computed(() => {
                                 </div>
 
                                 <h3
-                                    class="mt-2.5 text-xs font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] xs:text-sm sm:mt-4 sm:text-base"
+                                    class="mt-2 text-xs font-bold leading-snug text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] xs:text-sm sm:mt-4 sm:text-base"
                                 >
                                     {{ p.title }}
                                 </h3>
+                                <!-- Mobile Shortened Description (Ringkas & Padat) -->
                                 <p
-                                    class="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:mt-2 sm:text-sm sm:leading-relaxed"
+                                    class="mt-1.5 line-clamp-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:hidden"
+                                    :title="p.desc"
+                                >
+                                    {{ getShortDesc(p.desc, idx) }}
+                                </p>
+                                <!-- Desktop Full Description -->
+                                <p
+                                    class="mt-2 hidden text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:block sm:text-sm sm:leading-relaxed"
                                 >
                                     {{ p.desc }}
                                 </p>
