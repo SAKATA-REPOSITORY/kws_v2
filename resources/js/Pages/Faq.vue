@@ -2,6 +2,7 @@
 import { useLocale } from '@/composables/useLocale';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
+import { onClickOutside } from '@vueuse/core';
 import {
     AlertCircle,
     ArrowDown,
@@ -11,13 +12,14 @@ import {
     ChevronLeft,
     ChevronRight,
     Edit2,
-    ExternalLink,
+    Filter,
     GripVertical,
     HelpCircle,
     Loader2,
     MessageCircle,
     Pencil,
     Plus,
+    RotateCcw,
     Search,
     Trash2,
     X,
@@ -221,6 +223,18 @@ const selectedCategory = ref('Semua');
 const searchQuery = ref('');
 const openFaqId = ref<number | null>(null);
 
+const isCategoryDropdownOpen = ref(false);
+const categoryDropdownRef = ref<HTMLElement | null>(null);
+
+onClickOutside(categoryDropdownRef, () => {
+    isCategoryDropdownOpen.value = false;
+});
+
+function selectCategory(cat: string) {
+    selectedCategory.value = cat;
+    isCategoryDropdownOpen.value = false;
+}
+
 // Reset category if selectedCategory is not in availableCategories
 watch(availableCategories, (newCats) => {
     if (!newCats.includes(selectedCategory.value)) {
@@ -283,20 +297,6 @@ const paginatedFaqs = computed(() => {
     return filteredFaqs.value.slice(start, start + perSection);
 });
 
-const sectionStartIndex = computed(() => {
-    if (filteredFaqs.value.length === 0) {
-        return 0;
-    }
-    return (activeSection.value - 1) * perSection + 1;
-});
-
-const sectionEndIndex = computed(() => {
-    return Math.min(
-        activeSection.value * perSection,
-        filteredFaqs.value.length,
-    );
-});
-
 const visibleSections = computed(() => {
     const total = totalSections.value;
     const current = activeSection.value;
@@ -311,12 +311,6 @@ const visibleSections = computed(() => {
     }
     return [current - 2, current - 1, current, current + 1, current + 2];
 });
-
-function getSectionRange(sec: number): string {
-    const start = (sec - 1) * perSection + 1;
-    const end = Math.min(sec * perSection, filteredFaqs.value.length);
-    return `${start}–${end}`;
-}
 
 function goToSection(sec: number) {
     if (sec >= 1 && sec <= totalSections.value) {
@@ -882,7 +876,7 @@ function executeDeleteFaq() {
 
 <template>
     <PublicLayout :title="t('nav_faq')" :has-hero="false">
-        <div class="mx-auto max-w-7xl px-4 pt-2.5 pb-8 sm:px-6 sm:py-10">
+        <div class="mx-auto max-w-7xl px-4 pb-8 pt-2.5 sm:px-6 sm:py-10">
             <!-- Toast Notification Floating -->
             <transition
                 enter-active-class="transition duration-300 ease-out"
@@ -1005,47 +999,152 @@ function executeDeleteFaq() {
                     </button>
                 </div>
 
-                <!-- Category Filter Buttons (100% Dynamic from active FAQs) -->
-                <div class="mt-4 flex flex-wrap gap-2">
-                    <button
-                        v-for="cat in availableCategories"
-                        :key="cat"
-                        type="button"
-                        class="rounded-xl border px-3 py-1.5 text-xs font-semibold transition active:scale-95"
-                        :class="[
-                            selectedCategory === cat
-                                ? 'border-[#1B4D20] bg-[#1B4D20] text-[#F5B800] shadow-sm dark:border-[#52c25e] dark:bg-[#1B4D20] dark:text-[#F5B800]'
-                                : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-[#EEF3EE] dark:border-zinc-800 dark:bg-zinc-800/80 dark:text-zinc-300',
-                        ]"
-                        @click="selectedCategory = cat"
+                <!-- Category Filter Dropdown (Dibawah Search Bar) -->
+                <div
+                    class="mt-3.5 flex max-w-3xl flex-wrap items-center justify-between gap-3"
+                >
+                    <div
+                        ref="categoryDropdownRef"
+                        class="relative w-full select-none sm:w-72"
+                        @keydown.esc="isCategoryDropdownOpen = false"
                     >
-                        {{ cat }}
-                        <span class="ml-1 text-[11px] opacity-80"
-                            >({{ getCategoryCount(cat) }})</span
+                        <!-- Trigger Capsule Button -->
+                        <button
+                            type="button"
+                            class="flex h-11 w-full cursor-pointer items-center justify-between rounded-2xl border px-3.5 text-xs font-bold transition-all duration-200 focus:outline-none sm:text-sm"
+                            :class="[
+                                isCategoryDropdownOpen
+                                    ? 'border-[#1B4D20] bg-white text-[#1B4D20] shadow-sm ring-2 ring-[#1B4D20]/15 dark:border-[#F5B800] dark:bg-zinc-800 dark:text-[#F5B800] dark:ring-[#F5B800]/20'
+                                    : 'border-zinc-200 bg-zinc-50/90 text-zinc-800 hover:border-zinc-300 hover:bg-white dark:border-zinc-800 dark:bg-zinc-800/90 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800',
+                            ]"
+                            :aria-expanded="isCategoryDropdownOpen"
+                            aria-label="Pilih Kategori Pertanyaan"
+                            @click="
+                                isCategoryDropdownOpen = !isCategoryDropdownOpen
+                            "
                         >
+                            <div class="flex min-w-0 items-center gap-2">
+                                <Filter
+                                    class="h-4 w-4 shrink-0"
+                                    :class="[
+                                        isCategoryDropdownOpen
+                                            ? 'text-[#1B4D20] dark:text-[#F5B800]'
+                                            : 'text-zinc-400 dark:text-zinc-400',
+                                    ]"
+                                />
+                                <span class="truncate">
+                                    {{
+                                        selectedCategory === 'Semua'
+                                            ? 'Semua Kategori'
+                                            : selectedCategory
+                                    }}
+                                </span>
+                            </div>
+                            <div
+                                class="flex shrink-0 items-center gap-1.5 pl-2"
+                            >
+                                <span
+                                    class="rounded-lg px-2 py-0.5 text-[11px] font-bold"
+                                    :class="[
+                                        selectedCategory === 'Semua'
+                                            ? 'bg-zinc-200/80 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300'
+                                            : 'bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]',
+                                    ]"
+                                >
+                                    {{ getCategoryCount(selectedCategory) }}
+                                </span>
+                                <ChevronDown
+                                    class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                    :class="{
+                                        'rotate-180 text-[#1B4D20] dark:text-[#F5B800]':
+                                            isCategoryDropdownOpen,
+                                    }"
+                                />
+                            </div>
+                        </button>
+
+                        <!-- Custom Dropdown Menu Popover -->
+                        <Transition
+                            enter-active-class="transition duration-150 ease-out"
+                            enter-from-class="transform -translate-y-1 scale-95 opacity-0"
+                            enter-to-class="transform translate-y-0 scale-100 opacity-100"
+                            leave-active-class="transition duration-100 ease-in"
+                            leave-from-class="transform translate-y-0 scale-100 opacity-100"
+                            leave-to-class="transform -translate-y-1 scale-95 opacity-0"
+                        >
+                            <div
+                                v-if="isCategoryDropdownOpen"
+                                class="absolute left-0 top-full z-50 mt-1.5 w-full rounded-2xl border border-zinc-200/90 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl dark:border-zinc-800/90 dark:bg-zinc-900/95"
+                                role="listbox"
+                                aria-label="Daftar Kategori FAQ"
+                            >
+                                <div
+                                    class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+                                >
+                                    Pilih Kategori FAQ
+                                </div>
+                                <div
+                                    class="scrollbar-thin max-h-64 space-y-0.5 overflow-y-auto"
+                                >
+                                    <button
+                                        v-for="cat in availableCategories"
+                                        :key="cat"
+                                        type="button"
+                                        role="option"
+                                        :aria-selected="
+                                            selectedCategory === cat
+                                        "
+                                        class="flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150 sm:text-sm"
+                                        :class="[
+                                            selectedCategory === cat
+                                                ? 'bg-[#1B4D20] font-bold text-white shadow-sm dark:bg-[#1B4D20] dark:text-[#F5B800]'
+                                                : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white',
+                                        ]"
+                                        @click="selectCategory(cat)"
+                                    >
+                                        <span class="truncate">{{ cat }}</span>
+                                        <div
+                                            class="flex shrink-0 items-center gap-1.5"
+                                        >
+                                            <span
+                                                class="rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                                                :class="[
+                                                    selectedCategory === cat
+                                                        ? 'bg-white/20 text-white dark:text-[#F5B800]'
+                                                        : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400',
+                                                ]"
+                                            >
+                                                {{ getCategoryCount(cat) }}
+                                            </span>
+                                            <Check
+                                                v-if="selectedCategory === cat"
+                                                class="h-4 w-4 shrink-0 text-white dark:text-[#F5B800]"
+                                            />
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </Transition>
+                    </div>
+
+                    <!-- Reset Filter Button -->
+                    <button
+                        v-if="selectedCategory !== 'Semua' || searchQuery"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B4D20] transition hover:underline dark:text-[#F5B800]"
+                        @click="
+                            selectedCategory = 'Semua';
+                            searchQuery = '';
+                        "
+                    >
+                        <RotateCcw class="h-3.5 w-3.5" />
+                        <span>Reset Filter</span>
                     </button>
                 </div>
             </div>
 
             <!-- FAQs List Accordion -->
             <div id="faq-list-container" class="mt-8 scroll-mt-24">
-                <!-- Filter Reset Action -->
-                <div
-                    v-if="selectedCategory !== 'Semua' || searchQuery"
-                    class="mb-4 flex justify-end px-1 text-xs"
-                >
-                    <button
-                        type="button"
-                        class="font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
-                        @click="
-                            selectedCategory = 'Semua';
-                            searchQuery = '';
-                        "
-                    >
-                        Reset Filter
-                    </button>
-                </div>
-
                 <!-- Empty State -->
                 <div
                     v-if="filteredFaqs.length === 0"
@@ -1230,14 +1329,14 @@ function executeDeleteFaq() {
                 <!-- Bottom Pagination (Centered Page Navigation) -->
                 <div
                     v-if="totalSections > 1"
-                    class="shadow-xs mt-6 flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-3 xs:p-4 dark:border-zinc-800 dark:bg-zinc-900/90"
+                    class="shadow-xs mt-6 flex items-center justify-center rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/90 xs:p-4"
                 >
                     <!-- Numbered Page Navigation Buttons -->
                     <div class="flex items-center gap-1 xs:gap-1.5">
                         <button
                             type="button"
                             :disabled="activeSection === 1"
-                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 xs:px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 xs:px-3"
                             @click="goToSection(activeSection - 1)"
                         >
                             <ChevronLeft class="h-3.5 w-3.5" />
@@ -1264,7 +1363,7 @@ function executeDeleteFaq() {
                         <button
                             type="button"
                             :disabled="activeSection === totalSections"
-                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 xs:px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            class="shadow-2xs inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 xs:px-3"
                             @click="goToSection(activeSection + 1)"
                         >
                             <span class="hidden xs:inline">Selanjutnya</span>
