@@ -1427,21 +1427,21 @@ function executeDeleteFaq() {
                     </p>
 
                     <div
-                        class="mt-6 flex items-center justify-center gap-2 xs:gap-3"
+                        class="mt-6 flex items-center justify-center gap-2 sm:gap-3"
                     >
                         <a
                             :href="whatsappUrl"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-2.5 text-xs font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] active:scale-95 xs:px-4 sm:flex-initial sm:gap-2 sm:px-6"
+                            class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#1B4D20] px-2.5 py-2.5 text-[11px] font-bold text-[#F5B800] shadow-md transition hover:bg-[#123616] active:scale-95 xs:px-3.5 xs:text-xs sm:flex-initial sm:gap-2 sm:px-6"
                         >
                             <MessageCircle
                                 class="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
                             />
-                            <span class="hidden sm:inline">{{
+                            <span class="hidden whitespace-nowrap sm:inline">{{
                                 ctaBtn1Text
                             }}</span>
-                            <span class="sm:hidden">{{
+                            <span class="whitespace-nowrap sm:hidden">{{
                                 mobileCtaBtn1Text
                             }}</span>
                         </a>
@@ -1458,12 +1458,12 @@ function executeDeleteFaq() {
                                     ? 'noopener noreferrer'
                                     : undefined
                             "
-                            class="shadow-xs inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-2.5 text-xs font-bold text-zinc-700 transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 xs:px-4 sm:flex-initial sm:px-6"
+                            class="shadow-xs inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-zinc-300 bg-white px-2.5 py-2.5 text-[11px] font-bold text-zinc-700 transition hover:bg-[#EEF3EE] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 xs:px-3.5 xs:text-xs sm:flex-initial sm:px-6"
                         >
-                            <span class="hidden sm:inline">{{
+                            <span class="hidden whitespace-nowrap sm:inline">{{
                                 ctaBtn2Text
                             }}</span>
-                            <span class="sm:hidden">{{
+                            <span class="whitespace-nowrap sm:hidden">{{
                                 mobileCtaBtn2Text
                             }}</span>
                         </a>
