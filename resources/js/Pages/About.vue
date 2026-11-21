@@ -2159,6 +2159,18 @@ function getShortDesc(desc: string, idx: number): string {
     return desc;
 }
 
+function formatMilestoneYear(year: string): {
+    primary: string;
+    secondary: string;
+} {
+    if (!year) return { primary: '', secondary: '' };
+    const match = year.match(/^(.*?)\s*\((.*?)\)\s*$/);
+    if (match) {
+        return { primary: match[1].trim(), secondary: match[2].trim() };
+    }
+    return { primary: year.replace(/\s*-\s*/, '–').trim(), secondary: '' };
+}
+
 // ==========================================
 // 5 MISI STRATEGIS PAGUYUBAN
 // ==========================================
@@ -2752,10 +2764,11 @@ const misiList = computed(() => {
                         >
                             <div>
                                 <div
-                                    class="flex items-center justify-between gap-1 sm:gap-1.5"
+                                    class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-1.5"
                                 >
+                                    <!-- Year & Hijriah Block (order-2 on mobile, order-1 on desktop) -->
                                     <div
-                                        class="flex items-center gap-1 sm:gap-1.5"
+                                        class="order-2 flex flex-wrap items-baseline gap-1 sm:order-1 sm:gap-1.5"
                                     >
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
@@ -2799,44 +2812,69 @@ const misiList = computed(() => {
                                         </div>
 
                                         <span
-                                            class="text-xs font-black tracking-wider text-[#A36B24] dark:text-[#F5B800]"
+                                            class="whitespace-nowrap text-xs font-black tracking-tight text-[#A36B24] dark:text-[#F5B800] sm:text-sm"
                                         >
-                                            {{ m.year }}
+                                            {{
+                                                formatMilestoneYear(m.year)
+                                                    .primary
+                                            }}
+                                        </span>
+                                        <span
+                                            v-if="
+                                                formatMilestoneYear(m.year)
+                                                    .secondary
+                                            "
+                                            class="whitespace-nowrap text-[9px] font-bold text-zinc-400 dark:text-zinc-500 sm:text-[10px]"
+                                        >
+                                            ({{
+                                                formatMilestoneYear(m.year)
+                                                    .secondary
+                                            }})
                                         </span>
                                     </div>
 
+                                    <!-- Era Badge & Customizer Action (order-1 on mobile, order-2 on desktop) -->
                                     <div
-                                        class="flex items-center gap-1 sm:gap-1.5"
+                                        class="order-1 flex items-center justify-between gap-1 sm:order-2 sm:justify-end sm:gap-1.5"
                                     >
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] sm:px-2.5 sm:text-[10px]"
-                                            :title="'Edit Kartu ' + (idx + 1)"
-                                            @click.stop="
-                                                openQuickEdit(
-                                                    'about_timeline_' + idx,
-                                                )
-                                            "
-                                        >
-                                            <Pencil class="h-2.5 w-2.5" />
-                                            <span>Edit #{{ idx + 1 }}</span>
-                                        </button>
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            :disabled="milestones.length <= 1"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
-                                            title="Hapus kartu tonggak ini"
-                                            @click.stop="deleteMilestone(idx)"
-                                        >
-                                            <Trash2 class="h-3 w-3" />
-                                        </button>
                                         <span
                                             class="rounded-md bg-zinc-200/60 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-700 dark:bg-zinc-700/60 dark:text-zinc-300 sm:px-2 sm:text-[10px]"
                                         >
                                             {{ m.era }}
                                         </span>
+                                        <div
+                                            v-if="isCustomizerMode"
+                                            class="flex items-center gap-1 sm:gap-1.5"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] sm:px-2.5 sm:text-[10px]"
+                                                :title="
+                                                    'Edit Kartu ' + (idx + 1)
+                                                "
+                                                @click.stop="
+                                                    openQuickEdit(
+                                                        'about_timeline_' + idx,
+                                                    )
+                                                "
+                                            >
+                                                <Pencil class="h-2.5 w-2.5" />
+                                                <span>Edit #{{ idx + 1 }}</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                :disabled="
+                                                    milestones.length <= 1
+                                                "
+                                                class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
+                                                title="Hapus kartu tonggak ini"
+                                                @click.stop="
+                                                    deleteMilestone(idx)
+                                                "
+                                            >
+                                                <Trash2 class="h-3 w-3" />
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                                 <h3
