@@ -2215,7 +2215,7 @@ const misiList = computed(() => {
 
 <template>
     <PublicLayout :title="t('nav_about')" :has-hero="false">
-        <div class="mx-auto max-w-7xl px-4 pt-2.5 pb-8 sm:px-6 sm:py-10">
+        <div class="mx-auto max-w-7xl px-4 pb-8 pt-2.5 sm:px-6 sm:py-10">
             <!-- Breadcrumb Navigation -->
             <nav
                 class="mb-3.5 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:mb-4"
@@ -2446,12 +2446,12 @@ const misiList = computed(() => {
                         </p>
                     </div>
 
-                    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+                    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
                         <div
                             v-for="(p, idx) in keyPrinciples"
                             :key="idx"
                             :draggable="isCustomizerMode"
-                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
+                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-3.5 shadow-sm transition-all duration-300 xs:p-4 sm:p-6"
                             :class="[
                                 isCustomizerMode
                                     ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
@@ -2484,7 +2484,7 @@ const misiList = computed(() => {
                         >
                             <!-- Watermark Number in Corner -->
                             <span
-                                class="pointer-events-none absolute -right-2 -top-4 select-none text-7xl font-black text-zinc-100/80 transition-all duration-300 group-hover:text-emerald-50 dark:text-zinc-800/25 dark:group-hover:text-zinc-700/30"
+                                class="pointer-events-none absolute -right-1 -top-2 select-none text-5xl font-black text-zinc-100/80 transition-all duration-300 group-hover:text-emerald-50 dark:text-zinc-800/25 dark:group-hover:text-zinc-700/30 sm:-right-2 sm:-top-4 sm:text-7xl"
                                 aria-hidden="true"
                             >
                                 0{{ idx + 1 }}
@@ -2492,9 +2492,11 @@ const misiList = computed(() => {
 
                             <div class="relative z-10">
                                 <div
-                                    class="flex items-center justify-between gap-2"
+                                    class="flex items-center justify-between gap-1.5 sm:gap-2"
                                 >
-                                    <div class="flex items-center gap-2">
+                                    <div
+                                        class="flex items-center gap-1.5 sm:gap-2"
+                                    >
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
                                             v-if="isCustomizerMode"
@@ -2537,17 +2539,19 @@ const misiList = computed(() => {
                                         </div>
 
                                         <div
-                                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#F5B800]/40 bg-[#1B4D20] text-sm font-black tracking-wide text-[#F5B800] shadow-sm transition duration-300 group-hover:scale-105 group-hover:border-[#F5B800] dark:border-[#1B4D20]/50 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#F5B800]/40 bg-[#1B4D20] text-xs font-black tracking-wide text-[#F5B800] shadow-sm transition duration-300 group-hover:scale-105 group-hover:border-[#F5B800] dark:border-[#1B4D20]/50 dark:bg-[#F5B800] dark:text-[#1B4D20] sm:h-10 sm:w-10 sm:text-sm"
                                         >
                                             0{{ idx + 1 }}
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center gap-1.5">
+                                    <div
+                                        class="flex items-center gap-1 sm:gap-1.5"
+                                    >
                                         <button
                                             v-if="isCustomizerMode"
                                             type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] sm:px-2.5 sm:text-[10px]"
                                             :title="'Edit Prinsip ' + (idx + 1)"
                                             @click.stop="
                                                 openQuickEdit(
@@ -2571,7 +2575,7 @@ const misiList = computed(() => {
                                             <Trash2 class="h-3 w-3" />
                                         </button>
                                         <span
-                                            class="rounded-full border border-zinc-200/80 bg-zinc-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400"
+                                            class="rounded-full border border-zinc-200/80 bg-zinc-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 sm:px-2.5 sm:text-[10px]"
                                         >
                                             0{{ idx + 1 }} /
                                             {{
@@ -2584,12 +2588,12 @@ const misiList = computed(() => {
                                 </div>
 
                                 <h3
-                                    class="mt-4 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] sm:text-base"
+                                    class="mt-2.5 text-xs font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] xs:text-sm sm:mt-4 sm:text-base"
                                 >
                                     {{ p.title }}
                                 </h3>
                                 <p
-                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-sm sm:leading-relaxed"
+                                    class="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:mt-2 sm:text-sm sm:leading-relaxed"
                                 >
                                     {{ p.desc }}
                                 </p>
