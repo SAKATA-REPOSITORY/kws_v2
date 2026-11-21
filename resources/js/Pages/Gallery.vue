@@ -1175,7 +1175,7 @@ function openCtaWhatsApp() {
 
 <template>
     <PublicLayout :title="t('nav_gallery')" :has-hero="false">
-        <div class="mx-auto max-w-7xl px-4 pt-2.5 pb-8 sm:px-6 sm:py-10">
+        <div class="mx-auto max-w-7xl px-4 pb-8 pt-2.5 sm:px-6 sm:py-10">
             <!-- Breadcrumb Navigation -->
             <nav
                 class="mb-3.5 flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 sm:mb-4"
@@ -1261,9 +1261,7 @@ function openCtaWhatsApp() {
                     </div>
 
                     <!-- Call To Action Buttons (Clean & Sleek - Sebaris) -->
-                    <div
-                        class="flex items-center gap-2 sm:gap-2.5 sm:shrink-0"
-                    >
+                    <div class="flex items-center gap-2 sm:shrink-0 sm:gap-2.5">
                         <button
                             type="button"
                             class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1B4D20] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:scale-[1.02] hover:bg-[#123616] active:scale-[0.98] dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720] xs:px-4 sm:gap-2"
@@ -1562,7 +1560,9 @@ function openCtaWhatsApp() {
                                 currentCategoryItem.label
                             }}</span>
                         </div>
-                        <div class="flex shrink-0 items-center gap-1 pl-1 xs:gap-1.5">
+                        <div
+                            class="flex shrink-0 items-center gap-1 pl-1 xs:gap-1.5"
+                        >
                             <span
                                 class="rounded-md px-1.5 py-0.5 text-[10px] font-bold"
                                 :class="[
@@ -1664,7 +1664,7 @@ function openCtaWhatsApp() {
                             v-model="searchQuery"
                             type="text"
                             placeholder="Cari kenangan, tokoh..."
-                            class="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/80 pl-8 pr-7 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-emerald-400 dark:focus:ring-emerald-400 xs:pl-8.5 xs:pr-8 sm:pl-9"
+                            class="xs:pl-8.5 h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/80 pl-8 pr-7 text-xs text-zinc-900 placeholder-zinc-400 focus:border-[#1B4D20] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:placeholder-zinc-400 dark:focus:border-emerald-400 dark:focus:ring-emerald-400 xs:pr-8 sm:pl-9"
                         />
                         <button
                             v-if="searchQuery"
@@ -1775,7 +1775,9 @@ function openCtaWhatsApp() {
                                         )
                                     "
                                 >
-                                    <ChevronLeft class="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                                    <ChevronLeft
+                                        class="h-2.5 w-2.5 sm:h-3 sm:w-3"
+                                    />
                                 </button>
                                 <button
                                     type="button"
@@ -1792,7 +1794,9 @@ function openCtaWhatsApp() {
                                         )
                                     "
                                 >
-                                    <ChevronRight class="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                                    <ChevronRight
+                                        class="h-2.5 w-2.5 sm:h-3 sm:w-3"
+                                    />
                                 </button>
                             </div>
 
@@ -1853,7 +1857,9 @@ function openCtaWhatsApp() {
                                 title="Disematkan (Pilihan Utama)"
                                 class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md ring-1 ring-amber-300 sm:h-6 sm:w-6 sm:rounded-lg"
                             >
-                                <Pin class="h-2.5 w-2.5 fill-current sm:h-3.5 sm:w-3.5" />
+                                <Pin
+                                    class="h-2.5 w-2.5 fill-current sm:h-3.5 sm:w-3.5"
+                                />
                             </span>
 
                             <span
@@ -1870,11 +1876,15 @@ function openCtaWhatsApp() {
                         </div>
 
                         <!-- Year Pill on bottom right -->
-                        <div class="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3">
+                        <div
+                            class="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3"
+                        >
                             <span
                                 class="flex items-center gap-0.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-zinc-200 backdrop-blur-md xs:text-[10px] sm:gap-1 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px]"
                             >
-                                <Calendar class="h-2.5 w-2.5 text-[#F5B800] sm:h-3 sm:w-3" />
+                                <Calendar
+                                    class="h-2.5 w-2.5 text-[#F5B800] sm:h-3 sm:w-3"
+                                />
                                 <span>{{ item.year }}</span>
                             </span>
                         </div>
@@ -1886,7 +1896,9 @@ function openCtaWhatsApp() {
                             <span
                                 class="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-zinc-900 shadow-md sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
-                                <Info class="h-3 w-3 text-[#1B4D20] sm:h-3.5 sm:w-3.5" />
+                                <Info
+                                    class="h-3 w-3 text-[#1B4D20] sm:h-3.5 sm:w-3.5"
+                                />
                                 <span>Lihat Kisah</span>
                             </span>
                         </div>
@@ -1906,7 +1918,7 @@ function openCtaWhatsApp() {
 
                         <!-- Title -->
                         <h3
-                            class="cursor-pointer line-clamp-2 text-xs font-bold leading-snug text-zinc-900 transition hover:text-[#1B4D20] dark:text-white dark:hover:text-[#F5B800] xs:text-sm sm:text-base sm:font-extrabold sm:leading-normal"
+                            class="line-clamp-2 cursor-pointer text-xs font-bold leading-snug text-zinc-900 transition hover:text-[#1B4D20] dark:text-white dark:hover:text-[#F5B800] xs:text-sm sm:text-base sm:font-extrabold sm:leading-normal"
                             @click="openDetailModal(item)"
                         >
                             {{ item.title }}
@@ -1940,18 +1952,24 @@ function openCtaWhatsApp() {
                             <div
                                 class="flex min-w-0 items-center gap-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 xs:text-[10px] sm:gap-1 sm:text-[11px]"
                             >
-                                <ShieldCheck class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                                <ShieldCheck
+                                    class="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5"
+                                />
                                 <span class="truncate">Terverifikasi</span>
                             </div>
 
-                            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+                            <div
+                                class="flex shrink-0 items-center gap-1 sm:gap-2"
+                            >
                                 <button
                                     type="button"
                                     class="flex items-center gap-0.5 text-[10px] text-zinc-500 transition hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400 sm:gap-1 sm:text-xs"
                                     title="Suka Kenangan Ini"
                                     @click="toggleLike(item)"
                                 >
-                                    <Heart class="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
+                                    <Heart
+                                        class="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5"
+                                    />
                                     <span>{{ item.likesCount }}</span>
                                 </button>
 
@@ -1979,7 +1997,7 @@ function openCtaWhatsApp() {
                 >
                     <!-- Left: Counter (Strictly 8 Foto per Halaman) - Sembunyikan di Mobile, Tampilkan di Desktop -->
                     <div
-                        class="hidden sm:flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400"
+                        class="hidden flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400 sm:flex"
                     >
                         <span>
                             Menampilkan
@@ -2043,7 +2061,7 @@ function openCtaWhatsApp() {
             <!-- Section 2: Banner Kirim Kenangan Keluarga (Matching Tentang Kami Style & Dynamic CMS) -->
             <div
                 id="section-kirim-kenangan"
-                class="relative mt-12 sm:mt-16 scroll-mt-24 rounded-2xl sm:rounded-3xl p-5 xs:p-6 sm:p-10 shadow-sm transition-all duration-200"
+                class="relative mt-12 scroll-mt-24 rounded-2xl p-5 shadow-sm transition-all duration-200 xs:p-6 sm:mt-16 sm:rounded-3xl sm:p-10"
                 :class="[
                     isCustomizerMode
                         ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
@@ -2069,7 +2087,7 @@ function openCtaWhatsApp() {
                 <div class="grid items-center gap-6 sm:gap-8 lg:grid-cols-12">
                     <div class="lg:col-span-8">
                         <h2
-                            class="text-xl xs:text-2xl sm:text-3xl font-black tracking-tight text-[#1B4D20] dark:text-white"
+                            class="text-xl font-black tracking-tight text-[#1B4D20] dark:text-white xs:text-2xl sm:text-3xl"
                         >
                             {{
                                 getSetting(
@@ -2079,7 +2097,7 @@ function openCtaWhatsApp() {
                             }}
                         </h2>
                         <p
-                            class="mt-3 text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-300"
+                            class="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
                         >
                             {{
                                 getSetting(
@@ -2089,7 +2107,7 @@ function openCtaWhatsApp() {
                             }}
                         </p>
                         <div
-                            class="mt-4 flex flex-col xs:flex-row flex-wrap items-start xs:items-center gap-2.5 xs:gap-4 text-xs text-zinc-500 dark:text-zinc-400"
+                            class="mt-4 flex flex-col flex-wrap items-start gap-2.5 text-xs text-zinc-500 dark:text-zinc-400 xs:flex-row xs:items-center xs:gap-4"
                         >
                             <span class="flex items-center gap-1.5">
                                 <CheckCircle2
@@ -2149,426 +2167,486 @@ function openCtaWhatsApp() {
         </div>
 
         <!-- MODAL 1: Detail Kenangan (Lightbox) -->
-        <div
-            v-if="activeDetailMemory"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6"
-            @click.self="closeDetailModal"
-            @keydown.esc="closeDetailModal"
-        >
-            <div
-                class="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-8"
+        <Teleport to="body">
+            <Transition
+                enter-active-class="transition duration-200 ease-out"
+                enter-from-class="opacity-0 scale-95"
+                enter-to-class="opacity-100 scale-100"
+                leave-active-class="transition duration-150 ease-in"
+                leave-from-class="opacity-100 scale-100"
+                leave-to-class="opacity-0 scale-95"
             >
-                <!-- Close Button -->
-                <button
-                    type="button"
-                    aria-label="Tutup Detail"
-                    title="Tutup (Esc)"
-                    class="absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-xl transition-all duration-200 hover:scale-110 hover:border-red-300 hover:bg-red-500 hover:text-white active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500 dark:hover:bg-red-600 sm:right-6 sm:top-6"
-                    @click="closeDetailModal"
-                >
-                    <X class="h-5 w-5 stroke-[2.5]" />
-                </button>
-
-                <!-- Header Modal Banner -->
                 <div
-                    class="relative mb-6 h-64 w-full overflow-hidden rounded-2xl bg-gradient-to-br"
-                    :class="activeDetailMemory.gradient"
+                    v-if="activeDetailMemory"
+                    class="fixed inset-0 z-[999] flex items-center justify-center p-3.5 sm:p-6"
+                    role="dialog"
+                    aria-modal="true"
+                    @keydown.esc="closeDetailModal"
                 >
-                    <img
-                        v-if="activeDetailMemory.imageUrl"
-                        :src="activeDetailMemory.imageUrl"
-                        :alt="activeDetailMemory.title"
-                        class="h-full w-full object-cover opacity-75"
+                    <!-- Backdrop -->
+                    <div
+                        class="fixed inset-0 bg-black/75 backdrop-blur-sm"
+                        @click="closeDetailModal"
                     />
+
+                    <!-- Modal Dialog Card (Pas di tengah, ukuran proporsional) -->
                     <div
-                        class="absolute bottom-4 left-4 right-4 flex items-end justify-between"
+                        class="relative z-10 my-auto flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 sm:max-w-xl"
                     >
-                        <span
-                            class="rounded-xl bg-black/80 px-3 py-1.5 text-xs font-bold text-[#F5B800] backdrop-blur-md"
-                        >
-                            {{ activeDetailMemory.categoryLabel }}
-                        </span>
-                        <span
-                            class="rounded-xl bg-black/80 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md"
-                        >
-                            {{ activeDetailMemory.year }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Title & Provenance -->
-                <div class="mb-4">
-                    <span
-                        class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
-                    >
-                        {{ activeDetailMemory.badge }}
-                    </span>
-                    <h2
-                        class="mt-1 text-2xl font-black text-zinc-900 dark:text-white sm:text-3xl"
-                    >
-                        {{ activeDetailMemory.title }}
-                    </h2>
-                    <div
-                        class="mt-2 flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400"
-                    >
-                        <span class="flex items-center gap-1">
-                            <MapPin
-                                class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]"
-                            />
-                            {{ activeDetailMemory.location }}
-                        </span>
-                        <span>•</span>
-                        <span class="flex items-center gap-1">
-                            <Users class="h-3.5 w-3.5" />
-                            {{ activeDetailMemory.figure }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Deep Narrative Text -->
-                <div
-                    class="rounded-2xl border border-zinc-100 bg-zinc-50 p-5 text-sm leading-relaxed text-zinc-700 dark:border-zinc-800/80 dark:bg-zinc-800/50 dark:text-zinc-300"
-                >
-                    <h4
-                        class="mb-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
-                    >
-                        Riwayat & Kisah Sejarah:
-                    </h4>
-                    <p class="whitespace-pre-line">
-                        {{ activeDetailMemory.description }}
-                    </p>
-                </div>
-
-                <!-- Provenance & Archivist Verification -->
-                <div
-                    class="mt-6 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-950/60 dark:bg-emerald-950/30 sm:flex-row sm:items-center sm:justify-between"
-                >
-                    <div
-                        class="flex items-center gap-2.5 text-xs text-emerald-900 dark:text-emerald-300"
-                    >
-                        <ShieldCheck
-                            class="h-5 w-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400"
-                        />
-                        <div>
-                            <div class="font-bold">
-                                {{ activeDetailMemory.verifiedStatus }}
-                            </div>
-                            <div
-                                class="text-[11px] text-emerald-700 dark:text-emerald-400/80"
-                            >
-                                Divalidasi berdasarkan Piagam & Naskah Sah
-                                Sukapura
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button
-                            type="button"
-                            class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                            @click="toggleLike(activeDetailMemory)"
-                        >
-                            <Heart class="h-4 w-4 text-red-500" />
-                            <span
-                                >{{ activeDetailMemory.likesCount }} Suka</span
-                            >
-                        </button>
-                        <button
-                            type="button"
-                            class="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
-                            @click="openWhatsAppArchivist(activeDetailMemory)"
-                        >
-                            <MessageCircle class="h-4 w-4" />
-                            <span>Diskusi Arsip</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL 2: Unggah / Titipkan Kenangan Keluarga -->
-        <div
-            v-if="isUploadModalOpen"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6"
-            @click.self="resetUploadForm"
-            @keydown.esc="resetUploadForm"
-        >
-            <div
-                class="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-8"
-            >
-                <button
-                    type="button"
-                    aria-label="Tutup Formulir"
-                    title="Tutup (Esc)"
-                    class="absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-xl transition-all duration-200 hover:scale-110 hover:border-red-300 hover:bg-red-500 hover:text-white active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500 dark:hover:bg-red-600 sm:right-6 sm:top-6"
-                    @click="resetUploadForm"
-                >
-                    <X class="h-5 w-5 stroke-[2.5]" />
-                </button>
-
-                <!-- Header Form -->
-                <div class="mb-6">
-                    <div
-                        class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20]/10 px-3 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
-                    >
-                        <Camera class="h-4 w-4" />
-                        <span>Formulir Titip Kenangan</span>
-                    </div>
-                    <h2
-                        class="mt-2 text-2xl font-black text-zinc-900 dark:text-white"
-                    >
-                        Titipkan Kenangan Keluarga Sukapura
-                    </h2>
-                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        Unggah potret, naskah, atau kisah sejarah keluarga Anda
-                        agar menjadi warisan abadi bagi seluruh dzuriah
-                        Sukapura.
-                    </p>
-                </div>
-
-                <!-- Success Alert -->
-                <div
-                    v-if="submissionSuccess"
-                    class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-950/60 dark:bg-emerald-950/40"
-                >
-                    <div
-                        class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400"
-                    >
-                        <CheckCircle2 class="h-6 w-6" />
-                    </div>
-                    <h3
-                        class="mt-3 text-base font-bold text-emerald-900 dark:text-emerald-300"
-                    >
-                        Terima Kasih! Kenangan Berhasil Disimpan
-                    </h3>
-                    <p
-                        class="mt-2 text-xs leading-relaxed text-emerald-800 dark:text-emerald-400"
-                    >
-                        Kenangan Anda telah ditambahkan ke galeri dan akan
-                        ditinjau oleh Dewan Arsiparis KWS. Untuk koordinasi
-                        naskah fisik, Anda juga dapat menghubungi sekretariat
-                        melalui WhatsApp.
-                    </p>
-                    <div class="mt-5 flex justify-center gap-3">
-                        <button
-                            type="button"
-                            class="rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
-                            @click="resetUploadForm"
-                        >
-                            Tutup & Lihat di Galeri
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Input Form -->
-                <form
-                    v-else
-                    class="space-y-4"
-                    @submit.prevent="submitNewMemory"
-                >
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label
-                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                            >
-                                Nama Lengkap Anggota / Wargi *
-                            </label>
-                            <input
-                                v-model="newMemorySubmitter"
-                                type="text"
-                                required
-                                placeholder="Contoh: Raden Asep Wiradadaha"
-                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                            />
-                        </div>
-
-                        <div>
-                            <label
-                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                            >
-                                Garis Silsilah / Trah *
-                            </label>
-                            <input
-                                v-model="newMemoryLineage"
-                                type="text"
-                                required
-                                placeholder="Contoh: Keturunan Dalem Wiradadaha IV (Manonjaya)"
-                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                            />
-                        </div>
-                    </div>
-
-                    <div>
-                        <label
-                            class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                        >
-                            Judul Kenangan / Dokumen *
-                        </label>
-                        <input
-                            v-model="newMemoryTitle"
-                            type="text"
-                            required
-                            placeholder="Contoh: Foto Makam Dalem Wiradadaha di Leuwiloa (1975)"
-                            class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                        />
-                    </div>
-
-                    <div class="grid gap-4 sm:grid-cols-3">
-                        <div>
-                            <label
-                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                            >
-                                Kategori *
-                            </label>
-                            <select
-                                v-model="newMemoryCategory"
-                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                            >
-                                <option value="foto_lawas">
-                                    Foto Lawas Menak
-                                </option>
-                                <option value="situs">Situs & Kabuyutan</option>
-                                <option value="naskah">
-                                    Naskah & Piagam Kuno
-                                </option>
-                                <option value="silaturahmi">
-                                    Silaturahmi Akbar
-                                </option>
-                                <option value="pusaka">Pusaka & Artefak</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label
-                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                            >
-                                Tahun / Periode
-                            </label>
-                            <input
-                                v-model="newMemoryYear"
-                                type="text"
-                                placeholder="Contoh: 1968 / Abad ke-19"
-                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                            />
-                        </div>
-
-                        <div>
-                            <label
-                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                            >
-                                Lokasi Dokumen / Foto
-                            </label>
-                            <input
-                                v-model="newMemoryLocation"
-                                type="text"
-                                placeholder="Contoh: Manonjaya, Tasikmalaya"
-                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                            />
-                        </div>
-                    </div>
-
-                    <!-- Upload Foto / Preview -->
-                    <div>
-                        <label
-                            class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                        >
-                            Pilih Foto / Dokumen Scan (Opsional)
-                        </label>
+                        <!-- Header Image Container (Proporsional & Pas di Tengah) -->
                         <div
-                            class="mt-1.5 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 p-4 transition hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]"
+                            class="relative h-44 w-full shrink-0 overflow-hidden bg-zinc-950/90 xs:h-48 sm:h-56"
                         >
-                            <div
-                                v-if="newMemoryImagePreview"
-                                class="relative h-40 w-full overflow-hidden rounded-xl"
+                            <!-- Ambient Blurred Background -->
+                            <img
+                                v-if="activeDetailMemory.imageUrl"
+                                :src="activeDetailMemory.imageUrl"
+                                aria-hidden="true"
+                                class="absolute inset-0 h-full w-full object-cover opacity-20 blur-md"
+                            />
+
+                            <!-- Centered Clean Contained Image -->
+                            <img
+                                v-if="activeDetailMemory.imageUrl"
+                                :src="activeDetailMemory.imageUrl"
+                                :alt="activeDetailMemory.title"
+                                class="relative z-10 mx-auto h-full w-full object-contain p-2"
+                            />
+
+                            <!-- Floating Close Button -->
+                            <button
+                                type="button"
+                                aria-label="Tutup Detail"
+                                title="Tutup (Esc)"
+                                class="absolute right-3 top-3 z-30 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-red-600 active:scale-95 sm:right-4 sm:top-4 sm:h-9 sm:w-9"
+                                @click="closeDetailModal"
                             >
-                                <img
-                                    :src="newMemoryImagePreview"
-                                    alt="Preview Foto"
-                                    class="h-full w-full object-cover"
-                                />
-                                <button
-                                    type="button"
-                                    class="absolute right-2 top-2 rounded-full bg-black/70 p-1 text-white hover:bg-black"
-                                    @click="newMemoryImagePreview = null"
+                                <X class="h-4 w-4 stroke-[2.5]" />
+                            </button>
+
+                            <!-- Image Badges -->
+                            <div
+                                class="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex items-end justify-between sm:bottom-3 sm:left-3 sm:right-3"
+                            >
+                                <span
+                                    class="rounded-lg bg-black/75 px-2.5 py-1 text-[10px] font-bold text-[#F5B800] backdrop-blur-md sm:text-xs"
                                 >
-                                    <X class="h-4 w-4" />
-                                </button>
+                                    {{ activeDetailMemory.categoryLabel }}
+                                </span>
+                                <span
+                                    class="rounded-lg bg-black/75 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-md sm:text-xs"
+                                >
+                                    {{ activeDetailMemory.year }}
+                                </span>
                             </div>
-                            <div v-else class="text-center">
-                                <ImageIcon
-                                    class="mx-auto h-8 w-8 text-zinc-400"
-                                />
-                                <label
-                                    class="mt-2 inline-block cursor-pointer text-xs font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
+                        </div>
+
+                        <!-- Modal Body (Scrollable & Clean) -->
+                        <div
+                            class="scrollbar-thin space-y-3.5 overflow-y-auto p-4 sm:space-y-4 sm:p-6"
+                        >
+                            <!-- Title & Provenance -->
+                            <div>
+                                <span
+                                    class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400"
                                 >
-                                    Pilih Berkas dari HP / Komputer
-                                    <input
-                                        type="file"
-                                        accept="image/*,.pdf"
-                                        class="hidden"
-                                        @change="handleImageUpload"
-                                    />
-                                </label>
-                                <p class="text-[11px] text-zinc-400">
-                                    Format JPG, PNG, WEBP hingga 10 MB
+                                    {{ activeDetailMemory.badge }}
+                                </span>
+                                <h2
+                                    class="mt-1 text-base font-black text-zinc-900 dark:text-white sm:text-xl"
+                                >
+                                    {{ activeDetailMemory.title }}
+                                </h2>
+                                <div
+                                    class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400"
+                                >
+                                    <span class="flex items-center gap-1">
+                                        <MapPin
+                                            class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]"
+                                        />
+                                        {{ activeDetailMemory.location }}
+                                    </span>
+                                    <span>•</span>
+                                    <span class="flex items-center gap-1">
+                                        <Users class="h-3.5 w-3.5" />
+                                        {{ activeDetailMemory.figure }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Deep Narrative Text -->
+                            <div
+                                class="rounded-2xl border border-zinc-100 bg-zinc-50 p-3.5 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800/80 dark:bg-zinc-800/50 dark:text-zinc-300 sm:p-4 sm:text-sm"
+                            >
+                                <h4
+                                    class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 sm:text-xs"
+                                >
+                                    Riwayat & Kisah Sejarah:
+                                </h4>
+                                <p class="whitespace-pre-line">
+                                    {{ activeDetailMemory.description }}
                                 </p>
                             </div>
+
+                            <!-- Provenance & Archivist Verification -->
+                            <div
+                                class="flex flex-col gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-950/60 dark:bg-emerald-950/30 sm:flex-row sm:items-center sm:justify-between"
+                            >
+                                <div
+                                    class="flex items-center gap-2.5 text-xs text-emerald-900 dark:text-emerald-300"
+                                >
+                                    <ShieldCheck
+                                        class="h-5 w-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400"
+                                    />
+                                    <div>
+                                        <div class="font-bold">
+                                            {{
+                                                activeDetailMemory.verifiedStatus
+                                            }}
+                                        </div>
+                                        <div
+                                            class="text-[10px] text-emerald-700 dark:text-emerald-400/80 sm:text-[11px]"
+                                        >
+                                            Divalidasi berdasarkan Piagam &
+                                            Naskah Sah Sukapura
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                        @click="toggleLike(activeDetailMemory)"
+                                    >
+                                        <Heart
+                                            class="h-3.5 w-3.5 text-red-500"
+                                        />
+                                        <span
+                                            >{{
+                                                activeDetailMemory.likesCount
+                                            }}
+                                            Suka</span
+                                        >
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4D20] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
+                                        @click="
+                                            openWhatsAppArchivist(
+                                                activeDetailMemory,
+                                            )
+                                        "
+                                    >
+                                        <MessageCircle class="h-3.5 w-3.5" />
+                                        <span>Diskusi Arsip</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </Transition>
+        </Teleport>
+
+        <!-- MODAL 2: Unggah / Titipkan Kenangan Keluarga -->
+        <Teleport to="body">
+            <div
+                v-if="isUploadModalOpen"
+                class="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6"
+                role="dialog"
+                aria-modal="true"
+                @keydown.esc="resetUploadForm"
+            >
+                <!-- Backdrop -->
+                <div
+                    class="fixed inset-0 bg-black/75 backdrop-blur-sm"
+                    @click="resetUploadForm"
+                />
+
+                <div
+                    class="relative z-10 max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-7"
+                >
+                    <button
+                        type="button"
+                        aria-label="Tutup Formulir"
+                        title="Tutup (Esc)"
+                        class="absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-xl transition-all duration-200 hover:scale-110 hover:border-red-300 hover:bg-red-500 hover:text-white active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-red-500 dark:hover:bg-red-600 sm:right-6 sm:top-6"
+                        @click="resetUploadForm"
+                    >
+                        <X class="h-5 w-5 stroke-[2.5]" />
+                    </button>
+
+                    <!-- Header Form -->
+                    <div class="mb-6">
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full bg-[#1B4D20]/10 px-3 py-1 text-xs font-bold text-[#1B4D20] dark:bg-[#F5B800]/10 dark:text-[#F5B800]"
+                        >
+                            <Camera class="h-4 w-4" />
+                            <span>Formulir Titip Kenangan</span>
+                        </div>
+                        <h2
+                            class="mt-2 text-2xl font-black text-zinc-900 dark:text-white"
+                        >
+                            Titipkan Kenangan Keluarga Sukapura
+                        </h2>
+                        <p
+                            class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"
+                        >
+                            Unggah potret, naskah, atau kisah sejarah keluarga
+                            Anda agar menjadi warisan abadi bagi seluruh dzuriah
+                            Sukapura.
+                        </p>
+                    </div>
+
+                    <!-- Success Alert -->
+                    <div
+                        v-if="submissionSuccess"
+                        class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-950/60 dark:bg-emerald-950/40"
+                    >
+                        <div
+                            class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400"
+                        >
+                            <CheckCircle2 class="h-6 w-6" />
+                        </div>
+                        <h3
+                            class="mt-3 text-base font-bold text-emerald-900 dark:text-emerald-300"
+                        >
+                            Terima Kasih! Kenangan Berhasil Disimpan
+                        </h3>
+                        <p
+                            class="mt-2 text-xs leading-relaxed text-emerald-800 dark:text-emerald-400"
+                        >
+                            Kenangan Anda telah ditambahkan ke galeri dan akan
+                            ditinjau oleh Dewan Arsiparis KWS. Untuk koordinasi
+                            naskah fisik, Anda juga dapat menghubungi
+                            sekretariat melalui WhatsApp.
+                        </p>
+                        <div class="mt-5 flex justify-center gap-3">
+                            <button
+                                type="button"
+                                class="rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#123616] dark:bg-[#F5B800] dark:text-zinc-950"
+                                @click="resetUploadForm"
+                            >
+                                Tutup & Lihat di Galeri
+                            </button>
                         </div>
                     </div>
 
-                    <div>
-                        <label
-                            class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                        >
-                            Kisah di Balik Kenangan & Asal-usul *
-                        </label>
-                        <textarea
-                            v-model="newMemoryStory"
-                            rows="4"
-                            required
-                            placeholder="Tuliskan kisah lengkap mengenai foto ini: siapa saja tokoh di dalamnya, kapan diabadikan, serta kaitannya dengan sejarah Kadipaten Sukapura..."
-                            class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                        />
-                    </div>
+                    <!-- Input Form -->
+                    <form
+                        v-else
+                        class="space-y-4"
+                        @submit.prevent="submitNewMemory"
+                    >
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Nama Lengkap Anggota / Wargi *
+                                </label>
+                                <input
+                                    v-model="newMemorySubmitter"
+                                    type="text"
+                                    required
+                                    placeholder="Contoh: Raden Asep Wiradadaha"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                />
+                            </div>
 
-                    <div>
-                        <label
-                            class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
-                        >
-                            Nomor WhatsApp Anda (Untuk Konfirmasi Arsip)
-                        </label>
-                        <input
-                            v-model="newMemoryPhone"
-                            type="tel"
-                            placeholder="Contoh: 081234567890"
-                            class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                        />
-                    </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Garis Silsilah / Trah *
+                                </label>
+                                <input
+                                    v-model="newMemoryLineage"
+                                    type="text"
+                                    required
+                                    placeholder="Contoh: Keturunan Dalem Wiradadaha IV (Manonjaya)"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                />
+                            </div>
+                        </div>
 
-                    <div class="flex items-center justify-end gap-3 pt-3">
-                        <button
-                            type="button"
-                            class="rounded-xl px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
-                            @click="resetUploadForm"
-                        >
-                            Batal
-                        </button>
-                        <button
-                            type="submit"
-                            :disabled="isSubmitting"
-                            class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
-                        >
-                            <Upload class="h-4 w-4" />
-                            <span>{{
-                                isSubmitting
-                                    ? 'Menyimpan Kenangan...'
-                                    : 'Simpan Kenangan'
-                            }}</span>
-                        </button>
-                    </div>
-                </form>
+                        <div>
+                            <label
+                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                            >
+                                Judul Kenangan / Dokumen *
+                            </label>
+                            <input
+                                v-model="newMemoryTitle"
+                                type="text"
+                                required
+                                placeholder="Contoh: Foto Makam Dalem Wiradadaha di Leuwiloa (1975)"
+                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Kategori *
+                                </label>
+                                <select
+                                    v-model="newMemoryCategory"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                >
+                                    <option value="foto_lawas">
+                                        Foto Lawas Menak
+                                    </option>
+                                    <option value="situs">
+                                        Situs & Kabuyutan
+                                    </option>
+                                    <option value="naskah">
+                                        Naskah & Piagam Kuno
+                                    </option>
+                                    <option value="silaturahmi">
+                                        Silaturahmi Akbar
+                                    </option>
+                                    <option value="pusaka">
+                                        Pusaka & Artefak
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Tahun / Periode
+                                </label>
+                                <input
+                                    v-model="newMemoryYear"
+                                    type="text"
+                                    placeholder="Contoh: 1968 / Abad ke-19"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                                >
+                                    Lokasi Dokumen / Foto
+                                </label>
+                                <input
+                                    v-model="newMemoryLocation"
+                                    type="text"
+                                    placeholder="Contoh: Manonjaya, Tasikmalaya"
+                                    class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Upload Foto / Preview -->
+                        <div>
+                            <label
+                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                            >
+                                Pilih Foto / Dokumen Scan (Opsional)
+                            </label>
+                            <div
+                                class="mt-1.5 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 p-4 transition hover:border-[#1B4D20] dark:border-zinc-700 dark:hover:border-[#F5B800]"
+                            >
+                                <div
+                                    v-if="newMemoryImagePreview"
+                                    class="relative h-40 w-full overflow-hidden rounded-xl"
+                                >
+                                    <img
+                                        :src="newMemoryImagePreview"
+                                        alt="Preview Foto"
+                                        class="h-full w-full object-cover"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="absolute right-2 top-2 rounded-full bg-black/70 p-1 text-white hover:bg-black"
+                                        @click="newMemoryImagePreview = null"
+                                    >
+                                        <X class="h-4 w-4" />
+                                    </button>
+                                </div>
+                                <div v-else class="text-center">
+                                    <ImageIcon
+                                        class="mx-auto h-8 w-8 text-zinc-400"
+                                    />
+                                    <label
+                                        class="mt-2 inline-block cursor-pointer text-xs font-bold text-[#1B4D20] hover:underline dark:text-[#F5B800]"
+                                    >
+                                        Pilih Berkas dari HP / Komputer
+                                        <input
+                                            type="file"
+                                            accept="image/*,.pdf"
+                                            class="hidden"
+                                            @change="handleImageUpload"
+                                        />
+                                    </label>
+                                    <p class="text-[11px] text-zinc-400">
+                                        Format JPG, PNG, WEBP hingga 10 MB
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label
+                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                            >
+                                Kisah di Balik Kenangan & Asal-usul *
+                            </label>
+                            <textarea
+                                v-model="newMemoryStory"
+                                rows="4"
+                                required
+                                placeholder="Tuliskan kisah lengkap mengenai foto ini: siapa saja tokoh di dalamnya, kapan diabadikan, serta kaitannya dengan sejarah Kadipaten Sukapura..."
+                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white p-3 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+
+                        <div>
+                            <label
+                                class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300"
+                            >
+                                Nomor WhatsApp Anda (Untuk Konfirmasi Arsip)
+                            </label>
+                            <input
+                                v-model="newMemoryPhone"
+                                type="tel"
+                                placeholder="Contoh: 081234567890"
+                                class="mt-1.5 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs text-zinc-900 focus:border-[#1B4D20] focus:outline-none focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                            />
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 pt-3">
+                            <button
+                                type="button"
+                                class="rounded-xl px-4 py-2 text-xs font-bold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                                @click="resetUploadForm"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="submit"
+                                :disabled="isSubmitting"
+                                class="inline-flex items-center gap-2 rounded-xl bg-[#1B4D20] px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-[#123616] disabled:opacity-50 dark:bg-[#F5B800] dark:text-zinc-950 dark:hover:bg-[#ffc720]"
+                            >
+                                <Upload class="h-4 w-4" />
+                                <span>{{
+                                    isSubmitting
+                                        ? 'Menyimpan Kenangan...'
+                                        : 'Simpan Kenangan'
+                                }}</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
+        </Teleport>
 
         <!-- Quick Edit Modal Popup for Live Customizer -->
         <Teleport to="body">
