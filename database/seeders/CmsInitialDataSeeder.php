@@ -30,8 +30,8 @@ class CmsInitialDataSeeder extends Seeder
 
             // Hero Section Builder
             ['key' => 'hero_badge', 'group' => 'hero', 'value' => '', 'type' => 'text', 'label' => 'Teks Badge Atas Hero'],
-            ['key' => 'hero_title', 'group' => 'hero', 'value' => 'Jelajahi Sejarah dan Silsilah Sukapura', 'type' => 'text', 'label' => 'Judul Utama Hero'],
-            ['key' => 'hero_title_accent', 'group' => 'hero', 'value' => '', 'type' => 'text', 'label' => 'Aksen Judul Hero'],
+            ['key' => 'hero_title', 'group' => 'hero', 'value' => 'Jelajahi Sejarah dan Silsilah', 'type' => 'text', 'label' => 'Judul Utama Hero'],
+            ['key' => 'hero_title_accent', 'group' => 'hero', 'value' => 'Sukapura', 'type' => 'text', 'label' => 'Aksen Judul Hero'],
             ['key' => 'hero_description', 'group' => 'hero', 'value' => 'Dokumentasi Digital Sejarah Sukapura dan Silsilah Keturunan Bupati Sukapura. Mempersatukan garis keturunan Sukapura yang dihimpun oleh Kumpulan Wargi Sukapura.', 'type' => 'textarea', 'label' => 'Deskripsi Penjelas Hero'],
             ['key' => 'hero_cta_primary_text', 'group' => 'hero', 'value' => 'Jelajahi Pohon Silsilah', 'type' => 'text', 'label' => 'Teks Tombol Aksi Utama'],
             ['key' => 'hero_cta_primary_url', 'group' => 'hero', 'value' => '/#silsilah', 'type' => 'text', 'label' => 'URL Tombol Aksi Utama'],

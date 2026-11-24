@@ -306,6 +306,8 @@ const { currentLocale, currentLocaleData, setLocale, t } = useLocale();
 const isOpen = ref(false);
 const isHidden = ref(false);
 const widgetRef = ref<HTMLElement | null>(null);
+const modalRef = ref<HTMLElement | null>(null);
+const triggerBtnRef = ref<HTMLElement | null>(null);
 
 // =========================================================================
 // DRAGGABLE FLOATING ACCESSIBILITY BUTTON (MOBILE & DESKTOP FREELY MOVABLE)
@@ -322,27 +324,21 @@ const btnPos = ref<{ x: number | null; y: number | null }>({
 
 const isMobile = ref(typeof window !== 'undefined' ? window.innerWidth < 640 : false);
 const isDragging = ref(false);
-let isPointerPressed = false;
-let dragStartX = 0;
-let dragStartY = 0;
-let initialBtnX = 0;
-let initialBtnY = 0;
-let hasMoved = false;
-let ignoreNextClick = false;
-let activeTouchMoveHandler: ((e: TouchEvent) => void) | null = null;
-let activeTouchEndHandler: ((e: TouchEvent) => void) | null = null;
+const DRAG_THRESHOLD = 16;
+let isPointerDown = false;
+let hasDragged = false;
+let startX = 0;
+let startY = 0;
+let startBtnX = 0;
+let startBtnY = 0;
+let preventClickUntil = 0;
+let lastToggleTime = 0;
 
-function cleanupTouchListeners() {
+function cleanupPointerListeners() {
     if (typeof window !== 'undefined') {
-        if (activeTouchMoveHandler) {
-            window.removeEventListener('touchmove', activeTouchMoveHandler);
-            activeTouchMoveHandler = null;
-        }
-        if (activeTouchEndHandler) {
-            window.removeEventListener('touchend', activeTouchEndHandler);
-            window.removeEventListener('touchcancel', activeTouchEndHandler);
-            activeTouchEndHandler = null;
-        }
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
         document.documentElement.style.overflow = '';
         document.body.style.overflow = '';
         document.body.style.overscrollBehavior = '';
@@ -415,128 +411,40 @@ function initBtnPos() {
     btnPos.value = clampPosition(defaultX, defaultY);
 }
 
-function onTouchStart(e: TouchEvent) {
-    if (e.touches.length !== 1) return;
+function onPointerDown(e: PointerEvent) {
+    // Only accept primary mouse click (button 0) or any touch/pen contact
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-    // CRITICAL: Immediately prevent default on the initial touch event!
-    // Per W3C Touch Events spec: "If touchstart is canceled, no scrolling or zooming gestures will be started by the user agent."
-    if (e.cancelable) {
-        e.preventDefault();
-    }
-    e.stopPropagation();
-
-    const touch = e.touches[0];
-    startDrag(touch.clientX, touch.clientY);
-
-    // Clean up any stale listeners first
-    cleanupTouchListeners();
-
-    activeTouchMoveHandler = (moveEvt: TouchEvent) => {
-        if (!isPointerPressed) return;
-        // CRITICAL: Stop mobile browser from initiating background page scroll!
-        if (moveEvt.cancelable) {
-            moveEvt.preventDefault();
-        }
-        moveEvt.stopPropagation();
-
-        if (moveEvt.touches.length === 1) {
-            const currentTouch = moveEvt.touches[0];
-            handleMove(currentTouch.clientX, currentTouch.clientY);
-        }
-    };
-
-    activeTouchEndHandler = (endEvt: TouchEvent) => {
-        const touch = endEvt.changedTouches?.[0];
-        const endX = touch ? touch.clientX : dragStartX;
-        const endY = touch ? touch.clientY : dragStartY;
-        const totalDist = Math.hypot(endX - dragStartX, endY - dragStartY);
-
-        cleanupTouchListeners();
-
-        if (!hasMoved && totalDist <= 6) {
-            // It was a tap! Open/close accessibility menu directly
-            isPointerPressed = false;
-            isDragging.value = false;
-            ignoreNextClick = true;
-            isOpen.value = !isOpen.value;
-            setTimeout(() => {
-                ignoreNextClick = false;
-            }, 300);
-        } else {
-            // It was an intentional drag
-            endDrag();
-        }
-    };
-
-    window.addEventListener('touchmove', activeTouchMoveHandler, { passive: false });
-    window.addEventListener('touchend', activeTouchEndHandler, { passive: false });
-    window.addEventListener('touchcancel', activeTouchEndHandler, { passive: false });
-}
-
-function onMouseDown(e: MouseEvent) {
-    if (e.button !== 0) return;
-    // Desktop button is strictly fixed; do not allow mouse dragging
+    // Desktop mode: position is strictly fixed at bottom-6 left-6, no drag
     if (!isMobile.value) return;
 
-    if (e.cancelable) {
-        e.preventDefault();
-    }
-    e.stopPropagation();
-
-    startDrag(e.clientX, e.clientY);
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-        if (moveEvent.cancelable) {
-            moveEvent.preventDefault();
-        }
-        moveEvent.stopPropagation();
-        handleMove(moveEvent.clientX, moveEvent.clientY);
-    };
-
-    const onMouseUp = (upEvent: MouseEvent) => {
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('mouseup', onMouseUp);
-        cleanupTouchListeners();
-
-        const totalDist = Math.hypot(upEvent.clientX - dragStartX, upEvent.clientY - dragStartY);
-        if (!hasMoved && totalDist <= 6) {
-            isPointerPressed = false;
-            isDragging.value = false;
-            isOpen.value = !isOpen.value;
-            ignoreNextClick = true;
-            setTimeout(() => {
-                ignoreNextClick = false;
-            }, 300);
-        } else {
-            endDrag();
-        }
-    };
-
-    window.addEventListener('mousemove', onMouseMove, { passive: false });
-    window.addEventListener('mouseup', onMouseUp);
-}
-
-function startDrag(clientX: number, clientY: number) {
-    isPointerPressed = true;
-    hasMoved = false;
-    dragStartX = clientX;
-    dragStartY = clientY;
+    isPointerDown = true;
+    hasDragged = false;
+    startX = e.clientX;
+    startY = e.clientY;
 
     if (btnPos.value.x === null || btnPos.value.y === null) {
         initBtnPos();
     }
 
-    initialBtnX = btnPos.value.x ?? (window.innerWidth - 48 - 14);
-    initialBtnY = btnPos.value.y ?? Math.round(window.innerHeight * 0.58);
+    startBtnX = btnPos.value.x ?? (window.innerWidth - 48 - 14);
+    startBtnY = btnPos.value.y ?? Math.round(window.innerHeight * 0.58);
+
+    cleanupPointerListeners();
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 }
 
-function handleMove(clientX: number, clientY: number) {
-    if (!isPointerPressed) return;
-    const dx = clientX - dragStartX;
-    const dy = clientY - dragStartY;
+function onPointerMove(e: PointerEvent) {
+    if (!isPointerDown) return;
 
-    if (!hasMoved && Math.hypot(dx, dy) > 4) {
-        hasMoved = true;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const dist = Math.hypot(dx, dy);
+
+    if (!hasDragged && dist > DRAG_THRESHOLD) {
+        hasDragged = true;
         isDragging.value = true;
         if (typeof document !== 'undefined') {
             document.documentElement.style.overflow = 'hidden';
@@ -547,18 +455,23 @@ function handleMove(clientX: number, clientY: number) {
         }
     }
 
-    if (hasMoved) {
-        btnPos.value = clampPosition(initialBtnX + dx, initialBtnY + dy);
+    if (hasDragged) {
+        if (e.cancelable) {
+            e.preventDefault();
+        }
+        btnPos.value = clampPosition(startBtnX + dx, startBtnY + dy);
     }
 }
 
-function endDrag() {
-    if (!isPointerPressed) return;
-    isPointerPressed = false;
+function onPointerUp(e: PointerEvent) {
+    if (!isPointerDown) return;
+    isPointerDown = false;
+    cleanupPointerListeners();
 
-    if (hasMoved) {
-        ignoreNextClick = true;
+    if (hasDragged) {
+        // Finished dragging: snap to nearest edge & save to localStorage
         isDragging.value = false;
+        preventClickUntil = Date.now() + 350; // Suppress trailing synthetic click
 
         if (btnPos.value.x !== null && btnPos.value.y !== null) {
             const snapped = snapToEdge(btnPos.value.x, btnPos.value.y);
@@ -567,18 +480,25 @@ function endDrag() {
                 localStorage.setItem('kws-a11y-btn-pos', JSON.stringify(snapped));
             } catch {}
         }
-
-        setTimeout(() => {
-            ignoreNextClick = false;
-        }, 300);
+        hasDragged = false;
     } else {
+        // Finger tap / mouse click without dragging
         isDragging.value = false;
     }
 }
 
-function handleBtnClick() {
-    if (ignoreNextClick) return;
+function toggleModal() {
+    const now = Date.now();
+    // Debounce to prevent rapid double-toggling
+    if (now - lastToggleTime < 300) return;
+    lastToggleTime = now;
     isOpen.value = !isOpen.value;
+}
+
+function handleBtnClick() {
+    const now = Date.now();
+    if (now < preventClickUntil) return;
+    toggleModal();
 }
 
 function handleWindowResize() {
@@ -590,7 +510,7 @@ function handleWindowResize() {
         // Desktop: button is strictly fixed at bottom-6 left-6
         btnPos.value = { x: null, y: null };
         isDragging.value = false;
-        cleanupTouchListeners();
+        cleanupPointerListeners();
     } else if (!prevMobile && isMobile.value) {
         // Transitioned from desktop to mobile: initialize mobile position
         initBtnPos();
@@ -604,10 +524,22 @@ const settings = ref<A11ySettings>({ ...defaultSettings });
 // Reading guide mouse tracker
 const { y: mouseY } = useMouse({ type: 'client' });
 
-// Close on outside click
-onClickOutside(widgetRef, () => {
-    isOpen.value = false;
-});
+// Close on outside click (only targets the modal panel, ignoring trigger buttons)
+onClickOutside(
+    modalRef,
+    () => {
+        if (isOpen.value) {
+            isOpen.value = false;
+        }
+    },
+    {
+        ignore: [
+            triggerBtnRef,
+            '[data-a11y-trigger="true"]',
+            '[data-a11y-trigger-pill="true"]',
+        ],
+    },
+);
 
 // Close on Escape key
 function handleKeyDown(event: KeyboardEvent) {
@@ -1207,7 +1139,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-    cleanupTouchListeners();
+    cleanupPointerListeners();
     if (typeof window !== 'undefined') {
         window.removeEventListener('resize', handleWindowResize);
         window.removeEventListener('keydown', handleKeyDown);
@@ -1356,9 +1288,10 @@ onUnmounted(() => {
             >
                 <button
                     v-if="!isHidden && !isPreloaderActive && !isKeyboardOpen"
+                    ref="triggerBtnRef"
                     type="button"
                     data-a11y-trigger="true"
-                    class="fixed z-[9999] flex h-11 w-11 xs:h-12 xs:w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-[#F5B800]/50 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[0_8px_30px_rgba(27,77,32,0.45)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1B4D20]/40 select-none touch-none"
+                    class="fixed z-[99999] flex h-11 w-11 xs:h-12 xs:w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-[#F5B800]/50 bg-gradient-to-tr from-[#1B4D20] via-[#123616] to-[#0c260f] text-[#F5B800] shadow-[0_8px_30px_rgba(27,77,32,0.45)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1B4D20]/40 select-none touch-none"
                     :class="[
                         isMobile && isDragging
                             ? 'transition-none scale-105 shadow-[0_12px_36px_rgba(27,77,32,0.7)] cursor-grabbing'
@@ -1378,9 +1311,8 @@ onUnmounted(() => {
                     :aria-expanded="isOpen"
                     :aria-label="t('a11y_title')"
                     :title="t('a11y_title')"
-                    @click="handleBtnClick"
-                    @touchstart.prevent="onTouchStart"
-                    @mousedown="onMouseDown"
+                    @pointerdown="onPointerDown"
+                    @click.stop="handleBtnClick"
                 >
                     <Accessibility
                         class="h-5 w-5 xs:h-6 xs:w-6 sm:h-7 sm:w-7 transition-transform duration-300 pointer-events-none"
@@ -1401,7 +1333,7 @@ onUnmounted(() => {
                 v-if="isHidden && !isPreloaderActive && !isKeyboardOpen"
                 type="button"
                 data-a11y-trigger-pill="true"
-                class="fixed z-[9999] flex items-center gap-1 rounded-full border border-zinc-300 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-zinc-700 shadow-md backdrop-blur-md transition hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                class="fixed z-[99999] flex items-center gap-1 rounded-full border border-zinc-300 bg-white/95 px-2.5 py-1 text-[10px] font-bold text-zinc-700 shadow-md backdrop-blur-md transition hover:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                 :class="isMobile ? 'bottom-28 right-3.5' : 'bottom-6 left-6'"
                 @click="isHidden = false"
             >
@@ -1422,17 +1354,19 @@ onUnmounted(() => {
             >
                 <div
                     v-if="isOpen && !isPreloaderActive"
-                    class="fixed bottom-22 xs:bottom-24 inset-x-2.5 xs:inset-x-3 sm:inset-x-auto sm:left-6 sm:bottom-24 z-[9999] flex max-h-[calc(100dvh-100px)] sm:max-h-[calc(100vh-125px)] w-auto sm:w-[390px] max-w-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900"
+                    ref="modalRef"
+                    class="fixed bottom-[84px] xs:bottom-24 sm:bottom-24 inset-x-2.5 xs:inset-x-3 sm:inset-x-auto sm:left-6 z-[99999] flex h-[50dvh] xs:h-[52dvh] sm:h-auto max-h-[52dvh] sm:max-h-[calc(100vh-125px)] w-auto sm:w-[390px] max-w-full flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-all duration-300 dark:border-zinc-800 dark:bg-zinc-900"
+                    :style="{ bottom: isMobile ? '84px' : undefined, maxHeight: isMobile ? '52dvh' : undefined }"
                     role="dialog"
                     :aria-label="t('a11y_title')"
                 >
                     <!-- 1. Header (Options View) -->
                     <div
                         v-if="currentView === 'options'"
-                        class="flex items-center justify-between bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c260f] px-4 py-3.5 text-white shadow-sm"
+                        class="flex items-center justify-between bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c260f] px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-white shadow-sm"
                     >
                         <h2
-                            class="text-base font-bold tracking-tight text-white"
+                            class="text-sm sm:text-base font-bold tracking-tight text-white"
                         >
                             {{ t('a11y_options_title') }}
                         </h2>
@@ -1492,7 +1426,7 @@ onUnmounted(() => {
                     <!-- 1b. Header (Sub-Page Views: Statement & Report) -->
                     <div
                         v-else
-                        class="flex items-center justify-between bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c260f] px-4 py-3 text-white shadow-sm"
+                        class="flex items-center justify-between bg-gradient-to-r from-[#1B4D20] via-[#123616] to-[#0c260f] px-3.5 py-2 sm:px-4 sm:py-3 text-white shadow-sm"
                     >
                         <button
                             type="button"
@@ -1524,12 +1458,12 @@ onUnmounted(() => {
                     <!-- 2. Scrollable Body: Options Grid -->
                     <div
                         v-if="currentView === 'options'"
-                        class="flex-1 space-y-3.5 xs:space-y-4 overflow-y-auto p-3 xs:p-4 sm:p-5"
+                        class="flex-1 space-y-2.5 xs:space-y-3 sm:space-y-4 overflow-y-auto p-2.5 xs:p-3 sm:p-5"
                     >
                         <!-- SECTION 1: CONTENT -->
                         <div>
                             <h3
-                                class="mb-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 xs:mb-2.5"
+                                class="mb-1.5 sm:mb-2 text-[10px] xs:text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                             >
                                 {{ t('a11y_section_content') }}
                             </h3>
@@ -1538,7 +1472,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="text-size"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.textSizeStep > 0
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-sm hover:bg-[#123616] dark:border-[#52c25e] dark:bg-[#1B4D20] dark:hover:bg-[#123616]'
@@ -1546,13 +1480,13 @@ onUnmounted(() => {
                                     ]"
                                     @click="cycleTextSize"
                                 >
-                                    <ZoomIn class="mb-1.5 h-6 w-6" />
+                                    <ZoomIn class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6" />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_bigger_text') }}</span
                                     >
                                     <!-- 4-Dash Level Indicator -->
-                                    <div class="mt-2 flex w-12 gap-1">
+                                    <div class="mt-1.5 sm:mt-2 flex w-10 sm:w-12 gap-0.5 sm:gap-1">
                                         <span
                                             v-for="i in 4"
                                             :key="i"
@@ -1574,7 +1508,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="cursor"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.biggerCursor
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1582,9 +1516,9 @@ onUnmounted(() => {
                                     ]"
                                     @click="toggleBoolean('biggerCursor')"
                                 >
-                                    <MousePointer class="mb-1.5 h-6 w-6" />
+                                    <MousePointer class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6" />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_bigger_cursor') }}</span
                                     >
                                 </button>
@@ -1593,7 +1527,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="tooltips"
-                                    class="relative flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="relative flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.tooltips
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20] text-white shadow-md hover:border-[#123616] hover:bg-[#123616] dark:border-[#F5B800] dark:bg-[#1B4D20] dark:hover:bg-[#123616]'
@@ -1602,7 +1536,7 @@ onUnmounted(() => {
                                     @click="toggleTooltips"
                                 >
                                     <Info
-                                        class="mb-1.5 h-6 w-6 transition-colors"
+                                        class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6 transition-colors"
                                         :class="
                                             settings.tooltips
                                                 ? 'text-[#F5B800]'
@@ -1610,7 +1544,7 @@ onUnmounted(() => {
                                         "
                                     />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_tooltips') }}</span
                                     >
                                 </button>
@@ -1619,7 +1553,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="hide-images"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.hideImages
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1627,9 +1561,9 @@ onUnmounted(() => {
                                     ]"
                                     @click="toggleBoolean('hideImages')"
                                 >
-                                    <ImageOff class="mb-1.5 h-6 w-6" />
+                                    <ImageOff class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6" />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_hide_images') }}</span
                                     >
                                 </button>
@@ -1638,7 +1572,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="readable-font"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readableFont
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1647,11 +1581,11 @@ onUnmounted(() => {
                                     @click="toggleBoolean('readableFont')"
                                 >
                                     <span
-                                        class="mb-1 font-serif text-2xl font-bold leading-none"
+                                        class="mb-0.5 sm:mb-1 font-serif text-xl sm:text-2xl font-bold leading-none"
                                         >Aa</span
                                     >
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_readable_font') }}</span
                                     >
                                 </button>
@@ -1661,7 +1595,7 @@ onUnmounted(() => {
                         <!-- SECTION 2: COLORS -->
                         <div>
                             <h3
-                                class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                class="mb-1.5 sm:mb-2 text-[10px] xs:text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                             >
                                 {{ t('a11y_section_colors') }}
                             </h3>
@@ -1670,7 +1604,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="invert"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.invertColors
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1678,9 +1612,9 @@ onUnmounted(() => {
                                     ]"
                                     @click="toggleBoolean('invertColors')"
                                 >
-                                    <Contrast class="mb-1.5 h-6 w-6" />
+                                    <Contrast class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6" />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_invert_colors') }}</span
                                     >
                                 </button>
@@ -1689,7 +1623,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="brightness"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.brightnessStep > 0
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1697,12 +1631,12 @@ onUnmounted(() => {
                                     ]"
                                     @click="cycleBrightness"
                                 >
-                                    <Sun class="mb-1.5 h-6 w-6" />
+                                    <Sun class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6" />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_brightness') }}</span
                                     >
-                                    <div class="mt-2 flex w-10 gap-1">
+                                    <div class="mt-1.5 sm:mt-2 flex w-9 sm:w-10 gap-0.5 sm:gap-1">
                                         <span
                                             v-for="i in 3"
                                             :key="i"
@@ -1720,7 +1654,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="contrast"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.contrastStep > 0
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1729,13 +1663,13 @@ onUnmounted(() => {
                                     @click="cycleContrast"
                                 >
                                     <Contrast
-                                        class="mb-1.5 h-6 w-6 fill-current"
+                                        class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6 fill-current"
                                     />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_contrast') }}</span
                                     >
-                                    <div class="mt-2 flex w-10 gap-1">
+                                    <div class="mt-1.5 sm:mt-2 flex w-9 sm:w-10 gap-0.5 sm:gap-1">
                                         <span
                                             v-for="i in 3"
                                             :key="i"
@@ -1753,7 +1687,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="grayscale"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.grayscale
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1762,7 +1696,7 @@ onUnmounted(() => {
                                     @click="toggleBoolean('grayscale')"
                                 >
                                     <svg
-                                        class="mb-1.5 h-6 w-6"
+                                        class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
@@ -1772,7 +1706,7 @@ onUnmounted(() => {
                                         <circle cx="15" cy="12" r="5" />
                                     </svg>
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_grayscale') }}</span
                                     >
                                 </button>
@@ -1781,7 +1715,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="saturation"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.saturationStep > 0
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1789,12 +1723,12 @@ onUnmounted(() => {
                                     ]"
                                     @click="cycleSaturation"
                                 >
-                                    <Droplet class="mb-1.5 h-6 w-6" />
+                                    <Droplet class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6" />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_saturation') }}</span
                                     >
-                                    <div class="mt-2 flex w-10 gap-1">
+                                    <div class="mt-1.5 sm:mt-2 flex w-9 sm:w-10 gap-0.5 sm:gap-1">
                                         <span
                                             v-for="i in 3"
                                             :key="i"
@@ -1813,7 +1747,7 @@ onUnmounted(() => {
                         <!-- SECTION 3: NAVIGATION -->
                         <div>
                             <h3
-                                class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
+                                class="mb-1.5 sm:mb-2 text-[10px] xs:text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                             >
                                 {{ t('a11y_section_navigation') }}
                             </h3>
@@ -1822,7 +1756,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="reading-guide"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.readingGuide
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1831,7 +1765,7 @@ onUnmounted(() => {
                                     @click="toggleBoolean('readingGuide')"
                                 >
                                     <svg
-                                        class="mb-1.5 h-6 w-6"
+                                        class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
@@ -1841,7 +1775,7 @@ onUnmounted(() => {
                                         <line x1="4" y1="12" x2="20" y2="12" />
                                     </svg>
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_reading_guide') }}</span
                                     >
                                 </button>
@@ -1850,7 +1784,7 @@ onUnmounted(() => {
                                 <button
                                     type="button"
                                     data-a11y-opt="highlight-links"
-                                    class="flex min-h-[92px] flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all active:scale-95"
+                                    class="flex min-h-[74px] xs:min-h-[80px] sm:min-h-[92px] flex-col items-center justify-center rounded-xl border p-1.5 xs:p-2 sm:p-2.5 text-center transition-all active:scale-95"
                                     :class="[
                                         settings.highlightLinks
                                             ? 'border-2 border-[#1B4D20] bg-[#1B4D20]/10 text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:border-[#52c25e] dark:bg-[#1B4D20]/30 dark:text-[#52c25e] dark:hover:bg-[#1B4D20]/40'
@@ -1858,9 +1792,9 @@ onUnmounted(() => {
                                     ]"
                                     @click="toggleBoolean('highlightLinks')"
                                 >
-                                    <Link2 class="mb-1.5 h-6 w-6" />
+                                    <Link2 class="mb-1 sm:mb-1.5 h-5 w-5 sm:h-6 sm:w-6" />
                                     <span
-                                        class="text-[11px] font-semibold leading-tight"
+                                        class="text-[10px] xs:text-[11px] font-semibold leading-tight"
                                         >{{ t('a11y_highlight_links') }}</span
                                     >
                                 </button>
@@ -1871,10 +1805,10 @@ onUnmounted(() => {
                         <button
                             type="button"
                             data-a11y-opt="reset"
-                            class="active:scale-98 flex w-full items-center justify-center gap-2 rounded-xl bg-[#EEF3EE] py-3 text-xs font-bold text-[#1B4D20] transition hover:bg-[#dce8dc] dark:bg-[#1B4D20]/30 dark:text-[#a3e635] dark:hover:bg-[#1B4D20]/50"
+                            class="active:scale-98 flex w-full items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-[#EEF3EE] py-2.5 sm:py-3 text-[11px] sm:text-xs font-bold text-[#1B4D20] transition hover:bg-[#dce8dc] dark:bg-[#1B4D20]/30 dark:text-[#a3e635] dark:hover:bg-[#1B4D20]/50"
                             @click="resetSettings"
                         >
-                            <RotateCcw class="h-4 w-4" />
+                            <RotateCcw class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             <span>{{ t('a11y_reset_settings') }}</span>
                         </button>
                     </div>
@@ -1882,9 +1816,9 @@ onUnmounted(() => {
                     <!-- 3. Bottom Footer (Only in Options View) -->
                     <div
                         v-if="currentView === 'options'"
-                        class="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-950/70 dark:text-zinc-400"
+                        class="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50/70 px-3 py-2 sm:px-4 sm:py-2.5 text-[10px] sm:text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-950/70 dark:text-zinc-400"
                     >
-                        <div class="flex flex-col text-[10px] leading-tight">
+                        <div class="flex flex-col text-[9.5px] sm:text-[10px] leading-tight">
                             <button
                                 type="button"
                                 class="text-left font-semibold text-zinc-600 transition hover:text-[#1B4D20] hover:underline dark:text-zinc-400 dark:hover:text-[#F5B800]"
@@ -1906,12 +1840,12 @@ onUnmounted(() => {
                             translate="no"
                         >
                             <span
-                                class="shadow-xs flex h-5 w-5 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-black text-[#F5B800] dark:bg-[#F5B800] dark:text-[#123616]"
+                                class="shadow-xs flex h-4.5 w-4.5 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#1B4D20] text-[9px] sm:text-[10px] font-black text-[#F5B800] dark:bg-[#F5B800] dark:text-[#123616]"
                             >
                                 K
                             </span>
                             <span
-                                class="notranslate text-xs font-black tracking-tight"
+                                class="notranslate text-[11px] sm:text-xs font-black tracking-tight"
                                 translate="no"
                             >
                                 {{ t('a11y_kws_copyright') }}

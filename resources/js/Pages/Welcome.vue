@@ -134,6 +134,78 @@ function notifyCustomizer(key: string) {
     }
 }
 
+interface ParsedHeroTitle {
+    line1: string;
+    line2Prefix: string;
+    accent: string;
+    line2Suffix: string;
+}
+
+const parsedHeroTitle = computed<ParsedHeroTitle>(() => {
+    const rawTitleSetting = getSetting('hero_title');
+    const rawAccentSetting = getSetting('hero_title_accent');
+
+    let titleText = (rawTitleSetting || `${t('hero_title_1')}\n${t('hero_title_2')}`).trim();
+    let accentText = (rawAccentSetting || t('hero_title_accent') || '').trim();
+
+    // Auto-detect accent keyword if not explicitly provided
+    if (!accentText) {
+        if (titleText.includes('Sukapura')) {
+            accentText = 'Sukapura';
+        } else if (titleText.includes('KITA!')) {
+            accentText = 'KITA!';
+        }
+    }
+
+    // If title has a line break
+    if (titleText.includes('\n')) {
+        const lines = titleText.split('\n').map((l: string) => l.trim()).filter(Boolean);
+        const line1 = lines[0] || '';
+        const line2 = lines.slice(1).join(' ');
+
+        if (accentText && line2.toLowerCase().includes(accentText.toLowerCase())) {
+            const regex = new RegExp(`(${accentText.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'i');
+            const parts = line2.split(regex);
+            return {
+                line1,
+                line2Prefix: parts[0]?.trim() || '',
+                accent: parts[1] || accentText,
+                line2Suffix: parts.slice(2).join('').trim() || '',
+            };
+        }
+
+        return {
+            line1,
+            line2Prefix: line2,
+            accent: accentText,
+            line2Suffix: '',
+        };
+    }
+
+    // Title without line break: detect if accent is at the end or inside titleText
+    if (accentText && titleText.toLowerCase().includes(accentText.toLowerCase())) {
+        const regex = new RegExp(`\\s*(${accentText.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'i');
+        const match = titleText.match(regex);
+        if (match && match.index !== undefined) {
+            const before = titleText.substring(0, match.index).trim();
+            const foundAccent = match[1];
+            return {
+                line1: before,
+                line2Prefix: '',
+                accent: foundAccent,
+                line2Suffix: '',
+            };
+        }
+    }
+
+    return {
+        line1: titleText,
+        line2Prefix: '',
+        accent: accentText,
+        line2Suffix: '',
+    };
+});
+
 // ==========================================
 // 4 BAGAN STATISTIK QUICK EDIT IN BUILDER
 // ==========================================
@@ -1460,36 +1532,31 @@ function onPreloaderFinished() {
                             <h1
                                 class="text-3xl font-black leading-[1.14] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
                             >
-                                <template v-if="getSetting('hero_title')">
-                                    {{ getSetting('hero_title') }}
-                                    <span
-                                        v-if="getSetting('hero_title_accent')"
-                                        class="decoration-continuous ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
-                                        style="
-                                            text-decoration-skip-ink: none;
-                                            -webkit-text-decoration-skip: none;
-                                            text-underline-offset: 0.25em;
-                                        "
-                                    >
-                                        {{ getSetting('hero_title_accent') }}
-                                    </span>
-                                </template>
-                                <template v-else>
-                                    {{ t('hero_title_1')
-                                    }}<br class="sm:block" />
-                                    <span class="inline-block">{{
-                                        t('hero_title_2')
-                                    }}</span>
-                                    <span
-                                        class="decoration-continuous ml-2 inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
-                                        style="
-                                            text-decoration-skip-ink: none;
-                                            -webkit-text-decoration-skip: none;
-                                            text-underline-offset: 0.25em;
-                                        "
-                                        >{{ t('hero_title_accent') }}</span
-                                    >
-                                </template>
+                                <span class="inline-block">{{ parsedHeroTitle.line1 }}</span>
+                                <br class="sm:block" />
+                                <span
+                                    v-if="parsedHeroTitle.line2Prefix"
+                                    class="inline-block mr-2 sm:mr-3"
+                                >
+                                    {{ parsedHeroTitle.line2Prefix }}
+                                </span>
+                                <span
+                                    v-if="parsedHeroTitle.accent"
+                                    class="decoration-continuous inline-block text-[#F5B800] underline decoration-[#F5B800] decoration-wavy [text-decoration-skip-ink:none] [text-underline-offset:0.25em]"
+                                    style="
+                                        text-decoration-skip-ink: none;
+                                        -webkit-text-decoration-skip: none;
+                                        text-underline-offset: 0.25em;
+                                    "
+                                >
+                                    {{ parsedHeroTitle.accent }}
+                                </span>
+                                <span
+                                    v-if="parsedHeroTitle.line2Suffix"
+                                    class="inline-block ml-2 sm:ml-3"
+                                >
+                                    {{ parsedHeroTitle.line2Suffix }}
+                                </span>
                             </h1>
                         </div>
 
@@ -1507,32 +1574,32 @@ function onPreloaderFinished() {
                                 <path d="M50 10 L 62 12 L 58 24" />
                             </svg>
                         </div>
+                    </div>
 
-                        <!-- Hero Subtitle / Description: Clean, elegant, right beneath the title -->
-                        <div
-                            class="relative mx-auto mt-2.5 max-w-2xl px-2 text-center sm:mt-3.5"
-                            :class="[
-                                isCustomizer
-                                    ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2 transition hover:bg-[#F5B800]/20'
-                                    : '',
-                            ]"
-                            @click="notifyCustomizer('hero_description')"
+                    <!-- Teks Kecil Penjelasan Singkat (Hero Description) Langsung di Bawah Sukapura (Hanya di Mobile < lg) -->
+                    <div
+                        class="relative mx-auto mt-2.5 max-w-xl text-center sm:mt-3.5 sm:max-w-2xl lg:hidden"
+                        :class="[
+                            isCustomizer
+                                ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
+                                : '',
+                        ]"
+                        @click="notifyCustomizer('hero_description')"
+                    >
+                        <span
+                            v-if="isCustomizer"
+                            class="pointer-events-none absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] opacity-0 shadow-md ring-1 ring-black/20 transition-all duration-200 group-hover/hero-desc:pointer-events-auto group-hover/hero-desc:opacity-100"
                         >
-                            <span
-                                v-if="isCustomizer"
-                                class="pointer-events-none absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] opacity-0 shadow-md ring-1 ring-black/20 transition-all duration-200 group-hover/hero-desc:pointer-events-auto group-hover/hero-desc:opacity-100"
-                            >
-                                <Pencil class="h-2.5 w-2.5" />
-                                Edit Deskripsi
-                            </span>
-                            <div
-                                class="prose prose-sm prose-invert mx-auto text-xs font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-sm md:text-base"
-                                v-html="
-                                    getSetting('hero_description') ||
-                                    t('hero_desc')
-                                "
-                            />
-                        </div>
+                            <Pencil class="h-2.5 w-2.5" />
+                            Edit Deskripsi
+                        </span>
+                        <div
+                            class="prose prose-sm prose-invert mx-auto text-xs font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-sm"
+                            v-html="
+                                getSetting('hero_description') ||
+                                t('hero_desc')
+                            "
+                        />
                     </div>
                 </div>
 
@@ -1549,8 +1616,35 @@ function onPreloaderFinished() {
                     <div
                         class="hidden items-end justify-between gap-6 lg:grid lg:grid-cols-12"
                     >
-                        <!-- LEFT COLUMN: Quick Access Buttons (Desktop only - Mobile uses top search & bottom nav) -->
-                        <div class="text-left lg:col-span-7">
+                        <!-- LEFT COLUMN: Description & Quick Access Buttons (Desktop only - Mobile uses top search & bottom nav) -->
+                        <div class="text-left lg:col-span-6 xl:col-span-6">
+                            <!-- Hero Description (Desktop only - Positioned directly above quick access buttons) -->
+                            <div
+                                class="relative inline-block mb-3.5 sm:mb-4"
+                                :class="[
+                                    isCustomizer
+                                        ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
+                                        : '',
+                                ]"
+                                @click="notifyCustomizer('hero_description')"
+                            >
+                                <span
+                                    v-if="isCustomizer"
+                                    class="pointer-events-none absolute -right-2 -top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4D20] opacity-0 shadow-md ring-1 ring-black/20 transition-all duration-200 group-hover/hero-desc:pointer-events-auto group-hover/hero-desc:opacity-100"
+                                >
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    Edit Deskripsi
+                                </span>
+                                <div
+                                    class="prose prose-sm prose-invert max-w-xl text-sm font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-base"
+                                    v-html="
+                                        getSetting('hero_description') ||
+                                        t('hero_desc')
+                                    "
+                                />
+                            </div>
+
+                            <!-- Akses Cepat (Quick Access Buttons) -->
                             <div
                                 :class="[
                                     isCustomizer
@@ -1582,6 +1676,23 @@ function onPreloaderFinished() {
                                 <div
                                     class="mt-2 flex flex-wrap items-center gap-2 sm:gap-2.5"
                                 >
+                                    <button
+                                        type="button"
+                                        data-tooltip-title="Jelajahi Pohon Silsilah"
+                                        data-tooltip-desc="Lompat langsung ke bagan pohon silsilah keluarga interaktif secara vertikal."
+                                        class="group inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-900/70 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-[#F5B800] hover:bg-[#F5B800] hover:text-[#1B4D20] hover:shadow-[0_0_15px_rgba(245,184,0,0.4)] active:scale-95"
+                                        @click="scrollToTree"
+                                    >
+                                        <span>{{
+                                            getSetting(
+                                                'hero_btn1_text',
+                                                t('btn_tree'),
+                                            )
+                                        }}</span>
+                                        <ArrowUpRight
+                                            class="h-3.5 w-3.5 text-[#F5B800] transition-colors group-hover:text-[#1B4D20]"
+                                        />
+                                    </button>
                                     <button
                                         type="button"
                                         data-tooltip-title="Pencarian Cepat Wargi"
@@ -1643,7 +1754,7 @@ function onPreloaderFinished() {
 
                         <!-- RIGHT COLUMN: Rating & 4+ Generasi (Desktop only) -->
                         <div
-                            class="flex justify-end lg:col-span-5"
+                            class="flex justify-end lg:col-span-5 lg:col-start-8 xl:col-span-5 xl:col-start-8"
                         >
                             <div
                                 class="relative w-full max-w-sm rounded-2xl bg-zinc-950/75 p-4 shadow-2xl backdrop-blur-xl transition hover:border-[#F5B800]/60 hover:shadow-[0_10px_35px_rgba(245,184,0,0.2)] sm:p-5"
@@ -1743,12 +1854,9 @@ function onPreloaderFinished() {
 
                     <!-- Bottom Bar: Centered Scroll Indicator + Floating Mobile Video Play/Pause -->
                     <div
-                        class="mt-3 flex items-center justify-between sm:mt-4"
+                        class="relative mt-3 flex items-center justify-center sm:mt-4"
                     >
-                        <!-- Mobile Left Spacer for Centering -->
-                        <div class="w-16 lg:hidden"></div>
-
-                        <!-- Center: SCROLL INDICATOR -->
+                        <!-- Center: SCROLL INDICATOR (Always perfectly centered horizontally across all screens) -->
                         <div
                             class="flex flex-col items-center justify-center text-center"
                             :class="
@@ -1772,7 +1880,7 @@ function onPreloaderFinished() {
                                 @click.prevent="scrollToAbout(1200)"
                             >
                                 <span
-                                    class="text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
+                                    class="text-[10px] font-black uppercase tracking-[0.35em] pl-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
                                 >
                                     {{ getSetting('hero_scroll_text', 'SCROLL') }}
                                 </span>
@@ -1794,8 +1902,8 @@ function onPreloaderFinished() {
                             </a>
                         </div>
 
-                        <!-- Mobile-Only Video Play/Pause Glass Button on Far Right -->
-                        <div class="flex w-16 justify-end lg:hidden">
+                        <!-- Mobile-Only Video Play/Pause Glass Button on Far Right (Positioned absolutely so it does not disturb center alignment) -->
+                        <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center lg:hidden">
                             <button
                                 type="button"
                                 data-video-toggle="true"
