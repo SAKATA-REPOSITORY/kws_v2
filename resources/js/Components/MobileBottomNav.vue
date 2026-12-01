@@ -7,14 +7,14 @@ function getIndexFromUrl(urlPath?: string): number {
         (typeof window !== 'undefined'
             ? window.location.pathname + window.location.hash
             : '/');
-    if (raw.startsWith('/galeri') || raw.startsWith('/gallery')) return 1;
-    if (raw.startsWith('/faq')) return 2;
     if (
         raw.startsWith('/tentang-kami') ||
         raw.startsWith('/tentang') ||
         raw.startsWith('/about')
     )
-        return 3;
+        return 1;
+    if (raw.startsWith('/galeri') || raw.startsWith('/gallery')) return 2;
+    if (raw.startsWith('/faq')) return 3;
     return 0;
 }
 
@@ -56,6 +56,13 @@ const tabs: NavTab[] = [
         path: '/',
     },
     {
+        id: 'about',
+        labelKey: 'nav_about',
+        fallbackLabel: 'Tentang',
+        icon: Info,
+        path: '/tentang-kami',
+    },
+    {
         id: 'gallery',
         labelKey: 'nav_gallery',
         fallbackLabel: 'Galeri',
@@ -68,13 +75,6 @@ const tabs: NavTab[] = [
         fallbackLabel: 'FAQ',
         icon: HelpCircle,
         path: '/faq',
-    },
-    {
-        id: 'about',
-        labelKey: 'nav_about',
-        fallbackLabel: 'Tentang',
-        icon: Info,
-        path: '/tentang-kami',
     },
 ];
 

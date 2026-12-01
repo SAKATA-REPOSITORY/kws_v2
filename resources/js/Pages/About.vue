@@ -25,7 +25,9 @@ import {
     Library,
     MapPin,
     MessageCircle,
+    Pause,
     Pencil,
+    Play,
     Plus,
     Scroll,
     Shield,
@@ -2090,6 +2092,61 @@ const programs = computed(() => {
 });
 
 // ==========================================
+// HALL OF FAME KETUA KWS DARI MASA KE MASA
+// ==========================================
+const isHallOfFamePaused = ref(false);
+
+interface HallOfFameLeader {
+    order: string;
+    name: string;
+    period: string;
+    photo?: string | null;
+}
+
+const latestLeaderSpotlight: {
+    name: string;
+    period: string;
+    photo: string | null;
+} = {
+    name: '[Nama Ketua Terbaru]',
+    period: '[Tahun · Ketua Terbaru]',
+    photo: null,
+};
+
+const hallOfFameLeaders: HallOfFameLeader[] = [
+    {
+        order: '01',
+        name: 'R.A.A. Wiratanuningrat',
+        period: '1920 · Pemrakarsa',
+        photo: null,
+    },
+    {
+        order: '02',
+        name: '[Nama Ketua I]',
+        period: '[Tahun Kepemimpinan]',
+        photo: null,
+    },
+    {
+        order: '03',
+        name: '[Nama Ketua II]',
+        period: '[Tahun Kepemimpinan]',
+        photo: null,
+    },
+    {
+        order: '04',
+        name: '[Nama Ketua III]',
+        period: '[Tahun Kepemimpinan]',
+        photo: null,
+    },
+    {
+        order: '05',
+        name: '[Nama Ketua IV]',
+        period: '[Tahun Kepemimpinan]',
+        photo: null,
+    },
+];
+
+// ==========================================
 // 4 PRINSIP DASAR PENJAGAAN MARWAH (COMPUTED)
 // ==========================================
 const keyPrinciples = computed(() => {
@@ -2431,243 +2488,218 @@ const misiList = computed(() => {
 
             <!-- Content Sections Container -->
             <div class="mt-8 space-y-8 sm:space-y-10">
-                <!-- Section 1: Hakikat & Peran Luhur KWS -->
+                <!-- Section: Struktur Kepengurusan KWS (Space siap diisi layout struktur kepengurusan) -->
                 <section
+                    id="struktur-kepengurusan-kws"
                     class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Hakikat Header Block (Diedit tersendiri: Edit Hakikat) -->
-                    <div
-                        class="relative rounded-2xl p-4 transition-all"
-                        :class="
-                            isCustomizerMode
-                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                                : ''
-                        "
-                        @click="
-                            isCustomizerMode
-                                ? openQuickEdit('about_hakikat')
-                                : null
-                        "
-                    >
-                        <!-- Customizer Edit Badge: Edit Hakikat -->
-                        <button
-                            v-if="isCustomizerMode"
-                            type="button"
-                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                            @click.stop="openQuickEdit('about_hakikat')"
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                            <h2
+                                class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            >
+                                Struktur Kepengurusan KWS
+                            </h2>
+                            <p
+                                class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                            >
+                                Susunan kepengurusan resmi Paguyuban Kumpulan Wargi Sukapura (KWS).
+                            </p>
+                        </div>
+                        <span
+                            class="text-xs font-semibold text-[#7D4E10] dark:text-[#F5B800]"
                         >
-                            <Pencil class="h-3 w-3" />
-                            <span>Edit Hakikat</span>
-                        </button>
-
-                        <h2
-                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                            :class="isCustomizerMode ? 'pr-28' : ''"
-                        >
-                            {{
-                                getSetting(
-                                    'about_principles_title',
-                                    'Hakikat & Makna Keberadaan Paguyuban KWS',
-                                )
-                            }}
-                        </h2>
-                        <p
-                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                        >
-                            {{
-                                getSetting(
-                                    'about_principles_desc',
-                                    'Dalam kebudayaan masyarakat Sunda, mengenal asal-usul keluarga dan merawat hubungan kekerabatan adalah sebuah kewajiban moral yang sangat mendasar. Ungkapan klasik "Kudu nyaho ka indung bapa, nini aki, buyut, bao, jangga wareng, udeg-udeg, gantung siwur" menjadi ruh di balik berdirinya KWS.',
-                                )
-                            }}
-                        </p>
+                            Segera hadir
+                        </span>
                     </div>
 
-                    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
-                        <div
-                            v-for="(p, idx) in keyPrinciples"
-                            :key="idx"
-                            :draggable="isCustomizerMode"
-                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-3.5 shadow-sm transition-all duration-300 xs:p-4 sm:p-6"
-                            :class="[
-                                isCustomizerMode
-                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-white hover:border-[#1B4D20]/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-800/50',
-                                draggedCardType === 'principle' &&
-                                draggedCardIdx === idx
-                                    ? 'scale-[0.98] opacity-40'
-                                    : '',
-                                draggedCardType === 'principle' &&
-                                dropTargetCardIdx === idx
-                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
-                                    : '',
-                            ]"
-                            @dragstart="
-                                onCardDragStart($event, 'principle', idx)
-                            "
-                            @dragover.prevent="
-                                onCardDragOver($event, 'principle', idx)
-                            "
-                            @dragleave="
-                                onCardDragLeave($event, 'principle', idx)
-                            "
-                            @drop="onCardDrop($event, 'principle', idx)"
-                            @dragend="onCardDragEnd"
-                            @click.stop="
-                                isCustomizerMode
-                                    ? openQuickEdit('about_principle_' + idx)
-                                    : null
-                            "
+                    <div
+                        class="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-[#F8FAF7] p-6 text-center dark:border-zinc-700 dark:bg-zinc-800/30 sm:min-h-[230px] sm:p-10"
+                    >
+                        <p
+                            class="text-sm font-bold text-zinc-800 dark:text-zinc-100 sm:text-base"
                         >
-                            <!-- Watermark Number in Corner -->
-                            <span
-                                class="pointer-events-none absolute -right-1 -top-2 select-none text-5xl font-black text-zinc-100/80 transition-all duration-300 group-hover:text-emerald-50 dark:text-zinc-800/25 dark:group-hover:text-zinc-700/30 sm:-right-2 sm:-top-4 sm:text-7xl"
-                                aria-hidden="true"
+                            [Placeholder Bagan Struktur Kepengurusan KWS]
+                        </p>
+                        <p
+                            class="mt-1.5 max-w-md text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
+                        >
+                            Area ini disiapkan khusus untuk bagan dan susunan struktur kepengurusan setelah layout resmi dikirimkan.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Section: Hall of Fame Ketua Umum KWS dari Masa ke Masa -->
+                <section
+                    id="hall-of-fame-ketua"
+                    class="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                >
+                    <!-- Header & Accessible Pause/Play Control -->
+                    <div
+                        class="flex flex-col gap-4 border-b border-zinc-200/80 pb-5 dark:border-zinc-800 sm:flex-row sm:items-end sm:justify-between"
+                    >
+                        <div>
+                            <p
+                                class="text-xs font-bold tracking-wide text-[#7D4E10] dark:text-[#F5B800]"
                             >
-                                0{{ idx + 1 }}
-                            </span>
-
-                            <div class="relative z-10">
-                                <div
-                                    class="flex items-center justify-between gap-1.5 sm:gap-2"
-                                >
-                                    <div
-                                        class="flex items-center gap-1.5 sm:gap-2"
-                                    >
-                                        <!-- Reorder & Drag Controls in Customizer Mode -->
-                                        <div
-                                            v-if="isCustomizerMode"
-                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
-                                            @click.stop
-                                        >
-                                            <div
-                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
-                                                title="Tahan & geser untuk mengubah urutan"
-                                            >
-                                                <GripVertical
-                                                    class="h-3.5 w-3.5"
-                                                />
-                                            </div>
-                                            <button
-                                                type="button"
-                                                :disabled="idx === 0"
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sebelum"
-                                                @click.stop="
-                                                    movePrinciple(idx, 'prev')
-                                                "
-                                            >
-                                                <ChevronLeft class="h-3 w-3" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                :disabled="
-                                                    idx ===
-                                                    keyPrinciples.length - 1
-                                                "
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sesudah"
-                                                @click.stop="
-                                                    movePrinciple(idx, 'next')
-                                                "
-                                            >
-                                                <ChevronRight class="h-3 w-3" />
-                                            </button>
-                                        </div>
-
-                                        <div
-                                            class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#F5B800]/40 bg-[#1B4D20] text-xs font-black tracking-wide text-[#F5B800] shadow-sm transition duration-300 group-hover:scale-105 group-hover:border-[#F5B800] dark:border-[#1B4D20]/50 dark:bg-[#F5B800] dark:text-[#1B4D20] sm:h-10 sm:w-10 sm:text-sm"
-                                        >
-                                            0{{ idx + 1 }}
-                                        </div>
-                                    </div>
-
-                                    <div
-                                        class="flex items-center gap-1 sm:gap-1.5"
-                                    >
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[9px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20] sm:px-2.5 sm:text-[10px]"
-                                            :title="'Edit Prinsip ' + (idx + 1)"
-                                            @click.stop="
-                                                openQuickEdit(
-                                                    'about_principle_' + idx,
-                                                )
-                                            "
-                                        >
-                                            <Pencil class="h-2.5 w-2.5" />
-                                            <span>Edit 0{{ idx + 1 }}</span>
-                                        </button>
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            :disabled="
-                                                keyPrinciples.length <= 1
-                                            "
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
-                                            title="Hapus kartu prinsip ini"
-                                            @click.stop="deletePrinciple(idx)"
-                                        >
-                                            <Trash2 class="h-3 w-3" />
-                                        </button>
-                                        <span
-                                            class="rounded-full border border-zinc-200/80 bg-zinc-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-400 sm:px-2.5 sm:text-[10px]"
-                                        >
-                                            0{{ idx + 1 }} /
-                                            {{
-                                                keyPrinciples.length < 10
-                                                    ? '0' + keyPrinciples.length
-                                                    : keyPrinciples.length
-                                            }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <h3
-                                    class="mt-2 text-xs font-bold leading-snug text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800] xs:text-sm sm:mt-4 sm:text-base"
-                                >
-                                    {{ p.title }}
-                                </h3>
-                                <!-- Mobile Shortened Description (Ringkas & Padat) -->
-                                <p
-                                    class="mt-1.5 line-clamp-4 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400 sm:hidden"
-                                    :title="p.desc"
-                                >
-                                    {{ getShortDesc(p.desc, idx) }}
-                                </p>
-                                <!-- Desktop Full Description -->
-                                <p
-                                    class="mt-2 hidden text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 sm:block sm:text-sm sm:leading-relaxed"
-                                >
-                                    {{ p.desc }}
-                                </p>
-                            </div>
+                                Jejak Kepemimpinan · Sejak 1 Juli 1920
+                            </p>
+                            <h2
+                                class="mt-1 text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                            >
+                                Ketua Umum KWS dari Masa ke Masa
+                            </h2>
+                            <p
+                                class="mt-1.5 max-w-2xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                            >
+                                Penghormatan bagi pemrakarsa dan para ketua umum yang mengemban amanah menakhodai Kumpulan Wargi Sukapura lintas generasi.
+                            </p>
                         </div>
 
-                        <!-- Tambah Prinsip Baru Button in Customizer Mode -->
                         <button
-                            v-if="isCustomizerMode"
                             type="button"
-                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40"
-                            @click.stop="addNewPrinciple"
+                            class="inline-flex min-h-[44px] w-fit cursor-pointer items-center gap-2 self-start rounded-xl border border-zinc-300 bg-[#F8FAF7] px-4 py-2 text-xs font-bold text-zinc-800 transition hover:border-[#1B4D20] hover:bg-[#EEF3EE] hover:text-[#1B4D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-[#F5B800] dark:hover:text-[#F5B800] dark:focus-visible:ring-[#F5B800] sm:self-auto"
+                            :aria-pressed="isHallOfFamePaused"
+                            @click="isHallOfFamePaused = !isHallOfFamePaused"
+                        >
+                            <Play
+                                v-if="isHallOfFamePaused"
+                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                aria-hidden="true"
+                            />
+                            <Pause
+                                v-else
+                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                aria-hidden="true"
+                            />
+                            <span>{{
+                                isHallOfFamePaused
+                                    ? 'Lanjutkan Gerak'
+                                    : 'Jeda Gerak'
+                            }}</span>
+                        </button>
+                    </div>
+
+                    <!-- Asymmetric Heritage Spotlight (Left) + Compact Moving Ribbon (Right) -->
+                    <div
+                        class="mt-6 grid items-stretch gap-4 lg:grid-cols-12"
+                    >
+                        <!-- Left Focal Plaque: Ketua Umum Terbaru -->
+                        <article
+                            class="flex flex-col items-center justify-center rounded-2xl bg-[#123616] px-5 py-5 text-center text-white lg:col-span-3"
                         >
                             <div
-                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                class="relative mx-auto h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-dashed border-[#F5B800]/50 bg-[#0c260f] sm:h-20 sm:w-20"
                             >
-                                <Plus class="h-5 w-5" />
+                                <img
+                                    v-if="latestLeaderSpotlight.photo"
+                                    :src="latestLeaderSpotlight.photo"
+                                    :alt="latestLeaderSpotlight.name"
+                                    width="80"
+                                    height="80"
+                                    class="h-full w-full object-cover object-top"
+                                />
+                                <div
+                                    v-else
+                                    class="flex h-full w-full flex-col items-center justify-center gap-0.5 text-[#F5B800]"
+                                    aria-hidden="true"
+                                >
+                                    <svg
+                                        class="h-7 w-7 opacity-85 sm:h-8 sm:w-8"
+                                        fill="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                        />
+                                    </svg>
+                                    <span
+                                        class="text-[9px] font-semibold uppercase tracking-wider"
+                                    >
+                                        Foto
+                                    </span>
+                                </div>
                             </div>
-                            <span
-                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                            <h3
+                                class="mt-3 text-sm font-extrabold leading-snug text-white sm:text-base"
                             >
-                                + Tambah Prinsip Baru
-                            </span>
-                            <span
-                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
+                                {{ latestLeaderSpotlight.name }}
+                            </h3>
+                            <p
+                                class="mt-0.5 text-xs font-bold tabular-nums text-[#F5B800]"
                             >
-                                Tambah pilar penjagaan marwah KWS
-                            </span>
-                        </button>
+                                {{ latestLeaderSpotlight.period }}
+                            </p>
+                        </article>
+
+                        <!-- Right Moving Marquee Track (Foto di Tengah Atas, Lalu Nama & Tahun Kepemimpinan) -->
+                        <div
+                            class="group/hof hof-marquee-viewport relative flex items-center overflow-hidden lg:col-span-9"
+                        >
+                            <div
+                                class="hof-marquee-track flex w-max"
+                                :class="{ 'is-paused': isHallOfFamePaused }"
+                            >
+                                <div
+                                    v-for="loopIdx in 2"
+                                    :key="`hof-loop-${loopIdx}`"
+                                    class="flex shrink-0 items-stretch gap-3.5 pr-3.5"
+                                    :aria-hidden="
+                                        loopIdx === 2 ? 'true' : undefined
+                                    "
+                                >
+                                    <article
+                                        v-for="leader in hallOfFameLeaders"
+                                        :key="`hof-${loopIdx}-${leader.order}`"
+                                        class="flex w-[180px] flex-shrink-0 flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-[#F8FAF7] px-4 py-5 text-center transition-colors hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:border-[#F5B800]/40 sm:w-[200px]"
+                                    >
+                                        <div
+                                            class="relative mx-auto h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-dashed border-zinc-400/75 bg-white dark:border-zinc-600 dark:bg-zinc-900 sm:h-20 sm:w-20"
+                                        >
+                                            <img
+                                                v-if="leader.photo"
+                                                :src="leader.photo"
+                                                :alt="leader.name"
+                                                width="80"
+                                                height="80"
+                                                class="h-full w-full object-cover object-top"
+                                            />
+                                            <div
+                                                v-else
+                                                class="flex h-full w-full flex-col items-center justify-center gap-0.5 text-zinc-600 dark:text-zinc-300"
+                                                aria-hidden="true"
+                                            >
+                                                <svg
+                                                    class="h-7 w-7 opacity-80 sm:h-8 sm:w-8"
+                                                    fill="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path
+                                                        d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                                    />
+                                                </svg>
+                                                <span
+                                                    class="text-[9px] font-semibold uppercase tracking-wider"
+                                                >
+                                                    Foto
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <h3
+                                            class="mt-3 w-full truncate text-sm font-bold text-zinc-950 dark:text-white"
+                                        >
+                                            {{ leader.name }}
+                                        </h3>
+                                        <p
+                                            class="mt-0.5 w-full truncate text-xs font-semibold tabular-nums text-[#7D4E10] dark:text-[#F5B800]"
+                                        >
+                                            {{ leader.period }}
+                                        </p>
+                                    </article>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -2916,355 +2948,138 @@ const misiList = computed(() => {
                     </div>
                 </section>
 
-                <!-- Section 3: Situs Makam Leluhur & Cagar Budaya (Kabuyutan) -->
-                <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
-                >
-                    <!-- Header Situs & Kabuyutan (Editable Judul & Pengantar) -->
-                    <div
-                        class="relative rounded-2xl transition-all duration-300"
-                        :class="
-                            isCustomizerMode
-                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                                : ''
-                        "
-                        @click="
-                            isCustomizerMode
-                                ? openQuickEdit('about_sites_header')
-                                : null
-                        "
-                    >
-                        <!-- Customizer Edit Badge for Header only -->
-                        <button
-                            v-if="isCustomizerMode"
-                            type="button"
-                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                            @click.stop="openQuickEdit('about_sites_header')"
-                        >
-                            <Pencil class="h-3 w-3" />
-                            <span>Edit Judul & Pengantar</span>
-                        </button>
-
-                        <h2
-                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                            :class="isCustomizerMode ? 'pr-32' : ''"
-                        >
-                            {{
-                                getSetting(
-                                    'about_sites_title',
-                                    'Situs Cagar Budaya & Makam Leluhur (Kabuyutan Kasukapuraan)',
-                                )
-                            }}
-                        </h2>
-                        <p
-                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                        >
-                            {{
-                                getSetting(
-                                    'about_sites_desc',
-                                    'Kumpulan Wargi Sukapura secara aktif merawat, menginventarisasi, dan melakukan ziarah rutin ke kompleks pemakaman para leluhur dalem serta monumen bersejarah yang tersebar di wilayah Tasikmalaya:',
-                                )
-                            }}
-                        </p>
-                    </div>
-
-                    <!-- Heritage Sites Grid (Cards editable per card) -->
-                    <div class="mt-6 grid gap-5 sm:grid-cols-2">
-                        <div
-                            v-for="(site, idx) in heritageSites"
-                            :key="idx"
-                            :draggable="isCustomizerMode"
-                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
-                            :class="[
-                                isCustomizerMode
-                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10',
-                                draggedCardType === 'site' &&
-                                draggedCardIdx === idx
-                                    ? 'scale-[0.98] opacity-40'
-                                    : '',
-                                draggedCardType === 'site' &&
-                                dropTargetCardIdx === idx
-                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
-                                    : '',
-                            ]"
-                            @dragstart="onCardDragStart($event, 'site', idx)"
-                            @dragover.prevent="
-                                onCardDragOver($event, 'site', idx)
-                            "
-                            @dragleave="onCardDragLeave($event, 'site', idx)"
-                            @drop="onCardDrop($event, 'site', idx)"
-                            @dragend="onCardDragEnd"
-                            @click.stop="
-                                isCustomizerMode
-                                    ? openQuickEdit('about_site_' + idx)
-                                    : null
-                            "
-                        >
-                            <div>
-                                <div
-                                    class="flex items-center justify-between gap-2"
-                                >
-                                    <div class="flex items-center gap-2">
-                                        <!-- Reorder & Drag Controls in Customizer Mode -->
-                                        <div
-                                            v-if="isCustomizerMode"
-                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
-                                            @click.stop
-                                        >
-                                            <div
-                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
-                                                title="Tahan & geser untuk mengubah urutan"
-                                            >
-                                                <GripVertical
-                                                    class="h-3.5 w-3.5"
-                                                />
-                                            </div>
-                                            <button
-                                                type="button"
-                                                :disabled="idx === 0"
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sebelum"
-                                                @click.stop="
-                                                    moveSite(idx, 'prev')
-                                                "
-                                            >
-                                                <ChevronLeft class="h-3 w-3" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                :disabled="
-                                                    idx ===
-                                                    heritageSites.length - 1
-                                                "
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sesudah"
-                                                @click.stop="
-                                                    moveSite(idx, 'next')
-                                                "
-                                            >
-                                                <ChevronRight class="h-3 w-3" />
-                                            </button>
-                                        </div>
-
-                                        <div
-                                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800] dark:bg-[#1B4D20]/80"
-                                        >
-                                            <component
-                                                :is="site.icon"
-                                                class="h-4 w-4"
-                                            />
-                                        </div>
-                                        <div>
-                                            <h3
-                                                class="text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
-                                            >
-                                                {{ site.name }}
-                                            </h3>
-                                            <div
-                                                class="text-[11px] font-semibold text-[#A36B24] dark:text-[#F5B800]"
-                                            >
-                                                {{ site.title }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5">
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                            :title="'Edit Situs ' + (idx + 1)"
-                                            @click.stop="
-                                                openQuickEdit(
-                                                    'about_site_' + idx,
-                                                )
-                                            "
-                                        >
-                                            <Pencil class="h-2.5 w-2.5" />
-                                            <span>Edit #{{ idx + 1 }}</span>
-                                        </button>
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            :disabled="
-                                                heritageSites.length <= 1
-                                            "
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
-                                            title="Hapus situs cagar budaya ini"
-                                            @click.stop="deleteSite(idx)"
-                                        >
-                                            <Trash2 class="h-3 w-3" />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <p
-                                    class="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
-                                >
-                                    {{ site.desc }}
-                                </p>
-                            </div>
-
-                            <div
-                                class="mt-4 flex items-center gap-1.5 border-t border-zinc-100 pt-3 text-[11px] font-medium text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400"
-                            >
-                                <MapPin
-                                    class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#F5B800]"
-                                />
-                                <span>{{ site.location }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Tambah Situs Baru Button in Customizer Mode -->
-                        <button
-                            v-if="isCustomizerMode"
-                            type="button"
-                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40"
-                            @click.stop="addNewSite"
-                        >
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                            >
-                                <Plus class="h-5 w-5" />
-                            </div>
-                            <span
-                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
-                            >
-                                + Tambah Situs Baru
-                            </span>
-                            <span
-                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
-                            >
-                                Tambah data cagar budaya atau makam karuhun
-                            </span>
-                        </button>
-                    </div>
-                </section>
-
                 <!-- Section 4: Visi & Misi Paguyuban -->
                 <section
                     class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <div class="grid gap-8 lg:grid-cols-12">
-                        <!-- Kolom Kiri: Visi & Komitmen -->
-                        <div
-                            class="flex flex-col justify-between lg:col-span-5"
-                        >
-                            <div>
-                                <!-- Kartu Visi Kami (Editable per Card) -->
-                                <div
-                                    class="relative rounded-2xl transition-all duration-300"
-                                    :class="
-                                        isCustomizerMode
-                                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                                            : ''
-                                    "
-                                    @click="
-                                        isCustomizerMode
-                                            ? openQuickEdit('about_visi')
-                                            : null
+                    <div
+                        class="grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-12"
+                    >
+                        <!-- Kolom Kiri: Visi Kami & Komitmen Otentisitas (50% Simetris, Tipografi Editorial) -->
+                        <div class="flex h-full flex-col justify-between">
+                            <!-- Kartu Visi Kami (Editable per Card) -->
+                            <div
+                                class="relative rounded-2xl transition-all duration-300"
+                                :class="
+                                    isCustomizerMode
+                                        ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                        : ''
+                                "
+                                @click="
+                                    isCustomizerMode
+                                        ? openQuickEdit('about_visi')
+                                        : null
+                                "
+                            >
+                                <!-- Customizer Edit Badge for Visi -->
+                                <button
+                                    v-if="isCustomizerMode"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Visi Kami"
+                                    @click.stop="
+                                        openQuickEdit('about_visi')
                                     "
                                 >
-                                    <!-- Customizer Edit Badge for Visi -->
-                                    <button
-                                        v-if="isCustomizerMode"
-                                        type="button"
-                                        class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                        title="Edit Visi Kami"
-                                        @click.stop="
-                                            openQuickEdit('about_visi')
-                                        "
-                                    >
-                                        <Pencil class="h-2.5 w-2.5" />
-                                        <span>Edit Visi</span>
-                                    </button>
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    <span>Edit Visi</span>
+                                </button>
 
-                                    <h2
-                                        class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                                        :class="isCustomizerMode ? 'pr-20' : ''"
+                                <h2
+                                    class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                                    :class="isCustomizerMode ? 'pr-20' : ''"
+                                >
+                                    {{
+                                        getSetting(
+                                            'about_visi_title',
+                                            'Visi Kami',
+                                        )
+                                    }}
+                                </h2>
+
+                                <blockquote class="mt-5">
+                                    <span
+                                        class="block font-serif text-4xl font-bold leading-none text-[#7D4E10] dark:text-[#F5B800]"
+                                        aria-hidden="true"
+                                        >“</span
+                                    >
+                                    <p
+                                        class="mt-1 text-base font-semibold leading-relaxed text-zinc-900 dark:text-zinc-100 sm:text-lg sm:leading-relaxed"
                                     >
                                         {{
-                                            getSetting(
-                                                'about_visi_title',
-                                                'Visi Kami',
-                                            )
-                                        }}
-                                    </h2>
-                                    <blockquote
-                                        class="mt-4 rounded-2xl border-l-4 border-[#1B4D20] bg-emerald-50/60 p-5 text-xs font-medium italic leading-relaxed text-zinc-800 dark:border-[#F5B800] dark:bg-zinc-800/80 dark:text-zinc-200 sm:text-sm"
-                                    >
-                                        "{{
                                             getSetting(
                                                 'about_visi_quote',
                                                 'Terwujudnya ikatan kekeluargaan Wargi Sukapura yang rukun, guyub, berakar kokoh pada keluhuran budi pekerti leluhur, serta adaptif dan berdaya guna dalam kemajuan peradaban bangsa.',
                                             )
-                                        }}"
-                                    </blockquote>
-                                </div>
-
-                                <!-- Kartu Komitmen Otentisitas Nasab (Editable per Card) -->
-                                <div
-                                    class="relative mt-6 rounded-2xl p-4 transition-all duration-300"
-                                    :class="
-                                        isCustomizerMode
-                                            ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                                            : 'border border-zinc-100 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-800/40'
-                                    "
-                                    @click="
-                                        isCustomizerMode
-                                            ? openQuickEdit(
-                                                  'about_visi_commitment',
-                                              )
-                                            : null
-                                    "
-                                >
-                                    <!-- Customizer Edit Badge for Komitmen -->
-                                    <button
-                                        v-if="isCustomizerMode"
-                                        type="button"
-                                        class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                        title="Edit Komitmen Otentisitas"
-                                        @click.stop="
-                                            openQuickEdit(
-                                                'about_visi_commitment',
-                                            )
-                                        "
-                                    >
-                                        <Pencil class="h-2.5 w-2.5" />
-                                        <span>Edit Komitmen</span>
-                                    </button>
-
-                                    <div
-                                        class="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-white"
-                                        :class="isCustomizerMode ? 'pr-28' : ''"
-                                    >
-                                        <ShieldCheck
-                                            class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
-                                        />
-                                        <span>{{
-                                            getSetting(
-                                                'about_visi_commitment_title',
-                                                'Komitmen Otentisitas Nasab',
-                                            )
-                                        }}</span>
-                                    </div>
-                                    <p
-                                        class="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400"
-                                    >
-                                        {{
-                                            getSetting(
-                                                'about_visi_commitment_desc',
-                                                'Setiap nama dan hubungan keluarga yang tertera dalam diagram pohon silsilah telah diverifikasi melalui kitab catatan nasab resmi dan persetujuan para sesepuh wargi Sukapura.',
-                                            )
                                         }}
                                     </p>
+                                </blockquote>
+                            </div>
+
+                            <!-- Komitmen Otentisitas Nasab (Editorial Footnote dengan Hairline Rule) -->
+                            <div
+                                class="relative mt-8 border-t border-zinc-200 pt-6 transition-all duration-300 dark:border-zinc-800"
+                                :class="
+                                    isCustomizerMode
+                                        ? 'group cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
+                                        : ''
+                                "
+                                @click="
+                                    isCustomizerMode
+                                        ? openQuickEdit(
+                                              'about_visi_commitment',
+                                          )
+                                        : null
+                                "
+                            >
+                                <!-- Customizer Edit Badge for Komitmen -->
+                                <button
+                                    v-if="isCustomizerMode"
+                                    type="button"
+                                    class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                                    title="Edit Komitmen Otentisitas"
+                                    @click.stop="
+                                        openQuickEdit(
+                                            'about_visi_commitment',
+                                        )
+                                    "
+                                >
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    <span>Edit Komitmen</span>
+                                </button>
+
+                                <div
+                                    class="flex items-center gap-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800] sm:text-sm"
+                                    :class="isCustomizerMode ? 'pr-28' : ''"
+                                >
+                                    <ShieldCheck
+                                        class="h-4 w-4 flex-shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <span>{{
+                                        getSetting(
+                                            'about_visi_commitment_title',
+                                            'Komitmen Otentisitas Nasab',
+                                        )
+                                    }}</span>
                                 </div>
+                                <p
+                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                                >
+                                    {{
+                                        getSetting(
+                                            'about_visi_commitment_desc',
+                                            'Setiap nama dan hubungan keluarga yang tertera dalam diagram pohon silsilah telah diverifikasi melalui kitab catatan nasab resmi dan persetujuan para sesepuh wargi Sukapura.',
+                                        )
+                                    }}
+                                </p>
                             </div>
                         </div>
 
-                        <!-- Kolom Kanan: Judul Misi & 5 Kartu Misi -->
-                        <div class="lg:col-span-7">
+                        <!-- Kolom Kanan: Judul Misi & Daftar Bernomor Editorial (50% Simetris) -->
+                        <div
+                            class="flex h-full flex-col lg:border-l lg:border-zinc-200 lg:pl-12 dark:lg:border-zinc-800"
+                        >
                             <!-- Judul Misi Strategis (Editable Header) -->
                             <div
                                 class="relative rounded-2xl transition-all duration-300"
@@ -3309,19 +3124,19 @@ const misiList = computed(() => {
                                 </h2>
                             </div>
 
-                            <!-- List Misi (Editable per Card) -->
-                            <ul
-                                class="mt-4 space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                            <!-- List Misi: Hairline-Divided Editorial Rows (Tanpa Kartu-dalam-Kartu Berulang) -->
+                            <ol
+                                class="mt-4 flex flex-1 flex-col justify-between divide-y divide-zinc-200/80 text-xs leading-relaxed text-zinc-700 dark:divide-zinc-800 dark:text-zinc-300 sm:text-sm"
                             >
                                 <li
                                     v-for="(m, idx) in misiList"
                                     :key="idx"
                                     :draggable="isCustomizerMode"
-                                    class="group relative flex items-start justify-between gap-3 rounded-2xl transition-all duration-300"
+                                    class="group relative flex items-start justify-between gap-3 py-3.5 first:pt-1 last:pb-0 transition-all duration-200"
                                     :class="[
                                         isCustomizerMode
-                                            ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 p-3.5 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                            : 'p-1',
+                                            ? 'cursor-grab rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 px-3 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
+                                            : '',
                                         draggedCardType === 'misi' &&
                                         draggedCardIdx === idx
                                             ? 'scale-[0.98] opacity-40'
@@ -3351,7 +3166,7 @@ const misiList = computed(() => {
                                     "
                                 >
                                     <div
-                                        class="flex min-w-0 flex-1 items-start gap-2.5"
+                                        class="flex min-w-0 flex-1 items-baseline gap-3.5"
                                     >
                                         <!-- Reorder & Drag Controls in Customizer Mode -->
                                         <div
@@ -3394,18 +3209,16 @@ const misiList = computed(() => {
                                         </div>
 
                                         <span
-                                            class="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#1B4D20] text-[10px] font-bold text-[#F5B800]"
+                                            class="font-mono text-xs font-bold tabular-nums text-[#7D4E10] dark:text-[#F5B800]"
                                         >
-                                            {{ idx + 1 }}
+                                            {{ String(idx + 1).padStart(2, '0') }}
                                         </span>
-                                        <span class="leading-relaxed">
+                                        <p class="leading-relaxed">
                                             <strong
-                                                class="text-zinc-900 dark:text-white"
-                                            >
-                                                {{ m.title }}
-                                            </strong>
-                                            <span> {{ m.desc }}</span>
-                                        </span>
+                                                class="mr-1.5 font-bold text-zinc-950 dark:text-white"
+                                            >{{ m.title }}</strong>
+                                            <span>{{ m.desc }}</span>
+                                        </p>
                                     </div>
 
                                     <div
@@ -3437,7 +3250,7 @@ const misiList = computed(() => {
                                         </button>
                                     </div>
                                 </li>
-                            </ul>
+                            </ol>
 
                             <!-- Tambah Misi Baru Button in Customizer Mode -->
                             <button
@@ -3449,611 +3262,6 @@ const misiList = computed(() => {
                                 <Plus class="h-4 w-4" />
                                 <span>+ Tambah Butir Misi Baru</span>
                             </button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Section 5: Falsafah Luhur Kasukapuraan -->
-                <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
-                >
-                    <!-- Header Section 5 (Editable header only) -->
-                    <div
-                        class="relative rounded-2xl transition-all duration-300"
-                        :class="
-                            isCustomizerMode
-                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                                : ''
-                        "
-                        @click="
-                            isCustomizerMode
-                                ? openQuickEdit('about_falsafah_header')
-                                : null
-                        "
-                    >
-                        <!-- Customizer Edit Badge for Header only -->
-                        <button
-                            v-if="isCustomizerMode"
-                            type="button"
-                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                            @click.stop="openQuickEdit('about_falsafah_header')"
-                        >
-                            <Pencil class="h-3 w-3" />
-                            <span>Edit Judul & Pengantar</span>
-                        </button>
-
-                        <h2
-                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                            :class="isCustomizerMode ? 'pr-32' : ''"
-                        >
-                            {{
-                                getSetting(
-                                    'about_falsafah_title',
-                                    'Falsafah Luhur & Ajaran Kasukapuraan',
-                                )
-                            }}
-                        </h2>
-                        <p
-                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                        >
-                            {{
-                                getSetting(
-                                    'about_falsafah_desc',
-                                    'Nilai-nilai luhur budaya Sunda yang senantiasa menjadi pedoman tata perilaku seluruh wargi Sukapura dalam kehidupan bermasyarakat, berbangsa, dan beragama:',
-                                )
-                            }}
-                        </p>
-                    </div>
-
-                    <!-- Philosophies Grid (Cards editable per card) -->
-                    <div class="mt-6 grid gap-5 sm:grid-cols-2">
-                        <div
-                            v-for="(p, pIdx) in philosophies"
-                            :key="pIdx"
-                            :draggable="isCustomizerMode"
-                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 sm:p-6"
-                            :class="[
-                                isCustomizerMode
-                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-gradient-to-b from-[#F8FAF7] to-white hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:from-zinc-800/40 dark:to-zinc-800/10',
-                                draggedCardType === 'philosophy' &&
-                                draggedCardIdx === pIdx
-                                    ? 'scale-[0.98] opacity-40'
-                                    : '',
-                                draggedCardType === 'philosophy' &&
-                                dropTargetCardIdx === pIdx
-                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
-                                    : '',
-                            ]"
-                            @dragstart="
-                                onCardDragStart($event, 'philosophy', pIdx)
-                            "
-                            @dragover.prevent="
-                                onCardDragOver($event, 'philosophy', pIdx)
-                            "
-                            @dragleave="
-                                onCardDragLeave($event, 'philosophy', pIdx)
-                            "
-                            @drop="onCardDrop($event, 'philosophy', pIdx)"
-                            @dragend="onCardDragEnd"
-                            @click.stop="
-                                isCustomizerMode
-                                    ? openQuickEdit('about_falsafah_' + pIdx)
-                                    : null
-                            "
-                        >
-                            <div>
-                                <div
-                                    class="flex items-center justify-between gap-2"
-                                >
-                                    <div class="flex items-center gap-2">
-                                        <!-- Reorder & Drag Controls in Customizer Mode -->
-                                        <div
-                                            v-if="isCustomizerMode"
-                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
-                                            @click.stop
-                                        >
-                                            <div
-                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
-                                                title="Tahan & geser untuk mengubah urutan"
-                                            >
-                                                <GripVertical
-                                                    class="h-3.5 w-3.5"
-                                                />
-                                            </div>
-                                            <button
-                                                type="button"
-                                                :disabled="pIdx === 0"
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sebelum"
-                                                @click.stop="
-                                                    movePhilosophy(pIdx, 'prev')
-                                                "
-                                            >
-                                                <ChevronLeft class="h-3 w-3" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                :disabled="
-                                                    pIdx ===
-                                                    philosophies.length - 1
-                                                "
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sesudah"
-                                                @click.stop="
-                                                    movePhilosophy(pIdx, 'next')
-                                                "
-                                            >
-                                                <ChevronRight class="h-3 w-3" />
-                                            </button>
-                                        </div>
-
-                                        <div
-                                            class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20] text-[#F5B800] dark:bg-[#1B4D20]/80"
-                                        >
-                                            <component
-                                                :is="p.icon"
-                                                class="h-5 w-5"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5">
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                            :title="
-                                                'Edit Falsafah ' + (pIdx + 1)
-                                            "
-                                            @click.stop="
-                                                openQuickEdit(
-                                                    'about_falsafah_' + pIdx,
-                                                )
-                                            "
-                                        >
-                                            <Pencil class="h-2.5 w-2.5" />
-                                            <span>Edit #{{ pIdx + 1 }}</span>
-                                        </button>
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            :disabled="philosophies.length <= 1"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
-                                            title="Hapus falsafah ini"
-                                            @click.stop="deletePhilosophy(pIdx)"
-                                        >
-                                            <Trash2 class="h-3 w-3" />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <h3
-                                    class="mt-4 text-base font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
-                                >
-                                    {{ p.title }}
-                                </h3>
-                                <div
-                                    class="text-[11px] font-semibold text-[#A36B24] dark:text-[#F5B800]"
-                                >
-                                    {{ p.tagline }}
-                                </div>
-                                <p
-                                    class="mt-2.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
-                                >
-                                    {{ p.desc }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Tambah Falsafah Baru Button in Customizer Mode -->
-                        <button
-                            v-if="isCustomizerMode"
-                            type="button"
-                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40 sm:p-6"
-                            @click.stop="addNewPhilosophy"
-                        >
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                            >
-                                <Plus class="h-5 w-5" />
-                            </div>
-                            <span
-                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
-                            >
-                                + Tambah Falsafah Baru
-                            </span>
-                            <span
-                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
-                            >
-                                Tambah butir falsafah & nilai luhur kasukapuraan
-                            </span>
-                        </button>
-                    </div>
-                </section>
-
-                <!-- Section 6: Pilar Program Kerja Paguyuban -->
-                <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
-                >
-                    <!-- Header Section 6 (Editable header only) -->
-                    <div
-                        class="relative rounded-2xl transition-all duration-300"
-                        :class="
-                            isCustomizerMode
-                                ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-4 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20'
-                                : ''
-                        "
-                        @click="
-                            isCustomizerMode
-                                ? openQuickEdit('about_programs_header')
-                                : null
-                        "
-                    >
-                        <!-- Customizer Edit Badge for Header only -->
-                        <button
-                            v-if="isCustomizerMode"
-                            type="button"
-                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                            @click.stop="openQuickEdit('about_programs_header')"
-                        >
-                            <Pencil class="h-3 w-3" />
-                            <span>Edit Judul & Pengantar</span>
-                        </button>
-
-                        <h2
-                            class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                            :class="isCustomizerMode ? 'pr-32' : ''"
-                        >
-                            {{
-                                getSetting(
-                                    'about_programs_title',
-                                    'Program Kerja & Agenda Rutin Paguyuban',
-                                )
-                            }}
-                        </h2>
-                        <p
-                            class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                        >
-                            {{
-                                getSetting(
-                                    'about_programs_desc',
-                                    'Untuk merealisasikan amanah para leluhur, Kumpulan Wargi Sukapura secara konsisten menjalankan berbagai agenda kegiatan nyata di bidang sosial, keagamaan, dan kebudayaan:',
-                                )
-                            }}
-                        </p>
-                    </div>
-
-                    <!-- Programs Grid (Cards editable per card) -->
-                    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        <div
-                            v-for="(prog, pIdx) in programs"
-                            :key="pIdx"
-                            :draggable="isCustomizerMode"
-                            class="group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300"
-                            :class="[
-                                isCustomizerMode
-                                    ? 'cursor-grab border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                    : 'border border-zinc-200 bg-zinc-50/70 hover:border-[#1B4D20]/40 dark:border-zinc-800 dark:bg-zinc-800/50',
-                                draggedCardType === 'program' &&
-                                draggedCardIdx === pIdx
-                                    ? 'scale-[0.98] opacity-40'
-                                    : '',
-                                draggedCardType === 'program' &&
-                                dropTargetCardIdx === pIdx
-                                    ? 'ring-2 ring-[#1B4D20] ring-offset-2 dark:ring-[#F5B800]'
-                                    : '',
-                            ]"
-                            @dragstart="
-                                onCardDragStart($event, 'program', pIdx)
-                            "
-                            @dragover.prevent="
-                                onCardDragOver($event, 'program', pIdx)
-                            "
-                            @dragleave="
-                                onCardDragLeave($event, 'program', pIdx)
-                            "
-                            @drop="onCardDrop($event, 'program', pIdx)"
-                            @dragend="onCardDragEnd"
-                            @click.stop="
-                                isCustomizerMode
-                                    ? openQuickEdit('about_program_' + pIdx)
-                                    : null
-                            "
-                        >
-                            <div>
-                                <div
-                                    class="flex items-center justify-between gap-1.5"
-                                >
-                                    <div class="flex items-center gap-1.5">
-                                        <!-- Reorder & Drag Controls in Customizer Mode -->
-                                        <div
-                                            v-if="isCustomizerMode"
-                                            class="shadow-2xs flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/95 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/95"
-                                            @click.stop
-                                        >
-                                            <div
-                                                class="cursor-grab p-1 text-zinc-400 hover:text-zinc-700 active:cursor-grabbing dark:hover:text-zinc-200"
-                                                title="Tahan & geser untuk mengubah urutan"
-                                            >
-                                                <GripVertical
-                                                    class="h-3.5 w-3.5"
-                                                />
-                                            </div>
-                                            <button
-                                                type="button"
-                                                :disabled="pIdx === 0"
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sebelum"
-                                                @click.stop="
-                                                    moveProgram(pIdx, 'prev')
-                                                "
-                                            >
-                                                <ChevronLeft class="h-3 w-3" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                :disabled="
-                                                    pIdx === programs.length - 1
-                                                "
-                                                class="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-25 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                                                title="Geser posisi ke sesudah"
-                                                @click.stop="
-                                                    moveProgram(pIdx, 'next')
-                                                "
-                                            >
-                                                <ChevronRight class="h-3 w-3" />
-                                            </button>
-                                        </div>
-
-                                        <div
-                                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                                        >
-                                            <component
-                                                :is="prog.icon"
-                                                class="h-4 w-4"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5">
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            class="shadow-xs inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-[#123616] dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                            :title="
-                                                'Edit Program ' + (pIdx + 1)
-                                            "
-                                            @click.stop="
-                                                openQuickEdit(
-                                                    'about_program_' + pIdx,
-                                                )
-                                            "
-                                        >
-                                            <Pencil class="h-2.5 w-2.5" />
-                                            <span>Edit #{{ pIdx + 1 }}</span>
-                                        </button>
-                                        <button
-                                            v-if="isCustomizerMode"
-                                            type="button"
-                                            :disabled="programs.length <= 1"
-                                            class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-600 transition hover:bg-rose-100 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/60"
-                                            title="Hapus program kerja ini"
-                                            @click.stop="deleteProgram(pIdx)"
-                                        >
-                                            <Trash2 class="h-3 w-3" />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <h3
-                                    class="mt-3 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
-                                >
-                                    {{ prog.title }}
-                                </h3>
-                                <p
-                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
-                                >
-                                    {{ prog.desc }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Tambah Program Baru Button in Customizer Mode -->
-                        <button
-                            v-if="isCustomizerMode"
-                            type="button"
-                            class="group flex min-h-[160px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#1B4D20]/40 bg-emerald-50/20 p-5 text-center transition hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#52c25e]/40 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40"
-                            @click.stop="addNewProgram"
-                        >
-                            <div
-                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] transition group-hover:scale-110 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                            >
-                                <Plus class="h-5 w-5" />
-                            </div>
-                            <span
-                                class="mt-2 text-xs font-bold text-[#1B4D20] dark:text-[#F5B800]"
-                            >
-                                + Tambah Program Baru
-                            </span>
-                            <span
-                                class="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400"
-                            >
-                                Tambah agenda atau kegiatan nyata paguyuban
-                            </span>
-                        </button>
-                    </div>
-                </section>
-
-                <!-- Section 7: Pusat Paguyuban Tunggal Sukapura -->
-                <section
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
-                >
-                    <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
-                        <!-- Kolom Kiri: Info Sekretariat Pusat (Editable) -->
-                        <div
-                            class="relative flex h-full flex-col justify-between rounded-2xl transition-all duration-300 lg:col-span-8"
-                            :class="
-                                isCustomizerMode
-                                    ? 'group cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-5 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20 sm:p-7'
-                                    : 'p-1'
-                            "
-                            @click="
-                                isCustomizerMode
-                                    ? openQuickEdit('about_center_info')
-                                    : null
-                            "
-                        >
-                            <!-- Customizer Edit Badge for Info -->
-                            <button
-                                v-if="isCustomizerMode"
-                                type="button"
-                                class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#1B4D20] px-3 py-1 text-[11px] font-bold text-white opacity-0 shadow-md transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                @click.stop="openQuickEdit('about_center_info')"
-                            >
-                                <Pencil class="h-3 w-3" />
-                                <span>Edit Info Sekretariat</span>
-                            </button>
-
-                            <div>
-                                <h2
-                                    class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                                    :class="isCustomizerMode ? 'pr-36' : ''"
-                                >
-                                    {{
-                                        getSetting(
-                                            'about_center_title',
-                                            'Pusat Paguyuban Sukapura Tasikmalaya',
-                                        )
-                                    }}
-                                </h2>
-                                <p
-                                    class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm sm:leading-relaxed"
-                                >
-                                    {{
-                                        getSetting(
-                                            'about_center_desc',
-                                            'Kumpulan Wargi Sukapura (KWS) berdiri sebagai satu kesatuan paguyuban tunggal yang berpusat di tanah leluhur Sukapura, Tasikmalaya, Jawa Barat. Seluruh arsip fisik, catatan silsilah resmi, dan koordinasi kekeluargaan dihimpun langsung di sekretariat pusat Sukapura untuk menjaga keotentikan sejarah garis keturunan Wiradadaha.',
-                                        )
-                                    }}
-                                </p>
-                            </div>
-
-                            <div
-                                class="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300"
-                            >
-                                <div class="flex items-center gap-1.5">
-                                    <MapPin
-                                        class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
-                                    />
-                                    <span>{{
-                                        getSetting(
-                                            'about_center_location',
-                                            'Sukapura, Kab. Tasikmalaya, Jawa Barat',
-                                        )
-                                    }}</span>
-                                </div>
-                                <span class="text-zinc-300 dark:text-zinc-700"
-                                    >|</span
-                                >
-                                <div class="flex items-center gap-1.5">
-                                    <Shield
-                                        class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
-                                    />
-                                    <span>{{
-                                        getSetting(
-                                            'about_center_badge',
-                                            'Pusat Arsip Tunggal & Terverifikasi',
-                                        )
-                                    }}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Kolom Kanan: Kartu Wadah Tunggal & Ganti Logo (Editable) -->
-                        <div class="h-full lg:col-span-4">
-                            <div
-                                class="group relative flex h-full flex-col items-center justify-center rounded-2xl p-6 text-center transition-all duration-300 sm:p-7"
-                                :class="
-                                    isCustomizerMode
-                                        ? 'cursor-pointer border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
-                                        : 'border border-[#1B4D20]/20 bg-emerald-50/50 dark:border-zinc-800 dark:bg-zinc-800/50'
-                                "
-                                @click.stop="
-                                    isCustomizerMode
-                                        ? openQuickEdit('about_center_card')
-                                        : null
-                                "
-                            >
-                                <button
-                                    v-if="isCustomizerMode"
-                                    type="button"
-                                    class="shadow-xs pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
-                                    title="Edit Kartu Wadah & Ganti Logo"
-                                    @click.stop="
-                                        openQuickEdit('about_center_card')
-                                    "
-                                >
-                                    <Pencil class="h-2.5 w-2.5" />
-                                    <span>Edit Kartu & Logo</span>
-                                </button>
-
-                                <!-- Logo / Icon (Bisa diganti dengan gambar logo baru) -->
-                                <div class="flex items-center justify-center">
-                                    <img
-                                        v-if="
-                                            isCustomImage(
-                                                getSetting(
-                                                    'about_center_card_logo',
-                                                    '',
-                                                ),
-                                            )
-                                        "
-                                        :src="
-                                            getSetting('about_center_card_logo')
-                                        "
-                                        alt="Logo Wadah"
-                                        class="mx-auto h-12 w-auto max-w-[120px] object-contain transition duration-200 group-hover:scale-105"
-                                    />
-                                    <div
-                                        v-else
-                                        class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1B4D20]/10 text-[#1B4D20] dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
-                                    >
-                                        <component
-                                            :is="
-                                                getIconComponent(
-                                                    getSetting(
-                                                        'about_center_card_logo',
-                                                        'landmark',
-                                                    ),
-                                                )
-                                            "
-                                            class="h-6 w-6"
-                                        />
-                                    </div>
-                                </div>
-
-                                <h3
-                                    class="mt-3 text-sm font-bold text-zinc-900 transition-colors group-hover:text-[#1B4D20] dark:text-white dark:group-hover:text-[#F5B800]"
-                                >
-                                    {{
-                                        getSetting(
-                                            'about_center_card_title',
-                                            'Satu Wadah, Satu Leluhur',
-                                        )
-                                    }}
-                                </h3>
-                                <p
-                                    class="mt-1 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400"
-                                >
-                                    {{
-                                        getSetting(
-                                            'about_center_card_desc',
-                                            'Menghimpun seluruh keturunan wargi Sukapura di manapun berada dalam satu ikatan silaturahmi terpusat.',
-                                        )
-                                    }}
-                                </p>
-                            </div>
                         </div>
                     </div>
                 </section>
@@ -4561,3 +3769,54 @@ const misiList = computed(() => {
         </Teleport>
     </PublicLayout>
 </template>
+
+<style scoped>
+@keyframes kwsHallOfFameMarquee {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.hof-marquee-viewport {
+    -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 20px,
+        #000 calc(100% - 20px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 20px,
+        #000 calc(100% - 20px),
+        transparent 100%
+    );
+}
+
+.hof-marquee-track {
+    animation: kwsHallOfFameMarquee 36s linear infinite;
+    will-change: transform;
+}
+
+.hof-marquee-track.is-paused,
+.group\/hof:hover .hof-marquee-track,
+.group\/hof:focus-within .hof-marquee-track {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hof-marquee-viewport {
+        -webkit-mask-image: none;
+        mask-image: none;
+        overflow-x: auto;
+    }
+
+    .hof-marquee-track {
+        animation: none;
+    }
+}
+</style>
