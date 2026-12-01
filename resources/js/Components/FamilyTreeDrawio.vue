@@ -930,8 +930,7 @@ function resetZoom() {
  */
 function centerRootNode(smooth = true) {
     if (!canvasRef.value) return;
-    const root =
-        nodes.value.find((n) => n.generation === 1) || nodes.value[0];
+    const root = nodes.value.find((n) => n.generation === 1) || nodes.value[0];
     const rootCenterX = root ? root.x + root.width / 2 : 745;
     const visualRootCenterX = rootCenterX * zoomLevel.value;
     const targetScrollLeft = Math.max(
@@ -1350,14 +1349,21 @@ onUnmounted(() => {
 <template>
     <div
         class="relative flex flex-col overflow-hidden rounded-3xl border border-zinc-200/90 bg-[#F8FAF7] shadow-lg transition-all dark:border-zinc-800 dark:bg-zinc-950"
-        :class="[isFullscreen ? 'fixed inset-2 z-[9999] shadow-2xl sm:inset-4' : '']"
+        :class="[
+            isFullscreen ? 'fixed inset-2 z-[9999] shadow-2xl sm:inset-4' : '',
+        ]"
     >
         <!-- Top Draw.io Workspace Toolbar -->
         <div
-            class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/85 px-4 py-3 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/85 sm:px-6"
+            class="flex items-center justify-between border-b border-zinc-200/80 bg-white/85 px-2.5 py-2.5 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/85 sm:px-6 sm:py-3"
+            :class="
+                canEdit
+                    ? 'flex-wrap gap-2 sm:gap-3'
+                    : 'flex-nowrap gap-1.5 sm:gap-3'
+            "
         >
             <!-- Left: Add New Member Palette (Bisa di-Drag atau di-Klik) / Label Silsilah Publik -->
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 items-center gap-1.5 sm:gap-2">
                 <!-- Add New Member Button (Superadmin / Mode Edit) -->
                 <button
                     v-if="canEdit"
@@ -1373,13 +1379,15 @@ onUnmounted(() => {
                 </button>
 
                 <!-- Label Pohon Silsilah (Tampilan Publik Pengunjung) -->
-                <div v-else class="flex items-center gap-2">
+                <div v-else class="flex min-w-0 items-center gap-1.5 sm:gap-2">
                     <div
-                        class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-[#1B4D20] dark:bg-emerald-950/60 dark:text-[#52c25e]"
+                        class="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#1B4D20] dark:bg-emerald-950/60 dark:text-[#52c25e] sm:h-7 sm:w-7"
                     >
-                        <GitBranch class="h-4 w-4" />
+                        <GitBranch class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </div>
-                    <span class="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                    <span
+                        class="truncate text-[11px] font-bold text-zinc-800 dark:text-zinc-200 sm:text-xs"
+                    >
                         Pohon Silsilah
                     </span>
                 </div>
@@ -1421,7 +1429,7 @@ onUnmounted(() => {
             </div>
 
             <!-- Right: Canvas Navigation & Layout Tools -->
-            <div class="flex items-center gap-2">
+            <div class="flex flex-shrink-0 items-center gap-1 sm:gap-2">
                 <!-- Susun Otomatis (Auto-Layout) -->
                 <button
                     v-if="canEdit"
@@ -1438,35 +1446,40 @@ onUnmounted(() => {
 
                 <!-- Zoom Controls (Proporsional & Bebas Redundan di Layar HP) -->
                 <div
-                    class="flex items-center gap-1 border-l border-zinc-200 pl-2 dark:border-zinc-800"
+                    class="flex items-center gap-0.5 xs:gap-1"
+                    :class="
+                        canEdit
+                            ? 'border-l border-zinc-200 pl-2 dark:border-zinc-800'
+                            : 'md:border-l md:border-zinc-200 md:pl-2 md:dark:border-zinc-800'
+                    "
                 >
                     <button
                         type="button"
                         data-tree-zoom="out"
-                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        class="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 sm:h-auto sm:w-auto sm:p-1.5"
                         title="Perkecil (-)"
                         @click="zoomOut"
                     >
-                        <ZoomOut class="h-4 w-4" />
+                        <ZoomOut class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </button>
                     <span
-                        class="w-11 select-none text-center text-xs font-bold text-zinc-600 dark:text-zinc-300"
+                        class="w-8 select-none text-center text-[11px] font-bold tabular-nums text-zinc-600 dark:text-zinc-300 sm:w-11 sm:text-xs"
                     >
                         {{ Math.round(zoomLevel * 100) }}%
                     </span>
                     <button
                         type="button"
                         data-tree-zoom="in"
-                        class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        class="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 sm:h-auto sm:w-auto sm:p-1.5"
                         title="Perbesar (+)"
                         @click="zoomIn"
                     >
-                        <ZoomIn class="h-4 w-4" />
+                        <ZoomIn class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </button>
                     <button
                         type="button"
                         data-tree-zoom="reset"
-                        class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-xs font-bold text-zinc-600 transition hover:bg-zinc-50 hover:text-emerald-700 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:text-emerald-400"
+                        class="inline-flex h-7 w-7 items-center justify-center gap-1 rounded-lg border border-zinc-200 bg-white text-xs font-bold text-zinc-600 transition hover:bg-zinc-50 hover:text-emerald-700 active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:text-emerald-400 sm:h-auto sm:w-auto sm:px-2 sm:py-1.5"
                         :title="
                             Math.abs(zoomLevel - getDefaultZoom()) < 0.02 &&
                             getDefaultZoom() !== 1
@@ -1483,14 +1496,17 @@ onUnmounted(() => {
                 <!-- Fullscreen Toggle -->
                 <button
                     type="button"
-                    class="rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                    class="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 sm:h-auto sm:w-auto sm:p-1.5"
                     :title="
                         isFullscreen ? 'Kecilkan Kanvas' : 'Layar Penuh Kanvas'
                     "
                     @click="isFullscreen = !isFullscreen"
                 >
-                    <Minimize2 v-if="isFullscreen" class="h-4 w-4" />
-                    <Maximize2 v-else class="h-4 w-4" />
+                    <Minimize2
+                        v-if="isFullscreen"
+                        class="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                    />
+                    <Maximize2 v-else class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
 
                 <!-- Reset All Custom -->
@@ -1509,8 +1525,12 @@ onUnmounted(() => {
         <!-- DRAW.IO INTERACTIVE CANVAS WORKSPACE (MODEL CURSOR TANGAN & GESER HALAMAN) -->
         <div
             ref="canvasRef"
-            class="family-tree-touch-lock relative h-[520px] sm:h-[600px] lg:h-[650px] w-full select-none touch-none overscroll-contain overflow-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden bg-[#F8FAF7] transition-colors dark:bg-zinc-950"
-            style="touch-action: none; overscroll-behavior: contain; -webkit-overflow-scrolling: auto;"
+            class="family-tree-touch-lock relative h-[520px] w-full touch-none select-none overflow-auto overscroll-contain bg-[#F8FAF7] transition-colors [-ms-overflow-style:none] [scrollbar-width:none] dark:bg-zinc-950 sm:h-[600px] lg:h-[650px] [&::-webkit-scrollbar]:hidden"
+            style="
+                touch-action: none;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: auto;
+            "
             :class="[
                 isFullscreen ? '!h-[calc(100vh-80px)]' : '',
                 isPanning ? 'cursor-grabbing select-none' : 'cursor-grab',
@@ -1901,9 +1921,10 @@ onUnmounted(() => {
 
         <!-- Bottom Status & Navigation Bar (Di luar kanvas sehingga tidak pernah menutupi kartu atau diagram) -->
         <div
-            class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 bg-white/95 px-4 py-2 text-xs text-zinc-600 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/95 dark:text-zinc-400 sm:px-6"
+            class="flex items-center justify-between border-t border-zinc-200/80 bg-white/95 px-3 py-2 text-[11px] text-zinc-600 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/95 dark:text-zinc-400 sm:px-6 sm:text-xs"
+            :class="canEdit ? 'flex-wrap gap-3' : 'flex-nowrap gap-2 sm:gap-3'"
         >
-            <div class="flex items-center gap-2 font-medium">
+            <div class="flex min-w-0 items-center gap-1.5 font-medium sm:gap-2">
                 <template v-if="canEdit && selectedNode">
                     <span
                         class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
@@ -1919,19 +1940,23 @@ onUnmounted(() => {
                 </template>
                 <template v-else>
                     <Hand
-                        class="h-3.5 w-3.5 text-[#1B4D20] dark:text-[#52c25e]"
+                        class="h-3.5 w-3.5 flex-shrink-0 text-[#1B4D20] dark:text-[#52c25e]"
                     />
-                    <span>
-                        {{
-                            canEdit
-                                ? 'Klik & geser kartu langsung dengan mouse atau gunakan panah keyboard • Klik tombol Pensil untuk edit data'
-                                : 'Klik & geser area kanvas untuk menggerakkan tampilan silsilah'
-                        }}
+                    <span v-if="canEdit" class="truncate sm:whitespace-normal">
+                        Klik & geser kartu langsung dengan mouse atau gunakan
+                        panah keyboard • Klik tombol Pensil untuk edit data
+                    </span>
+                    <span v-else class="truncate">
+                        <span class="lg:hidden">Geser area silsilah</span>
+                        <span class="hidden lg:inline">
+                            Klik & geser area kanvas untuk menggerakkan tampilan
+                            silsilah
+                        </span>
                     </span>
                 </template>
             </div>
             <div
-                class="flex items-center gap-3 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400"
+                class="flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold tabular-nums text-zinc-500 dark:text-zinc-400 sm:gap-3"
             >
                 <span v-if="selectedNode && canEdit">
                     Posisi: X: {{ Math.round(selectedNode.x) }}px, Y:
@@ -1940,7 +1965,12 @@ onUnmounted(() => {
                 <span v-if="selectedNode && canEdit">•</span>
                 <span>Skala: {{ Math.round(zoomLevel * 100) }}%</span>
                 <span>•</span>
-                <span>Total: {{ nodes.length }} Anggota Terhubung</span>
+                <span>
+                    <span class="hidden md:inline">Total:&nbsp;</span
+                    >{{ nodes.length }} Anggota<span class="hidden md:inline"
+                        >&nbsp;Terhubung</span
+                    >
+                </span>
             </div>
         </div>
 

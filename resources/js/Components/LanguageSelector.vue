@@ -122,14 +122,14 @@ const displayCode = computed(() => {
         >
             <div
                 v-if="isOpen"
-                class="notranslate absolute right-0 top-full z-50 mt-2 w-52 rounded-2xl p-1.5 shadow-2xl backdrop-blur-2xl transition-all duration-200"
+                class="notranslate absolute right-0 top-full z-50 mt-2 w-52 rounded-2xl p-1.5 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200"
                 translate="no"
                 :class="[
                     isDashboard
                         ? 'border border-zinc-200/90 bg-white/95 text-zinc-900 shadow-xl dark:border-zinc-800/90 dark:bg-zinc-900/95 dark:text-white'
                         : isNavbarLight
-                          ? 'border border-zinc-200/90 bg-white/95 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)]'
-                          : 'border border-zinc-800/90 bg-zinc-900/95 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)]',
+                          ? 'border border-white/70 bg-white/75 text-zinc-950 shadow-[0_16px_36px_rgba(15,23,42,0.16),inset_0_1px_1px_rgba(255,255,255,0.9)]'
+                          : 'border border-white/20 bg-zinc-950/75 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.2)]',
                 ]"
                 role="listbox"
                 :aria-label="t('lang_title')"

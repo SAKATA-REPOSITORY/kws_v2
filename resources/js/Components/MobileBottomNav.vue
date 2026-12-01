@@ -18,22 +18,97 @@ function getIndexFromUrl(urlPath?: string): number {
     return 0;
 }
 
-// Module-level persistent state: preserves tab position across SPA page component remounts
-const sharedActiveIndex = ref(
-    typeof window !== 'undefined' ? getIndexFromUrl() : 0,
-);
+const SLIDE_DURATION_MS = 700;
+
+function easeInOutCubic(t: number): number {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// Module-level persistent state: preserves both target and live interpolated slide progress across Inertia remounts
+const initialTabIndex = typeof window !== 'undefined' ? getIndexFromUrl() : 0;
+const sharedActiveIndex = ref(initialTabIndex);
+const sharedFromIndex = ref(initialTabIndex);
+const sharedAnimatedIndex = ref(initialTabIndex);
+const sharedSlideProgress = ref(1);
+let slideRafId: number | null = null;
+
+function animateActiveTabTo(targetIndex: number) {
+    if (
+        sharedActiveIndex.value === targetIndex &&
+        sharedAnimatedIndex.value === targetIndex &&
+        sharedSlideProgress.value >= 1
+    ) {
+        return;
+    }
+
+    const previousTarget = sharedActiveIndex.value;
+    sharedActiveIndex.value = targetIndex;
+
+    if (typeof window === 'undefined') {
+        sharedFromIndex.value = targetIndex;
+        sharedAnimatedIndex.value = targetIndex;
+        sharedSlideProgress.value = 1;
+        return;
+    }
+
+    const prefersReducedMotion =
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ??
+        false;
+    if (prefersReducedMotion) {
+        if (slideRafId !== null) {
+            cancelAnimationFrame(slideRafId);
+            slideRafId = null;
+        }
+        sharedFromIndex.value = targetIndex;
+        sharedAnimatedIndex.value = targetIndex;
+        sharedSlideProgress.value = 1;
+        return;
+    }
+
+    const fromIndex = sharedAnimatedIndex.value;
+    if (Math.abs(targetIndex - fromIndex) < 0.001) {
+        sharedFromIndex.value = targetIndex;
+        sharedAnimatedIndex.value = targetIndex;
+        sharedSlideProgress.value = 1;
+        return;
+    }
+
+    if (slideRafId !== null) {
+        cancelAnimationFrame(slideRafId);
+        slideRafId = null;
+    }
+
+    sharedFromIndex.value = previousTarget;
+    sharedSlideProgress.value = 0;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, Math.max(0, elapsed / SLIDE_DURATION_MS));
+        const eased = easeInOutCubic(progress);
+        sharedAnimatedIndex.value =
+            fromIndex + (targetIndex - fromIndex) * eased;
+        sharedSlideProgress.value = eased;
+
+        if (progress < 1) {
+            slideRafId = requestAnimationFrame(step);
+        } else {
+            sharedFromIndex.value = targetIndex;
+            sharedAnimatedIndex.value = targetIndex;
+            sharedSlideProgress.value = 1;
+            slideRafId = null;
+        }
+    };
+
+    slideRafId = requestAnimationFrame(step);
+}
 </script>
 
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
 import { useVirtualKeyboard } from '@/composables/useVirtualKeyboard';
 import { router, usePage } from '@inertiajs/vue3';
-import {
-    HelpCircle,
-    House,
-    Images,
-    Info,
-} from 'lucide-vue-next';
+import { HelpCircle, House, Images, Info } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, watch } from 'vue';
 
 const { t, currentLocale } = useLocale();
@@ -84,29 +159,29 @@ const navRef = ref<HTMLElement | null>(null);
 function getClientNavWidth(): number {
     if (typeof window === 'undefined') return 360;
     // Navbar container is w-full max-w-md (448px) with px-3 (24px horizontal padding)
-    return Math.min(Math.max(280, window.innerWidth - 24), 448);
+    return Math.max(280, Math.min(window.innerWidth, 448) - 24);
 }
 
 // Immediately calculate the exact viewport width on client to prevent initial width discrepancy
 const measuredWidth = ref(getClientNavWidth());
 
-// Instance-scoped animation flag: starts false on every page mount to avoid width-adjustment sliding glitches
-const isAnimationReady = ref(false);
-
 const navWidth = computed(() => measuredWidth.value);
 
-// Center X coordinate of active tab in pixels for the SVG scoop
+// Sub-pixel center X coordinate of the sliding notch & floating circle in pixels
 const activeX = computed(() => {
     const w = navWidth.value;
     const tabW = w / tabs.length;
-    return Math.round((activeIndex.value + 0.5) * tabW);
+    return Number(((sharedAnimatedIndex.value + 0.5) * tabW).toFixed(2));
 });
 
-// Sync immediately whenever Inertia's page.url changes
+// Sync smoothly whenever Inertia's page.url changes
 watch(
     () => page.url,
     (newUrl) => {
-        sharedActiveIndex.value = getIndexFromUrl(newUrl);
+        const nextIdx = getIndexFromUrl(newUrl);
+        if (nextIdx !== sharedActiveIndex.value) {
+            animateActiveTabTo(nextIdx);
+        }
     },
     { immediate: true },
 );
@@ -116,7 +191,7 @@ function handleTabClick(index: number) {
         return;
     }
 
-    sharedActiveIndex.value = index;
+    animateActiveTabTo(index);
     const target = tabs[index];
 
     if (target.id === 'home') {
@@ -155,7 +230,7 @@ function getTabLabel(tab: NavTab): string {
 }
 
 function onUrlEvent() {
-    sharedActiveIndex.value = getIndexFromUrl();
+    animateActiveTabTo(getIndexFromUrl());
 }
 
 function onResize() {
@@ -168,7 +243,10 @@ function onResize() {
 }
 
 onMounted(() => {
-    sharedActiveIndex.value = getIndexFromUrl(page.url);
+    const mountedIdx = getIndexFromUrl(page.url);
+    if (mountedIdx !== sharedActiveIndex.value) {
+        animateActiveTabTo(mountedIdx);
+    }
 
     if (navRef.value) {
         const trueWidth = navRef.value.offsetWidth;
@@ -176,15 +254,6 @@ onMounted(() => {
             measuredWidth.value = trueWidth;
         }
     }
-
-    // Wait until initial static paint has fully rendered before enabling slide transition
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                isAnimationReady.value = true;
-            }, 60);
-        });
-    });
 
     window.addEventListener('popstate', onUrlEvent);
     window.addEventListener('hashchange', onUrlEvent);
@@ -202,12 +271,64 @@ onUnmounted(() => {
 const { isKeyboardOpen } = useVirtualKeyboard();
 
 const activeTab = computed(() => tabs[activeIndex.value] || tabs[0]);
+const fromTab = computed(() => tabs[sharedFromIndex.value] || activeTab.value);
+
+const isCrossfadingIcon = computed(
+    () =>
+        sharedFromIndex.value !== activeIndex.value &&
+        sharedSlideProgress.value < 1,
+);
+
+const outgoingCircleIconStyle = computed(() => {
+    const pOut = Math.min(1, sharedSlideProgress.value / 0.45);
+    const scale = (1 - 0.45 * pOut).toFixed(3);
+    const ty = (-3 * pOut).toFixed(2);
+    return {
+        opacity: Number((1 - pOut).toFixed(3)),
+        transform: `translate3d(0, ${ty}px, 0) scale(${scale})`,
+    };
+});
+
+const incomingCircleIconStyle = computed(() => {
+    if (!isCrossfadingIcon.value) {
+        return {
+            opacity: 1,
+            transform: 'translate3d(0, 0, 0) scale(1)',
+        };
+    }
+    const pIn = Math.min(
+        1,
+        Math.max(0, (sharedSlideProgress.value - 0.22) / 0.78),
+    );
+    const scale = (0.55 + 0.45 * pIn).toFixed(3);
+    const ty = (4 * (1 - pIn)).toFixed(2);
+    return {
+        opacity: Number(pIn.toFixed(3)),
+        transform: `translate3d(0, ${ty}px, 0) scale(${scale})`,
+    };
+});
+
+function getRowIconStyle(idx: number) {
+    const dist = Math.abs(sharedAnimatedIndex.value - idx);
+    const reveal = Math.min(1, Math.max(0, (dist - 0.15) / 0.55));
+    const scale = (0.5 + 0.5 * reveal).toFixed(3);
+    const ty = (-4 * (1 - reveal)).toFixed(2);
+    return {
+        opacity: Number(reveal.toFixed(3)),
+        transform: `translate3d(0, ${ty}px, 0) scale(${scale})`,
+        pointerEvents: (reveal < 0.2 ? 'none' : 'auto') as 'none' | 'auto',
+    };
+}
+
+function isLabelHighlighted(idx: number): boolean {
+    return Math.abs(sharedAnimatedIndex.value - idx) < 0.45;
+}
 </script>
 
 <template>
     <!-- Floating Bottom Navigation Bar (Mobile Native App Style - Hidden on Desktop >= md) -->
     <div
-        class="pointer-events-none fixed inset-x-0 bottom-2.5 z-40 mx-auto flex w-full max-w-md justify-center px-3 pb-[env(safe-area-inset-bottom,0px)] md:hidden select-none transition-all duration-300 ease-in-out"
+        class="pointer-events-none fixed inset-x-0 bottom-2.5 z-40 mx-auto flex w-full max-w-md select-none justify-center px-3 pb-[env(safe-area-inset-bottom,0px)] transition-all duration-300 ease-in-out md:hidden"
         :class="
             isKeyboardOpen
                 ? 'pointer-events-none translate-y-24 opacity-0'
@@ -217,8 +338,12 @@ const activeTab = computed(() => tabs[activeIndex.value] || tabs[0]);
     >
         <nav
             ref="navRef"
-            class="pointer-events-auto relative flex h-[68px] w-full flex-col justify-between filter drop-shadow-[0_8px_24px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)] touch-none"
-            style="touch-action: none; -webkit-tap-highlight-color: transparent; outline: none;"
+            class="pointer-events-auto relative flex h-[68px] w-full touch-none flex-col justify-between drop-shadow-[0_8px_24px_rgba(0,0,0,0.12)] filter dark:drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+            style="
+                touch-action: none;
+                -webkit-tap-highlight-color: transparent;
+                outline: none;
+            "
             aria-label="Navigasi Menu Mobile"
         >
             <!-- ============================================================== -->
@@ -241,13 +366,11 @@ const activeTab = computed(() => tabs[activeIndex.value] || tabs[0]);
                             rx="28"
                             fill="white"
                         />
-                        <!-- Sliding black scoop cutout (hidden / cut out) -->
+                        <!-- Sliding black scoop cutout (driven smoothly by module-level rAF curve) -->
                         <g
                             :style="{
-                                transform: `translateX(${activeX}px)`,
-                                transition: isAnimationReady
-                                    ? 'transform 380ms cubic-bezier(0.34, 1.25, 0.64, 1)'
-                                    : 'none',
+                                transform: `translate3d(${activeX}px, 0, 0)`,
+                                willChange: 'transform',
                             }"
                         >
                             <path
@@ -287,26 +410,32 @@ const activeTab = computed(() => tabs[activeIndex.value] || tabs[0]);
             <!-- 2. FLOATING WHITE CIRCULAR BUTTON (PROTRUDING ABOVE THE SCOOP) -->
             <!-- ============================================================== -->
             <div
-                class="pointer-events-none absolute -top-[16px] flex items-center justify-center"
+                class="pointer-events-none absolute -top-[16px] left-0 flex items-center justify-center"
                 :style="{
-                    left: `${(activeIndex * 25) + 12.5}%`,
-                    transform: 'translateX(-50%)',
-                    transition: isAnimationReady
-                        ? 'left 380ms cubic-bezier(0.34, 1.25, 0.64, 1)'
-                        : 'none',
+                    transform: `translate3d(${activeX}px, 0, 0) translateX(-50%)`,
+                    willChange: 'transform',
                 }"
             >
                 <!-- Elevated White Circular Button with Soft Shadow (Matching Reference) -->
                 <div
                     class="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white p-1 shadow-[0_6px_18px_rgba(0,0,0,0.12),0_2px_4px_rgba(0,0,0,0.06)] transition-transform duration-300 active:scale-95 dark:bg-zinc-800 dark:shadow-[0_8px_22px_rgba(0,0,0,0.6)]"
                 >
-                    <!-- Tinted Inner Disc with the Active Icon -->
+                    <!-- Tinted Inner Disc with Smooth Cross-fading Active Icon -->
                     <div
-                        class="flex h-full w-full items-center justify-center rounded-full bg-[#1B4D20]/10 text-[#1B4D20] transition-colors duration-300 dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
+                        class="relative flex h-full w-full items-center justify-center rounded-full bg-[#1B4D20]/10 text-[#1B4D20] transition-colors duration-300 dark:bg-[#F5B800]/15 dark:text-[#F5B800]"
                     >
                         <component
+                            :is="fromTab.icon"
+                            v-if="
+                                isCrossfadingIcon && sharedSlideProgress < 0.5
+                            "
+                            class="pointer-events-none absolute h-5 w-5 stroke-[2.2]"
+                            :style="outgoingCircleIconStyle"
+                        />
+                        <component
                             :is="activeTab.icon"
-                            class="h-5 w-5 stroke-[2.2] transition-transform duration-300"
+                            class="h-5 w-5 stroke-[2.2]"
+                            :style="incomingCircleIconStyle"
                         />
                     </div>
                 </div>
@@ -315,39 +444,40 @@ const activeTab = computed(() => tabs[activeIndex.value] || tabs[0]);
             <!-- ============================================================== -->
             <!-- 3. TAB BUTTONS ROW (4 EQUAL COLUMNS)                           -->
             <!-- ============================================================== -->
-            <div class="relative z-10 flex w-full items-center justify-between px-2 pt-2.5 pb-0.5">
+            <div
+                class="relative z-10 flex w-full items-center justify-between px-2 pb-0.5 pt-2.5"
+            >
                 <button
                     v-for="(tab, idx) in tabs"
                     :key="tab.id"
                     type="button"
-                    class="group relative flex flex-1 flex-col items-center justify-end py-1 text-center transition-all select-none focus:outline-none focus:ring-0 active:outline-none"
-                    style="-webkit-tap-highlight-color: transparent; outline: none;"
+                    class="group relative flex flex-1 select-none flex-col items-center justify-end py-1 text-center transition-all focus:outline-none focus:ring-0 active:outline-none"
+                    style="
+                        -webkit-tap-highlight-color: transparent;
+                        outline: none;
+                    "
                     :aria-label="getTabLabel(tab)"
                     :aria-current="activeIndex === idx ? 'page' : undefined"
                     @click="handleTabClick(idx)"
                 >
-                    <!-- Inactive Icon (Fades out when tab becomes active so it doesn't clash) -->
+                    <!-- Inactive Icon (Smoothly fades & scales in sync with the gliding notch) -->
                     <div
-                        class="flex h-5 w-5 items-center justify-center transition-all duration-200"
-                        :class="[
-                            activeIndex === idx
-                                ? 'opacity-0 scale-50 pointer-events-none -translate-y-1'
-                                : 'opacity-100 text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200 group-hover:scale-105',
-                        ]"
+                        class="flex h-5 w-5 items-center justify-center text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200"
+                        :style="getRowIconStyle(idx)"
                     >
                         <component
                             :is="tab.icon"
-                            class="h-5 w-5 stroke-[1.8] transition-transform"
+                            class="h-5 w-5 stroke-[1.8] transition-transform duration-200 group-hover:scale-105"
                         />
                     </div>
 
-                    <!-- Label (Bold dark on active tab, neat grey on inactive) -->
+                    <!-- Label (Bold dark when notch arrives, smooth color transition) -->
                     <span
-                        class="mt-1 text-center leading-none whitespace-nowrap transition-all duration-200"
+                        class="mt-1 whitespace-nowrap text-center leading-none transition-all duration-300 ease-out"
                         :class="[
-                            activeIndex === idx
-                                ? 'font-bold text-[11px] text-zinc-950 dark:text-white tracking-tight'
-                                : 'font-medium text-[10px] text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-200',
+                            isLabelHighlighted(idx)
+                                ? 'text-[11px] font-bold tracking-tight text-zinc-950 dark:text-white'
+                                : 'text-[10px] font-medium text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-400 dark:group-hover:text-zinc-200',
                         ]"
                     >
                         {{ getTabLabel(tab) }}
@@ -359,7 +489,7 @@ const activeTab = computed(() => tabs[activeIndex.value] || tabs[0]);
             <!-- 4. iOS HOME INDICATOR BAR (AUTHENTIC NATIVE APP TOUCH)         -->
             <!-- ============================================================== -->
             <div
-                class="relative z-10 mx-auto mb-1.5 h-1 w-28 rounded-full bg-zinc-300/80 dark:bg-zinc-700/80 pointer-events-none select-none"
+                class="pointer-events-none relative z-10 mx-auto mb-1.5 h-1 w-28 select-none rounded-full bg-zinc-300/80 dark:bg-zinc-700/80"
                 aria-hidden="true"
             />
         </nav>

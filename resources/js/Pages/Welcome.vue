@@ -3,10 +3,10 @@ import AccessibilityWidget from '@/Components/AccessibilityWidget.vue';
 import AppFooter from '@/Components/AppFooter.vue';
 import AppNavbar from '@/Components/AppNavbar.vue';
 import AppPreloader from '@/Components/AppPreloader.vue';
-import { usePreloader } from '@/composables/usePreloader';
 import FamilyTreeDrawio from '@/Components/FamilyTreeDrawio.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { useLocale } from '@/composables/useLocale';
+import { usePreloader } from '@/composables/usePreloader';
 import { demoTree, flattenMembers, type FamilyMember } from '@/data/familyData';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import {
@@ -145,7 +145,9 @@ const parsedHeroTitle = computed<ParsedHeroTitle>(() => {
     const rawTitleSetting = getSetting('hero_title');
     const rawAccentSetting = getSetting('hero_title_accent');
 
-    let titleText = (rawTitleSetting || `${t('hero_title_1')}\n${t('hero_title_2')}`).trim();
+    let titleText = (
+        rawTitleSetting || `${t('hero_title_1')}\n${t('hero_title_2')}`
+    ).trim();
     let accentText = (rawAccentSetting || t('hero_title_accent') || '').trim();
 
     // Auto-detect accent keyword if not explicitly provided
@@ -159,12 +161,21 @@ const parsedHeroTitle = computed<ParsedHeroTitle>(() => {
 
     // If title has a line break
     if (titleText.includes('\n')) {
-        const lines = titleText.split('\n').map((l: string) => l.trim()).filter(Boolean);
+        const lines = titleText
+            .split('\n')
+            .map((l: string) => l.trim())
+            .filter(Boolean);
         const line1 = lines[0] || '';
         const line2 = lines.slice(1).join(' ');
 
-        if (accentText && line2.toLowerCase().includes(accentText.toLowerCase())) {
-            const regex = new RegExp(`(${accentText.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'i');
+        if (
+            accentText &&
+            line2.toLowerCase().includes(accentText.toLowerCase())
+        ) {
+            const regex = new RegExp(
+                `(${accentText.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')})`,
+                'i',
+            );
             const parts = line2.split(regex);
             return {
                 line1,
@@ -183,8 +194,14 @@ const parsedHeroTitle = computed<ParsedHeroTitle>(() => {
     }
 
     // Title without line break: detect if accent is at the end or inside titleText
-    if (accentText && titleText.toLowerCase().includes(accentText.toLowerCase())) {
-        const regex = new RegExp(`\\s*(${accentText.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'i');
+    if (
+        accentText &&
+        titleText.toLowerCase().includes(accentText.toLowerCase())
+    ) {
+        const regex = new RegExp(
+            `\\s*(${accentText.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')})`,
+            'i',
+        );
         const match = titleText.match(regex);
         if (match && match.index !== undefined) {
             const before = titleText.substring(0, match.index).trim();
@@ -383,10 +400,7 @@ function openTreeGuideQuickEdit(
             'tree_step2_desc',
             'Simbol Orang tua digambarkan dengan Kotak Biru simbol ayah kandung dan Kotak Merah Simbol Ibu kandung.',
         ),
-        tree_step3_label: getSetting(
-            'tree_step3_label',
-            'Garis Keturunan :',
-        ),
+        tree_step3_label: getSetting('tree_step3_label', 'Garis Keturunan :'),
         tree_step3_desc: getSetting(
             'tree_step3_desc',
             'Garis Keturunan langsung dari orang tua kandung digambarkan dengan garis tebal berwarna biru gelap.',
@@ -486,12 +500,7 @@ const faqQuickForm = ref({
 });
 
 function openFaqQuickEditItem(index: number) {
-    const tab = `faq${index + 1}` as
-        | 'faq1'
-        | 'faq2'
-        | 'faq3'
-        | 'faq4'
-        | 'faq5';
+    const tab = `faq${index + 1}` as 'faq1' | 'faq2' | 'faq3' | 'faq4' | 'faq5';
     openFaqQuickEdit(tab);
 }
 
@@ -1530,13 +1539,26 @@ function onPreloaderFinished() {
                             </span>
 
                             <h1
-                                class="text-3xl font-black leading-[1.14] tracking-tight text-white drop-shadow-2xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
+                                class="text-[1.7rem] font-black leading-[1.14] tracking-tight text-white drop-shadow-2xl xs:text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[4.75rem]"
                             >
-                                <span class="inline-block">{{ parsedHeroTitle.line1 }}</span>
-                                <br class="sm:block" />
+                                <span class="inline sm:inline-block">{{
+                                    parsedHeroTitle.line1
+                                }}</span>
+                                <span
+                                    v-if="
+                                        parsedHeroTitle.line1 &&
+                                        (parsedHeroTitle.line2Prefix ||
+                                            parsedHeroTitle.accent ||
+                                            parsedHeroTitle.line2Suffix)
+                                    "
+                                    class="sm:hidden"
+                                    aria-hidden="true"
+                                    >{{ ' ' }}</span
+                                >
+                                <br class="hidden sm:block" />
                                 <span
                                     v-if="parsedHeroTitle.line2Prefix"
-                                    class="inline-block mr-2 sm:mr-3"
+                                    class="mr-2 inline-block sm:mr-3"
                                 >
                                     {{ parsedHeroTitle.line2Prefix }}
                                 </span>
@@ -1553,7 +1575,7 @@ function onPreloaderFinished() {
                                 </span>
                                 <span
                                     v-if="parsedHeroTitle.line2Suffix"
-                                    class="inline-block ml-2 sm:ml-3"
+                                    class="ml-2 inline-block sm:ml-3"
                                 >
                                     {{ parsedHeroTitle.line2Suffix }}
                                 </span>
@@ -1578,7 +1600,7 @@ function onPreloaderFinished() {
 
                     <!-- Teks Kecil Penjelasan Singkat (Hero Description) Langsung di Bawah Sukapura (Hanya di Mobile < lg) -->
                     <div
-                        class="relative mx-auto mt-2.5 max-w-xl text-center sm:mt-3.5 sm:max-w-2xl lg:hidden"
+                        class="relative mx-auto mt-6 max-w-xl text-center sm:mt-8 sm:max-w-2xl md:mt-10 lg:hidden"
                         :class="[
                             isCustomizer
                                 ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
@@ -1596,8 +1618,7 @@ function onPreloaderFinished() {
                         <div
                             class="prose prose-sm prose-invert mx-auto text-xs font-normal leading-relaxed text-zinc-200/90 drop-shadow sm:text-sm"
                             v-html="
-                                getSetting('hero_description') ||
-                                t('hero_desc')
+                                getSetting('hero_description') || t('hero_desc')
                             "
                         />
                     </div>
@@ -1605,7 +1626,7 @@ function onPreloaderFinished() {
 
                 <!-- 2. MIDDLE SECTION: WIDE OPEN CENTER FOR BACKGROUND VIDEO (Tengah kosong leluasa agar video terlihat jelas) -->
                 <div
-                    class="pointer-events-none relative z-0 flex-1 min-h-[140px] xs:min-h-[180px] sm:min-h-[220px] lg:min-h-[260px]"
+                    class="pointer-events-none relative z-0 min-h-[140px] flex-1 xs:min-h-[180px] sm:min-h-[220px] lg:min-h-[260px]"
                 ></div>
 
                 <!-- 3. BOTTOM SECTION: DESKTOP SIDEBARS & CENTERED SCROLL INDICATOR -->
@@ -1620,7 +1641,7 @@ function onPreloaderFinished() {
                         <div class="text-left lg:col-span-6 xl:col-span-6">
                             <!-- Hero Description (Desktop only - Positioned directly above quick access buttons) -->
                             <div
-                                class="relative inline-block mb-3.5 sm:mb-4"
+                                class="relative mb-3.5 inline-block sm:mb-4"
                                 :class="[
                                     isCustomizer
                                         ? 'group/hero-desc cursor-pointer rounded-xl border-2 border-dashed border-[#F5B800] bg-[#F5B800]/10 p-2.5 transition hover:bg-[#F5B800]/20'
@@ -1880,9 +1901,11 @@ function onPreloaderFinished() {
                                 @click.prevent="scrollToAbout(1200)"
                             >
                                 <span
-                                    class="text-[10px] font-black uppercase tracking-[0.35em] pl-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
+                                    class="pl-[0.35em] text-[10px] font-black uppercase tracking-[0.35em] text-zinc-300 drop-shadow transition group-hover:text-white sm:text-[11px]"
                                 >
-                                    {{ getSetting('hero_scroll_text', 'SCROLL') }}
+                                    {{
+                                        getSetting('hero_scroll_text', 'SCROLL')
+                                    }}
                                 </span>
 
                                 <!-- Realistic Mouse Body (Enlarged) -->
@@ -1903,7 +1926,9 @@ function onPreloaderFinished() {
                         </div>
 
                         <!-- Mobile-Only Video Play/Pause Glass Button on Far Right (Positioned absolutely so it does not disturb center alignment) -->
-                        <div class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center lg:hidden">
+                        <div
+                            class="absolute right-0 top-1/2 flex -translate-y-1/2 items-center lg:hidden"
+                        >
                             <button
                                 type="button"
                                 data-video-toggle="true"
@@ -3620,9 +3645,13 @@ function onPreloaderFinished() {
                 </div>
 
                 <!-- 2-Column Balanced Grid: Left FAQ Cards & Right Call to Action Card -->
-                <div class="grid items-start gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8">
+                <div
+                    class="grid items-start gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8"
+                >
                     <!-- Left: FAQ Accordion Cards -->
-                    <div class="relative flex h-full flex-col justify-between space-y-3 lg:col-span-7">
+                    <div
+                        class="relative flex h-full flex-col justify-between space-y-3 lg:col-span-7"
+                    >
                         <!-- In Customizer Mode: Pill bar to manage Master FAQ -->
                         <div
                             v-if="isCustomizer"

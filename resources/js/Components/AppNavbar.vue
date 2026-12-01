@@ -272,14 +272,14 @@ defineExpose({
         <div
             class="pointer-events-auto mx-auto w-full max-w-[1720px] px-2.5 xs:px-3 sm:px-6 lg:px-8 2xl:px-10"
         >
-            <!-- Capsule Glassmorphism Navbar (Smooth Adaptive Light / Dark Glass) -->
+            <!-- Capsule Frosted Glass Navbar (Adaptive Translucent Light / Dark Glass) -->
             <nav
                 data-navbar="true"
-                class="mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full px-2.5 py-1.5 shadow-2xl backdrop-blur-2xl transition-all duration-500 ease-in-out xs:gap-2 xs:px-3 sm:gap-4 sm:px-6 sm:py-2.5 md:gap-5 md:py-3"
+                class="mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full px-2.5 py-1.5 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-500 ease-in-out xs:gap-2 xs:px-3 sm:gap-4 sm:px-6 sm:py-2.5 md:gap-5 md:py-3"
                 :class="[
                     isNavbarLight
-                        ? 'border border-zinc-200/80 bg-white/85 text-zinc-900 shadow-[0_12px_40px_0_rgba(0,0,0,0.08),inset_0_1px_1px_0_rgba(255,255,255,1)]'
-                        : 'border border-white/15 bg-zinc-950/80 text-white shadow-[0_12px_40px_0_rgba(0,0,0,0.45),inset_0_1px_1px_0_rgba(255,255,255,0.15)]',
+                        ? 'border border-white/75 bg-white/70 text-zinc-950 shadow-[0_12px_36px_rgba(15,23,42,0.14),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.3)]'
+                        : 'border border-white/25 bg-zinc-950/70 text-white shadow-[0_12px_38px_rgba(0,0,0,0.42),inset_0_1px_1px_rgba(255,255,255,0.35),inset_0_-1px_1px_rgba(255,255,255,0.08)]',
                 ]"
                 aria-label="Navigasi Utama KWS (Kumpulan Wargi Sukapura)"
             >
@@ -288,26 +288,33 @@ defineExpose({
                     data-brand-logo="true"
                     data-tooltip-title="Lambang Resmi KWS (1920)"
                     data-tooltip-desc="Identitas lambang kebesaran Kumpulan Wargi Sukapura yang berdiri sejak tahun 1920."
-                    class="flex flex-shrink-0 cursor-default select-none items-center"
+                    class="flex flex-shrink-0 cursor-default select-none items-center lg:gap-2.5 lg:pr-1"
                 >
                     <img
                         src="/images/logo-kws.png?v=3"
                         alt="Logo KWS - Kumpulan Wargi Sukapura (1920)"
-                        class="h-7 w-7 object-contain drop-shadow-sm xs:h-7.5 xs:w-7.5 sm:h-8 sm:w-8 md:h-9 md:w-9"
+                        class="xs:h-7.5 xs:w-7.5 h-7 w-7 object-contain drop-shadow-sm sm:h-8 sm:w-8 md:h-9 md:w-9"
                     />
+                    <span
+                        class="notranslate hidden text-lg font-black tracking-tight transition-colors duration-500 lg:inline xl:text-xl"
+                        translate="no"
+                        :class="isNavbarLight ? 'text-zinc-950' : 'text-white'"
+                    >
+                        KWS
+                    </span>
                 </div>
 
                 <!-- CENTER: Live Family Search Bar -->
                 <div
-                    class="relative min-w-0 flex-1 max-w-[180px] xs:max-w-[210px] sm:max-w-xs md:max-w-sm lg:max-w-md"
+                    class="relative min-w-0 max-w-[180px] flex-1 xs:max-w-[210px] sm:max-w-xs md:max-w-sm lg:max-w-md"
                 >
                     <div class="group relative flex items-center">
                         <Search
-                            class="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#1B4D20] dark:group-focus-within:text-emerald-400 xs:left-3 sm:left-3.5 sm:h-4 sm:w-4"
+                            class="pointer-events-none absolute left-2.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 transition-colors duration-150 group-focus-within:text-[#143D18] dark:group-focus-within:text-emerald-300 xs:left-3 sm:left-3.5 sm:h-4 sm:w-4"
                             :class="
                                 isNavbarLight
-                                    ? 'text-zinc-500'
-                                    : 'text-zinc-400'
+                                    ? 'text-zinc-700'
+                                    : 'text-zinc-300'
                             "
                         />
                         <input
@@ -317,11 +324,11 @@ defineExpose({
                             data-tooltip-title="Pencarian Silsilah Keluarga"
                             data-tooltip-desc="Ketik nama anggota, nama panggilan, atau kota kelahiran untuk menemukan posisinya di diagram silsilah."
                             :placeholder="t('nav_search_placeholder')"
-                            class="w-full min-w-0 truncate rounded-full py-1 pl-7 pr-6 text-[11px] ring-1 ring-transparent backdrop-blur-sm transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-emerald-400 dark:focus:ring-emerald-400 xs:py-1.5 xs:pl-8 xs:pr-7 xs:text-xs sm:py-2 sm:pl-10 sm:pr-8 sm:text-sm"
+                            class="w-full min-w-0 truncate rounded-full py-1 pl-7 pr-6 text-[11px] ring-1 ring-transparent backdrop-blur-md transition-colors duration-150 ease-out focus:border-[#1B4D20] focus:outline-none focus:ring-[#1B4D20] dark:focus:border-emerald-400 dark:focus:ring-emerald-400 xs:py-1.5 xs:pl-8 xs:pr-7 xs:text-xs sm:py-2 sm:pl-10 sm:pr-8 sm:text-sm"
                             :class="[
                                 isNavbarLight
-                                    ? 'border border-zinc-300/70 bg-white/50 text-zinc-900 placeholder-zinc-500 focus:bg-white/90'
-                                    : 'border border-white/20 bg-white/10 text-white placeholder-zinc-300 focus:bg-zinc-900/80',
+                                    ? 'border border-zinc-400/45 bg-white/60 text-zinc-950 placeholder-zinc-700 focus:bg-white/90'
+                                    : 'border border-white/25 bg-white/15 text-white placeholder-zinc-200 focus:bg-white/25',
                             ]"
                             @focus="isSearchOpen = true"
                             @blur="onSearchBlur"
@@ -333,8 +340,8 @@ defineExpose({
                             class="absolute right-2 top-1/2 z-10 -translate-y-1/2 transition-colors duration-200 xs:right-2.5"
                             :class="
                                 isNavbarLight
-                                    ? 'text-zinc-400 hover:text-zinc-800'
-                                    : 'text-zinc-400 hover:text-white'
+                                    ? 'text-zinc-600 hover:text-zinc-950'
+                                    : 'text-zinc-300 hover:text-white'
                             "
                             @click="
                                 searchQuery = '';
@@ -348,11 +355,11 @@ defineExpose({
                     <!-- Search Dropdown Floating Panel -->
                     <div
                         v-if="isSearchOpen && searchQuery.trim()"
-                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl p-2 text-left shadow-2xl backdrop-blur-2xl transition-all duration-200"
+                        class="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl p-2 text-left backdrop-blur-2xl backdrop-saturate-150 transition-all duration-200"
                         :class="[
                             isNavbarLight
-                                ? 'border border-zinc-200/90 bg-white/95 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)]'
-                                : 'border border-zinc-800/90 bg-zinc-900/95 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.1)]',
+                                ? 'border border-white/70 bg-white/75 text-zinc-950 shadow-[0_16px_36px_rgba(15,23,42,0.16),inset_0_1px_1px_rgba(255,255,255,0.9)]'
+                                : 'border border-white/20 bg-zinc-950/75 text-white shadow-[0_16px_36px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.2)]',
                         ]"
                     >
                         <div
@@ -369,8 +376,8 @@ defineExpose({
                                 class="transition-colors hover:underline"
                                 :class="
                                     isNavbarLight
-                                        ? 'text-zinc-600 hover:text-black'
-                                        : 'text-zinc-400 hover:text-zinc-200'
+                                        ? 'text-zinc-700 hover:text-black'
+                                        : 'text-zinc-300 hover:text-white'
                                 "
                                 @mousedown.prevent="isSearchOpen = false"
                             >
@@ -382,8 +389,8 @@ defineExpose({
                             class="px-2.5 py-3 text-center text-xs"
                             :class="
                                 isNavbarLight
-                                    ? 'text-zinc-500'
-                                    : 'text-zinc-400'
+                                    ? 'text-zinc-700'
+                                    : 'text-zinc-300'
                             "
                         >
                             {{
@@ -399,8 +406,8 @@ defineExpose({
                                 class="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition"
                                 :class="
                                     isNavbarLight
-                                        ? 'hover:bg-zinc-100'
-                                        : 'hover:bg-zinc-800'
+                                        ? 'hover:bg-white/70'
+                                        : 'hover:bg-white/10'
                                 "
                                 @mousedown.prevent="selectMember(res)"
                             >
@@ -419,8 +426,8 @@ defineExpose({
                                         class="truncate text-[10px]"
                                         :class="
                                             isNavbarLight
-                                                ? 'text-zinc-500'
-                                                : 'text-zinc-400'
+                                                ? 'text-zinc-700'
+                                                : 'text-zinc-300'
                                         "
                                     >
                                         {{ res.alias || res.birthPlace || '-' }}
@@ -438,7 +445,7 @@ defineExpose({
 
                 <!-- Right Navigation Links & Controls -->
                 <div
-                    class="flex flex-shrink-0 items-center gap-1.5 xs:gap-2 sm:gap-4 md:gap-5 text-xs font-semibold sm:text-sm"
+                    class="flex flex-shrink-0 items-center gap-1.5 text-xs font-semibold xs:gap-2 sm:gap-4 sm:text-sm md:gap-5"
                 >
                     <Link
                         href="/"
@@ -447,11 +454,11 @@ defineExpose({
                         :class="[
                             isHomeActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
-                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
+                                    ? 'font-bold text-[#143D18] hover:text-[#0d2a10]'
+                                    : 'font-bold text-emerald-200 hover:text-emerald-100'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-zinc-950'
-                                  : 'text-zinc-200 hover:text-white',
+                                  ? 'text-zinc-900 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
                         ]"
                         @click="onHomeClick"
                     >
@@ -466,11 +473,11 @@ defineExpose({
                         :class="[
                             isAboutActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
-                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
+                                    ? 'font-bold text-[#143D18] hover:text-[#0d2a10]'
+                                    : 'font-bold text-emerald-200 hover:text-emerald-100'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-zinc-950'
-                                  : 'text-zinc-200 hover:text-white',
+                                  ? 'text-zinc-900 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -484,11 +491,11 @@ defineExpose({
                         :class="[
                             isGalleryActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
-                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
+                                    ? 'font-bold text-[#143D18] hover:text-[#0d2a10]'
+                                    : 'font-bold text-emerald-200 hover:text-emerald-100'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-zinc-950'
-                                  : 'text-zinc-200 hover:text-white',
+                                  ? 'text-zinc-900 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -502,11 +509,11 @@ defineExpose({
                         :class="[
                             isFaqActive
                                 ? isNavbarLight
-                                    ? 'font-bold text-[#1B4D20] hover:text-emerald-700'
-                                    : 'font-bold text-emerald-400 hover:text-emerald-200'
+                                    ? 'font-bold text-[#143D18] hover:text-[#0d2a10]'
+                                    : 'font-bold text-emerald-200 hover:text-emerald-100'
                                 : isNavbarLight
-                                  ? 'text-zinc-800 hover:text-zinc-950'
-                                  : 'text-zinc-200 hover:text-white',
+                                  ? 'text-zinc-900 hover:text-black'
+                                  : 'text-zinc-100 hover:text-white',
                         ]"
                     >
                         <span class="notranslate" translate="no">{{
@@ -527,7 +534,9 @@ defineExpose({
                     <!-- Vertical Divider Line | -->
                     <div
                         class="h-4 w-px self-center rounded-full transition-colors duration-300 sm:h-5"
-                        :class="isNavbarLight ? 'bg-zinc-300' : 'bg-white/20'"
+                        :class="
+                            isNavbarLight ? 'bg-zinc-900/20' : 'bg-white/25'
+                        "
                         aria-hidden="true"
                     />
 
