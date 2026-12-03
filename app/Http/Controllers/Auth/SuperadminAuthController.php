@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\SuperadminLoginRequest;
 use App\Models\GalleryItem;
+use App\Models\PublicVisit;
 use App\Models\User;
 use App\Services\AdminActivityLogger;
 use App\Services\AdminSessionManager;
@@ -63,7 +64,11 @@ class SuperadminAuthController extends Controller
      */
     public function dashboard(): Response
     {
+        $visitCounts = PublicVisit::summaryCounts();
+
         $stats = [
+            'total_visitors' => $visitCounts['total_visitors'],
+            'today_visitors' => $visitCounts['today_visitors'],
             'total_users' => User::count(),
             'superadmins' => User::where('role', UserRole::Superadmin)->count(),
             'admins' => User::where('role', UserRole::Admin)->count(),
@@ -168,8 +173,12 @@ class SuperadminAuthController extends Controller
         }
         $evenTimestamp = $nowTime->format('H.i.').str_pad((string) $second, 2, '0', STR_PAD_LEFT);
 
+        $visitCounts = PublicVisit::summaryCounts();
+
         return response()->json([
             'online_users' => $totalOnline,
+            'total_visitors' => $visitCounts['total_visitors'],
+            'today_visitors' => $visitCounts['today_visitors'],
             'desktop' => $desktop,
             'mobile' => $mobile,
             'tablet' => $tablet,

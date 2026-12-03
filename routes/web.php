@@ -14,6 +14,7 @@ use App\Http\Controllers\Superadmin\TestimonialManagementController;
 use App\Http\Controllers\Superadmin\TrahManagementController;
 use App\Models\Faq;
 use App\Models\GalleryItem;
+use App\Models\PublicVisit;
 use App\Models\Testimonial;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
@@ -178,10 +179,12 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
     }
 
     $rawPath = $data['path'] ?? $request->input('path', '/');
-    $path = $rawPath === '/' ? '/' : '/'.ltrim((string) $rawPath, '/');
+    $path = PublicVisit::normalizePath((string) $rawPath);
     if (str_starts_with($path, '/superadmin')) {
         return response()->json(['status' => 'ignored_admin_path']);
     }
+
+    PublicVisit::recordFromRequest($request, $path, issueCookieIfMissing: false);
 
     $rawSessionId = $request->session()->getId();
     $rawTabId = $data['tab_id'] ?? $request->input('tab_id');
@@ -189,13 +192,7 @@ Route::match(['get', 'post'], '/api/visitor-ping', function (Request $request) {
     $baseId = $rawSessionId ?: md5($request->ip().$request->userAgent());
     $visitorId = ! empty($tabId) ? $tabId : $baseId;
 
-    $ua = strtolower((string) $request->userAgent());
-    $device = 'desktop';
-    if (str_contains($ua, 'ipad') || str_contains($ua, 'tablet')) {
-        $device = 'tablet';
-    } elseif (str_contains($ua, 'mobile') || str_contains($ua, 'android') || str_contains($ua, 'iphone')) {
-        $device = 'mobile';
-    }
+    $device = PublicVisit::detectDevice($request);
 
     $pageName = match ($path) {
         '/' => 'Beranda Silsilah KWS',

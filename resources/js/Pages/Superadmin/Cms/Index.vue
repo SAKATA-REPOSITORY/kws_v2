@@ -4,6 +4,29 @@ import AdminNavbar from '@/Components/AdminNavbar.vue';
 import AdminSidebar from '@/Components/AdminSidebar.vue';
 import IconPicker from '@/Components/IconPicker.vue';
 import TipTapRichEditor from '@/Components/TipTapRichEditor.vue';
+import {
+    DEFAULT_ORG_BADGE,
+    DEFAULT_ORG_DESC,
+    DEFAULT_ORG_KORWIL_ITEMS,
+    DEFAULT_ORG_KORWIL_LIST_TITLE,
+    DEFAULT_ORG_PROVISIONS,
+    DEFAULT_ORG_PROVISIONS_TITLE,
+    DEFAULT_ORG_PUSAT,
+    DEFAULT_ORG_PUSAT_ITEMS,
+    DEFAULT_ORG_PUSAT_LIST_TITLE,
+    DEFAULT_ORG_PUSAT_SUBTITLE,
+    DEFAULT_ORG_PUSAT_TITLE,
+    DEFAULT_ORG_PUSER,
+    DEFAULT_ORG_PUSER_SUBTITLE,
+    DEFAULT_ORG_PUSER_TITLE,
+    DEFAULT_ORG_TITLE,
+    type OrgArticleItem,
+    type OrgOfficerItem,
+    type OrgProvisionItem,
+    parseOrgArticlesJson,
+    parseOrgOfficersJson,
+    parseOrgProvisionsJson,
+} from '@/data/aboutOrgDefaults';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { onClickOutside } from '@vueuse/core';
 import {
@@ -442,6 +465,282 @@ function removeProgramItem(index: number | string) {
     form.settings.about_programs.splice(Number(index), 1);
 }
 
+// Organization Structure Management Helpers (Puser, Pusat, Korwil, Provisions)
+const orgLeaderSections: Array<{
+    key: 'about_org_puser' | 'about_org_pusat';
+    titleKey: 'about_org_puser_title' | 'about_org_pusat_title';
+    subtitleKey: 'about_org_puser_subtitle' | 'about_org_pusat_subtitle';
+    label: string;
+    defaultRole: string;
+}> = [
+    {
+        key: 'about_org_puser',
+        titleKey: 'about_org_puser_title',
+        subtitleKey: 'about_org_puser_subtitle',
+        label: 'Pimpinan Utama Tingkat Puser',
+        defaultRole: 'Pengurus Puser',
+    },
+    {
+        key: 'about_org_pusat',
+        titleKey: 'about_org_pusat_title',
+        subtitleKey: 'about_org_pusat_subtitle',
+        label: 'Pimpinan Cabang Pusat (Terpisah)',
+        defaultRole: 'Pengurus Pusat',
+    },
+];
+
+const orgArticleSections: Array<{
+    key: 'about_org_pusat_items' | 'about_org_korwil_items';
+    titleKey: 'about_org_pusat_list_title' | 'about_org_korwil_list_title';
+    label: string;
+}> = [
+    {
+        key: 'about_org_pusat_items',
+        titleKey: 'about_org_pusat_list_title',
+        label: 'AD Pasal 9 · Di Tingkat Pusat',
+    },
+    {
+        key: 'about_org_korwil_items',
+        titleKey: 'about_org_korwil_list_title',
+        label: 'AD Pasal 9 · Di Tingkat Korwil',
+    },
+];
+
+function addOrgOfficer(
+    listKey: 'about_org_puser' | 'about_org_pusat',
+    defaultRole: string,
+) {
+    (form.settings[listKey] as OrgOfficerItem[]).push({
+        id: `${listKey}-${Date.now()}`,
+        role: defaultRole,
+        name: '[Nama Lengkap]',
+        period: '[Tahun Jabatan]',
+        bio: '[Bio singkat pengurus akan ditampilkan di sini.]',
+        photo: '',
+        is_highlight: false,
+        detail_bio: '[Profil lengkap pengurus akan ditampilkan di sini.]',
+        duties: '[Tugas dan wewenang pokok jabatan ini.]',
+        origin: '',
+        contact: '',
+    });
+}
+
+function removeOrgOfficer(
+    listKey: 'about_org_puser' | 'about_org_pusat',
+    index: number | string,
+) {
+    const list = form.settings[listKey] as OrgOfficerItem[];
+    if (list.length <= 1) {
+        alert('Minimal harus ada satu pengurus pada kelompok ini.');
+        return;
+    }
+    list.splice(Number(index), 1);
+}
+
+async function uploadCmsImageFile(
+    file: File,
+    uploadKey: string,
+    fallbackError: string,
+): Promise<string | null> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    isUploading.value = uploadKey;
+    uploadError.value = '';
+
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+        const res = await fetch(route('superadmin.cms.uploadMedia'), {
+            method: 'POST',
+            body: formData,
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+        const data = await res.json();
+        if (data.success && data.url) {
+            return String(data.url);
+        }
+        uploadError.value = data.message || fallbackError;
+        return null;
+    } catch {
+        uploadError.value = fallbackError;
+        return null;
+    } finally {
+        isUploading.value = null;
+    }
+}
+
+function notifyUploadSuccess(filename: string) {
+    syncPreview();
+    toastMessage.value = `Foto "${filename}" berhasil diunggah!`;
+    showSuccessToast.value = true;
+    setTimeout(() => {
+        showSuccessToast.value = false;
+    }, 3500);
+}
+
+async function handleCmsPhotoUpload(
+    event: Event,
+    uploadKey: string,
+    fallbackError: string,
+    applyPhoto: (uploadedUrl: string) => void,
+) {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+
+    const uploadedUrl = await uploadCmsImageFile(
+        file,
+        uploadKey,
+        fallbackError,
+    );
+    if (uploadedUrl) {
+        applyPhoto(uploadedUrl);
+        notifyUploadSuccess(file.name);
+    }
+    input.value = '';
+}
+
+async function uploadOrgOfficerPhoto(
+    event: Event,
+    listKey: 'about_org_puser' | 'about_org_pusat',
+    index: number | string,
+) {
+    await handleCmsPhotoUpload(
+        event,
+        `${listKey}_${index}`,
+        'Gagal mengunggah foto pengurus.',
+        (uploadedUrl) => {
+            const list = form.settings[listKey] as OrgOfficerItem[];
+            if (list[Number(index)]) {
+                list[Number(index)].photo = uploadedUrl;
+            }
+        },
+    );
+}
+
+async function uploadOrgArticlePhoto(
+    event: Event,
+    listKey: 'about_org_pusat_items' | 'about_org_korwil_items',
+    index: number | string,
+) {
+    await handleCmsPhotoUpload(
+        event,
+        `${listKey}_${index}`,
+        'Gagal mengunggah foto butir struktur.',
+        (uploadedUrl) => {
+            const list = form.settings[listKey] as OrgArticleItem[];
+            if (list[Number(index)]) {
+                list[Number(index)].photo = uploadedUrl;
+            }
+        },
+    );
+}
+
+function addOrgArticleItem(
+    listKey: 'about_org_pusat_items' | 'about_org_korwil_items',
+) {
+    (form.settings[listKey] as OrgArticleItem[]).push({
+        role: 'Jabatan / Bidang Baru',
+        note: 'Keterangan susunan sesuai AD/ART',
+        holder: '[Nama Pejabat / Keterangan]',
+        photo: '',
+        authority:
+            'Uraian peran, kedudukan, dan tugas pokok unit ini sesuai AD Pasal 9.',
+        term: 'Masa bakti mengikuti periode kepengurusan.',
+        members: [],
+    });
+}
+
+function removeOrgArticleItem(
+    listKey: 'about_org_pusat_items' | 'about_org_korwil_items',
+    index: number | string,
+) {
+    const list = form.settings[listKey] as OrgArticleItem[];
+    if (list.length <= 1) {
+        alert('Minimal harus ada satu butir struktur.');
+        return;
+    }
+    list.splice(Number(index), 1);
+}
+
+function addOrgArticleMember(
+    listKey: 'about_org_pusat_items' | 'about_org_korwil_items',
+    itemIndex: number | string,
+) {
+    const list = form.settings[listKey] as OrgArticleItem[];
+    const item = list[Number(itemIndex)];
+    if (!item) return;
+    if (!Array.isArray(item.members)) {
+        item.members = [];
+    }
+    item.members.push({
+        id: `${listKey}-${itemIndex}-member-${Date.now()}`,
+        role: item.role,
+        name: '[Nama Lengkap Personil]',
+        period: '[Tahun Jabatan]',
+        bio: '[Keterangan tugas / profil singkat]',
+        photo: '',
+        origin: '',
+        contact: '',
+    });
+}
+
+function removeOrgArticleMember(
+    listKey: 'about_org_pusat_items' | 'about_org_korwil_items',
+    itemIndex: number | string,
+    memberIndex: number | string,
+) {
+    const list = form.settings[listKey] as OrgArticleItem[];
+    const item = list[Number(itemIndex)];
+    if (!item || !Array.isArray(item.members)) return;
+    item.members.splice(Number(memberIndex), 1);
+}
+
+async function uploadOrgArticleMemberPhoto(
+    event: Event,
+    listKey: 'about_org_pusat_items' | 'about_org_korwil_items',
+    itemIndex: number | string,
+    memberIndex: number | string,
+) {
+    await handleCmsPhotoUpload(
+        event,
+        `${listKey}_${itemIndex}_member_${memberIndex}`,
+        'Gagal mengunggah foto personil.',
+        (uploadedUrl) => {
+            const list = form.settings[listKey] as OrgArticleItem[];
+            const item = list[Number(itemIndex)];
+            if (item?.members?.[Number(memberIndex)]) {
+                item.members[Number(memberIndex)].photo = uploadedUrl;
+            }
+        },
+    );
+}
+
+function addOrgProvision() {
+    const nextIdx =
+        (form.settings.about_org_provisions as OrgProvisionItem[]).length + 1;
+    (form.settings.about_org_provisions as OrgProvisionItem[]).push({
+        title: `Ketentuan ${nextIdx}`,
+        text: 'Ketentuan pengisian jabatan...',
+        basis: `Ketentuan AD Pasal 9 · Butir ${nextIdx}`,
+        detail: 'Penjelasan mekanisme pelaksanaan ketentuan ini.',
+    });
+}
+
+function removeOrgProvision(index: number | string) {
+    const list = form.settings.about_org_provisions as OrgProvisionItem[];
+    if (list.length <= 1) {
+        alert('Minimal harus ada satu butir ketentuan.');
+        return;
+    }
+    list.splice(Number(index), 1);
+}
+
 // Active Accordion Group in Inspector
 const activeAccordion = ref<string>('hero_video');
 const isUploading = ref<string | null>(null);
@@ -787,6 +1086,49 @@ const form = useForm({
         about_meta4_val: props.settings.about_meta4_val || 'Lintas Generasi',
         about_meta4_label:
             props.settings.about_meta4_label || 'Ribuan Dzuriah Wargi',
+
+        about_org_badge: props.settings.about_org_badge || DEFAULT_ORG_BADGE,
+        about_org_title: props.settings.about_org_title || DEFAULT_ORG_TITLE,
+        about_org_desc: props.settings.about_org_desc || DEFAULT_ORG_DESC,
+        about_org_puser_title:
+            props.settings.about_org_puser_title || DEFAULT_ORG_PUSER_TITLE,
+        about_org_puser_subtitle:
+            props.settings.about_org_puser_subtitle ||
+            DEFAULT_ORG_PUSER_SUBTITLE,
+        about_org_puser: parseOrgOfficersJson(
+            props.settings.about_org_puser,
+            DEFAULT_ORG_PUSER,
+        ),
+        about_org_pusat_title:
+            props.settings.about_org_pusat_title || DEFAULT_ORG_PUSAT_TITLE,
+        about_org_pusat_subtitle:
+            props.settings.about_org_pusat_subtitle ||
+            DEFAULT_ORG_PUSAT_SUBTITLE,
+        about_org_pusat: parseOrgOfficersJson(
+            props.settings.about_org_pusat,
+            DEFAULT_ORG_PUSAT,
+        ),
+        about_org_pusat_list_title:
+            props.settings.about_org_pusat_list_title ||
+            DEFAULT_ORG_PUSAT_LIST_TITLE,
+        about_org_pusat_items: parseOrgArticlesJson(
+            props.settings.about_org_pusat_items,
+            DEFAULT_ORG_PUSAT_ITEMS,
+        ),
+        about_org_korwil_list_title:
+            props.settings.about_org_korwil_list_title ||
+            DEFAULT_ORG_KORWIL_LIST_TITLE,
+        about_org_korwil_items: parseOrgArticlesJson(
+            props.settings.about_org_korwil_items,
+            DEFAULT_ORG_KORWIL_ITEMS,
+        ),
+        about_org_provisions_title:
+            props.settings.about_org_provisions_title ||
+            DEFAULT_ORG_PROVISIONS_TITLE,
+        about_org_provisions: parseOrgProvisionsJson(
+            props.settings.about_org_provisions,
+            DEFAULT_ORG_PROVISIONS,
+        ),
 
         about_principles_title:
             props.settings.about_principles_title ||
@@ -1446,6 +1788,8 @@ function handleMessageEvent(e: MessageEvent) {
             }
             if (key.startsWith('about_hero') || key.startsWith('about_meta')) {
                 target = 'about_hero';
+            } else if (key.startsWith('about_org')) {
+                target = 'about_org';
             } else if (
                 key.startsWith('about_programs') ||
                 key.startsWith('about_program')
@@ -1708,7 +2052,53 @@ function handleMessageEvent(e: MessageEvent) {
                     );
                 else if (key.startsWith('about_cta'))
                     inputEl = document.getElementById('input-about_cta_title');
-                else if (
+                else if (key.startsWith('about_org')) {
+                    const officerMatch = key.match(
+                        /about_org_(puser|pusat)_(\d+)/,
+                    );
+                    const itemMatch = key.match(
+                        /about_org_(pusat|korwil)_item_(\d+)/,
+                    );
+                    const provMatch = key.match(/about_org_provision_(\d+)/);
+                    if (officerMatch) {
+                        inputEl = document.getElementById(
+                            `input-about_org_${officerMatch[1]}_${officerMatch[2]}`,
+                        );
+                    } else if (itemMatch) {
+                        inputEl = document.getElementById(
+                            `input-about_org_${itemMatch[1]}_items_${itemMatch[2]}`,
+                        );
+                    } else if (provMatch) {
+                        inputEl = document.getElementById(
+                            `input-about_org_provisions_${provMatch[1]}`,
+                        );
+                    } else if (key === 'about_org_puser_header') {
+                        inputEl = document.getElementById(
+                            'input-about_org_puser_title',
+                        );
+                    } else if (key === 'about_org_pusat_header') {
+                        inputEl = document.getElementById(
+                            'input-about_org_pusat_title',
+                        );
+                    } else if (key === 'about_org_pusat_list_header') {
+                        inputEl = document.getElementById(
+                            'input-about_org_pusat_list_title',
+                        );
+                    } else if (key === 'about_org_korwil_list_header') {
+                        inputEl = document.getElementById(
+                            'input-about_org_korwil_list_title',
+                        );
+                    } else if (key === 'about_org_provisions_header') {
+                        inputEl = document.getElementById(
+                            'input-about_org_provisions_title',
+                        );
+                    }
+                    if (!inputEl) {
+                        inputEl = document.getElementById(
+                            'input-about_org_title',
+                        );
+                    }
+                } else if (
                     key.startsWith('about_hero') ||
                     key.startsWith('about_meta')
                 )
@@ -5260,6 +5650,924 @@ watch(
                                                         class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-[11px] text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800"
                                                     />
                                                 </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Accordion 1B: Struktur Kepengurusan & AD Pasal 9 -->
+                                <div
+                                    id="accordion-about_org"
+                                    class="overflow-hidden rounded-2xl border border-zinc-200 transition dark:border-zinc-800"
+                                    :class="
+                                        activeAccordion === 'about_org'
+                                            ? 'bg-zinc-50/70 ring-1 ring-[#1B4D20]/40 dark:bg-zinc-800/50 dark:ring-[#F5B800]/40'
+                                            : 'bg-white dark:bg-zinc-900'
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between px-3.5 py-3 text-left transition hover:bg-zinc-100/60 dark:hover:bg-zinc-800/80"
+                                        @click="toggleAccordion('about_org')"
+                                    >
+                                        <div class="flex items-center gap-2.5">
+                                            <Users
+                                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                            />
+                                            <span
+                                                class="text-xs font-bold text-zinc-900 dark:text-white"
+                                                >Struktur Kepengurusan (AD Pasal
+                                                9)</span
+                                            >
+                                        </div>
+                                        <ChevronDown
+                                            class="h-4 w-4 text-zinc-400 transition-transform duration-200"
+                                            :class="
+                                                activeAccordion === 'about_org'
+                                                    ? 'rotate-180'
+                                                    : ''
+                                            "
+                                        />
+                                    </button>
+                                    <div
+                                        v-show="activeAccordion === 'about_org'"
+                                        class="space-y-4 border-t border-zinc-100 p-3.5 dark:border-zinc-800"
+                                    >
+                                        <!-- Header Struktur -->
+                                        <div class="space-y-2.5">
+                                            <div>
+                                                <label
+                                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                                    >Label Seksi</label
+                                                >
+                                                <input
+                                                    v-model="
+                                                        form.settings
+                                                            .about_org_badge
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                                    >Judul Struktur</label
+                                                >
+                                                <input
+                                                    id="input-about_org_title"
+                                                    v-model="
+                                                        form.settings
+                                                            .about_org_title
+                                                    "
+                                                    type="text"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
+                                                    >Deskripsi Singkat</label
+                                                >
+                                                <textarea
+                                                    v-model="
+                                                        form.settings
+                                                            .about_org_desc
+                                                    "
+                                                    rows="2"
+                                                    class="mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                ></textarea>
+                                            </div>
+                                        </div>
+
+                                        <!-- Puser & Cabang Pusat (Kartu Foto + Jabatan + Nama + Tahun + Bio) -->
+                                        <div
+                                            v-for="sec in orgLeaderSections"
+                                            :key="sec.key"
+                                            class="space-y-2.5 border-t border-zinc-200/80 pt-3 dark:border-zinc-800"
+                                        >
+                                            <div
+                                                class="flex items-center justify-between"
+                                            >
+                                                <span
+                                                    class="text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                                                >
+                                                    {{ sec.label }}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center gap-1 rounded-lg bg-[#1B4D20]/10 px-2 py-1 text-[10px] font-bold text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                                    @click="
+                                                        addOrgOfficer(
+                                                            sec.key,
+                                                            sec.defaultRole,
+                                                        )
+                                                    "
+                                                >
+                                                    <Plus class="h-3 w-3" />
+                                                    <span>Tambah</span>
+                                                </button>
+                                            </div>
+
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Judul Kelompok</label
+                                                    >
+                                                    <input
+                                                        :id="`input-${sec.titleKey}`"
+                                                        v-model="
+                                                            form.settings[
+                                                                sec.titleKey
+                                                            ]
+                                                        "
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Subjudul</label
+                                                    >
+                                                    <input
+                                                        v-model="
+                                                            form.settings[
+                                                                sec.subtitleKey
+                                                            ]
+                                                        "
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                v-for="(officer, idx) in form
+                                                    .settings[sec.key]"
+                                                :id="`input-${sec.key}_${idx}`"
+                                                :key="
+                                                    officer.id ||
+                                                    `${sec.key}-${idx}`
+                                                "
+                                                class="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-900"
+                                            >
+                                                <div
+                                                    class="flex items-center justify-between"
+                                                >
+                                                    <span
+                                                        class="text-[10px] font-bold text-zinc-500"
+                                                        >Pengurus #{{
+                                                            Number(idx) + 1
+                                                        }}</span
+                                                    >
+                                                    <div
+                                                        class="flex items-center gap-2"
+                                                    >
+                                                        <label
+                                                            class="inline-flex cursor-pointer items-center gap-1 text-[10px] font-semibold text-zinc-600 dark:text-zinc-300"
+                                                        >
+                                                            <input
+                                                                v-model="
+                                                                    officer.is_highlight
+                                                                "
+                                                                type="checkbox"
+                                                                class="h-3.5 w-3.5 rounded border-zinc-300 text-[#1B4D20] focus:ring-[#1B4D20]"
+                                                            />
+                                                            <span
+                                                                >Sorot
+                                                                Utama</span
+                                                            >
+                                                        </label>
+                                                        <button
+                                                            type="button"
+                                                            class="text-rose-500 hover:text-rose-700"
+                                                            aria-label="Hapus pengurus"
+                                                            @click="
+                                                                removeOrgOfficer(
+                                                                    sec.key,
+                                                                    idx,
+                                                                )
+                                                            "
+                                                        >
+                                                            <Trash2
+                                                                class="h-3 w-3"
+                                                            />
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Foto Pengurus Preview & Upload -->
+                                                <div
+                                                    class="flex items-center gap-2.5"
+                                                >
+                                                    <div
+                                                        class="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800"
+                                                    >
+                                                        <img
+                                                            v-if="officer.photo"
+                                                            :src="officer.photo"
+                                                            :alt="officer.name"
+                                                            class="h-full w-full object-cover object-top"
+                                                        />
+                                                        <ImageIcon
+                                                            v-else
+                                                            class="h-4 w-4 text-zinc-400"
+                                                        />
+                                                    </div>
+                                                    <div
+                                                        class="flex flex-1 flex-wrap items-center gap-1.5"
+                                                    >
+                                                        <label
+                                                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-zinc-300 bg-zinc-50 px-2.5 py-1 text-[10px] font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                        >
+                                                            <Upload
+                                                                class="h-3 w-3"
+                                                            />
+                                                            <span>{{
+                                                                isUploading ===
+                                                                `${sec.key}_${idx}`
+                                                                    ? 'Mengunggah...'
+                                                                    : 'Unggah Foto'
+                                                            }}</span>
+                                                            <input
+                                                                type="file"
+                                                                accept="image/*"
+                                                                class="hidden"
+                                                                @change="
+                                                                    uploadOrgOfficerPhoto(
+                                                                        $event,
+                                                                        sec.key,
+                                                                        idx,
+                                                                    )
+                                                                "
+                                                            />
+                                                        </label>
+                                                        <button
+                                                            v-if="officer.photo"
+                                                            type="button"
+                                                            class="rounded-lg border border-rose-200 px-2 py-1 text-[10px] font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+                                                            @click="
+                                                                officer.photo =
+                                                                    ''
+                                                            "
+                                                        >
+                                                            Hapus Foto
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div
+                                                    class="grid grid-cols-2 gap-2"
+                                                >
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-500"
+                                                            >Jabatan</label
+                                                        >
+                                                        <input
+                                                            v-model="
+                                                                officer.role
+                                                            "
+                                                            type="text"
+                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[10px] font-bold text-zinc-500"
+                                                            >Tahun
+                                                            Jabatan</label
+                                                        >
+                                                        <input
+                                                            v-model="
+                                                                officer.period
+                                                            "
+                                                            type="text"
+                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Nama Lengkap</label
+                                                    >
+                                                    <input
+                                                        v-model="officer.name"
+                                                        type="text"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[10px] font-bold text-zinc-500"
+                                                        >Bio Singkat</label
+                                                    >
+                                                    <textarea
+                                                        v-model="officer.bio"
+                                                        rows="2"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    ></textarea>
+                                                </div>
+                                                <details
+                                                    class="rounded-lg border border-zinc-200 bg-zinc-50/70 p-2 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                                >
+                                                    <summary
+                                                        class="cursor-pointer text-[10px] font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                                    >
+                                                        Detail Pop-up Lengkap
+                                                        (Profil, Tugas, Wilayah,
+                                                        Kontak)
+                                                    </summary>
+                                                    <div class="mt-2 space-y-2">
+                                                        <div>
+                                                            <label
+                                                                class="block text-[10px] font-bold text-zinc-500"
+                                                                >Profil / Bio
+                                                                Lengkap</label
+                                                            >
+                                                            <textarea
+                                                                v-model="
+                                                                    officer.detail_bio
+                                                                "
+                                                                rows="3"
+                                                                placeholder="Profil lengkap pengurus saat kartu diklik..."
+                                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            ></textarea>
+                                                        </div>
+                                                        <div>
+                                                            <label
+                                                                class="block text-[10px] font-bold text-zinc-500"
+                                                                >Tugas &amp;
+                                                                Wewenang
+                                                                Pokok</label
+                                                            >
+                                                            <textarea
+                                                                v-model="
+                                                                    officer.duties
+                                                                "
+                                                                rows="2"
+                                                                placeholder="Tugas & wewenang pokok jabatan..."
+                                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            ></textarea>
+                                                        </div>
+                                                        <div
+                                                            class="grid grid-cols-2 gap-2"
+                                                        >
+                                                            <div>
+                                                                <label
+                                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                                    >Asal /
+                                                                    Trah</label
+                                                                >
+                                                                <input
+                                                                    v-model="
+                                                                        officer.origin
+                                                                    "
+                                                                    type="text"
+                                                                    placeholder="Opsional"
+                                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                />
+                                                            </div>
+                                                            <div>
+                                                                <label
+                                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                                    >Kontak /
+                                                                    Sekretariat</label
+                                                                >
+                                                                <input
+                                                                    v-model="
+                                                                        officer.contact
+                                                                    "
+                                                                    type="text"
+                                                                    placeholder="Opsional"
+                                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </details>
+                                            </div>
+                                        </div>
+
+                                        <!-- Daftar Lengkap AD Pasal 9 (Pusat & Korwil) -->
+                                        <div
+                                            v-for="art in orgArticleSections"
+                                            :key="art.key"
+                                            class="space-y-2.5 border-t border-zinc-200/80 pt-3 dark:border-zinc-800"
+                                        >
+                                            <div
+                                                class="flex items-center justify-between"
+                                            >
+                                                <span
+                                                    class="text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                                                >
+                                                    {{ art.label }}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center gap-1 rounded-lg bg-[#1B4D20]/10 px-2 py-1 text-[10px] font-bold text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                                    @click="
+                                                        addOrgArticleItem(
+                                                            art.key,
+                                                        )
+                                                    "
+                                                >
+                                                    <Plus class="h-3 w-3" />
+                                                    <span>Tambah Butir</span>
+                                                </button>
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-bold text-zinc-500"
+                                                    >Judul Kolom</label
+                                                >
+                                                <input
+                                                    :id="`input-${art.titleKey}`"
+                                                    v-model="
+                                                        form.settings[
+                                                            art.titleKey
+                                                        ]
+                                                    "
+                                                    type="text"
+                                                    class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                            </div>
+                                            <div
+                                                v-for="(item, idx) in form
+                                                    .settings[art.key]"
+                                                :id="`input-${art.key}_${idx}`"
+                                                :key="`${art.key}-${idx}`"
+                                                class="space-y-1.5 rounded-xl border border-zinc-200 bg-white p-2.5 dark:border-zinc-700 dark:bg-zinc-900"
+                                            >
+                                                <div
+                                                    class="flex items-center justify-between"
+                                                >
+                                                    <span
+                                                        class="text-[10px] font-bold text-zinc-500"
+                                                        >Butir #{{
+                                                            Number(idx) + 1
+                                                        }}</span
+                                                    >
+                                                    <button
+                                                        type="button"
+                                                        class="text-rose-500 hover:text-rose-700"
+                                                        aria-label="Hapus butir"
+                                                        @click="
+                                                            removeOrgArticleItem(
+                                                                art.key,
+                                                                idx,
+                                                            )
+                                                        "
+                                                    >
+                                                        <Trash2
+                                                            class="h-3 w-3"
+                                                        />
+                                                    </button>
+                                                </div>
+
+                                                <!-- Foto Item AD Pasal 9 Preview & Upload -->
+                                                <div
+                                                    class="flex items-center gap-2.5"
+                                                >
+                                                    <div
+                                                        class="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800"
+                                                    >
+                                                        <img
+                                                            v-if="item.photo"
+                                                            :src="item.photo"
+                                                            :alt="item.role"
+                                                            width="36"
+                                                            height="36"
+                                                            class="h-full w-full object-cover object-top"
+                                                        />
+                                                        <ImageIcon
+                                                            v-else
+                                                            class="h-4 w-4 text-zinc-400"
+                                                        />
+                                                    </div>
+                                                    <div
+                                                        class="flex flex-1 flex-wrap items-center gap-1.5"
+                                                    >
+                                                        <label
+                                                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-zinc-300 bg-zinc-50 px-2.5 py-1 text-[10px] font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                        >
+                                                            <Upload
+                                                                class="h-3 w-3"
+                                                            />
+                                                            <span>{{
+                                                                isUploading ===
+                                                                `${art.key}_${idx}`
+                                                                    ? 'Mengunggah...'
+                                                                    : 'Unggah Foto'
+                                                            }}</span>
+                                                            <input
+                                                                type="file"
+                                                                accept="image/*"
+                                                                class="hidden"
+                                                                @change="
+                                                                    uploadOrgArticlePhoto(
+                                                                        $event,
+                                                                        art.key,
+                                                                        idx,
+                                                                    )
+                                                                "
+                                                            />
+                                                        </label>
+                                                        <button
+                                                            v-if="item.photo"
+                                                            type="button"
+                                                            class="rounded-lg border border-rose-200 px-2 py-1 text-[10px] font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+                                                            @click="
+                                                                item.photo = ''
+                                                            "
+                                                        >
+                                                            Hapus Foto
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <input
+                                                    v-model="item.role"
+                                                    type="text"
+                                                    placeholder="Nama Jabatan / Bidang"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                />
+                                                <input
+                                                    v-model="item.note"
+                                                    type="text"
+                                                    placeholder="Keterangan AD Pasal 9"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                />
+                                                <input
+                                                    v-model="item.holder"
+                                                    type="text"
+                                                    placeholder="Nama Pejabat / Pengisi (opsional)"
+                                                    class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-[#7D4E10] dark:border-zinc-700 dark:bg-zinc-800 dark:text-[#F5B800]"
+                                                />
+                                                <details
+                                                    class="rounded-lg border border-zinc-200 bg-zinc-50/70 p-2 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                                >
+                                                    <summary
+                                                        class="cursor-pointer text-[10px] font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                                    >
+                                                        Detail Pop-up &amp;
+                                                        Daftar Personil ({{
+                                                            item.members
+                                                                ?.length || 0
+                                                        }})
+                                                    </summary>
+                                                    <div class="mt-2 space-y-2">
+                                                        <div>
+                                                            <label
+                                                                class="block text-[10px] font-bold text-zinc-500"
+                                                                >Uraian Tugas
+                                                                &amp;
+                                                                Wewenang</label
+                                                            >
+                                                            <textarea
+                                                                v-model="
+                                                                    item.authority
+                                                                "
+                                                                rows="2"
+                                                                placeholder="Uraian peran & wewenang sesuai AD Pasal 9..."
+                                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            ></textarea>
+                                                        </div>
+                                                        <div>
+                                                            <label
+                                                                class="block text-[10px] font-bold text-zinc-500"
+                                                                >Ketentuan /
+                                                                Masa
+                                                                Bakti</label
+                                                            >
+                                                            <input
+                                                                v-model="
+                                                                    item.term
+                                                                "
+                                                                type="text"
+                                                                placeholder="Ketentuan periode atau kuota personel..."
+                                                                class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            />
+                                                        </div>
+                                                        <div
+                                                            class="border-t border-zinc-200/80 pt-2 dark:border-zinc-700"
+                                                        >
+                                                            <div
+                                                                class="flex items-center justify-between"
+                                                            >
+                                                                <span
+                                                                    class="text-[10px] font-bold text-zinc-600 dark:text-zinc-300"
+                                                                >
+                                                                    Personil
+                                                                    Pengisi ({{
+                                                                        item
+                                                                            .members
+                                                                            ?.length ||
+                                                                        0
+                                                                    }})
+                                                                </span>
+                                                                <button
+                                                                    type="button"
+                                                                    class="inline-flex items-center gap-1 rounded-md bg-[#1B4D20]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                                                    @click="
+                                                                        addOrgArticleMember(
+                                                                            art.key,
+                                                                            idx,
+                                                                        )
+                                                                    "
+                                                                >
+                                                                    <Plus
+                                                                        class="h-2.5 w-2.5"
+                                                                    />
+                                                                    <span
+                                                                        >Tambah
+                                                                        Personil</span
+                                                                    >
+                                                                </button>
+                                                            </div>
+                                                            <div
+                                                                v-if="
+                                                                    item.members &&
+                                                                    item.members
+                                                                        .length >
+                                                                        0
+                                                                "
+                                                                class="mt-2 space-y-2"
+                                                            >
+                                                                <div
+                                                                    v-for="(
+                                                                        member,
+                                                                        mIdx
+                                                                    ) in item.members"
+                                                                    :key="`${art.key}-${idx}-member-${mIdx}`"
+                                                                    class="space-y-1.5 rounded-lg border border-zinc-200 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-900"
+                                                                >
+                                                                    <div
+                                                                        class="flex items-center justify-between"
+                                                                    >
+                                                                        <span
+                                                                            class="text-[10px] font-bold text-zinc-500"
+                                                                            >Personil
+                                                                            #{{
+                                                                                Number(
+                                                                                    mIdx,
+                                                                                ) +
+                                                                                1
+                                                                            }}</span
+                                                                        >
+                                                                        <button
+                                                                            type="button"
+                                                                            class="text-rose-500 hover:text-rose-700"
+                                                                            aria-label="Hapus personil"
+                                                                            @click="
+                                                                                removeOrgArticleMember(
+                                                                                    art.key,
+                                                                                    idx,
+                                                                                    mIdx,
+                                                                                )
+                                                                            "
+                                                                        >
+                                                                            <Trash2
+                                                                                class="h-3 w-3"
+                                                                            />
+                                                                        </button>
+                                                                    </div>
+                                                                    <div
+                                                                        class="flex items-center gap-2"
+                                                                    >
+                                                                        <div
+                                                                            class="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800"
+                                                                        >
+                                                                            <img
+                                                                                v-if="
+                                                                                    member.photo
+                                                                                "
+                                                                                :src="
+                                                                                    member.photo
+                                                                                "
+                                                                                :alt="
+                                                                                    member.name
+                                                                                "
+                                                                                width="36"
+                                                                                height="36"
+                                                                                class="h-full w-full object-cover object-top"
+                                                                            />
+                                                                            <ImageIcon
+                                                                                v-else
+                                                                                class="h-3.5 w-3.5 text-zinc-400"
+                                                                            />
+                                                                        </div>
+                                                                        <div
+                                                                            class="flex flex-1 flex-wrap items-center gap-1"
+                                                                        >
+                                                                            <label
+                                                                                class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-zinc-300 bg-zinc-50 px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                                            >
+                                                                                <Upload
+                                                                                    class="h-2.5 w-2.5"
+                                                                                />
+                                                                                <span
+                                                                                    >{{
+                                                                                        isUploading ===
+                                                                                        `${art.key}_${idx}_member_${mIdx}`
+                                                                                            ? 'Mengunggah...'
+                                                                                            : 'Unggah Foto'
+                                                                                    }}</span
+                                                                                >
+                                                                                <input
+                                                                                    type="file"
+                                                                                    accept="image/*"
+                                                                                    class="hidden"
+                                                                                    @change="
+                                                                                        uploadOrgArticleMemberPhoto(
+                                                                                            $event,
+                                                                                            art.key,
+                                                                                            idx,
+                                                                                            mIdx,
+                                                                                        )
+                                                                                    "
+                                                                                />
+                                                                            </label>
+                                                                            <button
+                                                                                v-if="
+                                                                                    member.photo
+                                                                                "
+                                                                                type="button"
+                                                                                class="rounded-md border border-rose-200 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+                                                                                @click="
+                                                                                    member.photo =
+                                                                                        ''
+                                                                                "
+                                                                            >
+                                                                                Hapus
+                                                                                Foto
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div
+                                                                        class="grid grid-cols-2 gap-1.5"
+                                                                    >
+                                                                        <input
+                                                                            v-model="
+                                                                                member.role
+                                                                            "
+                                                                            type="text"
+                                                                            placeholder="Jabatan spesifik"
+                                                                            class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-semibold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                        />
+                                                                        <input
+                                                                            v-model="
+                                                                                member.period
+                                                                            "
+                                                                            type="text"
+                                                                            placeholder="Tahun jabatan"
+                                                                            class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                        />
+                                                                    </div>
+                                                                    <input
+                                                                        v-model="
+                                                                            member.name
+                                                                        "
+                                                                        type="text"
+                                                                        placeholder="Nama lengkap personil"
+                                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                    />
+                                                                    <textarea
+                                                                        v-model="
+                                                                            member.bio
+                                                                        "
+                                                                        rows="2"
+                                                                        placeholder="Profil / keterangan singkat..."
+                                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                    ></textarea>
+                                                                    <div
+                                                                        class="grid grid-cols-2 gap-1.5"
+                                                                    >
+                                                                        <input
+                                                                            v-model="
+                                                                                member.origin
+                                                                            "
+                                                                            type="text"
+                                                                            placeholder="Wilayah / Trah"
+                                                                            class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                        />
+                                                                        <input
+                                                                            v-model="
+                                                                                member.contact
+                                                                            "
+                                                                            type="text"
+                                                                            placeholder="Kontak (opsional)"
+                                                                            class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </details>
+                                            </div>
+                                        </div>
+
+                                        <!-- Ketentuan Pengisian Jabatan Antar Waktu -->
+                                        <div
+                                            class="space-y-2.5 border-t border-zinc-200/80 pt-3 dark:border-zinc-800"
+                                        >
+                                            <div
+                                                class="flex items-center justify-between"
+                                            >
+                                                <span
+                                                    class="text-[11px] font-extrabold text-[#1B4D20] dark:text-[#F5B800]"
+                                                >
+                                                    Ketentuan Jabatan Antar
+                                                    Waktu
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center gap-1 rounded-lg bg-[#1B4D20]/10 px-2 py-1 text-[10px] font-bold text-[#1B4D20] hover:bg-[#1B4D20]/20 dark:bg-[#F5B800]/20 dark:text-[#F5B800]"
+                                                    @click="addOrgProvision"
+                                                >
+                                                    <Plus class="h-3 w-3" />
+                                                    <span>Tambah Aturan</span>
+                                                </button>
+                                            </div>
+                                            <input
+                                                id="input-about_org_provisions_title"
+                                                v-model="
+                                                    form.settings
+                                                        .about_org_provisions_title
+                                                "
+                                                type="text"
+                                                placeholder="Judul Ketentuan"
+                                                class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                            />
+                                            <div
+                                                v-for="(prov, idx) in form
+                                                    .settings
+                                                    .about_org_provisions"
+                                                :id="`input-about_org_provisions_${idx}`"
+                                                :key="`prov-edit-${idx}`"
+                                                class="space-y-1.5 rounded-xl border border-zinc-200 bg-white p-2.5 dark:border-zinc-700 dark:bg-zinc-900"
+                                            >
+                                                <div
+                                                    class="flex items-start gap-2"
+                                                >
+                                                    <textarea
+                                                        v-model="prov.text"
+                                                        rows="2"
+                                                        class="flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    ></textarea>
+                                                    <button
+                                                        type="button"
+                                                        class="mt-1 text-rose-500 hover:text-rose-700"
+                                                        aria-label="Hapus ketentuan"
+                                                        @click="
+                                                            removeOrgProvision(
+                                                                idx,
+                                                            )
+                                                        "
+                                                    >
+                                                        <Trash2
+                                                            class="h-3.5 w-3.5"
+                                                        />
+                                                    </button>
+                                                </div>
+                                                <details
+                                                    class="rounded-lg border border-zinc-200 bg-zinc-50/70 p-2 dark:border-zinc-700 dark:bg-zinc-800/40"
+                                                >
+                                                    <summary
+                                                        class="cursor-pointer text-[10px] font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                                    >
+                                                        Judul, Dasar &amp;
+                                                        Penjelasan Pop-up
+                                                    </summary>
+                                                    <div
+                                                        class="mt-2 space-y-1.5"
+                                                    >
+                                                        <input
+                                                            v-model="prov.title"
+                                                            type="text"
+                                                            placeholder="Judul singkat ketentuan"
+                                                            class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        />
+                                                        <input
+                                                            v-model="prov.basis"
+                                                            type="text"
+                                                            placeholder="Dasar AD/ART"
+                                                            class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                        />
+                                                        <textarea
+                                                            v-model="
+                                                                prov.detail
+                                                            "
+                                                            rows="2"
+                                                            placeholder="Penjelasan mekanisme pelaksanaan..."
+                                                            class="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        ></textarea>
+                                                    </div>
+                                                </details>
                                             </div>
                                         </div>
                                     </div>

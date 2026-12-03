@@ -306,6 +306,125 @@ class SuperadminCmsWebBuilderTest extends TestCase
         $response->assertStatus(422);
     }
 
+    public function test_superadmin_can_update_about_organization_structure_settings(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $puserPayload = [
+            [
+                'id' => 'wakil-puser',
+                'role' => 'Wakil Ketua Umum Puser',
+                'name' => 'R.H. Ahmad Sukapura',
+                'period' => '2024 - 2029',
+                'bio' => 'Mengawal koordinasi program puser.',
+                'photo' => '',
+                'is_highlight' => false,
+            ],
+            [
+                'id' => 'ketua-puser',
+                'role' => 'Ketua Umum Puser',
+                'name' => 'R.A. Wiradadaha',
+                'period' => '2024 - 2029',
+                'bio' => 'Pimpinan utama tingkat Puser.',
+                'photo' => '/uploads/cms/ketua-puser.jpg',
+                'is_highlight' => true,
+                'detail_bio' => 'Profil lengkap Ketua Umum Puser periode 2024 - 2029.',
+                'duties' => 'Memimpin paguyuban tingkat Puser dan menjaga amanah AD/ART.',
+                'origin' => 'Sukaraja, Tasikmalaya',
+                'contact' => 'puser@kws.test',
+            ],
+            [
+                'id' => 'sekretaris-puser',
+                'role' => 'Sekretaris Utama Puser',
+                'name' => 'R. Siti Aminah',
+                'period' => '2024 - 2029',
+                'bio' => 'Koordinator kesekretariatan Puser.',
+                'photo' => '',
+                'is_highlight' => false,
+            ],
+        ];
+
+        $pusatItemsPayload = [
+            [
+                'role' => 'Dewan Sesepuh',
+                'note' => 'Terdiri dari sebanyak-banyaknya 5 (lima) orang',
+                'holder' => 'Para Sesepuh KWS',
+                'photo' => '/uploads/cms/dewan-sesepuh.jpg',
+                'authority' => 'Memberikan pertimbangan luhur adat Kasukapuraan.',
+                'term' => 'Maksimal 5 orang sesuai AD Pasal 9.',
+                'members' => [
+                    [
+                        'id' => 'sesepuh-1',
+                        'role' => 'Anggota Dewan Sesepuh',
+                        'name' => 'R.H. Euis Kusumah',
+                        'period' => '2024 - 2029',
+                        'bio' => 'Sesepuh trah Manonjaya.',
+                        'photo' => '/uploads/cms/sesepuh-1.jpg',
+                        'origin' => 'Manonjaya',
+                        'contact' => '',
+                    ],
+                ],
+            ],
+            ['role' => 'Ketua Umum', 'note' => 'Pimpinan Pusat', 'holder' => 'R.B. Surya Sukapura'],
+        ];
+
+        $korwilItemsPayload = [
+            [
+                'role' => 'Dewan Sesepuh',
+                'note' => 'Terdiri dari sebanyak-banyaknya 5 (lima) orang',
+                'holder' => 'Sesepuh Korwil',
+                'authority' => 'Penasihat adat tingkat wilayah Korwil.',
+                'term' => 'Maksimal 5 orang tingkat Korwil.',
+                'members' => [],
+            ],
+            ['role' => 'Ketua, Wakil Ketua', 'note' => 'Pimpinan wilayah', 'holder' => 'Koordinator Wilayah'],
+        ];
+
+        $provisionsPayload = [
+            [
+                'title' => 'Pengisian Lowongan Pengurus',
+                'text' => 'Pengisian lowongan pengurus dilakukan oleh Pengurus Harian K.W.S Pusat.',
+                'basis' => 'Ketentuan AD Pasal 9 · Butir 1',
+                'detail' => 'Diputuskan melalui rapat Pengurus Harian K.W.S Pusat.',
+            ],
+        ];
+
+        $response = $this->actingAs($superadmin)->put(route('superadmin.cms.update'), [
+            'settings' => [
+                'about_org_title' => 'Struktur Resmi KWS (AD Pasal 9)',
+                'about_org_puser' => $puserPayload,
+                'about_org_pusat_items' => $pusatItemsPayload,
+                'about_org_korwil_items' => $korwilItemsPayload,
+                'about_org_provisions' => $provisionsPayload,
+            ],
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->assertEquals('Struktur Resmi KWS (AD Pasal 9)', SiteSetting::get('about_org_title'));
+        $this->assertEquals($puserPayload, SiteSetting::get('about_org_puser'));
+        $this->assertEquals($pusatItemsPayload, SiteSetting::get('about_org_pusat_items'));
+        $this->assertEquals($korwilItemsPayload, SiteSetting::get('about_org_korwil_items'));
+        $this->assertEquals($provisionsPayload, SiteSetting::get('about_org_provisions'));
+        $this->assertEquals('about', SiteSetting::where('key', 'about_org_puser')->value('group'));
+
+        $aboutResponse = $this->get('/tentang-kami');
+        $aboutResponse->assertStatus(200);
+        $aboutResponse->assertInertia(fn ($page) => $page
+            ->component('About')
+            ->where('siteSettings.about_org_title', 'Struktur Resmi KWS (AD Pasal 9)')
+            ->where('siteSettings.about_org_puser.1.name', 'R.A. Wiradadaha')
+            ->where('siteSettings.about_org_puser.1.photo', '/uploads/cms/ketua-puser.jpg')
+            ->where('siteSettings.about_org_puser.1.detail_bio', 'Profil lengkap Ketua Umum Puser periode 2024 - 2029.')
+            ->where('siteSettings.about_org_puser.1.duties', 'Memimpin paguyuban tingkat Puser dan menjaga amanah AD/ART.')
+            ->where('siteSettings.about_org_pusat_items.0.role', 'Dewan Sesepuh')
+            ->where('siteSettings.about_org_pusat_items.0.photo', '/uploads/cms/dewan-sesepuh.jpg')
+            ->where('siteSettings.about_org_pusat_items.0.members.0.name', 'R.H. Euis Kusumah')
+            ->where('siteSettings.about_org_provisions.0.title', 'Pengisian Lowongan Pengurus')
+        );
+    }
+
     public function test_guest_cannot_upload_media(): void
     {
         $file = UploadedFile::fake()->create('sample.mp4', 1024, 'video/mp4');

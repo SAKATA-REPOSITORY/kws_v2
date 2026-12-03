@@ -309,3 +309,20 @@ body.kws-keyboard-active [data-a11y-trigger-pill] {
     transition: transform 0.2s ease-in, opacity 0.2s ease-in !important;
 }
 
+/* ============================================================== */
+/* SCROLLBAR-SAFE MODAL LOCK (ZERO HORIZONTAL LAYOUT SHIFT)       */
+/* ============================================================== */
+html.kws-modal-open,
+html.kws-modal-open body {
+    overflow: hidden !important;
+}
+
+html.kws-modal-open body {
+    padding-right: var(--kws-scrollbar-gap, 0px) !important;
+}
+
+html.kws-modal-open [data-kws-fixed-bar],
+html.kws-modal-open [data-mobile-bottom-nav] {
+    right: var(--kws-scrollbar-gap, 0px) !important;
+}
+

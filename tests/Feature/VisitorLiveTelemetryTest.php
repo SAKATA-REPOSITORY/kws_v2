@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PublicVisit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -112,5 +113,90 @@ class VisitorLiveTelemetryTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson(['status' => 'ignored_admin_path']);
+        $this->assertSame(0, PublicVisit::count());
+    }
+
+    public function test_dashboard_counts_persistent_public_visitors_instead_of_registered_accounts(): void
+    {
+        // Create 5 registered users, but zero public web visits yet
+        $superadmin = User::factory()->superadmin()->create();
+        User::factory()->count(4)->create();
+
+        // Dashboard should show 0 total_visitors even when 5 users exist in DB
+        $initialDashboard = $this->actingAs($superadmin)->get('/superadmin/dashboard');
+        $initialDashboard->assertStatus(200);
+        $initialDashboard->assertInertia(fn ($page) => $page
+            ->component('Superadmin/Dashboard')
+            ->where('stats.total_users', 5)
+            ->where('stats.total_visitors', 0)
+            ->where('stats.today_visitors', 0)
+        );
+
+        // Two distinct visitors visit public pages
+        $firstVisit = $this->get('/');
+        $firstVisit->assertStatus(200)->assertCookie(PublicVisit::COOKIE_NAME);
+
+        $secondVisit = $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.24'])
+            ->withHeaders(['User-Agent' => 'KwsMobileTester/1.0'])
+            ->get('/tentang-kami');
+        $secondVisit->assertStatus(200)->assertCookie(PublicVisit::COOKIE_NAME);
+
+        $updatedDashboard = $this->actingAs($superadmin)->get('/superadmin/dashboard');
+        $updatedDashboard->assertInertia(fn ($page) => $page
+            ->component('Superadmin/Dashboard')
+            ->where('stats.total_visitors', 2)
+            ->where('stats.today_visitors', 2)
+        );
+
+        $liveMetrics = $this->actingAs($superadmin)->getJson('/superadmin/live-metrics');
+        $liveMetrics->assertStatus(200)->assertJson([
+            'total_visitors' => 2,
+            'today_visitors' => 2,
+        ]);
+    }
+
+    public function test_same_visitor_with_cookie_is_not_double_counted_across_pages_and_pings(): void
+    {
+        $firstResponse = $this->get('/');
+        $firstResponse->assertStatus(200)->assertCookie(PublicVisit::COOKIE_NAME);
+
+        $issuedVisitorCookie = $firstResponse->getCookie(PublicVisit::COOKIE_NAME, false)?->getValue();
+        $this->assertNotEmpty($issuedVisitorCookie);
+
+        $this->withUnencryptedCookie(PublicVisit::COOKIE_NAME, (string) $issuedVisitorCookie)
+            ->get('/tentang-kami')
+            ->assertStatus(200);
+
+        $this->withCredentials()
+            ->withUnencryptedCookie(PublicVisit::COOKIE_NAME, (string) $issuedVisitorCookie)
+            ->postJson('/api/visitor-ping', [
+                'tab_id' => 'tab_1',
+                'path' => '/tentang-kami',
+            ])->assertStatus(200);
+
+        $this->withCredentials()
+            ->withUnencryptedCookie(PublicVisit::COOKIE_NAME, (string) $issuedVisitorCookie)
+            ->postJson('/api/visitor-ping', [
+                'tab_id' => 'tab_2',
+                'path' => '/galeri',
+            ])->assertStatus(200);
+
+        $this->assertSame(1, PublicVisit::count());
+        $this->assertGreaterThanOrEqual(2, PublicVisit::first()->hits_count);
+    }
+
+    public function test_live_customizer_previews_do_not_increment_total_visitors(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $this->actingAs($superadmin)
+            ->get('/tentang-kami?live_customizer=1')
+            ->assertStatus(200);
+
+        $this->actingAs($superadmin)
+            ->get('/superadmin/dashboard')
+            ->assertStatus(200);
+
+        $this->assertSame(0, PublicVisit::count());
     }
 }

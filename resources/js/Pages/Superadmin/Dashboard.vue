@@ -90,6 +90,8 @@ interface GalleryItem {
 }
 
 interface Stats {
+    total_visitors?: number;
+    today_visitors?: number;
     total_users: number;
     superadmins: number;
     admins: number;
@@ -107,6 +109,8 @@ interface ActivePage {
 
 interface LiveMetricsData {
     online_users: number;
+    total_visitors?: number;
+    today_visitors?: number;
     desktop: number;
     mobile: number;
     tablet: number;
@@ -162,12 +166,21 @@ function normalizeToEvenTimestamp(timeStr?: string): string {
 
 const liveData = ref<LiveMetricsData>({
     online_users: 0,
+    total_visitors: props.stats.total_visitors ?? 0,
+    today_visitors: props.stats.today_visitors ?? 0,
     desktop: 0,
     mobile: 0,
     tablet: 0,
     active_pages: [],
     timestamp: getEvenTimeString(),
 });
+
+const displayedTotalVisitors = computed(
+    () => liveData.value.total_visitors ?? props.stats.total_visitors ?? 0,
+);
+const displayedTodayVisitors = computed(
+    () => liveData.value.today_visitors ?? props.stats.today_visitors ?? 0,
+);
 
 // Chart History Data (15 rolling time points) - Plain arrays (NOT Vue refs) to prevent Vue proxy breaking Chart.js internal mutation listeners
 let chartLabels: string[] = [];
@@ -743,33 +756,42 @@ function deleteGallery() {
                     <!-- SECTION 1: 4 TOP STAT CARDS (Matching Reference Layout)   -->
                     <!-- ========================================================== -->
                     <div class="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-                        <!-- Card 1: Total Pengguna Terdaftar -->
+                        <!-- Card 1: Total Pengunjung Web -->
                         <div
                             class="shadow-2xs hover:shadow-xs flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white p-5 transition dark:border-zinc-800 dark:bg-zinc-900"
                         >
                             <div>
                                 <span
-                                    class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500"
+                                    class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
                                 >
-                                    TOTAL PENGGUNA
+                                    TOTAL PENGUNJUNG
                                 </span>
                                 <div class="mt-1 flex items-baseline gap-2">
                                     <span
-                                        class="text-2xl font-black text-zinc-900 dark:text-white sm:text-3xl"
+                                        class="text-2xl font-black tabular-nums text-zinc-900 dark:text-white sm:text-3xl"
                                     >
-                                        {{ stats.total_users }}
+                                        {{
+                                            displayedTotalVisitors.toLocaleString(
+                                                'id-ID',
+                                            )
+                                        }}
                                     </span>
                                 </div>
                                 <p
                                     class="mt-1 flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400"
                                 >
-                                    <span>Akun Terdaftar</span>
+                                    <Globe class="h-3 w-3 shrink-0" />
+                                    <span>{{
+                                        displayedTodayVisitors > 0
+                                            ? `${displayedTodayVisitors.toLocaleString('id-ID')} Pengunjung Hari Ini`
+                                            : 'Kunjungan Web Tercatat'
+                                    }}</span>
                                 </p>
                             </div>
                             <div
-                                class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-[#1B4D20] dark:bg-emerald-950/40 dark:text-emerald-400"
+                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#1B4D20] dark:bg-emerald-950/40 dark:text-emerald-400"
                             >
-                                <TreeDeciduous class="h-5 w-5" />
+                                <Globe class="h-5 w-5" />
                             </div>
                         </div>
 

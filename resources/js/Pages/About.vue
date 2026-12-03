@@ -1,5 +1,29 @@
 <script setup lang="ts">
 import { useLocale } from '@/composables/useLocale';
+import {
+    DEFAULT_ORG_BADGE,
+    DEFAULT_ORG_DESC,
+    DEFAULT_ORG_KORWIL_ITEMS,
+    DEFAULT_ORG_KORWIL_LIST_TITLE,
+    DEFAULT_ORG_PROVISIONS,
+    DEFAULT_ORG_PROVISIONS_TITLE,
+    DEFAULT_ORG_PUSAT,
+    DEFAULT_ORG_PUSAT_ITEMS,
+    DEFAULT_ORG_PUSAT_LIST_TITLE,
+    DEFAULT_ORG_PUSAT_SUBTITLE,
+    DEFAULT_ORG_PUSAT_TITLE,
+    DEFAULT_ORG_PUSER,
+    DEFAULT_ORG_PUSER_SUBTITLE,
+    DEFAULT_ORG_PUSER_TITLE,
+    DEFAULT_ORG_TITLE,
+    type OrgArticleItem,
+    type OrgOfficerItem,
+    type OrgProvisionItem,
+    getOrgArticlePhoto,
+    parseOrgArticlesJson,
+    parseOrgOfficersJson,
+    parseOrgProvisionsJson,
+} from '@/data/aboutOrgDefaults';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import {
@@ -14,6 +38,7 @@ import {
     ChevronUp,
     Compass,
     Crown,
+    Eye,
     Flag,
     Flame,
     Gem,
@@ -23,11 +48,10 @@ import {
     History,
     Landmark,
     Library,
+    Mail,
     MapPin,
     MessageCircle,
-    Pause,
     Pencil,
-    Play,
     Plus,
     Scroll,
     Shield,
@@ -39,7 +63,7 @@ import {
     Users,
     X,
 } from 'lucide-vue-next';
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const { t } = useLocale();
 const page = usePage();
@@ -270,6 +294,17 @@ const currentEditingFalsafahIdx = ref<number | null>(null);
 const currentEditingProgramIdx = ref<number | null>(null);
 const currentEditingPrincipleIdx = ref<number | null>(null);
 const currentEditingMisiIdx = ref<number | null>(null);
+const currentEditingOrgOfficer = ref<{
+    listKey: 'about_org_puser' | 'about_org_pusat';
+    tierId: 'puser' | 'pusat';
+    idx: number;
+} | null>(null);
+const currentEditingOrgArticle = ref<{
+    listKey: 'about_org_pusat_items' | 'about_org_korwil_items';
+    scope: 'pusat' | 'korwil';
+    idx: number;
+} | null>(null);
+const currentEditingOrgProvisionIdx = ref<number | null>(null);
 const isQuickUploading = ref(false);
 
 const draggedCardType = ref<string | null>(null);
@@ -354,8 +389,272 @@ function openQuickEdit(section: string, targetKey?: string) {
     ) {
         currentEditingMisiIdx.value = null;
     }
+    currentEditingOrgOfficer.value = null;
+    currentEditingOrgArticle.value = null;
+    currentEditingOrgProvisionIdx.value = null;
 
-    if (
+    if (section === 'about_org_header') {
+        quickEditTitle.value = 'Judul & Pengantar Struktur Kepengurusan';
+        focusKey = 'about_org_title';
+        quickEditFields.value = [
+            {
+                key: 'about_org_badge',
+                label: 'Badge / Pasal AD',
+                type: 'text',
+                value: getSetting('about_org_badge', DEFAULT_ORG_BADGE),
+            },
+            {
+                key: 'about_org_title',
+                label: 'Judul Utama Struktur',
+                type: 'text',
+                value: getSetting('about_org_title', DEFAULT_ORG_TITLE),
+            },
+            {
+                key: 'about_org_desc',
+                label: 'Deskripsi Pengantar',
+                type: 'textarea',
+                value: getSetting('about_org_desc', DEFAULT_ORG_DESC),
+            },
+        ];
+    } else if (
+        section === 'about_org_puser_header' ||
+        section === 'about_org_pusat_header'
+    ) {
+        const isPuser = section === 'about_org_puser_header';
+        quickEditTitle.value = isPuser
+            ? 'Judul Kelompok Kepengurusan Puser'
+            : 'Judul Kelompok Kepengurusan Pusat';
+        focusKey = section;
+        quickEditFields.value = [
+            {
+                key: isPuser
+                    ? 'about_org_puser_title'
+                    : 'about_org_pusat_title',
+                label: 'Judul Kelompok',
+                type: 'text',
+                value: getSetting(
+                    isPuser ? 'about_org_puser_title' : 'about_org_pusat_title',
+                    isPuser ? DEFAULT_ORG_PUSER_TITLE : DEFAULT_ORG_PUSAT_TITLE,
+                ),
+            },
+            {
+                key: isPuser
+                    ? 'about_org_puser_subtitle'
+                    : 'about_org_pusat_subtitle',
+                label: 'Subjudul Penjelasan',
+                type: 'text',
+                value: getSetting(
+                    isPuser
+                        ? 'about_org_puser_subtitle'
+                        : 'about_org_pusat_subtitle',
+                    isPuser
+                        ? DEFAULT_ORG_PUSER_SUBTITLE
+                        : DEFAULT_ORG_PUSAT_SUBTITLE,
+                ),
+            },
+        ];
+    } else if (section.match(/^about_org_(puser|pusat)_(\d+)$/)) {
+        const match = section.match(/^about_org_(puser|pusat)_(\d+)$/);
+        const tierId = (match?.[1] === 'pusat' ? 'pusat' : 'puser') as
+            'puser' | 'pusat';
+        const idx = match ? parseInt(match[2], 10) : 0;
+        const listKey =
+            tierId === 'puser' ? 'about_org_puser' : 'about_org_pusat';
+        const fallback =
+            tierId === 'puser' ? DEFAULT_ORG_PUSER : DEFAULT_ORG_PUSAT;
+        const officers = parseOrgOfficersJson(
+            getDynamicSettingRaw(listKey),
+            fallback,
+        );
+        const officer = officers[idx] || officers[0];
+        currentEditingOrgOfficer.value = { listKey, tierId, idx };
+        quickEditTitle.value = `Edit Pengurus #${idx + 1} (${officer?.role || tierId.toUpperCase()})`;
+        focusKey = `about_org_${tierId}_${idx}`;
+        quickEditFields.value = [
+            {
+                key: `about_org_${tierId}_${idx}_photo`,
+                label: 'Foto Pengurus',
+                type: 'image',
+                value: officer?.photo || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_role`,
+                label: 'Jabatan',
+                type: 'text',
+                value: officer?.role || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_name`,
+                label: 'Nama Lengkap',
+                type: 'text',
+                value: officer?.name || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_period`,
+                label: 'Tahun Jabatan',
+                type: 'text',
+                value: officer?.period || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_bio`,
+                label: 'Bio Singkat (Tampil di Kartu)',
+                type: 'textarea',
+                value: officer?.bio || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_detail_bio`,
+                label: 'Profil / Biografi Lengkap (Pop-up Detail)',
+                type: 'textarea',
+                value: officer?.detail_bio || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_duties`,
+                label: 'Tugas & Wewenang Pokok (Pop-up Detail)',
+                type: 'textarea',
+                value: officer?.duties || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_origin`,
+                label: 'Asal / Wilayah / Trah (Opsional)',
+                type: 'text',
+                value: officer?.origin || '',
+            },
+            {
+                key: `about_org_${tierId}_${idx}_contact`,
+                label: 'Kontak / Sekretariat (Opsional)',
+                type: 'text',
+                value: officer?.contact || '',
+            },
+        ];
+    } else if (
+        section === 'about_org_pusat_list_header' ||
+        section === 'about_org_korwil_list_header'
+    ) {
+        const isPusat = section === 'about_org_pusat_list_header';
+        quickEditTitle.value = isPusat
+            ? 'Judul Kolom Di Tingkat Pusat'
+            : 'Judul Kolom Di Tingkat Korwil';
+        focusKey = section;
+        quickEditFields.value = [
+            {
+                key: isPusat
+                    ? 'about_org_pusat_list_title'
+                    : 'about_org_korwil_list_title',
+                label: 'Judul Kolom AD Pasal 9',
+                type: 'text',
+                value: getSetting(
+                    isPusat
+                        ? 'about_org_pusat_list_title'
+                        : 'about_org_korwil_list_title',
+                    isPusat
+                        ? DEFAULT_ORG_PUSAT_LIST_TITLE
+                        : DEFAULT_ORG_KORWIL_LIST_TITLE,
+                ),
+            },
+        ];
+    } else if (section.match(/^about_org_(pusat|korwil)_item_(\d+)$/)) {
+        const match = section.match(/^about_org_(pusat|korwil)_item_(\d+)$/);
+        const scope = (match?.[1] === 'korwil' ? 'korwil' : 'pusat') as
+            'pusat' | 'korwil';
+        const idx = match ? parseInt(match[2], 10) : 0;
+        const listKey =
+            scope === 'pusat'
+                ? 'about_org_pusat_items'
+                : 'about_org_korwil_items';
+        const items =
+            scope === 'pusat'
+                ? orgPusatStructureItems.value
+                : orgKorwilStructureItems.value;
+        const item = items[idx] || items[0];
+        currentEditingOrgArticle.value = { listKey, scope, idx };
+        quickEditTitle.value = `Edit Butir #${idx + 1} (${item?.role || 'AD Pasal 9'})`;
+        focusKey = `about_org_${scope}_item_${idx}`;
+        quickEditFields.value = [
+            {
+                key: `about_org_${scope}_item_${idx}_photo`,
+                label: 'Foto Pengurus / Unit',
+                type: 'image',
+                value: item?.photo || '',
+            },
+            {
+                key: `about_org_${scope}_item_${idx}_role`,
+                label: 'Nama Jabatan / Bidang',
+                type: 'text',
+                value: item?.role || '',
+            },
+            {
+                key: `about_org_${scope}_item_${idx}_note`,
+                label: 'Keterangan AD Pasal 9',
+                type: 'text',
+                value: item?.note || '',
+            },
+            {
+                key: `about_org_${scope}_item_${idx}_holder`,
+                label: 'Pejabat / Penanggung Jawab Utama',
+                type: 'text',
+                value: item?.holder || '',
+            },
+            {
+                key: `about_org_${scope}_item_${idx}_authority`,
+                label: 'Uraian Tugas & Wewenang (Pop-up Detail)',
+                type: 'textarea',
+                value: item?.authority || '',
+            },
+            {
+                key: `about_org_${scope}_item_${idx}_term`,
+                label: 'Ketentuan / Masa Bakti (Pop-up Detail)',
+                type: 'text',
+                value: item?.term || '',
+            },
+        ];
+    } else if (section === 'about_org_provisions_header') {
+        quickEditTitle.value = 'Judul Ketentuan Antar Waktu';
+        focusKey = section;
+        quickEditFields.value = [
+            {
+                key: 'about_org_provisions_title',
+                label: 'Judul Kotak Ketentuan',
+                type: 'text',
+                value: getSetting(
+                    'about_org_provisions_title',
+                    DEFAULT_ORG_PROVISIONS_TITLE,
+                ),
+            },
+        ];
+    } else if (section.match(/^about_org_provision_(\d+)$/)) {
+        const match = section.match(/^about_org_provision_(\d+)$/);
+        const idx = match ? parseInt(match[1], 10) : 0;
+        const prov = orgProvisionsList.value[idx] || orgProvisionsList.value[0];
+        currentEditingOrgProvisionIdx.value = idx;
+        quickEditTitle.value = `Edit Ketentuan Antar Waktu #${idx + 1}`;
+        focusKey = `about_org_provision_${idx}`;
+        quickEditFields.value = [
+            {
+                key: `about_org_provision_${idx}_title`,
+                label: 'Judul Ringkas Butir',
+                type: 'text',
+                value: prov?.title || '',
+            },
+            {
+                key: `about_org_provision_${idx}_basis`,
+                label: 'Dasar AD/ART',
+                type: 'text',
+                value: prov?.basis || '',
+            },
+            {
+                key: `about_org_provision_${idx}_text`,
+                label: 'Bunyi Ketentuan',
+                type: 'textarea',
+                value: prov?.text || '',
+            },
+            {
+                key: `about_org_provision_${idx}_detail`,
+                label: 'Penjelasan Pelaksanaan (Pop-up Detail)',
+                type: 'textarea',
+                value: prov?.detail || '',
+            },
+        ];
+    } else if (
         section.startsWith('about_falsafah_') ||
         (targetKey && targetKey.startsWith('about_falsafah_'))
     ) {
@@ -1046,7 +1345,96 @@ function openQuickEdit(section: string, targetKey?: string) {
     }
 }
 
+function syncOrgSettingUpdate(settingKey: string, list: unknown[]) {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        [settingKey]: list,
+    };
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: {
+                    [settingKey]: list,
+                },
+            },
+            '*',
+        );
+    }
+}
+
 function onQuickFieldChange(key: string, value: string) {
+    if (key.startsWith('about_org_')) {
+        const officerMatch = key.match(
+            /^about_org_(puser|pusat)_(\d+)_(photo|role|name|period|bio|detail_bio|duties|origin|contact)$/,
+        );
+        if (officerMatch) {
+            const tierId = officerMatch[1] === 'pusat' ? 'pusat' : 'puser';
+            const itemIdx = parseInt(officerMatch[2], 10);
+            const prop = officerMatch[3] as keyof OrgOfficerItem;
+            const listKey =
+                tierId === 'puser' ? 'about_org_puser' : 'about_org_pusat';
+            const fallback =
+                tierId === 'puser' ? DEFAULT_ORG_PUSER : DEFAULT_ORG_PUSAT;
+            const current = parseOrgOfficersJson(
+                getDynamicSettingRaw(listKey),
+                fallback,
+            );
+            if (current[itemIdx]) {
+                (current[itemIdx] as Record<string, any>)[prop] = value;
+                syncOrgSettingUpdate(listKey, current);
+            }
+            return;
+        }
+
+        const articleMatch = key.match(
+            /^about_org_(pusat|korwil)_item_(\d+)_(photo|role|note|holder|authority|term)$/,
+        );
+        if (articleMatch) {
+            const scope = articleMatch[1] === 'korwil' ? 'korwil' : 'pusat';
+            const itemIdx = parseInt(articleMatch[2], 10);
+            const prop = articleMatch[3] as keyof OrgArticleItem;
+            const listKey =
+                scope === 'pusat'
+                    ? 'about_org_pusat_items'
+                    : 'about_org_korwil_items';
+            const fallback =
+                scope === 'pusat'
+                    ? DEFAULT_ORG_PUSAT_ITEMS
+                    : DEFAULT_ORG_KORWIL_ITEMS;
+            const current = parseOrgArticlesJson(
+                getDynamicSettingRaw(listKey),
+                fallback,
+            );
+            if (current[itemIdx]) {
+                (current[itemIdx] as Record<string, any>)[prop] = value;
+                syncOrgSettingUpdate(listKey, current);
+            }
+            return;
+        }
+
+        const provMatch = key.match(
+            /^about_org_provision_(\d+)_(title|basis|text|detail)$/,
+        );
+        if (provMatch) {
+            const itemIdx = parseInt(provMatch[1], 10);
+            const prop = provMatch[2] as keyof OrgProvisionItem;
+            const current = parseOrgProvisionsJson(
+                getDynamicSettingRaw('about_org_provisions'),
+                DEFAULT_ORG_PROVISIONS,
+            );
+            if (current[itemIdx]) {
+                (current[itemIdx] as Record<string, any>)[prop] = value;
+                syncOrgSettingUpdate('about_org_provisions', current);
+            }
+            return;
+        }
+    }
+
     if (
         key.startsWith('about_principle_') ||
         key.match(/^about_p\d+_(title|desc)$/)
@@ -2092,6 +2480,481 @@ const programs = computed(() => {
 });
 
 // ==========================================
+// STRUKTUR KEPENGURUSAN KWS (DINAMIS DARI CMS)
+// ==========================================
+type OfficerCardVariant = 'puser-focal' | 'pusat-focal' | 'standard';
+
+interface OrganizationOfficer {
+    id: string;
+    role: string;
+    name: string;
+    period: string;
+    bio: string;
+    photo: string | null;
+    variant: OfficerCardVariant;
+    orderClass: string;
+    detailBio: string;
+    duties: string;
+    origin: string;
+    contact: string;
+}
+
+interface OrganizationTier {
+    id: string;
+    title: string;
+    subtitle: string;
+    officers: OrganizationOfficer[];
+}
+
+function getDynamicSettingRaw(key: string): unknown {
+    if (
+        customizerOverrides.value[key] !== undefined &&
+        customizerOverrides.value[key] !== null
+    ) {
+        return customizerOverrides.value[key];
+    }
+    return siteSettings.value[key];
+}
+
+function mapOfficersForTier(
+    items: OrgOfficerItem[],
+    focalVariant: 'puser-focal' | 'pusat-focal',
+    tierPrefix: string,
+): OrganizationOfficer[] {
+    const isSymmetricTriple = items.length === 3;
+    return items.map((item, idx) => {
+        const isHighlighted = Boolean(
+            item.is_highlight ?? (isSymmetricTriple && idx === 1),
+        );
+        let orderClass = '';
+        if (isSymmetricTriple) {
+            if (idx === 0) orderClass = 'order-2 md:order-1';
+            else if (idx === 1) orderClass = 'order-1 md:order-2';
+            else orderClass = 'order-3';
+        }
+        return {
+            id: item.id || `${tierPrefix}-${idx}`,
+            role: item.role || '',
+            name: item.name || '',
+            period: item.period || '',
+            bio: item.bio || '',
+            photo: item.photo ? item.photo : null,
+            variant: isHighlighted ? focalVariant : 'standard',
+            orderClass,
+            detailBio: item.detail_bio || '',
+            duties: item.duties || '',
+            origin: item.origin || '',
+            contact: item.contact || '',
+        };
+    });
+}
+
+const organizationTiers = computed<OrganizationTier[]>(() => {
+    const rawPuser = parseOrgOfficersJson(
+        getDynamicSettingRaw('about_org_puser'),
+        DEFAULT_ORG_PUSER,
+    );
+    const rawPusat = parseOrgOfficersJson(
+        getDynamicSettingRaw('about_org_pusat'),
+        DEFAULT_ORG_PUSAT,
+    );
+
+    return [
+        {
+            id: 'puser',
+            title: getSetting('about_org_puser_title', DEFAULT_ORG_PUSER_TITLE),
+            subtitle: getSetting(
+                'about_org_puser_subtitle',
+                DEFAULT_ORG_PUSER_SUBTITLE,
+            ),
+            officers: mapOfficersForTier(rawPuser, 'puser-focal', 'puser'),
+        },
+        {
+            id: 'pusat',
+            title: getSetting('about_org_pusat_title', DEFAULT_ORG_PUSAT_TITLE),
+            subtitle: getSetting(
+                'about_org_pusat_subtitle',
+                DEFAULT_ORG_PUSAT_SUBTITLE,
+            ),
+            officers: mapOfficersForTier(rawPusat, 'pusat-focal', 'pusat'),
+        },
+    ];
+});
+
+const orgPusatStructureItems = computed<OrgArticleItem[]>(() =>
+    parseOrgArticlesJson(
+        getDynamicSettingRaw('about_org_pusat_items'),
+        DEFAULT_ORG_PUSAT_ITEMS,
+    ),
+);
+
+const orgKorwilStructureItems = computed<OrgArticleItem[]>(() =>
+    parseOrgArticlesJson(
+        getDynamicSettingRaw('about_org_korwil_items'),
+        DEFAULT_ORG_KORWIL_ITEMS,
+    ),
+);
+
+const orgArticleColumns = computed(() => [
+    {
+        scope: 'pusat' as const,
+        keyPrefix: 'pusat-ad',
+        title: getSetting(
+            'about_org_pusat_list_title',
+            DEFAULT_ORG_PUSAT_LIST_TITLE,
+        ),
+        items: orgPusatStructureItems.value,
+        hasProvisionsBelow: false,
+    },
+    {
+        scope: 'korwil' as const,
+        keyPrefix: 'korwil-ad',
+        title: getSetting(
+            'about_org_korwil_list_title',
+            DEFAULT_ORG_KORWIL_LIST_TITLE,
+        ),
+        items: orgKorwilStructureItems.value,
+        hasProvisionsBelow: true,
+    },
+]);
+
+const orgProvisionsList = computed<OrgProvisionItem[]>(() =>
+    parseOrgProvisionsJson(
+        getDynamicSettingRaw('about_org_provisions'),
+        DEFAULT_ORG_PROVISIONS,
+    ),
+);
+
+type OrgDetailSelection =
+    | {
+          kind: 'officer';
+          tierId: string;
+          index: number;
+      }
+    | {
+          kind: 'article';
+          scope: 'pusat' | 'korwil';
+          index: number;
+      }
+    | {
+          kind: 'provision';
+          index: number;
+      };
+
+const selectedOrgDetail = ref<OrgDetailSelection | null>(null);
+
+const activeOrgDetail = computed(() => {
+    const sel = selectedOrgDetail.value;
+    if (!sel) return null;
+
+    if (sel.kind === 'officer') {
+        const tier = organizationTiers.value.find((t) => t.id === sel.tierId);
+        if (!tier || tier.officers.length === 0) return null;
+        const safeIdx = Math.min(
+            Math.max(sel.index, 0),
+            tier.officers.length - 1,
+        );
+        const officer = tier.officers[safeIdx];
+        return {
+            kind: 'officer' as const,
+            eyebrow: tier.title,
+            title: officer.name,
+            subtitle: officer.role,
+            currentIndex: safeIdx,
+            totalCount: tier.officers.length,
+            officer,
+        };
+    }
+
+    if (sel.kind === 'article') {
+        const list =
+            sel.scope === 'pusat'
+                ? orgPusatStructureItems.value
+                : orgKorwilStructureItems.value;
+        if (list.length === 0) return null;
+        const safeIdx = Math.min(Math.max(sel.index, 0), list.length - 1);
+        const article = list[safeIdx];
+        const scopeTitle =
+            sel.scope === 'pusat'
+                ? getSetting(
+                      'about_org_pusat_list_title',
+                      DEFAULT_ORG_PUSAT_LIST_TITLE,
+                  )
+                : getSetting(
+                      'about_org_korwil_list_title',
+                      DEFAULT_ORG_KORWIL_LIST_TITLE,
+                  );
+        return {
+            kind: 'article' as const,
+            eyebrow: `AD Pasal 9 · ${scopeTitle} #${safeIdx + 1}`,
+            title: article.role,
+            subtitle: article.note,
+            currentIndex: safeIdx,
+            totalCount: list.length,
+            article,
+        };
+    }
+
+    const list = orgProvisionsList.value;
+    if (list.length === 0) return null;
+    const safeIdx = Math.min(Math.max(sel.index, 0), list.length - 1);
+    const provision = list[safeIdx];
+    return {
+        kind: 'provision' as const,
+        eyebrow:
+            provision.basis || `Ketentuan AD Pasal 9 · Butir ${safeIdx + 1}`,
+        title: provision.title || `Ketentuan #${safeIdx + 1}`,
+        subtitle: getSetting(
+            'about_org_provisions_title',
+            DEFAULT_ORG_PROVISIONS_TITLE,
+        ),
+        currentIndex: safeIdx,
+        totalCount: list.length,
+        provision,
+    };
+});
+
+const canDeleteEditingOrgItem = computed(() => {
+    if (currentEditingOrgOfficer.value) {
+        const list = parseOrgOfficersJson(
+            getDynamicSettingRaw(currentEditingOrgOfficer.value.listKey),
+            currentEditingOrgOfficer.value.listKey === 'about_org_puser'
+                ? DEFAULT_ORG_PUSER
+                : DEFAULT_ORG_PUSAT,
+        );
+        return list.length > 1;
+    }
+    if (currentEditingOrgArticle.value) {
+        const list = parseOrgArticlesJson(
+            getDynamicSettingRaw(currentEditingOrgArticle.value.listKey),
+            currentEditingOrgArticle.value.listKey === 'about_org_pusat_items'
+                ? DEFAULT_ORG_PUSAT_ITEMS
+                : DEFAULT_ORG_KORWIL_ITEMS,
+        );
+        return list.length > 1;
+    }
+    if (currentEditingOrgProvisionIdx.value !== null) {
+        return orgProvisionsList.value.length > 1;
+    }
+    return false;
+});
+
+const canPreviewEditingOrgItem = computed(
+    () =>
+        currentEditingOrgOfficer.value !== null ||
+        currentEditingOrgArticle.value !== null ||
+        currentEditingOrgProvisionIdx.value !== null,
+);
+
+function deleteCurrentOrgItem() {
+    if (currentEditingOrgOfficer.value) {
+        const { listKey, idx } = currentEditingOrgOfficer.value;
+        const fallback =
+            listKey === 'about_org_puser'
+                ? DEFAULT_ORG_PUSER
+                : DEFAULT_ORG_PUSAT;
+        const current = parseOrgOfficersJson(
+            getDynamicSettingRaw(listKey),
+            fallback,
+        );
+        if (current.length <= 1) return;
+        current.splice(idx, 1);
+        syncOrgSettingUpdate(listKey, current);
+        currentEditingOrgOfficer.value = null;
+        showQuickEditModal.value = false;
+        return;
+    }
+    if (currentEditingOrgArticle.value) {
+        const { listKey, idx } = currentEditingOrgArticle.value;
+        const fallback =
+            listKey === 'about_org_pusat_items'
+                ? DEFAULT_ORG_PUSAT_ITEMS
+                : DEFAULT_ORG_KORWIL_ITEMS;
+        const current = parseOrgArticlesJson(
+            getDynamicSettingRaw(listKey),
+            fallback,
+        );
+        if (current.length <= 1) return;
+        current.splice(idx, 1);
+        syncOrgSettingUpdate(listKey, current);
+        currentEditingOrgArticle.value = null;
+        showQuickEditModal.value = false;
+        return;
+    }
+    if (currentEditingOrgProvisionIdx.value !== null) {
+        const current = parseOrgProvisionsJson(
+            getDynamicSettingRaw('about_org_provisions'),
+            DEFAULT_ORG_PROVISIONS,
+        );
+        if (current.length <= 1) return;
+        current.splice(currentEditingOrgProvisionIdx.value, 1);
+        syncOrgSettingUpdate('about_org_provisions', current);
+        currentEditingOrgProvisionIdx.value = null;
+        showQuickEditModal.value = false;
+    }
+}
+
+function previewCurrentOrgDetail() {
+    if (currentEditingOrgOfficer.value) {
+        const { tierId, idx } = currentEditingOrgOfficer.value;
+        showQuickEditModal.value = false;
+        selectedOrgDetail.value = { kind: 'officer', tierId, index: idx };
+    } else if (currentEditingOrgArticle.value) {
+        const { scope, idx } = currentEditingOrgArticle.value;
+        showQuickEditModal.value = false;
+        selectedOrgDetail.value = { kind: 'article', scope, index: idx };
+    } else if (currentEditingOrgProvisionIdx.value !== null) {
+        const idx = currentEditingOrgProvisionIdx.value;
+        showQuickEditModal.value = false;
+        selectedOrgDetail.value = { kind: 'provision', index: idx };
+    }
+}
+
+function openOrgOfficerDetail(tierId: string, index: number) {
+    if (isCustomizerMode.value) {
+        openQuickEdit(`about_org_${tierId}_${index}`);
+        return;
+    }
+    selectedOrgDetail.value = { kind: 'officer', tierId, index };
+}
+
+function openOrgArticleDetail(scope: 'pusat' | 'korwil', index: number) {
+    if (isCustomizerMode.value) {
+        openQuickEdit(`about_org_${scope}_item_${index}`);
+        return;
+    }
+    selectedOrgDetail.value = { kind: 'article', scope, index };
+}
+
+function openOrgProvisionDetail(index: number) {
+    if (isCustomizerMode.value) {
+        openQuickEdit(`about_org_provision_${index}`);
+        return;
+    }
+    selectedOrgDetail.value = { kind: 'provision', index };
+}
+
+function closeOrgDetail() {
+    selectedOrgDetail.value = null;
+}
+
+function navigateOrgDetail(delta: -1 | 1) {
+    const active = activeOrgDetail.value;
+    const sel = selectedOrgDetail.value;
+    if (!active || !sel || active.totalCount <= 1) return;
+
+    const nextIdx =
+        (active.currentIndex + delta + active.totalCount) % active.totalCount;
+    selectedOrgDetail.value = { ...sel, index: nextIdx };
+}
+
+function handleOrgModalKeydown(event: KeyboardEvent) {
+    if (!selectedOrgDetail.value) return;
+    if (event.key === 'Escape') {
+        event.preventDefault();
+        closeOrgDetail();
+        return;
+    }
+    const target = event.target as HTMLElement | null;
+    const tagName =
+        target && typeof target.tagName === 'string'
+            ? target.tagName.toUpperCase()
+            : '';
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName)) {
+        return;
+    }
+    if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        navigateOrgDetail(-1);
+    } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        navigateOrgDetail(1);
+    }
+}
+
+function setOrgModalScrollLock(locked: boolean) {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+        return;
+    }
+    const root = document.documentElement;
+    if (locked) {
+        if (root.classList.contains('kws-modal-open')) {
+            return;
+        }
+        const scrollbarGap = Math.max(0, window.innerWidth - root.clientWidth);
+        root.style.setProperty('--kws-scrollbar-gap', `${scrollbarGap}px`);
+        root.classList.add('kws-modal-open');
+    } else {
+        root.classList.remove('kws-modal-open');
+        root.style.removeProperty('--kws-scrollbar-gap');
+    }
+}
+
+watch(selectedOrgDetail, (val) => {
+    setOrgModalScrollLock(Boolean(val));
+});
+
+onMounted(() => {
+    if (typeof window !== 'undefined') {
+        window.addEventListener('keydown', handleOrgModalKeydown);
+    }
+});
+
+onUnmounted(() => {
+    if (typeof window !== 'undefined') {
+        window.removeEventListener('keydown', handleOrgModalKeydown);
+    }
+    setOrgModalScrollLock(false);
+});
+
+const officerCardStyles: Record<
+    OfficerCardVariant,
+    {
+        card: string;
+        photoFrame: string;
+        photoFallback: string;
+        role: string;
+        name: string;
+        period: string;
+        bio: string;
+        cta: string;
+    }
+> = {
+    'puser-focal': {
+        card: 'border border-[#1B4D20] bg-[#123616] text-white shadow-md hover:border-[#F5B800]/80 hover:shadow-lg focus-visible:ring-[#F5B800] md:-translate-y-1.5',
+        photoFrame: 'border border-dashed border-[#F5B800]/60 bg-[#0c260f]',
+        photoFallback: 'text-[#F5B800]',
+        role: 'text-[#F5B800]',
+        name: 'text-white',
+        period: 'border-[#F5B800]/35 bg-[#0c260f]/80 text-[#F5B800]',
+        bio: 'text-zinc-200',
+        cta: 'border-[#F5B800]/25 text-[#F5B800] group-hover/card:text-white',
+    },
+    'pusat-focal': {
+        card: 'border border-[#1B4D20]/40 bg-[#EEF3EE]/70 text-zinc-950 hover:border-[#1B4D20]/70 hover:bg-[#EEF3EE] hover:shadow-md focus-visible:ring-[#1B4D20] dark:border-[#F5B800]/45 dark:bg-[#123616]/25 dark:text-white dark:hover:border-[#F5B800]/80 dark:hover:bg-[#123616]/40 dark:focus-visible:ring-[#F5B800] md:-translate-y-1',
+        photoFrame:
+            'border border-dashed border-[#1B4D20]/50 bg-white dark:border-[#F5B800]/50 dark:bg-zinc-900',
+        photoFallback: 'text-[#1B4D20] dark:text-[#F5B800]',
+        role: 'text-[#1B4D20] dark:text-emerald-300',
+        name: 'text-zinc-950 dark:text-white',
+        period: 'border-[#1B4D20]/20 bg-white/80 text-[#7D4E10] dark:border-[#F5B800]/30 dark:bg-zinc-900/70 dark:text-[#F5B800]',
+        bio: 'text-zinc-700 dark:text-zinc-300',
+        cta: 'border-[#1B4D20]/15 text-[#1B4D20] dark:border-[#F5B800]/25 dark:text-[#F5B800]',
+    },
+    standard: {
+        card: 'border border-zinc-200 bg-[#F8FAF7] text-zinc-950 hover:border-[#1B4D20]/50 hover:bg-white hover:shadow-md focus-visible:ring-[#1B4D20] dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-white dark:hover:border-[#F5B800]/50 dark:hover:bg-zinc-800/75 dark:focus-visible:ring-[#F5B800]',
+        photoFrame:
+            'border border-dashed border-zinc-400/75 bg-white dark:border-zinc-600 dark:bg-zinc-900',
+        photoFallback: 'text-zinc-600 dark:text-zinc-300',
+        role: 'text-[#1B4D20] dark:text-emerald-300',
+        name: 'text-zinc-950 dark:text-white',
+        period: 'border-zinc-200 bg-white text-[#7D4E10] dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-[#F5B800]',
+        bio: 'text-zinc-700 dark:text-zinc-300',
+        cta: 'border-zinc-200 text-[#1B4D20] dark:border-zinc-700 dark:text-[#F5B800]',
+    },
+};
+
+// ==========================================
 // HALL OF FAME KETUA KWS DARI MASA KE MASA
 // ==========================================
 const isHallOfFamePaused = ref(false);
@@ -2488,44 +3351,623 @@ const misiList = computed(() => {
 
             <!-- Content Sections Container -->
             <div class="mt-8 space-y-8 sm:space-y-10">
-                <!-- Section: Struktur Kepengurusan KWS (Space siap diisi layout struktur kepengurusan) -->
+                <!-- Section: Struktur Kepengurusan KWS (Puser, Cabang Pusat & Susunan Lengkap AD Pasal 9) -->
                 <section
                     id="struktur-kepengurusan-kws"
-                    class="relative rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
+                    class="relative rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition dark:border-zinc-800 dark:bg-zinc-900/90 sm:rounded-3xl sm:p-6 md:p-8 lg:p-10"
                 >
-                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                        <div>
-                            <h2
-                                class="text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                            >
-                                Struktur Kepengurusan KWS
-                            </h2>
-                            <p
-                                class="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
-                            >
-                                Susunan kepengurusan resmi Paguyuban Kumpulan Wargi Sukapura (KWS).
-                            </p>
-                        </div>
-                        <span
-                            class="text-xs font-semibold text-[#7D4E10] dark:text-[#F5B800]"
+                    <div
+                        class="relative border-b border-zinc-200/80 pb-4 transition dark:border-zinc-800 sm:pb-5"
+                        :class="
+                            isCustomizerMode
+                                ? 'group/orghdr cursor-pointer rounded-2xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/20 p-3.5 hover:bg-emerald-50/40 dark:border-[#52c25e] dark:bg-emerald-950/20 sm:p-4'
+                                : ''
+                        "
+                        @click="
+                            isCustomizerMode
+                                ? openQuickEdit('about_org_header')
+                                : null
+                        "
+                    >
+                        <button
+                            v-if="isCustomizerMode"
+                            type="button"
+                            class="pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-1 text-[10px] font-bold text-white opacity-0 shadow-md transition-all duration-200 group-hover/orghdr:pointer-events-auto group-hover/orghdr:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
+                            @click.stop="openQuickEdit('about_org_header')"
                         >
-                            Segera hadir
-                        </span>
+                            <Pencil class="h-2.5 w-2.5" />
+                            <span>Edit Judul &amp; Pengantar</span>
+                        </button>
+                        <p
+                            class="text-xs font-bold tracking-wide text-[#7D4E10] dark:text-[#F5B800]"
+                            :class="isCustomizerMode ? 'pr-36' : ''"
+                        >
+                            {{
+                                getSetting('about_org_badge', DEFAULT_ORG_BADGE)
+                            }}
+                        </p>
+                        <h2
+                            class="mt-1 text-lg font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                        >
+                            {{
+                                getSetting('about_org_title', DEFAULT_ORG_TITLE)
+                            }}
+                        </h2>
+                        <p
+                            class="mt-1.5 max-w-2xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                        >
+                            {{ getSetting('about_org_desc', DEFAULT_ORG_DESC) }}
+                        </p>
+                        <p
+                            v-if="!isCustomizerMode"
+                            class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B4D20] dark:text-[#F5B800]"
+                        >
+                            <Eye
+                                class="h-3.5 w-3.5 shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                Klik kartu pengurus atau butir AD Pasal 9 untuk
+                                melihat detail profil, tugas, dan daftar
+                                personil.
+                            </span>
+                        </p>
                     </div>
 
-                    <div
-                        class="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-[#F8FAF7] p-6 text-center dark:border-zinc-700 dark:bg-zinc-800/30 sm:min-h-[230px] sm:p-10"
-                    >
-                        <p
-                            class="text-sm font-bold text-zinc-800 dark:text-zinc-100 sm:text-base"
+                    <div class="mt-5 space-y-6 sm:mt-7 sm:space-y-9">
+                        <!-- Blok 1 & 2: Pimpinan Utama Puser & Cabang Pusat (Terpisah tanpa sambungan langsung) -->
+                        <div
+                            v-for="(tier, tierIdx) in organizationTiers"
+                            :key="tier.id"
+                            :class="
+                                tierIdx > 0
+                                    ? 'border-t border-zinc-200/80 pt-6 dark:border-zinc-800 sm:pt-8'
+                                    : ''
+                            "
                         >
-                            [Placeholder Bagan Struktur Kepengurusan KWS]
-                        </p>
-                        <p
-                            class="mt-1.5 max-w-md text-xs text-zinc-600 dark:text-zinc-400 sm:text-sm"
+                            <div
+                                class="relative mx-auto max-w-xl text-center transition"
+                                :class="
+                                    isCustomizerMode
+                                        ? 'group/tierhdr cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20]/60 px-3 py-2 hover:border-[#1B4D20] hover:bg-emerald-50/30 dark:border-[#F5B800]/60 dark:hover:bg-zinc-800/40'
+                                        : ''
+                                "
+                                @click.stop="
+                                    isCustomizerMode
+                                        ? openQuickEdit(
+                                              `about_org_${tier.id}_header`,
+                                          )
+                                        : null
+                                "
+                            >
+                                <button
+                                    v-if="isCustomizerMode"
+                                    type="button"
+                                    class="pointer-events-none absolute -top-2.5 right-2 z-10 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[10px] font-bold text-white opacity-0 shadow transition group-hover/tierhdr:opacity-100 dark:bg-[#F5B800] dark:text-[#123616]"
+                                    @click.stop="
+                                        openQuickEdit(
+                                            `about_org_${tier.id}_header`,
+                                        )
+                                    "
+                                >
+                                    <Pencil class="h-2.5 w-2.5" />
+                                    <span>Edit Judul</span>
+                                </button>
+                                <h3
+                                    class="text-base font-extrabold text-zinc-950 dark:text-white sm:text-lg"
+                                >
+                                    {{ tier.title }}
+                                </h3>
+                                <p
+                                    class="mt-1 text-xs text-zinc-600 dark:text-zinc-400"
+                                >
+                                    {{ tier.subtitle }}
+                                </p>
+                            </div>
+
+                            <div
+                                class="mx-auto mt-4 grid max-w-5xl grid-cols-2 items-stretch gap-2.5 sm:mt-6 sm:gap-4 md:grid-cols-3 md:gap-5"
+                            >
+                                <button
+                                    v-for="(
+                                        officer, officerIdx
+                                    ) in tier.officers"
+                                    :key="officer.id"
+                                    type="button"
+                                    class="group/card relative flex min-w-0 cursor-pointer rounded-2xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2"
+                                    :class="[
+                                        officer.orderClass,
+                                        officerCardStyles[officer.variant].card,
+                                        isCustomizerMode
+                                            ? 'border-2 border-dashed border-[#1B4D20] hover:ring-2 hover:ring-[#1B4D20]/30 dark:border-[#F5B800] dark:hover:ring-[#F5B800]/30'
+                                            : '',
+                                        officer.variant !== 'standard'
+                                            ? 'col-span-2 flex-row items-center gap-3.5 px-3.5 py-3.5 text-left sm:px-5 sm:py-4 md:col-span-1 md:flex-col md:items-center md:gap-0 md:px-5 md:py-6 md:text-center'
+                                            : 'col-span-1 flex-col items-center px-2.5 py-3.5 text-center sm:px-4 sm:py-5 md:px-5 md:py-6',
+                                    ]"
+                                    :aria-label="
+                                        isCustomizerMode
+                                            ? `Edit ${officer.role}: ${officer.name}`
+                                            : `Lihat detail ${officer.role}: ${officer.name}`
+                                    "
+                                    @click.stop="
+                                        openOrgOfficerDetail(
+                                            tier.id,
+                                            officerIdx,
+                                        )
+                                    "
+                                >
+                                    <span
+                                        v-if="isCustomizerMode"
+                                        class="pointer-events-none absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[10px] font-bold text-white opacity-0 shadow transition-opacity duration-200 group-hover/card:opacity-100 dark:bg-[#F5B800] dark:text-[#123616]"
+                                    >
+                                        <Pencil class="h-2.5 w-2.5" />
+                                        <span>Edit</span>
+                                    </span>
+
+                                    <!-- Foto Pengurus -->
+                                    <span
+                                        class="relative block flex-shrink-0 overflow-hidden rounded-xl sm:rounded-2xl"
+                                        :class="[
+                                            officerCardStyles[officer.variant]
+                                                .photoFrame,
+                                            officer.variant !== 'standard'
+                                                ? 'h-14 w-14 sm:h-16 sm:w-16 md:mx-auto md:h-24 md:w-24'
+                                                : 'mx-auto h-12 w-12 sm:h-16 sm:w-16 md:h-24 md:w-24',
+                                        ]"
+                                    >
+                                        <img
+                                            v-if="officer.photo"
+                                            :src="officer.photo"
+                                            :alt="`${officer.role} - ${officer.name}`"
+                                            width="96"
+                                            height="96"
+                                            class="h-full w-full object-cover object-top"
+                                        />
+                                        <span
+                                            v-else
+                                            class="flex h-full w-full flex-col items-center justify-center gap-0.5"
+                                            :class="
+                                                officerCardStyles[
+                                                    officer.variant
+                                                ].photoFallback
+                                            "
+                                            aria-hidden="true"
+                                        >
+                                            <svg
+                                                class="h-6 w-6 opacity-85 sm:h-7 sm:w-7 md:h-9 md:w-9"
+                                                fill="currentColor"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path
+                                                    d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                                />
+                                            </svg>
+                                            <span
+                                                class="text-[8px] font-semibold uppercase tracking-wider sm:text-[9px] md:text-[10px]"
+                                            >
+                                                Foto
+                                            </span>
+                                        </span>
+                                    </span>
+
+                                    <span
+                                        class="flex min-w-0 flex-1 flex-col"
+                                        :class="
+                                            officer.variant !== 'standard'
+                                                ? 'items-start text-left md:mt-4 md:w-full md:items-center md:text-center'
+                                                : 'mt-2.5 w-full items-center text-center sm:mt-3 md:mt-4'
+                                        "
+                                    >
+                                        <!-- Jabatan -->
+                                        <span
+                                            class="block max-w-full break-words font-extrabold uppercase tracking-wide"
+                                            :class="[
+                                                officerCardStyles[
+                                                    officer.variant
+                                                ].role,
+                                                officer.variant !== 'standard'
+                                                    ? 'text-[11px] sm:text-xs'
+                                                    : 'text-[10px] leading-tight sm:text-xs',
+                                            ]"
+                                        >
+                                            {{ officer.role }}
+                                        </span>
+
+                                        <!-- Nama Lengkap -->
+                                        <span
+                                            class="mt-0.5 block max-w-full break-words font-extrabold leading-snug sm:mt-1"
+                                            :class="[
+                                                officerCardStyles[
+                                                    officer.variant
+                                                ].name,
+                                                officer.variant !== 'standard'
+                                                    ? 'text-sm sm:text-base'
+                                                    : 'text-xs sm:text-sm md:text-base',
+                                            ]"
+                                        >
+                                            {{ officer.name }}
+                                        </span>
+
+                                        <!-- Tahun Jabatan -->
+                                        <span
+                                            class="mt-1.5 inline-flex w-fit max-w-full items-center rounded-lg border px-2 py-0.5 font-bold tabular-nums sm:mt-2 sm:px-2.5"
+                                            :class="[
+                                                officerCardStyles[
+                                                    officer.variant
+                                                ].period,
+                                                officer.variant !== 'standard'
+                                                    ? 'text-[11px] sm:text-xs'
+                                                    : 'text-[10px] sm:text-xs',
+                                            ]"
+                                        >
+                                            {{ officer.period }}
+                                        </span>
+
+                                        <!-- Bio Singkat -->
+                                        <span
+                                            class="mt-1.5 block max-w-full break-words leading-snug sm:mt-2.5 md:mt-3 md:leading-relaxed"
+                                            :class="[
+                                                officerCardStyles[
+                                                    officer.variant
+                                                ].bio,
+                                                officer.variant !== 'standard'
+                                                    ? 'text-[11px] sm:text-xs md:text-[13px]'
+                                                    : 'text-[11px] sm:text-xs md:text-[13px]',
+                                            ]"
+                                        >
+                                            {{ officer.bio }}
+                                        </span>
+
+                                        <!-- Indikator Klik Detail / Edit -->
+                                        <span
+                                            class="flex w-full items-center gap-1 border-t font-bold transition-colors md:gap-1.5"
+                                            :class="[
+                                                officerCardStyles[
+                                                    officer.variant
+                                                ].cta,
+                                                officer.variant !== 'standard'
+                                                    ? 'mt-2.5 justify-between pt-2 text-[11px] sm:text-xs md:mt-auto md:justify-center md:pt-3'
+                                                    : 'mt-auto justify-center pt-2.5 text-[11px] sm:pt-3 sm:text-xs',
+                                            ]"
+                                        >
+                                            <span>{{
+                                                isCustomizerMode
+                                                    ? 'Edit Kartu Ini'
+                                                    : 'Lihat Detail'
+                                            }}</span>
+                                            <ChevronRight
+                                                class="h-3.5 w-3.5 transition-transform duration-200 group-hover/card:translate-x-0.5"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Blok 3: Susunan Lengkap Sesuai AD Pasal 9 (Di Tingkat Pusat & Di Tingkat Korwil) -->
+                        <div
+                            class="border-t border-zinc-200/80 pt-6 dark:border-zinc-800 sm:pt-8"
                         >
-                            Area ini disiapkan khusus untuk bagan dan susunan struktur kepengurusan setelah layout resmi dikirimkan.
-                        </p>
+                            <div class="text-center">
+                                <p
+                                    class="text-xs font-bold uppercase tracking-wider text-[#7D4E10] dark:text-[#F5B800]"
+                                >
+                                    AD Pasal 9
+                                </p>
+                                <h3
+                                    class="mt-1 text-base font-extrabold text-zinc-950 dark:text-white sm:text-lg"
+                                >
+                                    Kelengkapan Susunan Kepengurusan Pusat &amp;
+                                    Korwil
+                                </h3>
+                            </div>
+
+                            <div
+                                class="mx-auto mt-4 grid max-w-5xl items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-2"
+                            >
+                                <div
+                                    v-for="col in orgArticleColumns"
+                                    :key="col.scope"
+                                    :class="
+                                        col.hasProvisionsBelow
+                                            ? 'space-y-4 sm:space-y-5'
+                                            : ''
+                                    "
+                                >
+                                    <div
+                                        class="rounded-2xl border border-zinc-200 bg-[#F8FAF7] p-4 dark:border-zinc-800 dark:bg-zinc-800/40 sm:p-6"
+                                    >
+                                        <div
+                                            class="relative border-b border-zinc-200/80 pb-3 transition dark:border-zinc-700"
+                                            :class="
+                                                isCustomizerMode
+                                                    ? 'group/colhdr cursor-pointer rounded-xl border-2 border-dashed border-[#1B4D20]/60 px-2.5 py-2 hover:border-[#1B4D20] hover:bg-emerald-50/40 dark:border-[#F5B800]/60'
+                                                    : ''
+                                            "
+                                            @click.stop="
+                                                isCustomizerMode
+                                                    ? openQuickEdit(
+                                                          `about_org_${col.scope}_list_header`,
+                                                      )
+                                                    : null
+                                            "
+                                        >
+                                            <button
+                                                v-if="isCustomizerMode"
+                                                type="button"
+                                                class="pointer-events-none absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2 py-0.5 text-[10px] font-bold text-white opacity-0 shadow transition group-hover/colhdr:opacity-100 dark:bg-[#F5B800] dark:text-[#123616]"
+                                                @click.stop="
+                                                    openQuickEdit(
+                                                        `about_org_${col.scope}_list_header`,
+                                                    )
+                                                "
+                                            >
+                                                <Pencil class="h-2.5 w-2.5" />
+                                                <span>Edit Judul</span>
+                                            </button>
+                                            <h4
+                                                class="text-sm font-extrabold uppercase tracking-wide text-[#1B4D20] dark:text-[#F5B800] sm:text-base"
+                                            >
+                                                {{ col.title }}
+                                            </h4>
+                                        </div>
+                                        <ul
+                                            class="mt-3 divide-y divide-zinc-200/70 dark:divide-zinc-700/70"
+                                        >
+                                            <li
+                                                v-for="(item, idx) in col.items"
+                                                :key="`${col.keyPrefix}-${idx}`"
+                                                class="py-1.5 first:pt-0 last:pb-0"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    class="group/item hover:shadow-xs flex min-h-[44px] w-full cursor-pointer items-start justify-between gap-3 rounded-xl px-2.5 py-2 text-left transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] dark:hover:bg-zinc-900/80 dark:focus-visible:ring-[#F5B800]"
+                                                    :class="
+                                                        isCustomizerMode
+                                                            ? 'border border-dashed border-[#1B4D20]/50 hover:border-[#1B4D20] dark:border-[#F5B800]/50 dark:hover:border-[#F5B800]'
+                                                            : ''
+                                                    "
+                                                    :aria-label="
+                                                        isCustomizerMode
+                                                            ? `Edit ${item.role}`
+                                                            : `Lihat detail ${item.role}`
+                                                    "
+                                                    @click.stop="
+                                                        openOrgArticleDetail(
+                                                            col.scope,
+                                                            idx,
+                                                        )
+                                                    "
+                                                >
+                                                    <span
+                                                        class="flex min-w-0 flex-1 items-start gap-3"
+                                                    >
+                                                        <span
+                                                            class="relative mt-0.5 flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#1B4D20]/40 bg-[#EEF3EE]/70 text-[#1B4D20] dark:border-[#F5B800]/40 dark:bg-zinc-800/80 dark:text-[#F5B800]"
+                                                        >
+                                                            <img
+                                                                v-if="
+                                                                    getOrgArticlePhoto(
+                                                                        item,
+                                                                    )
+                                                                "
+                                                                :src="
+                                                                    getOrgArticlePhoto(
+                                                                        item,
+                                                                    )
+                                                                "
+                                                                :alt="`${item.role}${item.holder ? ` - ${item.holder}` : ''}`"
+                                                                width="48"
+                                                                height="48"
+                                                                class="h-full w-full object-cover object-top"
+                                                            />
+                                                            <span
+                                                                v-else
+                                                                class="flex h-full w-full flex-col items-center justify-center gap-0.5"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <svg
+                                                                    class="h-4 w-4 opacity-85"
+                                                                    fill="currentColor"
+                                                                    viewBox="0 0 24 24"
+                                                                >
+                                                                    <path
+                                                                        d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                                                    />
+                                                                </svg>
+                                                                <span
+                                                                    class="text-[8px] font-semibold uppercase tracking-wider"
+                                                                >
+                                                                    Foto
+                                                                </span>
+                                                            </span>
+                                                        </span>
+                                                        <span
+                                                            class="min-w-0 flex-1"
+                                                        >
+                                                            <span
+                                                                class="block text-xs font-extrabold text-zinc-950 group-hover/item:text-[#1B4D20] dark:text-white dark:group-hover/item:text-[#F5B800] sm:text-sm"
+                                                            >
+                                                                {{ item.role }}
+                                                            </span>
+                                                            <span
+                                                                v-if="item.note"
+                                                                class="mt-0.5 block text-xs text-zinc-600 dark:text-zinc-300"
+                                                            >
+                                                                {{ item.note }}
+                                                            </span>
+                                                            <span
+                                                                v-if="
+                                                                    item.holder
+                                                                "
+                                                                class="mt-1 block text-xs font-semibold text-[#7D4E10] dark:text-[#F5B800]"
+                                                            >
+                                                                {{
+                                                                    item.holder
+                                                                }}
+                                                            </span>
+                                                        </span>
+                                                    </span>
+                                                    <span
+                                                        class="inline-flex shrink-0 items-center gap-1 self-center rounded-lg px-1.5 py-1 text-[11px] font-bold text-[#1B4D20] dark:text-[#F5B800]"
+                                                    >
+                                                        <span
+                                                            v-if="
+                                                                isCustomizerMode
+                                                            "
+                                                            class="inline-flex items-center gap-1"
+                                                        >
+                                                            <Pencil
+                                                                class="h-3 w-3"
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span
+                                                                class="hidden sm:inline"
+                                                                >Edit</span
+                                                            >
+                                                        </span>
+                                                        <template v-else>
+                                                            <span
+                                                                v-if="
+                                                                    item.members &&
+                                                                    item.members
+                                                                        .length >
+                                                                        0
+                                                                "
+                                                                class="hidden sm:inline"
+                                                            >
+                                                                {{
+                                                                    item.members
+                                                                        .length
+                                                                }}
+                                                                Personil
+                                                            </span>
+                                                            <span
+                                                                v-else
+                                                                class="hidden sm:inline"
+                                                            >
+                                                                Detail
+                                                            </span>
+                                                        </template>
+                                                        <ChevronRight
+                                                            class="h-4 w-4 transition-transform duration-200 group-hover/item:translate-x-0.5"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </span>
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Ketentuan Pengisian Jabatan Antar Waktu -->
+                                    <div
+                                        v-if="col.hasProvisionsBelow"
+                                        class="rounded-2xl border border-[#1B4D20] bg-[#123616] p-4 text-white sm:p-6"
+                                    >
+                                        <div
+                                            class="relative transition"
+                                            :class="
+                                                isCustomizerMode
+                                                    ? 'group/provhdr cursor-pointer rounded-xl border border-dashed border-[#F5B800]/60 px-2.5 py-1.5 hover:border-[#F5B800]'
+                                                    : ''
+                                            "
+                                            @click.stop="
+                                                isCustomizerMode
+                                                    ? openQuickEdit(
+                                                          'about_org_provisions_header',
+                                                      )
+                                                    : null
+                                            "
+                                        >
+                                            <button
+                                                v-if="isCustomizerMode"
+                                                type="button"
+                                                class="pointer-events-none absolute right-2 top-1.5 z-10 inline-flex items-center gap-1 rounded-full bg-[#F5B800] px-2 py-0.5 text-[10px] font-bold text-[#123616] opacity-0 shadow transition group-hover/provhdr:opacity-100"
+                                                @click.stop="
+                                                    openQuickEdit(
+                                                        'about_org_provisions_header',
+                                                    )
+                                                "
+                                            >
+                                                <Pencil class="h-2.5 w-2.5" />
+                                                <span>Edit Judul</span>
+                                            </button>
+                                            <h4
+                                                class="text-xs font-extrabold uppercase tracking-wider text-[#F5B800] sm:text-sm"
+                                            >
+                                                {{
+                                                    getSetting(
+                                                        'about_org_provisions_title',
+                                                        DEFAULT_ORG_PROVISIONS_TITLE,
+                                                    )
+                                                }}
+                                            </h4>
+                                        </div>
+                                        <ol
+                                            class="mt-3 space-y-1.5 text-xs leading-relaxed text-zinc-100"
+                                        >
+                                            <li
+                                                v-for="(
+                                                    prov, idx
+                                                ) in orgProvisionsList"
+                                                :key="`prov-${idx}`"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    class="group/prov flex min-h-[44px] w-full cursor-pointer items-start justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-[#1B4D20]/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800]"
+                                                    :class="
+                                                        isCustomizerMode
+                                                            ? 'border border-dashed border-[#F5B800]/45 hover:border-[#F5B800]'
+                                                            : ''
+                                                    "
+                                                    :aria-label="
+                                                        isCustomizerMode
+                                                            ? `Edit ${prov.title || `Ketentuan ${idx + 1}`}`
+                                                            : `Lihat detail ${prov.title || `Ketentuan ${idx + 1}`}`
+                                                    "
+                                                    @click.stop="
+                                                        openOrgProvisionDetail(
+                                                            idx,
+                                                        )
+                                                    "
+                                                >
+                                                    <span
+                                                        class="flex items-start gap-2"
+                                                    >
+                                                        <span
+                                                            class="font-bold tabular-nums text-[#F5B800]"
+                                                            >{{
+                                                                idx + 1
+                                                            }}.</span
+                                                        >
+                                                        <span>{{
+                                                            prov.text
+                                                        }}</span>
+                                                    </span>
+                                                    <span
+                                                        class="mt-0.5 inline-flex shrink-0 items-center gap-1 text-[#F5B800]/80 group-hover/prov:text-[#F5B800]"
+                                                    >
+                                                        <Pencil
+                                                            v-if="
+                                                                isCustomizerMode
+                                                            "
+                                                            class="h-3 w-3"
+                                                            aria-hidden="true"
+                                                        />
+                                                        <ChevronRight
+                                                            class="h-4 w-4 transition-transform duration-200 group-hover/prov:translate-x-0.5"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </span>
+                                                </button>
+                                            </li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -2534,56 +3976,31 @@ const misiList = computed(() => {
                     id="hall-of-fame-ketua"
                     class="relative overflow-hidden rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/90 sm:p-10"
                 >
-                    <!-- Header & Accessible Pause/Play Control -->
+                    <!-- Header Hall of Fame -->
                     <div
-                        class="flex flex-col gap-4 border-b border-zinc-200/80 pb-5 dark:border-zinc-800 sm:flex-row sm:items-end sm:justify-between"
+                        class="border-b border-zinc-200/80 pb-5 dark:border-zinc-800"
                     >
-                        <div>
-                            <p
-                                class="text-xs font-bold tracking-wide text-[#7D4E10] dark:text-[#F5B800]"
-                            >
-                                Jejak Kepemimpinan · Sejak 1 Juli 1920
-                            </p>
-                            <h2
-                                class="mt-1 text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
-                            >
-                                Ketua Umum KWS dari Masa ke Masa
-                            </h2>
-                            <p
-                                class="mt-1.5 max-w-2xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
-                            >
-                                Penghormatan bagi pemrakarsa dan para ketua umum yang mengemban amanah menakhodai Kumpulan Wargi Sukapura lintas generasi.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            class="inline-flex min-h-[44px] w-fit cursor-pointer items-center gap-2 self-start rounded-xl border border-zinc-300 bg-[#F8FAF7] px-4 py-2 text-xs font-bold text-zinc-800 transition hover:border-[#1B4D20] hover:bg-[#EEF3EE] hover:text-[#1B4D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] active:scale-95 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-[#F5B800] dark:hover:text-[#F5B800] dark:focus-visible:ring-[#F5B800] sm:self-auto"
-                            :aria-pressed="isHallOfFamePaused"
-                            @click="isHallOfFamePaused = !isHallOfFamePaused"
+                        <p
+                            class="text-xs font-bold tracking-wide text-[#7D4E10] dark:text-[#F5B800]"
                         >
-                            <Play
-                                v-if="isHallOfFamePaused"
-                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
-                                aria-hidden="true"
-                            />
-                            <Pause
-                                v-else
-                                class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
-                                aria-hidden="true"
-                            />
-                            <span>{{
-                                isHallOfFamePaused
-                                    ? 'Lanjutkan Gerak'
-                                    : 'Jeda Gerak'
-                            }}</span>
-                        </button>
+                            Jejak Kepemimpinan · Sejak 1 Juli 1920
+                        </p>
+                        <h2
+                            class="mt-1 text-xl font-extrabold text-[#1B4D20] dark:text-white sm:text-2xl"
+                        >
+                            Ketua Umum KWS dari Masa ke Masa
+                        </h2>
+                        <p
+                            class="mt-1.5 max-w-2xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 sm:text-sm"
+                        >
+                            Penghormatan bagi pemrakarsa dan para ketua umum
+                            yang mengemban amanah menakhodai Kumpulan Wargi
+                            Sukapura lintas generasi.
+                        </p>
                     </div>
 
                     <!-- Asymmetric Heritage Spotlight (Left) + Compact Moving Ribbon (Right) -->
-                    <div
-                        class="mt-6 grid items-stretch gap-4 lg:grid-cols-12"
-                    >
+                    <div class="mt-6 grid items-stretch gap-4 lg:grid-cols-12">
                         <!-- Left Focal Plaque: Ketua Umum Terbaru -->
                         <article
                             class="flex flex-col items-center justify-center rounded-2xl bg-[#123616] px-5 py-5 text-center text-white lg:col-span-3"
@@ -2635,6 +4052,9 @@ const misiList = computed(() => {
                         <!-- Right Moving Marquee Track (Foto di Tengah Atas, Lalu Nama & Tahun Kepemimpinan) -->
                         <div
                             class="group/hof hof-marquee-viewport relative flex items-center overflow-hidden lg:col-span-9"
+                            @touchstart.passive="isHallOfFamePaused = true"
+                            @touchend.passive="isHallOfFamePaused = false"
+                            @touchcancel.passive="isHallOfFamePaused = false"
                         >
                             <div
                                 class="hof-marquee-track flex w-max"
@@ -2977,9 +4397,7 @@ const misiList = computed(() => {
                                     type="button"
                                     class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                     title="Edit Visi Kami"
-                                    @click.stop="
-                                        openQuickEdit('about_visi')
-                                    "
+                                    @click.stop="openQuickEdit('about_visi')"
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
                                     <span>Edit Visi</span>
@@ -3026,9 +4444,7 @@ const misiList = computed(() => {
                                 "
                                 @click="
                                     isCustomizerMode
-                                        ? openQuickEdit(
-                                              'about_visi_commitment',
-                                          )
+                                        ? openQuickEdit('about_visi_commitment')
                                         : null
                                 "
                             >
@@ -3039,9 +4455,7 @@ const misiList = computed(() => {
                                     class="shadow-xs pointer-events-none absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full bg-[#1B4D20] px-2.5 py-0.5 text-[10px] font-bold text-white opacity-0 transition-all duration-200 hover:bg-[#123616] group-hover:pointer-events-auto group-hover:opacity-100 dark:bg-[#F5B800] dark:text-[#1B4D20]"
                                     title="Edit Komitmen Otentisitas"
                                     @click.stop="
-                                        openQuickEdit(
-                                            'about_visi_commitment',
-                                        )
+                                        openQuickEdit('about_visi_commitment')
                                     "
                                 >
                                     <Pencil class="h-2.5 w-2.5" />
@@ -3132,7 +4546,7 @@ const misiList = computed(() => {
                                     v-for="(m, idx) in misiList"
                                     :key="idx"
                                     :draggable="isCustomizerMode"
-                                    class="group relative flex items-start justify-between gap-3 py-3.5 first:pt-1 last:pb-0 transition-all duration-200"
+                                    class="group relative flex items-start justify-between gap-3 py-3.5 transition-all duration-200 first:pt-1 last:pb-0"
                                     :class="[
                                         isCustomizerMode
                                             ? 'cursor-grab rounded-xl border-2 border-dashed border-[#1B4D20] bg-emerald-50/30 px-3 hover:bg-emerald-100/50 dark:border-[#52c25e] dark:bg-emerald-950/30'
@@ -3211,12 +4625,15 @@ const misiList = computed(() => {
                                         <span
                                             class="font-mono text-xs font-bold tabular-nums text-[#7D4E10] dark:text-[#F5B800]"
                                         >
-                                            {{ String(idx + 1).padStart(2, '0') }}
+                                            {{
+                                                String(idx + 1).padStart(2, '0')
+                                            }}
                                         </span>
                                         <p class="leading-relaxed">
                                             <strong
                                                 class="mr-1.5 font-bold text-zinc-950 dark:text-white"
-                                            >{{ m.title }}</strong>
+                                                >{{ m.title }}</strong
+                                            >
                                             <span>{{ m.desc }}</span>
                                         </p>
                                     </div>
@@ -3748,6 +5165,25 @@ const misiList = computed(() => {
                                 <span>Hapus Program Ini</span>
                             </button>
                             <button
+                                v-if="canDeleteEditingOrgItem"
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300"
+                                title="Hapus item struktur ini"
+                                @click="deleteCurrentOrgItem"
+                            >
+                                <Trash2 class="h-3.5 w-3.5" />
+                                <span>Hapus Item Ini</span>
+                            </button>
+                            <button
+                                v-if="canPreviewEditingOrgItem"
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl border border-[#1B4D20]/30 bg-emerald-50 px-3 py-2 text-xs font-bold text-[#1B4D20] transition hover:bg-emerald-100 dark:border-[#F5B800]/30 dark:bg-zinc-800 dark:text-[#F5B800]"
+                                @click="previewCurrentOrgDetail"
+                            >
+                                <Eye class="h-3.5 w-3.5" />
+                                <span>Pratinjau Pop-up</span>
+                            </button>
+                            <button
                                 type="button"
                                 class="shadow-2xs rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                 @click="showQuickEditModal = false"
@@ -3762,6 +5198,560 @@ const misiList = computed(() => {
                         >
                             <Check class="h-3.5 w-3.5" />
                             <span>Selesai & Simpan Pratinjau</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </Teleport>
+
+        <!-- Modal Detail Lengkap Struktur Kepengurusan KWS -->
+        <Teleport to="body">
+            <div
+                v-if="activeOrgDetail"
+                id="org-detail-modal"
+                class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="org-detail-modal-title"
+            >
+                <!-- Backdrop -->
+                <div
+                    class="backdrop-blur-xs fixed inset-0 bg-black/65 transition-opacity"
+                    aria-hidden="true"
+                    @click="closeOrgDetail"
+                />
+
+                <!-- Dialog Box -->
+                <div
+                    class="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                    <!-- Header -->
+                    <div
+                        class="flex items-start justify-between gap-4 bg-[#123616] px-5 py-4 text-white sm:px-6 sm:py-5"
+                    >
+                        <div class="min-w-0 flex-1">
+                            <p
+                                class="text-[11px] font-extrabold uppercase tracking-wider text-[#F5B800]"
+                            >
+                                {{ activeOrgDetail.eyebrow }}
+                            </p>
+                            <h3
+                                id="org-detail-modal-title"
+                                class="mt-1 text-base font-extrabold leading-snug text-white sm:text-xl"
+                            >
+                                {{ activeOrgDetail.title }}
+                            </h3>
+                            <p
+                                v-if="activeOrgDetail.subtitle"
+                                class="mt-0.5 text-xs font-medium text-zinc-200 sm:text-sm"
+                            >
+                                {{ activeOrgDetail.subtitle }}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="inline-flex min-h-[40px] min-w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/10 p-2 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800]"
+                            aria-label="Tutup detail struktur"
+                            @click="closeOrgDetail"
+                        >
+                            <X class="h-4 w-4" aria-hidden="true" />
+                        </button>
+                    </div>
+
+                    <!-- Body -->
+                    <div
+                        class="flex-1 space-y-5 overflow-y-auto bg-white p-5 text-left dark:bg-zinc-900 sm:p-6"
+                    >
+                        <!-- Variant 1: Officer Detail (Puser / Pusat) -->
+                        <template v-if="activeOrgDetail.kind === 'officer'">
+                            <div
+                                class="flex flex-col items-center gap-4 rounded-2xl border border-zinc-200 bg-[#F8FAF7] p-4 text-center dark:border-zinc-800 dark:bg-zinc-800/50 sm:flex-row sm:items-start sm:text-left"
+                            >
+                                <div
+                                    class="relative h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-dashed border-[#1B4D20]/40 bg-white dark:border-[#F5B800]/40 dark:bg-zinc-900 sm:h-32 sm:w-32"
+                                >
+                                    <img
+                                        v-if="activeOrgDetail.officer.photo"
+                                        :src="activeOrgDetail.officer.photo"
+                                        :alt="`${activeOrgDetail.officer.role} - ${activeOrgDetail.officer.name}`"
+                                        width="128"
+                                        height="128"
+                                        class="h-full w-full object-cover object-top"
+                                    />
+                                    <div
+                                        v-else
+                                        class="flex h-full w-full flex-col items-center justify-center gap-1 text-[#1B4D20] dark:text-[#F5B800]"
+                                        aria-hidden="true"
+                                    >
+                                        <svg
+                                            class="h-10 w-10 opacity-85"
+                                            fill="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                            />
+                                        </svg>
+                                        <span
+                                            class="text-[10px] font-semibold uppercase tracking-wider"
+                                        >
+                                            Foto
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <p
+                                        class="text-xs font-extrabold uppercase tracking-wide text-[#1B4D20] dark:text-[#F5B800]"
+                                    >
+                                        {{ activeOrgDetail.officer.role }}
+                                    </p>
+                                    <h4
+                                        class="mt-1 text-lg font-extrabold leading-snug text-zinc-950 dark:text-white"
+                                    >
+                                        {{ activeOrgDetail.officer.name }}
+                                    </h4>
+
+                                    <div
+                                        class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start"
+                                    >
+                                        <span
+                                            v-if="
+                                                activeOrgDetail.officer.period
+                                            "
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-bold tabular-nums text-[#7D4E10] dark:border-zinc-700 dark:bg-zinc-900 dark:text-[#F5B800]"
+                                        >
+                                            <Calendar
+                                                class="h-3.5 w-3.5"
+                                                aria-hidden="true"
+                                            />
+                                            <span>{{
+                                                activeOrgDetail.officer.period
+                                            }}</span>
+                                        </span>
+                                        <span
+                                            v-if="
+                                                activeOrgDetail.officer.origin
+                                            "
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                                        >
+                                            <MapPin
+                                                class="h-3.5 w-3.5 text-[#1B4D20] dark:text-emerald-300"
+                                                aria-hidden="true"
+                                            />
+                                            <span>{{
+                                                activeOrgDetail.officer.origin
+                                            }}</span>
+                                        </span>
+                                        <span
+                                            v-if="
+                                                activeOrgDetail.officer.contact
+                                            "
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                                        >
+                                            <Mail
+                                                class="h-3.5 w-3.5 text-[#1B4D20] dark:text-emerald-300"
+                                                aria-hidden="true"
+                                            />
+                                            <span>{{
+                                                activeOrgDetail.officer.contact
+                                            }}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div v-if="activeOrgDetail.officer.detailBio">
+                                    <h5
+                                        class="text-xs font-extrabold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]"
+                                    >
+                                        Profil &amp; Biografi Lengkap
+                                    </h5>
+                                    <p
+                                        class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-zinc-700 dark:text-zinc-200"
+                                    >
+                                        {{ activeOrgDetail.officer.detailBio }}
+                                    </p>
+                                </div>
+                                <div v-else-if="activeOrgDetail.officer.bio">
+                                    <h5
+                                        class="text-xs font-extrabold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]"
+                                    >
+                                        Profil Pengurus
+                                    </h5>
+                                    <p
+                                        class="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-zinc-700 dark:text-zinc-200"
+                                    >
+                                        {{ activeOrgDetail.officer.bio }}
+                                    </p>
+                                </div>
+
+                                <div
+                                    v-if="activeOrgDetail.officer.duties"
+                                    class="rounded-2xl border border-zinc-200 bg-[#F8FAF7] p-4 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                >
+                                    <div class="flex items-center gap-2">
+                                        <ShieldCheck
+                                            class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                            aria-hidden="true"
+                                        />
+                                        <h5
+                                            class="text-xs font-extrabold uppercase tracking-wider text-zinc-950 dark:text-white"
+                                        >
+                                            Tugas &amp; Wewenang Pokok
+                                        </h5>
+                                    </div>
+                                    <p
+                                        class="mt-2 whitespace-pre-line text-xs leading-relaxed text-zinc-700 dark:text-zinc-200 sm:text-sm"
+                                    >
+                                        {{ activeOrgDetail.officer.duties }}
+                                    </p>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Variant 2: AD Pasal 9 Item Detail (Di Tingkat Pusat / Korwil) -->
+                        <template v-if="activeOrgDetail.kind === 'article'">
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div
+                                    class="rounded-2xl border border-zinc-200 bg-[#F8FAF7] p-4 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                >
+                                    <p
+                                        class="text-[11px] font-extrabold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]"
+                                    >
+                                        Ketetapan AD Pasal 9
+                                    </p>
+                                    <p
+                                        class="mt-1 text-xs font-medium leading-relaxed text-zinc-700 dark:text-zinc-200 sm:text-sm"
+                                    >
+                                        {{
+                                            activeOrgDetail.article.note || '-'
+                                        }}
+                                    </p>
+                                </div>
+                                <div
+                                    class="rounded-2xl border border-zinc-200 bg-[#F8FAF7] p-4 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                >
+                                    <p
+                                        class="text-[11px] font-extrabold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]"
+                                    >
+                                        Ketentuan / Masa Bakti
+                                    </p>
+                                    <p
+                                        class="mt-1 text-xs font-medium leading-relaxed text-zinc-700 dark:text-zinc-200 sm:text-sm"
+                                    >
+                                        {{
+                                            activeOrgDetail.article.term ||
+                                            'Mengikuti periode kepengurusan AD/ART K.W.S.'
+                                        }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div
+                                v-if="
+                                    activeOrgDetail.article.holder ||
+                                    getOrgArticlePhoto(activeOrgDetail.article)
+                                "
+                                class="flex items-center gap-3.5 rounded-2xl border border-[#7D4E10]/20 bg-[#FEF9EC] px-4 py-3.5 dark:border-[#F5B800]/25 dark:bg-[#F5B800]/10"
+                            >
+                                <div
+                                    class="relative flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#7D4E10]/35 bg-white text-[#7D4E10] dark:border-[#F5B800]/40 dark:bg-zinc-900 dark:text-[#F5B800]"
+                                >
+                                    <img
+                                        v-if="
+                                            getOrgArticlePhoto(
+                                                activeOrgDetail.article,
+                                            )
+                                        "
+                                        :src="
+                                            getOrgArticlePhoto(
+                                                activeOrgDetail.article,
+                                            )
+                                        "
+                                        :alt="`${activeOrgDetail.article.role}${activeOrgDetail.article.holder ? ` - ${activeOrgDetail.article.holder}` : ''}`"
+                                        width="56"
+                                        height="56"
+                                        class="h-full w-full object-cover object-top"
+                                    />
+                                    <div
+                                        v-else
+                                        class="flex h-full w-full flex-col items-center justify-center gap-0.5"
+                                        aria-hidden="true"
+                                    >
+                                        <svg
+                                            class="h-5 w-5 opacity-85"
+                                            fill="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                            />
+                                        </svg>
+                                        <span
+                                            class="text-[8px] font-semibold uppercase tracking-wider"
+                                        >
+                                            Foto
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p
+                                        class="text-[11px] font-extrabold uppercase tracking-wider text-[#7D4E10] dark:text-[#F5B800]"
+                                    >
+                                        Pejabat / Penanggung Jawab Utama
+                                    </p>
+                                    <p
+                                        class="mt-1 text-sm font-bold text-[#7D4E10] dark:text-[#F5B800]"
+                                    >
+                                        {{
+                                            activeOrgDetail.article.holder ||
+                                            activeOrgDetail.article.role
+                                        }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div
+                                v-if="activeOrgDetail.article.authority"
+                                class="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <Landmark
+                                        class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                        aria-hidden="true"
+                                    />
+                                    <h5
+                                        class="text-xs font-extrabold uppercase tracking-wider text-zinc-950 dark:text-white"
+                                    >
+                                        Uraian Tugas &amp; Wewenang
+                                    </h5>
+                                </div>
+                                <p
+                                    class="mt-2 whitespace-pre-line text-xs leading-relaxed text-zinc-700 dark:text-zinc-200 sm:text-sm"
+                                >
+                                    {{ activeOrgDetail.article.authority }}
+                                </p>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div
+                                    class="flex items-center justify-between gap-2"
+                                >
+                                    <div class="flex items-center gap-2">
+                                        <Users
+                                            class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                            aria-hidden="true"
+                                        />
+                                        <h5
+                                            class="text-xs font-extrabold uppercase tracking-wider text-zinc-950 dark:text-white"
+                                        >
+                                            Daftar Personil Pengisi
+                                        </h5>
+                                    </div>
+                                    <span
+                                        class="rounded-full bg-[#EEF3EE] px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-[#1B4D20] dark:bg-zinc-800 dark:text-[#F5B800]"
+                                    >
+                                        {{
+                                            activeOrgDetail.article.members
+                                                ?.length || 0
+                                        }}
+                                        Orang
+                                    </span>
+                                </div>
+
+                                <div
+                                    v-if="
+                                        activeOrgDetail.article.members &&
+                                        activeOrgDetail.article.members.length >
+                                            0
+                                    "
+                                    class="grid gap-3 sm:grid-cols-2"
+                                >
+                                    <div
+                                        v-for="(member, mIdx) in activeOrgDetail
+                                            .article.members"
+                                        :key="`detail-member-${mIdx}`"
+                                        class="flex flex-col gap-2.5 rounded-2xl border border-zinc-200 bg-[#F8FAF7] p-3.5 dark:border-zinc-800 dark:bg-zinc-800/40"
+                                    >
+                                        <div class="flex items-start gap-3">
+                                            <div
+                                                class="flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900"
+                                            >
+                                                <img
+                                                    v-if="member.photo"
+                                                    :src="member.photo"
+                                                    :alt="member.name"
+                                                    width="48"
+                                                    height="48"
+                                                    class="h-full w-full object-cover object-top"
+                                                />
+                                                <svg
+                                                    v-else
+                                                    class="h-6 w-6 text-zinc-500 dark:text-zinc-400"
+                                                    fill="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path
+                                                        d="M12 2a5 5 0 105 5 5 5 0 00-5-5zm0 12c-5.33 0-8 2.67-8 5v2a1 1 0 001 1h14a1 1 0 001-1v-2c0-2.33-2.67-5-8-5z"
+                                                    />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0 flex-1">
+                                                <p
+                                                    v-if="member.role"
+                                                    class="text-[11px] font-bold uppercase tracking-wide text-[#1B4D20] dark:text-emerald-300"
+                                                >
+                                                    {{ member.role }}
+                                                </p>
+                                                <p
+                                                    class="text-sm font-extrabold leading-snug text-zinc-950 dark:text-white"
+                                                >
+                                                    {{ member.name }}
+                                                </p>
+                                                <p
+                                                    v-if="member.period"
+                                                    class="mt-0.5 text-xs font-semibold tabular-nums text-[#7D4E10] dark:text-[#F5B800]"
+                                                >
+                                                    {{ member.period }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <p
+                                            v-if="member.bio"
+                                            class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300"
+                                        >
+                                            {{ member.bio }}
+                                        </p>
+                                        <div
+                                            v-if="
+                                                member.origin || member.contact
+                                            "
+                                            class="flex flex-wrap gap-2 border-t border-zinc-200/70 pt-2 text-[11px] text-zinc-600 dark:border-zinc-700/70 dark:text-zinc-300"
+                                        >
+                                            <span
+                                                v-if="member.origin"
+                                                class="inline-flex items-center gap-1"
+                                            >
+                                                <MapPin
+                                                    class="h-3 w-3 text-[#1B4D20] dark:text-emerald-300"
+                                                    aria-hidden="true"
+                                                />
+                                                {{ member.origin }}
+                                            </span>
+                                            <span
+                                                v-if="member.contact"
+                                                class="inline-flex items-center gap-1"
+                                            >
+                                                <Mail
+                                                    class="h-3 w-3 text-[#1B4D20] dark:text-emerald-300"
+                                                    aria-hidden="true"
+                                                />
+                                                {{ member.contact }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    v-else
+                                    class="rounded-xl border border-dashed border-zinc-300 bg-[#F8FAF7] p-4 text-xs leading-relaxed text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800/40 dark:text-zinc-300"
+                                >
+                                    Daftar personil rinci beserta foto untuk
+                                    unit ini belum ditambahkan melalui panel
+                                    Superadmin CMS.
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Variant 3: Provision Item Detail -->
+                        <template v-if="activeOrgDetail.kind === 'provision'">
+                            <div
+                                class="rounded-2xl border border-[#1B4D20]/25 bg-[#EEF3EE]/70 p-4 text-sm font-semibold leading-relaxed text-zinc-900 dark:border-[#F5B800]/30 dark:bg-[#123616]/40 dark:text-zinc-100"
+                            >
+                                {{ activeOrgDetail.provision.text }}
+                            </div>
+
+                            <div
+                                v-if="activeOrgDetail.provision.detail"
+                                class="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60"
+                            >
+                                <div class="flex items-center gap-2">
+                                    <BookOpen
+                                        class="h-4 w-4 text-[#1B4D20] dark:text-[#F5B800]"
+                                        aria-hidden="true"
+                                    />
+                                    <h5
+                                        class="text-xs font-extrabold uppercase tracking-wider text-zinc-950 dark:text-white"
+                                    >
+                                        Penjelasan Pelaksanaan
+                                    </h5>
+                                </div>
+                                <p
+                                    class="mt-2 whitespace-pre-line text-xs leading-relaxed text-zinc-700 dark:text-zinc-200 sm:text-sm"
+                                >
+                                    {{ activeOrgDetail.provision.detail }}
+                                </p>
+                            </div>
+                        </template>
+
+                        <div
+                            v-if="isCustomizerMode"
+                            class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200"
+                        >
+                            Mode Pengembang CMS: ubah profil, foto, dan daftar
+                            personil pop-up ini dari panel kiri pada bagian
+                            <strong>Struktur Kepengurusan (AD Pasal 9)</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Footer Navigation -->
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-[#F8FAF7] px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-900/95 sm:px-6"
+                    >
+                        <div
+                            v-if="activeOrgDetail.totalCount > 1"
+                            class="flex items-center gap-2"
+                        >
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:border-[#1B4D20] hover:text-[#1B4D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-[#F5B800] dark:hover:text-[#F5B800]"
+                                @click="navigateOrgDetail(-1)"
+                            >
+                                <ChevronLeft
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                                <span>Sebelumnya</span>
+                            </button>
+                            <span
+                                class="px-1 text-xs font-bold tabular-nums text-zinc-600 dark:text-zinc-300"
+                            >
+                                {{ activeOrgDetail.currentIndex + 1 }} /
+                                {{ activeOrgDetail.totalCount }}
+                            </span>
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-xl border border-zinc-300 bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 transition hover:border-[#1B4D20] hover:text-[#1B4D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-[#F5B800] dark:hover:text-[#F5B800]"
+                                @click="navigateOrgDetail(1)"
+                            >
+                                <span>Berikutnya</span>
+                                <ChevronRight
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                            </button>
+                        </div>
+                        <div v-else></div>
+
+                        <button
+                            type="button"
+                            class="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#1B4D20] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#123616] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D20] dark:bg-[#F5B800] dark:text-[#123616] dark:hover:bg-[#e5ab00] dark:focus-visible:ring-[#F5B800]"
+                            @click="closeOrgDetail"
+                        >
+                            <span>Tutup</span>
                         </button>
                     </div>
                 </div>
@@ -3804,6 +5794,7 @@ const misiList = computed(() => {
 
 .hof-marquee-track.is-paused,
 .group\/hof:hover .hof-marquee-track,
+.group\/hof:active .hof-marquee-track,
 .group\/hof:focus-within .hof-marquee-track {
     animation-play-state: paused;
 }

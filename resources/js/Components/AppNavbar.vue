@@ -266,7 +266,8 @@ defineExpose({
 
 <template>
     <header
-        class="pointer-events-none fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-in-out"
+        data-kws-fixed-bar
+        class="pointer-events-none fixed left-0 right-0 top-0 z-50 transition-[padding] duration-500 ease-in-out"
         :class="isScrolled ? 'pt-2 sm:pt-3' : 'pt-2.5 sm:pt-5 lg:pt-6'"
     >
         <div
