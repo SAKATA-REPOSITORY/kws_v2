@@ -1073,6 +1073,102 @@ async function handleMemberPhotoUpload(member: FamilyMember, file: File) {
     }
 }
 
+function getMemberSettingPrefix(memberId: number | string): string | null {
+    switch (Number(memberId)) {
+        case 1:
+            return 'tree_root';
+        case 2:
+            return 'tree_gen2_c1';
+        case 3:
+            return 'tree_gen2_c2';
+        case 4:
+            return 'tree_gen2_c3';
+        case 5:
+            return 'tree_gen3_c1';
+        case 6:
+            return 'tree_gen3_c2';
+        case 7:
+            return 'tree_gen3_c3';
+        case 8:
+            return 'tree_gen3_c4';
+        default:
+            return null;
+    }
+}
+
+async function handleTreeNodeUpdate(updatedNode: {
+    id: number | string;
+    name: string;
+    alias?: string;
+    spouse?: string;
+    isCustom?: boolean;
+}) {
+    if (!isCustomizer.value || updatedNode.isCustom) return;
+
+    const prefix = getMemberSettingPrefix(updatedNode.id);
+    if (!prefix) return;
+
+    const updates: Record<string, string> = {
+        [`${prefix}_name`]: updatedNode.name,
+        [`${prefix}_alias`]: updatedNode.alias || '',
+        [`${prefix}_spouse`]: updatedNode.spouse || '',
+    };
+
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        ...updates,
+    };
+
+    if (typeof window !== 'undefined' && window.parent) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: updates,
+            },
+            '*',
+        );
+    }
+
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+        const updateUrl =
+            typeof route === 'function'
+                ? route('superadmin.cms.update')
+                : '/superadmin/cms';
+
+        const res = await fetch(updateUrl, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+                settings: updates,
+            }),
+        });
+
+        if (res.ok) {
+            showTreeToast(
+                `Data ${updatedNode.name} berhasil disimpan ke website!`,
+                'success',
+            );
+        } else {
+            showTreeToast(
+                'Perubahan tampil di pratinjau. Klik Simpan di panel CMS untuk menyimpan ke database.',
+                'info',
+            );
+        }
+    } catch {
+        showTreeToast(
+            'Perubahan tampil di pratinjau. Klik Simpan di panel CMS untuk menyimpan ke database.',
+            'info',
+        );
+    }
+}
+
 const displayTree = computed<FamilyMember>(() => {
     return {
         ...demoTree,
@@ -1090,6 +1186,10 @@ const displayTree = computed<FamilyMember>(() => {
                 alias: getSetting(
                     'tree_gen2_c1_alias',
                     demoTree.children![0].alias,
+                ),
+                spouse: getSetting(
+                    'tree_gen2_c1_spouse',
+                    demoTree.children![0].spouse,
                 ),
                 photo: getMemberPhoto(2, demoTree.children![0].photo || ''),
                 children: [
@@ -1135,6 +1235,10 @@ const displayTree = computed<FamilyMember>(() => {
                     'tree_gen2_c2_alias',
                     demoTree.children![1].alias,
                 ),
+                spouse: getSetting(
+                    'tree_gen2_c2_spouse',
+                    demoTree.children![1].spouse,
+                ),
                 photo: getMemberPhoto(3, demoTree.children![1].photo || ''),
                 children: [
                     {
@@ -1163,6 +1267,10 @@ const displayTree = computed<FamilyMember>(() => {
                 alias: getSetting(
                     'tree_gen2_c3_alias',
                     demoTree.children![2].alias,
+                ),
+                spouse: getSetting(
+                    'tree_gen2_c3_spouse',
+                    demoTree.children![2].spouse,
                 ),
                 photo: getMemberPhoto(4, demoTree.children![2].photo || ''),
                 children: [
@@ -3101,6 +3209,7 @@ function onPreloaderFinished() {
                             :uploading-member-id="uploadingMemberId"
                             @select-member="openMemberDetail"
                             @upload-photo="handleMemberPhotoUpload"
+                            @update-node="handleTreeNodeUpdate"
                         />
                     </div>
 

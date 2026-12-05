@@ -50,6 +50,7 @@ const emit = defineEmits<{
     (e: 'selectMember', member: FamilyMember): void;
     (e: 'uploadPhoto', member: FamilyMember, file: File): void;
     (e: 'triggerFileInput', member: FamilyMember): void;
+    (e: 'updateNode', node: FlowNode): void;
 }>();
 
 // Interface Node Interaktif (Draw.io style node)
@@ -1079,6 +1080,23 @@ function saveNode() {
             node.notes = formNode.value.notes.trim();
             if (formNode.value.photo) {
                 node.photo = formNode.value.photo;
+            }
+            emit('updateNode', { ...node });
+            if (formNode.value.photoFile && !node.isCustom) {
+                emit(
+                    'uploadPhoto',
+                    {
+                        id: Number(node.id),
+                        name: node.name,
+                        alias: node.alias,
+                        gender: node.gender,
+                        generation: node.generation,
+                        photo: node.photo,
+                        spouse: node.spouse,
+                        notes: node.notes,
+                    },
+                    formNode.value.photoFile,
+                );
             }
         }
     } else {

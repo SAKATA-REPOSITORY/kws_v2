@@ -1735,6 +1735,7 @@ function handleMessageEvent(e: MessageEvent) {
 
     if (e.data?.type === 'KWS_CMS_SETTINGS_UPDATE' && e.data.settings) {
         Object.assign(form.settings, e.data.settings);
+        Object.assign(savedBaseline.value, e.data.settings);
         return;
     }
 
