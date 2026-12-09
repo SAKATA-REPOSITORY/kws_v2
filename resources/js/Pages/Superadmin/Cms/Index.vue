@@ -741,6 +741,150 @@ function removeOrgProvision(index: number | string) {
     list.splice(Number(index), 1);
 }
 
+interface TreeSidebarMemberMeta {
+    prefix:
+        | 'tree_gen2_c1'
+        | 'tree_gen2_c2'
+        | 'tree_gen2_c3'
+        | 'tree_gen3_c1'
+        | 'tree_gen3_c2'
+        | 'tree_gen3_c3'
+        | 'tree_gen3_c4';
+    label: string;
+    aliasLabel: string;
+    photoPlaceholder: string;
+}
+
+const treeGen2Fields: TreeSidebarMemberMeta[] = [
+    {
+        prefix: 'tree_gen2_c1',
+        label: 'Nama Anak 1',
+        aliasLabel: 'Gelar / Alias 1',
+        photoPlaceholder: 'Foto Anak 1 (URL)...',
+    },
+    {
+        prefix: 'tree_gen2_c2',
+        label: 'Nama Anak 2',
+        aliasLabel: 'Gelar / Alias 2',
+        photoPlaceholder: 'Foto Anak 2 (URL)...',
+    },
+    {
+        prefix: 'tree_gen2_c3',
+        label: 'Nama Anak 3',
+        aliasLabel: 'Gelar / Alias 3',
+        photoPlaceholder: 'Foto Anak 3 (URL)...',
+    },
+];
+
+const treeGen3Fields: TreeSidebarMemberMeta[] = [
+    {
+        prefix: 'tree_gen3_c1',
+        label: 'Cucu 1',
+        aliasLabel: 'Alias',
+        photoPlaceholder: 'Foto Cucu 1 (URL)...',
+    },
+    {
+        prefix: 'tree_gen3_c2',
+        label: 'Cucu 2',
+        aliasLabel: 'Alias',
+        photoPlaceholder: 'Foto Cucu 2 (URL)...',
+    },
+    {
+        prefix: 'tree_gen3_c3',
+        label: 'Cucu 3',
+        aliasLabel: 'Alias',
+        photoPlaceholder: 'Foto Cucu 3 (URL)...',
+    },
+    {
+        prefix: 'tree_gen3_c4',
+        label: 'Cucu 4',
+        aliasLabel: 'Alias',
+        photoPlaceholder: 'Foto Cucu 4 (URL)...',
+    },
+];
+
+function getTreeSettingVal(key: string): any {
+    return (form.settings as Record<string, any>)[key] ?? '';
+}
+
+function setTreeSettingVal(key: string, val: any) {
+    (form.settings as Record<string, any>)[key] = val;
+}
+
+function addCustomTreeNode() {
+    const list = form.settings.tree_custom_nodes as Array<Record<string, any>>;
+    list.push({
+        id: `custom_${Date.now()}`,
+        name: 'Anggota Baru',
+        alias: 'Keturunan Tambahan',
+        gender: 'male',
+        generation: 3,
+        photo: '',
+        spouse: '',
+        parentId: 1,
+        notes: '',
+        x: 550,
+        y: 680,
+        width: 170,
+        height: 160,
+        isCustom: true,
+    });
+}
+
+function removeCustomTreeNode(index: number | string) {
+    const list = form.settings.tree_custom_nodes as Array<Record<string, any>>;
+    const idx = Number(index);
+    const removed = list[idx];
+    if (!removed) return;
+    list.splice(idx, 1);
+
+    // Alihkan anak-anak dari node yang dihapus ke induk node ini
+    const fallbackParent = removed.parentId ?? 1;
+    list.forEach((n) => {
+        if (String(n.parentId) === String(removed.id)) {
+            n.parentId = fallbackParent;
+        }
+    });
+
+    const positions = form.settings.tree_node_positions as Record<string, any>;
+    if (
+        positions &&
+        Object.prototype.hasOwnProperty.call(positions, String(removed.id))
+    ) {
+        delete positions[String(removed.id)];
+    }
+}
+
+async function uploadCustomTreePhoto(event: Event, index: number | string) {
+    await handleCmsPhotoUpload(
+        event,
+        `tree_custom_${index}_photo`,
+        'Gagal mengunggah foto anggota tambahan.',
+        (uploadedUrl) => {
+            const list = form.settings.tree_custom_nodes as Array<
+                Record<string, any>
+            >;
+            if (list[Number(index)]) {
+                list[Number(index)].photo = uploadedUrl;
+            }
+        },
+    );
+}
+
+function resetCustomTreePositions() {
+    form.settings.tree_node_positions = {};
+}
+
+const hasSavedTreePositions = computed(() => {
+    const pos = form.settings.tree_node_positions as
+        Record<string, any> | undefined;
+    return Boolean(pos && Object.keys(pos).length > 0);
+});
+
+function uploadTreePhoto(event: Event, key: string) {
+    uploadFile(event, key as keyof typeof form.settings);
+}
+
 // Active Accordion Group in Inspector
 const activeAccordion = ref<string>('hero_video');
 const isUploading = ref<string | null>(null);
@@ -875,35 +1019,75 @@ const form = useForm({
             'Klik Kotak pada nama keturunan Inti, kemudian masukan id keanggotaan KWS untuk memperoleh riwayat silsilah.',
 
         tree_root_badge: props.settings.tree_root_badge || 'Generasi 1 • Akar',
-        tree_root_photo: props.settings.tree_root_photo || '',
+        tree_root_photo: props.settings.tree_root_photo ?? '',
         tree_root_name: props.settings.tree_root_name || 'Mbah Sukapura',
         tree_root_alias:
-            props.settings.tree_root_alias || 'Generasi Pertama (Pendiri)',
-        tree_root_spouse: props.settings.tree_root_spouse || 'Ny. Sukapura',
+            props.settings.tree_root_alias ?? 'Generasi Pertama (Pendiri)',
+        tree_root_spouse: props.settings.tree_root_spouse ?? 'Ny. Sukapura',
+        tree_root_gender: props.settings.tree_root_gender ?? 'male',
+        tree_root_notes: props.settings.tree_root_notes ?? '',
 
-        tree_gen2_c1_photo: props.settings.tree_gen2_c1_photo || '',
+        tree_gen2_c1_photo: props.settings.tree_gen2_c1_photo ?? '',
         tree_gen2_c1_name:
             props.settings.tree_gen2_c1_name || 'H. Ahmad Sukapura',
-        tree_gen2_c1_alias: props.settings.tree_gen2_c1_alias || 'Putra Sulung',
-        tree_gen2_c2_photo: props.settings.tree_gen2_c2_photo || '',
-        tree_gen2_c2_name: props.settings.tree_gen2_c2_name || 'Hj. Fatimah',
-        tree_gen2_c2_alias: props.settings.tree_gen2_c2_alias || 'Putri Kedua',
-        tree_gen2_c3_photo: props.settings.tree_gen2_c3_photo || '',
-        tree_gen2_c3_name: props.settings.tree_gen2_c3_name || 'Drs. Bambang',
-        tree_gen2_c3_alias: props.settings.tree_gen2_c3_alias || 'Putra Bungsu',
+        tree_gen2_c1_alias: props.settings.tree_gen2_c1_alias ?? 'Putra Sulung',
+        tree_gen2_c1_spouse:
+            props.settings.tree_gen2_c1_spouse ?? 'Hj. Siti Aminah',
+        tree_gen2_c1_gender: props.settings.tree_gen2_c1_gender ?? 'male',
+        tree_gen2_c1_notes: props.settings.tree_gen2_c1_notes ?? '',
 
-        tree_gen3_c1_photo: props.settings.tree_gen3_c1_photo || '',
+        tree_gen2_c2_photo: props.settings.tree_gen2_c2_photo ?? '',
+        tree_gen2_c2_name: props.settings.tree_gen2_c2_name || 'Hj. Fatimah',
+        tree_gen2_c2_alias: props.settings.tree_gen2_c2_alias ?? 'Putri Kedua',
+        tree_gen2_c2_spouse: props.settings.tree_gen2_c2_spouse ?? 'H. Ridwan',
+        tree_gen2_c2_gender: props.settings.tree_gen2_c2_gender ?? 'female',
+        tree_gen2_c2_notes: props.settings.tree_gen2_c2_notes ?? '',
+
+        tree_gen2_c3_photo: props.settings.tree_gen2_c3_photo ?? '',
+        tree_gen2_c3_name: props.settings.tree_gen2_c3_name || 'Drs. Bambang',
+        tree_gen2_c3_alias: props.settings.tree_gen2_c3_alias ?? 'Putra Bungsu',
+        tree_gen2_c3_spouse: props.settings.tree_gen2_c3_spouse ?? 'Ratna Dewi',
+        tree_gen2_c3_gender: props.settings.tree_gen2_c3_gender ?? 'male',
+        tree_gen2_c3_notes: props.settings.tree_gen2_c3_notes ?? '',
+
+        tree_gen3_c1_photo: props.settings.tree_gen3_c1_photo ?? '',
         tree_gen3_c1_name: props.settings.tree_gen3_c1_name || 'Fikri Haikal',
-        tree_gen3_c1_alias: props.settings.tree_gen3_c1_alias || 'Cucu Pertama',
-        tree_gen3_c2_photo: props.settings.tree_gen3_c2_photo || '',
+        tree_gen3_c1_alias: props.settings.tree_gen3_c1_alias ?? 'Cucu Pertama',
+        tree_gen3_c1_spouse: props.settings.tree_gen3_c1_spouse ?? '',
+        tree_gen3_c1_gender: props.settings.tree_gen3_c1_gender ?? 'male',
+        tree_gen3_c1_notes: props.settings.tree_gen3_c1_notes ?? '',
+
+        tree_gen3_c2_photo: props.settings.tree_gen3_c2_photo ?? '',
         tree_gen3_c2_name: props.settings.tree_gen3_c2_name || 'Aisyah Putri',
-        tree_gen3_c2_alias: props.settings.tree_gen3_c2_alias || 'Cucu Kedua',
-        tree_gen3_c3_photo: props.settings.tree_gen3_c3_photo || '',
+        tree_gen3_c2_alias: props.settings.tree_gen3_c2_alias ?? 'Cucu Kedua',
+        tree_gen3_c2_spouse:
+            props.settings.tree_gen3_c2_spouse ?? 'Budi Santoso',
+        tree_gen3_c2_gender: props.settings.tree_gen3_c2_gender ?? 'female',
+        tree_gen3_c2_notes: props.settings.tree_gen3_c2_notes ?? '',
+
+        tree_gen3_c3_photo: props.settings.tree_gen3_c3_photo ?? '',
         tree_gen3_c3_name: props.settings.tree_gen3_c3_name || 'Rizky Ramadhan',
-        tree_gen3_c3_alias: props.settings.tree_gen3_c3_alias || 'Cucu Ketiga',
-        tree_gen3_c4_photo: props.settings.tree_gen3_c4_photo || '',
+        tree_gen3_c3_alias: props.settings.tree_gen3_c3_alias ?? 'Cucu Ketiga',
+        tree_gen3_c3_spouse: props.settings.tree_gen3_c3_spouse ?? '',
+        tree_gen3_c3_gender: props.settings.tree_gen3_c3_gender ?? 'male',
+        tree_gen3_c3_notes: props.settings.tree_gen3_c3_notes ?? '',
+
+        tree_gen3_c4_photo: props.settings.tree_gen3_c4_photo ?? '',
         tree_gen3_c4_name: props.settings.tree_gen3_c4_name || 'Dimas Kurnia',
-        tree_gen3_c4_alias: props.settings.tree_gen3_c4_alias || 'Cucu Keempat',
+        tree_gen3_c4_alias: props.settings.tree_gen3_c4_alias ?? 'Cucu Keempat',
+        tree_gen3_c4_spouse: props.settings.tree_gen3_c4_spouse ?? '',
+        tree_gen3_c4_gender: props.settings.tree_gen3_c4_gender ?? 'male',
+        tree_gen3_c4_notes: props.settings.tree_gen3_c4_notes ?? '',
+
+        tree_custom_nodes: Array.isArray(props.settings.tree_custom_nodes)
+            ? JSON.parse(JSON.stringify(props.settings.tree_custom_nodes))
+            : ([] as Array<Record<string, any>>),
+        tree_node_positions:
+            props.settings.tree_node_positions &&
+            typeof props.settings.tree_node_positions === 'object' &&
+            !Array.isArray(props.settings.tree_node_positions)
+                ? JSON.parse(JSON.stringify(props.settings.tree_node_positions))
+                : ({} as Record<string, { x: number; y: number }>),
 
         // 6d. Tanya Jawab (FAQ) & Layanan Anggota
         faq_badge: props.settings.faq_badge || 'Tanya Jawab',
@@ -1735,7 +1919,9 @@ function handleMessageEvent(e: MessageEvent) {
 
     if (e.data?.type === 'KWS_CMS_SETTINGS_UPDATE' && e.data.settings) {
         Object.assign(form.settings, e.data.settings);
-        Object.assign(savedBaseline.value, e.data.settings);
+        if (e.data.persisted !== false) {
+            Object.assign(savedBaseline.value, e.data.settings);
+        }
         return;
     }
 
@@ -2151,8 +2337,19 @@ function handleMessageEvent(e: MessageEvent) {
                     );
                 else if (key === 'tree_header')
                     inputEl = document.getElementById('input-tree_title');
-                else if (key === 'tree_guide' || key === 'tree_nodes')
-                    inputEl = document.getElementById('input-tree_title');
+                else if (key === 'tree_guide')
+                    inputEl =
+                        document.getElementById('input-tree_guide_title') ||
+                        document.getElementById('input-tree_title');
+                else if (key === 'tree_nodes')
+                    inputEl =
+                        document.getElementById('card-tree_root') ||
+                        document.getElementById('input-tree_title');
+                else if (key.startsWith('tree_'))
+                    inputEl =
+                        document.getElementById(`input-${key}_name`) ||
+                        document.getElementById(`card-${key}`) ||
+                        document.getElementById('input-tree_title');
                 else if (key === 'faq_header' || key === 'faq_title')
                     inputEl = document.getElementById('input-faq_title');
                 else if (key.startsWith('faq_item_'))
@@ -2189,6 +2386,10 @@ function handleMessageEvent(e: MessageEvent) {
                         document.getElementById('input-site_logo_url');
             }
             if (inputEl) {
+                inputEl.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                });
                 if ('focus' in inputEl && typeof inputEl.focus === 'function') {
                     inputEl.focus();
                 }
@@ -2713,8 +2914,8 @@ watch(
                                             <label
                                                 class="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300"
                                             >
-                                                Berkas Video Latar (.mp4 /
-                                                .webm)
+                                                Berkas Video Latar (.mp4 / .mov
+                                                / .webm / .ogg)
                                             </label>
                                             <div
                                                 class="mt-1 flex items-center gap-2"
@@ -2726,7 +2927,7 @@ watch(
                                                             .hero_video_url
                                                     "
                                                     type="text"
-                                                    placeholder="Contoh: /videos/hero-bg.mp4"
+                                                    placeholder="Contoh: /videos/hero-bg.mp4 atau video .mov"
                                                     class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-900 focus:border-[#1B4D20] focus:ring-1 focus:ring-[#1B4D20] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-[#F5B800]"
                                                 />
                                                 <label
@@ -2749,7 +2950,7 @@ watch(
                                                     >
                                                     <input
                                                         type="file"
-                                                        accept="video/mp4,video/webm"
+                                                        accept="video/mp4,video/quicktime,.mov,video/webm,video/ogg,.ogg"
                                                         class="hidden"
                                                         :disabled="
                                                             isUploading !== null
@@ -2764,6 +2965,12 @@ watch(
                                                     />
                                                 </label>
                                             </div>
+                                            <p
+                                                v-if="uploadError"
+                                                class="mt-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                                            >
+                                                {{ uploadError }}
+                                            </p>
                                         </div>
 
                                         <!-- Overlay Darkness Slider -->
@@ -3751,6 +3958,7 @@ watch(
                                                 >Judul Kotak Panduan</label
                                             >
                                             <input
+                                                id="input-tree_guide_title"
                                                 v-model="
                                                     form.settings
                                                         .tree_guide_title
@@ -3900,7 +4108,7 @@ watch(
 
                                         <!-- Bagian 3: Node Silsilah Utama di Beranda -->
                                         <div
-                                            class="border-t border-zinc-200/80 pt-3 dark:border-zinc-700"
+                                            class="flex items-center justify-between border-t border-zinc-200/80 pt-3 dark:border-zinc-700"
                                         >
                                             <div
                                                 class="text-[11px] font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400"
@@ -3908,14 +4116,29 @@ watch(
                                                 Node Silsilah Utama (Pratinjau
                                                 Beranda)
                                             </div>
+                                            <button
+                                                v-if="hasSavedTreePositions"
+                                                type="button"
+                                                class="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-bold text-zinc-600 transition hover:border-amber-400 hover:text-amber-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                title="Kembalikan koordinat tata letak kartu silsilah ke posisi awal simetris"
+                                                @click="
+                                                    resetCustomTreePositions
+                                                "
+                                            >
+                                                <RotateCcw
+                                                    class="h-2.5 w-2.5"
+                                                />
+                                                <span>Reset Posisi</span>
+                                            </button>
                                         </div>
 
                                         <!-- Gen 1 (Akar) -->
                                         <div
+                                            id="card-tree_root"
                                             class="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5 dark:border-emerald-900/60 dark:bg-emerald-950/30"
                                         >
                                             <div
-                                                class="flex items-center justify-between"
+                                                class="flex items-center justify-between gap-2"
                                             >
                                                 <span
                                                     class="text-[11px] font-black text-[#1B4D20] dark:text-[#52c25e]"
@@ -3954,6 +4177,7 @@ watch(
                                                                 form.settings
                                                                     .tree_root_photo
                                                             "
+                                                            alt="Foto Generasi 1"
                                                             class="h-full w-full object-cover"
                                                         />
                                                     </div>
@@ -3999,6 +4223,21 @@ watch(
                                                             "
                                                         />
                                                     </label>
+                                                    <button
+                                                        v-if="
+                                                            form.settings
+                                                                .tree_root_photo
+                                                        "
+                                                        type="button"
+                                                        class="shrink-0 rounded-lg border border-rose-200 px-2 py-1 text-[10px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+                                                        title="Hapus foto tokoh"
+                                                        @click="
+                                                            form.settings.tree_root_photo =
+                                                                ''
+                                                        "
+                                                    >
+                                                        Hapus
+                                                    </button>
                                                 </div>
                                             </div>
 
@@ -4009,12 +4248,28 @@ watch(
                                                         >Nama Tokoh</label
                                                     >
                                                     <input
+                                                        id="input-tree_root_name"
                                                         v-model="
                                                             form.settings
                                                                 .tree_root_name
                                                         "
                                                         type="text"
                                                         class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[9px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                        >Gelar / Alias</label
+                                                    >
+                                                    <input
+                                                        v-model="
+                                                            form.settings
+                                                                .tree_root_alias
+                                                        "
+                                                        type="text"
+                                                        placeholder="Opsional"
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                     />
                                                 </div>
                                                 <div>
@@ -4028,8 +4283,29 @@ watch(
                                                                 .tree_root_spouse
                                                         "
                                                         type="text"
+                                                        placeholder="Opsional"
                                                         class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                     />
+                                                </div>
+                                                <div>
+                                                    <label
+                                                        class="block text-[9px] font-bold text-zinc-600 dark:text-zinc-400"
+                                                        >Jenis Kelamin</label
+                                                    >
+                                                    <select
+                                                        v-model="
+                                                            form.settings
+                                                                .tree_root_gender
+                                                        "
+                                                        class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    >
+                                                        <option value="male">
+                                                            Laki-laki
+                                                        </option>
+                                                        <option value="female">
+                                                            Perempuan
+                                                        </option>
+                                                    </select>
                                                 </div>
                                             </div>
                                         </div>
@@ -4044,8 +4320,10 @@ watch(
                                                 Generasi 2 (3 Anak)
                                             </div>
 
-                                            <!-- Anak 1 -->
                                             <div
+                                                v-for="item in treeGen2Fields"
+                                                :id="`card-${item.prefix}`"
+                                                :key="item.prefix"
                                                 class="space-y-1.5 rounded-lg border border-zinc-200/70 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-800/80"
                                             >
                                                 <div
@@ -4054,31 +4332,116 @@ watch(
                                                     <div>
                                                         <label
                                                             class="block text-[9px] font-bold text-zinc-500"
-                                                            >Nama Anak 1</label
+                                                            >{{
+                                                                item.label
+                                                            }}</label
                                                         >
                                                         <input
-                                                            v-model="
-                                                                form.settings
-                                                                    .tree_gen2_c1_name
+                                                            :id="`input-${item.prefix}_name`"
+                                                            :value="
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_name`,
+                                                                )
                                                             "
                                                             type="text"
                                                             class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            @input="
+                                                                (e) =>
+                                                                    setTreeSettingVal(
+                                                                        `${item.prefix}_name`,
+                                                                        (
+                                                                            e.target as HTMLInputElement
+                                                                        ).value,
+                                                                    )
+                                                            "
                                                         />
                                                     </div>
                                                     <div>
                                                         <label
                                                             class="block text-[9px] font-bold text-zinc-500"
-                                                            >Gelar / Alias
-                                                            1</label
+                                                            >{{
+                                                                item.aliasLabel
+                                                            }}</label
                                                         >
                                                         <input
-                                                            v-model="
-                                                                form.settings
-                                                                    .tree_gen2_c1_alias
+                                                            :value="
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_alias`,
+                                                                )
                                                             "
                                                             type="text"
                                                             class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            @input="
+                                                                (e) =>
+                                                                    setTreeSettingVal(
+                                                                        `${item.prefix}_alias`,
+                                                                        (
+                                                                            e.target as HTMLInputElement
+                                                                        ).value,
+                                                                    )
+                                                            "
                                                         />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[9px] font-bold text-zinc-500"
+                                                            >Pasangan
+                                                            (Opsional)</label
+                                                        >
+                                                        <input
+                                                            :value="
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_spouse`,
+                                                                )
+                                                            "
+                                                            type="text"
+                                                            placeholder="Nama pasangan..."
+                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            @input="
+                                                                (e) =>
+                                                                    setTreeSettingVal(
+                                                                        `${item.prefix}_spouse`,
+                                                                        (
+                                                                            e.target as HTMLInputElement
+                                                                        ).value,
+                                                                    )
+                                                            "
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label
+                                                            class="block text-[9px] font-bold text-zinc-500"
+                                                            >Jenis
+                                                            Kelamin</label
+                                                        >
+                                                        <select
+                                                            :value="
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_gender`,
+                                                                ) || 'male'
+                                                            "
+                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                            @change="
+                                                                (e) =>
+                                                                    setTreeSettingVal(
+                                                                        `${item.prefix}_gender`,
+                                                                        (
+                                                                            e.target as HTMLSelectElement
+                                                                        ).value,
+                                                                    )
+                                                            "
+                                                        >
+                                                            <option
+                                                                value="male"
+                                                            >
+                                                                Laki-laki
+                                                            </option>
+                                                            <option
+                                                                value="female"
+                                                            >
+                                                                Perempuan
+                                                            </option>
+                                                        </select>
                                                     </div>
                                                 </div>
                                                 <div
@@ -4086,27 +4449,46 @@ watch(
                                                 >
                                                     <div
                                                         v-if="
-                                                            form.settings
-                                                                .tree_gen2_c1_photo
+                                                            getTreeSettingVal(
+                                                                `${item.prefix}_photo`,
+                                                            )
                                                         "
                                                         class="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-emerald-300 ring-1 ring-[#1B4D20]"
                                                     >
                                                         <img
                                                             :src="
-                                                                form.settings
-                                                                    .tree_gen2_c1_photo
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_photo`,
+                                                                )
+                                                            "
+                                                            :alt="
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_name`,
+                                                                ) || item.label
                                                             "
                                                             class="h-full w-full object-cover"
                                                         />
                                                     </div>
                                                     <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen2_c1_photo
+                                                        :value="
+                                                            getTreeSettingVal(
+                                                                `${item.prefix}_photo`,
+                                                            )
                                                         "
                                                         type="text"
-                                                        placeholder="Foto Anak 1 (URL)..."
+                                                        :placeholder="
+                                                            item.photoPlaceholder
+                                                        "
                                                         class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        @input="
+                                                            (e) =>
+                                                                setTreeSettingVal(
+                                                                    `${item.prefix}_photo`,
+                                                                    (
+                                                                        e.target as HTMLInputElement
+                                                                    ).value,
+                                                                )
+                                                        "
                                                     />
                                                     <label
                                                         class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
@@ -4117,7 +4499,7 @@ watch(
                                                         <span
                                                             v-if="
                                                                 isUploading ===
-                                                                'tree_gen2_c1_photo'
+                                                                `${item.prefix}_photo`
                                                             "
                                                             >...</span
                                                         >
@@ -4134,213 +4516,31 @@ watch(
                                                             "
                                                             @change="
                                                                 (e) =>
-                                                                    uploadFile(
+                                                                    uploadTreePhoto(
                                                                         e,
-                                                                        'tree_gen2_c1_photo',
+                                                                        `${item.prefix}_photo`,
                                                                     )
                                                             "
                                                         />
                                                     </label>
-                                                </div>
-                                            </div>
-
-                                            <!-- Anak 2 -->
-                                            <div
-                                                class="space-y-1.5 rounded-lg border border-zinc-200/70 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-800/80"
-                                            >
-                                                <div
-                                                    class="grid grid-cols-2 gap-2"
-                                                >
-                                                    <div>
-                                                        <label
-                                                            class="block text-[9px] font-bold text-zinc-500"
-                                                            >Nama Anak 2</label
-                                                        >
-                                                        <input
-                                                            v-model="
-                                                                form.settings
-                                                                    .tree_gen2_c2_name
-                                                            "
-                                                            type="text"
-                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label
-                                                            class="block text-[9px] font-bold text-zinc-500"
-                                                            >Gelar / Alias
-                                                            2</label
-                                                        >
-                                                        <input
-                                                            v-model="
-                                                                form.settings
-                                                                    .tree_gen2_c2_alias
-                                                            "
-                                                            type="text"
-                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div
-                                                    class="flex items-center gap-1.5 pt-0.5"
-                                                >
-                                                    <div
+                                                    <button
                                                         v-if="
-                                                            form.settings
-                                                                .tree_gen2_c2_photo
+                                                            getTreeSettingVal(
+                                                                `${item.prefix}_photo`,
+                                                            )
                                                         "
-                                                        class="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-emerald-300 ring-1 ring-[#1B4D20]"
-                                                    >
-                                                        <img
-                                                            :src="
-                                                                form.settings
-                                                                    .tree_gen2_c2_photo
-                                                            "
-                                                            class="h-full w-full object-cover"
-                                                        />
-                                                    </div>
-                                                    <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen2_c2_photo
+                                                        type="button"
+                                                        class="shrink-0 rounded-md border border-rose-200 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+                                                        title="Hapus foto"
+                                                        @click="
+                                                            setTreeSettingVal(
+                                                                `${item.prefix}_photo`,
+                                                                '',
+                                                            )
                                                         "
-                                                        type="text"
-                                                        placeholder="Foto Anak 2 (URL)..."
-                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                    />
-                                                    <label
-                                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                                     >
-                                                        <Upload
-                                                            class="h-2.5 w-2.5"
-                                                        />
-                                                        <span
-                                                            v-if="
-                                                                isUploading ===
-                                                                'tree_gen2_c2_photo'
-                                                            "
-                                                            >...</span
-                                                        >
-                                                        <span v-else
-                                                            >Upload</span
-                                                        >
-                                                        <input
-                                                            type="file"
-                                                            accept="image/*"
-                                                            class="hidden"
-                                                            :disabled="
-                                                                isUploading !==
-                                                                null
-                                                            "
-                                                            @change="
-                                                                (e) =>
-                                                                    uploadFile(
-                                                                        e,
-                                                                        'tree_gen2_c2_photo',
-                                                                    )
-                                                            "
-                                                        />
-                                                    </label>
-                                                </div>
-                                            </div>
-
-                                            <!-- Anak 3 -->
-                                            <div
-                                                class="space-y-1.5 rounded-lg border border-zinc-200/70 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-800/80"
-                                            >
-                                                <div
-                                                    class="grid grid-cols-2 gap-2"
-                                                >
-                                                    <div>
-                                                        <label
-                                                            class="block text-[9px] font-bold text-zinc-500"
-                                                            >Nama Anak 3</label
-                                                        >
-                                                        <input
-                                                            v-model="
-                                                                form.settings
-                                                                    .tree_gen2_c3_name
-                                                            "
-                                                            type="text"
-                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                        />
-                                                    </div>
-                                                    <div>
-                                                        <label
-                                                            class="block text-[9px] font-bold text-zinc-500"
-                                                            >Gelar / Alias
-                                                            3</label
-                                                        >
-                                                        <input
-                                                            v-model="
-                                                                form.settings
-                                                                    .tree_gen2_c3_alias
-                                                            "
-                                                            type="text"
-                                                            class="mt-0.5 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div
-                                                    class="flex items-center gap-1.5 pt-0.5"
-                                                >
-                                                    <div
-                                                        v-if="
-                                                            form.settings
-                                                                .tree_gen2_c3_photo
-                                                        "
-                                                        class="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-emerald-300 ring-1 ring-[#1B4D20]"
-                                                    >
-                                                        <img
-                                                            :src="
-                                                                form.settings
-                                                                    .tree_gen2_c3_photo
-                                                            "
-                                                            class="h-full w-full object-cover"
-                                                        />
-                                                    </div>
-                                                    <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen2_c3_photo
-                                                        "
-                                                        type="text"
-                                                        placeholder="Foto Anak 3 (URL)..."
-                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                    />
-                                                    <label
-                                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                                    >
-                                                        <Upload
-                                                            class="h-2.5 w-2.5"
-                                                        />
-                                                        <span
-                                                            v-if="
-                                                                isUploading ===
-                                                                'tree_gen2_c3_photo'
-                                                            "
-                                                            >...</span
-                                                        >
-                                                        <span v-else
-                                                            >Upload</span
-                                                        >
-                                                        <input
-                                                            type="file"
-                                                            accept="image/*"
-                                                            class="hidden"
-                                                            :disabled="
-                                                                isUploading !==
-                                                                null
-                                                            "
-                                                            @change="
-                                                                (e) =>
-                                                                    uploadFile(
-                                                                        e,
-                                                                        'tree_gen2_c3_photo',
-                                                                    )
-                                                            "
-                                                        />
-                                                    </label>
+                                                        Hapus
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -4355,47 +4555,96 @@ watch(
                                                 Generasi 3 (4 Cucu)
                                             </div>
                                             <div class="grid grid-cols-2 gap-2">
-                                                <!-- Cucu 1 -->
                                                 <div
+                                                    v-for="item in treeGen3Fields"
+                                                    :id="`card-${item.prefix}`"
+                                                    :key="item.prefix"
                                                     class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80"
                                                 >
                                                     <label
                                                         class="block text-[9px] font-bold text-zinc-500"
-                                                        >Cucu 1</label
+                                                        >{{ item.label }}</label
                                                     >
                                                     <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c1_name
+                                                        :id="`input-${item.prefix}_name`"
+                                                        :value="
+                                                            getTreeSettingVal(
+                                                                `${item.prefix}_name`,
+                                                            )
                                                         "
                                                         type="text"
                                                         placeholder="Nama"
                                                         class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                        @input="
+                                                            (e) =>
+                                                                setTreeSettingVal(
+                                                                    `${item.prefix}_name`,
+                                                                    (
+                                                                        e.target as HTMLInputElement
+                                                                    ).value,
+                                                                )
+                                                        "
                                                     />
                                                     <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c1_alias
+                                                        :value="
+                                                            getTreeSettingVal(
+                                                                `${item.prefix}_alias`,
+                                                            )
                                                         "
                                                         type="text"
                                                         placeholder="Alias"
                                                         class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                        @input="
+                                                            (e) =>
+                                                                setTreeSettingVal(
+                                                                    `${item.prefix}_alias`,
+                                                                    (
+                                                                        e.target as HTMLInputElement
+                                                                    ).value,
+                                                                )
+                                                        "
+                                                    />
+                                                    <input
+                                                        :value="
+                                                            getTreeSettingVal(
+                                                                `${item.prefix}_spouse`,
+                                                            )
+                                                        "
+                                                        type="text"
+                                                        placeholder="Pasangan (opsional)"
+                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                        @input="
+                                                            (e) =>
+                                                                setTreeSettingVal(
+                                                                    `${item.prefix}_spouse`,
+                                                                    (
+                                                                        e.target as HTMLInputElement
+                                                                    ).value,
+                                                                )
+                                                        "
                                                     />
                                                     <div
                                                         class="flex items-center gap-1 pt-0.5"
                                                     >
                                                         <div
                                                             v-if="
-                                                                form.settings
-                                                                    .tree_gen3_c1_photo
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_photo`,
+                                                                )
                                                             "
                                                             class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]"
                                                         >
                                                             <img
                                                                 :src="
-                                                                    form
-                                                                        .settings
-                                                                        .tree_gen3_c1_photo
+                                                                    getTreeSettingVal(
+                                                                        `${item.prefix}_photo`,
+                                                                    )
+                                                                "
+                                                                :alt="
+                                                                    getTreeSettingVal(
+                                                                        `${item.prefix}_name`,
+                                                                    ) ||
+                                                                    item.label
                                                                 "
                                                                 class="h-full w-full object-cover"
                                                             />
@@ -4409,7 +4658,7 @@ watch(
                                                             <span
                                                                 v-if="
                                                                     isUploading ===
-                                                                    'tree_gen3_c1_photo'
+                                                                    `${item.prefix}_photo`
                                                                 "
                                                                 >...</span
                                                             >
@@ -4426,257 +4675,199 @@ watch(
                                                                 "
                                                                 @change="
                                                                     (e) =>
-                                                                        uploadFile(
+                                                                        uploadTreePhoto(
                                                                             e,
-                                                                            'tree_gen3_c1_photo',
+                                                                            `${item.prefix}_photo`,
                                                                         )
                                                                 "
                                                             />
                                                         </label>
+                                                        <button
+                                                            v-if="
+                                                                getTreeSettingVal(
+                                                                    `${item.prefix}_photo`,
+                                                                )
+                                                            "
+                                                            type="button"
+                                                            class="shrink-0 rounded border border-rose-200 px-1.5 py-0.5 text-[9px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+                                                            title="Hapus foto"
+                                                            @click="
+                                                                setTreeSettingVal(
+                                                                    `${item.prefix}_photo`,
+                                                                    '',
+                                                                )
+                                                            "
+                                                        >
+                                                            ×
+                                                        </button>
                                                     </div>
                                                 </div>
+                                            </div>
+                                        </div>
 
-                                                <!-- Cucu 2 -->
-                                                <div
-                                                    class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80"
+                                        <!-- Anggota Tambahan Kustom (Tersinkronisasi dengan Kanvas Silsilah) -->
+                                        <div
+                                            class="space-y-2.5 rounded-xl border border-zinc-200 bg-zinc-50/60 p-2.5 dark:border-zinc-700/80 dark:bg-zinc-800/40"
+                                        >
+                                            <div
+                                                class="flex items-center justify-between gap-2"
+                                            >
+                                                <span
+                                                    class="text-[11px] font-black text-zinc-800 dark:text-zinc-200"
                                                 >
-                                                    <label
-                                                        class="block text-[9px] font-bold text-zinc-500"
-                                                        >Cucu 2</label
+                                                    Anggota Tambahan ({{
+                                                        form.settings
+                                                            .tree_custom_nodes
+                                                            ?.length || 0
+                                                    }})
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    class="inline-flex items-center gap-1 rounded-lg bg-[#1B4D20] px-2 py-1 text-[10px] font-bold text-white hover:bg-[#153e19] dark:bg-[#F5B800] dark:text-[#123616]"
+                                                    @click="addCustomTreeNode"
+                                                >
+                                                    <Plus class="h-3 w-3" />
+                                                    <span>Tambah</span>
+                                                </button>
+                                            </div>
+
+                                            <p
+                                                v-if="
+                                                    !form.settings
+                                                        .tree_custom_nodes ||
+                                                    form.settings
+                                                        .tree_custom_nodes
+                                                        .length === 0
+                                                "
+                                                class="text-[10px] text-zinc-500 dark:text-zinc-400"
+                                            >
+                                                Anggota baru yang ditambah lewat
+                                                kanvas Pohon Silsilah akan
+                                                otomatis muncul dan dapat diedit
+                                                di sini.
+                                            </p>
+
+                                            <div
+                                                v-for="(cnode, cIdx) in form
+                                                    .settings.tree_custom_nodes"
+                                                :id="`card-tree_custom_${cnode.id}`"
+                                                :key="cnode.id"
+                                                class="space-y-1.5 rounded-lg border border-zinc-200 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-800/80"
+                                            >
+                                                <div
+                                                    class="flex items-center justify-between gap-2"
+                                                >
+                                                    <span
+                                                        class="text-[9px] font-extrabold uppercase tracking-wider text-[#1B4D20] dark:text-[#F5B800]"
                                                     >
-                                                    <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c2_name
+                                                        Gen
+                                                        {{
+                                                            cnode.generation ||
+                                                            3
+                                                        }}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        class="text-rose-500 hover:text-rose-700"
+                                                        aria-label="Hapus anggota tambahan"
+                                                        @click="
+                                                            removeCustomTreeNode(
+                                                                cIdx,
+                                                            )
                                                         "
-                                                        type="text"
-                                                        placeholder="Nama"
-                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                    />
-                                                    <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c2_alias
-                                                        "
-                                                        type="text"
-                                                        placeholder="Alias"
-                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                                                    />
-                                                    <div
-                                                        class="flex items-center gap-1 pt-0.5"
                                                     >
-                                                        <div
-                                                            v-if="
-                                                                form.settings
-                                                                    .tree_gen3_c2_photo
-                                                            "
-                                                            class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]"
-                                                        >
-                                                            <img
-                                                                :src="
-                                                                    form
-                                                                        .settings
-                                                                        .tree_gen3_c2_photo
-                                                                "
-                                                                class="h-full w-full object-cover"
-                                                            />
-                                                        </div>
-                                                        <label
-                                                            class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded border border-zinc-200 bg-zinc-100 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                                        >
-                                                            <Upload
-                                                                class="h-2 w-2"
-                                                            />
-                                                            <span
-                                                                v-if="
-                                                                    isUploading ===
-                                                                    'tree_gen3_c2_photo'
-                                                                "
-                                                                >...</span
-                                                            >
-                                                            <span v-else
-                                                                >Foto</span
-                                                            >
-                                                            <input
-                                                                type="file"
-                                                                accept="image/*"
-                                                                class="hidden"
-                                                                :disabled="
-                                                                    isUploading !==
-                                                                    null
-                                                                "
-                                                                @change="
-                                                                    (e) =>
-                                                                        uploadFile(
-                                                                            e,
-                                                                            'tree_gen3_c2_photo',
-                                                                        )
-                                                                "
-                                                            />
-                                                        </label>
-                                                    </div>
+                                                        <Trash2
+                                                            class="h-3 w-3"
+                                                        />
+                                                    </button>
                                                 </div>
-
-                                                <!-- Cucu 3 -->
                                                 <div
-                                                    class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80"
+                                                    class="grid grid-cols-2 gap-1.5"
                                                 >
-                                                    <label
-                                                        class="block text-[9px] font-bold text-zinc-500"
-                                                        >Cucu 3</label
-                                                    >
                                                     <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c3_name
-                                                        "
+                                                        :id="`input-tree_custom_${cnode.id}_name`"
+                                                        v-model="cnode.name"
                                                         type="text"
-                                                        placeholder="Nama"
+                                                        placeholder="Nama lengkap"
                                                         class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                                                     />
                                                     <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c3_alias
-                                                        "
+                                                        v-model="cnode.alias"
                                                         type="text"
-                                                        placeholder="Alias"
-                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                                        placeholder="Peran / Alias"
+                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                                     />
-                                                    <div
-                                                        class="flex items-center gap-1 pt-0.5"
+                                                    <input
+                                                        v-model="cnode.spouse"
+                                                        type="text"
+                                                        placeholder="Pasangan"
+                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                    />
+                                                    <select
+                                                        v-model="cnode.gender"
+                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
                                                     >
-                                                        <div
-                                                            v-if="
-                                                                form.settings
-                                                                    .tree_gen3_c3_photo
-                                                            "
-                                                            class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]"
-                                                        >
-                                                            <img
-                                                                :src="
-                                                                    form
-                                                                        .settings
-                                                                        .tree_gen3_c3_photo
-                                                                "
-                                                                class="h-full w-full object-cover"
-                                                            />
-                                                        </div>
-                                                        <label
-                                                            class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded border border-zinc-200 bg-zinc-100 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                                        >
-                                                            <Upload
-                                                                class="h-2 w-2"
-                                                            />
-                                                            <span
-                                                                v-if="
-                                                                    isUploading ===
-                                                                    'tree_gen3_c3_photo'
-                                                                "
-                                                                >...</span
-                                                            >
-                                                            <span v-else
-                                                                >Foto</span
-                                                            >
-                                                            <input
-                                                                type="file"
-                                                                accept="image/*"
-                                                                class="hidden"
-                                                                :disabled="
-                                                                    isUploading !==
-                                                                    null
-                                                                "
-                                                                @change="
-                                                                    (e) =>
-                                                                        uploadFile(
-                                                                            e,
-                                                                            'tree_gen3_c3_photo',
-                                                                        )
-                                                                "
-                                                            />
-                                                        </label>
-                                                    </div>
+                                                        <option value="male">
+                                                            Laki-laki
+                                                        </option>
+                                                        <option value="female">
+                                                            Perempuan
+                                                        </option>
+                                                    </select>
                                                 </div>
-
-                                                <!-- Cucu 4 -->
                                                 <div
-                                                    class="space-y-1 rounded-lg border border-zinc-200/70 bg-white p-1.5 dark:border-zinc-700 dark:bg-zinc-800/80"
+                                                    class="flex items-center gap-1.5 pt-0.5"
                                                 >
-                                                    <label
-                                                        class="block text-[9px] font-bold text-zinc-500"
-                                                        >Cucu 4</label
-                                                    >
-                                                    <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c4_name
-                                                        "
-                                                        type="text"
-                                                        placeholder="Nama"
-                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-bold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
-                                                    />
-                                                    <input
-                                                        v-model="
-                                                            form.settings
-                                                                .tree_gen3_c4_alias
-                                                        "
-                                                        type="text"
-                                                        placeholder="Alias"
-                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                                                    />
                                                     <div
-                                                        class="flex items-center gap-1 pt-0.5"
+                                                        v-if="cnode.photo"
+                                                        class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-emerald-300 ring-1 ring-[#1B4D20]"
                                                     >
-                                                        <div
-                                                            v-if="
-                                                                form.settings
-                                                                    .tree_gen3_c4_photo
-                                                            "
-                                                            class="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-amber-300 ring-1 ring-[#F5B800]"
-                                                        >
-                                                            <img
-                                                                :src="
-                                                                    form
-                                                                        .settings
-                                                                        .tree_gen3_c4_photo
-                                                                "
-                                                                class="h-full w-full object-cover"
-                                                            />
-                                                        </div>
-                                                        <label
-                                                            class="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded border border-zinc-200 bg-zinc-100 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-                                                        >
-                                                            <Upload
-                                                                class="h-2 w-2"
-                                                            />
-                                                            <span
-                                                                v-if="
-                                                                    isUploading ===
-                                                                    'tree_gen3_c4_photo'
-                                                                "
-                                                                >...</span
-                                                            >
-                                                            <span v-else
-                                                                >Foto</span
-                                                            >
-                                                            <input
-                                                                type="file"
-                                                                accept="image/*"
-                                                                class="hidden"
-                                                                :disabled="
-                                                                    isUploading !==
-                                                                    null
-                                                                "
-                                                                @change="
-                                                                    (e) =>
-                                                                        uploadFile(
-                                                                            e,
-                                                                            'tree_gen3_c4_photo',
-                                                                        )
-                                                                "
-                                                            />
-                                                        </label>
+                                                        <img
+                                                            :src="cnode.photo"
+                                                            :alt="cnode.name"
+                                                            class="h-full w-full object-cover"
+                                                        />
                                                     </div>
+                                                    <input
+                                                        v-model="cnode.photo"
+                                                        type="text"
+                                                        placeholder="URL Foto..."
+                                                        class="w-full rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-[11px] text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                                                    />
+                                                    <label
+                                                        class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[9px] font-bold text-zinc-700 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                                                    >
+                                                        <Upload
+                                                            class="h-2.5 w-2.5"
+                                                        />
+                                                        <span>Foto</span>
+                                                        <input
+                                                            type="file"
+                                                            accept="image/*"
+                                                            class="hidden"
+                                                            :disabled="
+                                                                isUploading !==
+                                                                null
+                                                            "
+                                                            @change="
+                                                                (e) =>
+                                                                    uploadCustomTreePhoto(
+                                                                        e,
+                                                                        cIdx,
+                                                                    )
+                                                            "
+                                                        />
+                                                    </label>
+                                                    <button
+                                                        v-if="cnode.photo"
+                                                        type="button"
+                                                        class="shrink-0 rounded border border-rose-200 px-1.5 py-0.5 text-[9px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+                                                        @click="
+                                                            cnode.photo = ''
+                                                        "
+                                                    >
+                                                        Hapus
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>

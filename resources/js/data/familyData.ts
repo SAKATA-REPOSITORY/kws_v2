@@ -1,5 +1,5 @@
 export interface FamilyMember {
-    id: number;
+    id: number | string;
     name: string;
     alias?: string;
     gender: 'male' | 'female';

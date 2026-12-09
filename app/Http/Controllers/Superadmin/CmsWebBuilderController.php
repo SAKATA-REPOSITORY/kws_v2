@@ -84,7 +84,7 @@ class CmsWebBuilderController extends Controller
     public function uploadMedia(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'file', 'mimes:mp4,webm,ogg,mov,jpg,jpeg,png,webp,svg,gif', 'max:51200'],
+            'file' => ['required', 'file', 'mimes:mp4,webm,ogg,mov,qt,jpg,jpeg,png,webp,svg,gif', 'max:102400'],
         ]);
 
         $file = $request->file('file');

@@ -124,8 +124,17 @@ class FileSecurityValidator
         // 3. Strict Allowed Extension & MIME Match
         $clientExt = strtolower((string) pathinfo($originalName, PATHINFO_EXTENSION));
         $guessedExt = strtolower((string) $file->guessExtension());
+        $normalizedClientExt = match ($clientExt) {
+            'jpeg' => 'jpg',
+            default => $clientExt,
+        };
+        $normalizedGuessedExt = match ($guessedExt) {
+            'jpeg' => 'jpg',
+            'qt', 'moov', 'qtvr' => 'mov',
+            default => $guessedExt,
+        };
 
-        if (! in_array($clientExt, $allowedExtensions, true) || ! in_array($guessedExt, $allowedExtensions, true)) {
+        if (! in_array($normalizedClientExt, $allowedExtensions, true) || ! in_array($normalizedGuessedExt, $allowedExtensions, true)) {
             return [
                 'valid' => false,
                 'message' => 'Format berkas tidak diizinkan. Hanya ekstensi resmi yang diperbolehkan sistem.',
@@ -133,10 +142,7 @@ class FileSecurityValidator
             ];
         }
 
-        $extension = match ($clientExt) {
-            'jpeg' => 'jpg',
-            default => $clientExt,
-        };
+        $extension = $normalizedClientExt;
 
         // 4. Deep Inspection of File Header and Buffer (Anti php2shell & node2shell)
         $realPath = $file->getRealPath();
@@ -148,9 +154,18 @@ class FileSecurityValidator
             ];
         }
 
-        $fileContent = (string) @file_get_contents($realPath);
-        $headSample = substr($fileContent, 0, 16384);
-        $tailSample = strlen($fileContent) > 16384 ? substr($fileContent, -8192) : '';
+        $fileSize = (int) @filesize($realPath);
+        $headSample = '';
+        $tailSample = '';
+        $handle = @fopen($realPath, 'rb');
+        if ($handle !== false) {
+            $headSample = (string) @fread($handle, 16384);
+            if ($fileSize > 16384) {
+                @fseek($handle, max(0, $fileSize - 8192));
+                $tailSample = (string) @fread($handle, 8192);
+            }
+            @fclose($handle);
+        }
         $scanBuffer = strtolower($headSample.' '.$tailSample);
 
         foreach (self::FORBIDDEN_SIGNATURES as $sig) {
@@ -165,7 +180,7 @@ class FileSecurityValidator
 
         // 5. Special XML & XSS Audit for SVG Media
         if ($extension === 'svg') {
-            $fullSvg = strtolower($fileContent);
+            $fullSvg = strtolower((string) @file_get_contents($realPath));
             $svgBadPatterns = [
                 '<script',
                 'javascript:',

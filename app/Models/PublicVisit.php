@@ -99,6 +99,8 @@ class PublicVisit extends Model
             '/uploads',
             '/storage',
             '/favicon',
+            '/sitemap.xml',
+            '/robots.txt',
         ];
 
         foreach ($excludedPrefixes as $prefix) {

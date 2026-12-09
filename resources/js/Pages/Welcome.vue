@@ -3,7 +3,9 @@ import AccessibilityWidget from '@/Components/AccessibilityWidget.vue';
 import AppFooter from '@/Components/AppFooter.vue';
 import AppNavbar from '@/Components/AppNavbar.vue';
 import AppPreloader from '@/Components/AppPreloader.vue';
-import FamilyTreeDrawio from '@/Components/FamilyTreeDrawio.vue';
+import FamilyTreeDrawio, {
+    type FlowNode,
+} from '@/Components/FamilyTreeDrawio.vue';
 import HeroVideoBackground from '@/Components/HeroVideoBackground.vue';
 import { useLocale } from '@/composables/useLocale';
 import { usePreloader } from '@/composables/usePreloader';
@@ -890,8 +892,8 @@ const selectedMember = ref<FamilyMember | null>(null);
 // ==========================================
 // TREE FAMILY PHOTO DRAG & DROP / LIVE BUILDER (WORDPRESS-STYLE)
 // ==========================================
-function getMemberPhotoKey(memberId: number): string {
-    switch (memberId) {
+function getMemberPhotoKey(memberId: number | string): string | null {
+    switch (Number(memberId)) {
         case 1:
             return 'tree_root_photo';
         case 2:
@@ -909,16 +911,38 @@ function getMemberPhotoKey(memberId: number): string {
         case 8:
             return 'tree_gen3_c4_photo';
         default:
-            return `tree_member_${memberId}_photo`;
+            return null;
     }
 }
 
-const localMemberPhotos = ref<Record<string, string>>({});
-const uploadingMemberId = ref<number | null>(null);
+function getOptionalTreeSetting(key: string, fallback: any = ''): any {
+    if (Object.prototype.hasOwnProperty.call(customizerOverrides.value, key)) {
+        const override = customizerOverrides.value[key];
+        return override === undefined || override === null ? '' : override;
+    }
+    if (
+        Object.prototype.hasOwnProperty.call(siteSettings.value, key) &&
+        siteSettings.value[key] !== undefined &&
+        siteSettings.value[key] !== null
+    ) {
+        return siteSettings.value[key];
+    }
+    return fallback;
+}
 
-function getMemberPhoto(memberId: number, fallback: string = ''): string {
+const localMemberPhotos = ref<Record<string, string>>({});
+const uploadingMemberId = ref<number | string | null>(null);
+
+function getMemberPhoto(
+    memberId: number | string,
+    fallback: string = '',
+): string {
     const key = getMemberPhotoKey(memberId);
-    return localMemberPhotos.value[key] || getSetting(key, fallback);
+    if (!key) return fallback;
+    if (localMemberPhotos.value[key] !== undefined) {
+        return localMemberPhotos.value[key];
+    }
+    return String(getOptionalTreeSetting(key, fallback) || '');
 }
 
 const treePhotoToast = ref<{
@@ -943,6 +967,157 @@ function showTreeToast(
     }, 4500);
 }
 
+async function persistCmsSettings(
+    updates: Record<string, any>,
+    successMessage?: string,
+    fallbackMessage: string = 'Perubahan tampil di pratinjau. Klik Simpan di panel CMS untuk menyimpan ke database.',
+): Promise<boolean> {
+    customizerOverrides.value = {
+        ...customizerOverrides.value,
+        ...updates,
+    };
+
+    if (
+        typeof window !== 'undefined' &&
+        window.parent &&
+        window.parent !== window
+    ) {
+        window.parent.postMessage(
+            {
+                type: 'KWS_CMS_SETTINGS_UPDATE',
+                settings: updates,
+                persisted: false,
+            },
+            '*',
+        );
+    }
+
+    try {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
+        const updateUrl =
+            typeof route === 'function'
+                ? route('superadmin.cms.update')
+                : '/superadmin/cms';
+
+        const res = await fetch(updateUrl, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': xsrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+                settings: updates,
+            }),
+        });
+
+        if (res.ok) {
+            if (
+                typeof window !== 'undefined' &&
+                window.parent &&
+                window.parent !== window
+            ) {
+                window.parent.postMessage(
+                    {
+                        type: 'KWS_CMS_SETTINGS_UPDATE',
+                        settings: updates,
+                        persisted: true,
+                    },
+                    '*',
+                );
+            }
+            if (successMessage) {
+                showTreeToast(successMessage, 'success');
+            }
+            return true;
+        }
+        if (res.status === 401 || res.status === 403) {
+            if (fallbackMessage) {
+                showTreeToast(
+                    'Perubahan aktif di pratinjau! Masuk sebagai Superadmin untuk menyimpan permanen ke database.',
+                    'info',
+                );
+            }
+            return false;
+        }
+        if (fallbackMessage) {
+            showTreeToast(fallbackMessage, 'info');
+        }
+        return false;
+    } catch {
+        if (fallbackMessage) {
+            showTreeToast(fallbackMessage, 'info');
+        }
+        return false;
+    }
+}
+
+const parsedCustomNodes = computed<FlowNode[] | undefined>(() => {
+    const hasOverride = Object.prototype.hasOwnProperty.call(
+        customizerOverrides.value,
+        'tree_custom_nodes',
+    );
+    const hasSetting = Object.prototype.hasOwnProperty.call(
+        siteSettings.value,
+        'tree_custom_nodes',
+    );
+    if (!hasOverride && !hasSetting) {
+        return undefined;
+    }
+    const raw = hasOverride
+        ? customizerOverrides.value.tree_custom_nodes
+        : siteSettings.value.tree_custom_nodes;
+    if (Array.isArray(raw)) {
+        return raw;
+    }
+    if (typeof raw === 'string' && raw.trim()) {
+        try {
+            const decoded = JSON.parse(raw);
+            return Array.isArray(decoded) ? decoded : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
+});
+
+const parsedNodePositions = computed<
+    Record<string, { x: number; y: number }> | undefined
+>(() => {
+    const hasOverride = Object.prototype.hasOwnProperty.call(
+        customizerOverrides.value,
+        'tree_node_positions',
+    );
+    const hasSetting = Object.prototype.hasOwnProperty.call(
+        siteSettings.value,
+        'tree_node_positions',
+    );
+    if (!hasOverride && !hasSetting) {
+        return undefined;
+    }
+    const raw = hasOverride
+        ? customizerOverrides.value.tree_node_positions
+        : siteSettings.value.tree_node_positions;
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        return raw;
+    }
+    if (typeof raw === 'string' && raw.trim()) {
+        try {
+            const decoded = JSON.parse(raw);
+            return decoded &&
+                typeof decoded === 'object' &&
+                !Array.isArray(decoded)
+                ? decoded
+                : {};
+        } catch {
+            return {};
+        }
+    }
+    return {};
+});
+
 async function handleMemberPhotoUpload(member: FamilyMember, file: File) {
     if (!canEditTreePhoto.value) return;
     if (!file.type.startsWith('image/')) {
@@ -959,22 +1134,24 @@ async function handleMemberPhotoUpload(member: FamilyMember, file: File) {
 
     const key = getMemberPhotoKey(member.id);
 
-    // 1. Optimistic 0ms local preview (WordPress live edit experience)
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-        const previewUrl = ev.target?.result as string;
-        localMemberPhotos.value = {
-            ...localMemberPhotos.value,
-            [key]: previewUrl,
+    // 1. Optimistic 0ms local preview untuk anggota bawaan
+    if (key) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const previewUrl = ev.target?.result as string;
+            localMemberPhotos.value = {
+                ...localMemberPhotos.value,
+                [key]: previewUrl,
+            };
+            customizerOverrides.value = {
+                ...customizerOverrides.value,
+                [key]: previewUrl,
+            };
         };
-        customizerOverrides.value = {
-            ...customizerOverrides.value,
-            [key]: previewUrl,
-        };
-    };
-    reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+    }
 
-    // 2. Perform backend upload & persist
+    // 2. Upload & persist permanen ke backend database
     uploadingMemberId.value = member.id;
     try {
         const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
@@ -1012,61 +1189,30 @@ async function handleMemberPhotoUpload(member: FamilyMember, file: File) {
         const data = await uploadRes.json();
         if (data.success && data.url) {
             const photoUrl = data.url;
-            localMemberPhotos.value = {
-                ...localMemberPhotos.value,
-                [key]: photoUrl,
-            };
-            customizerOverrides.value = {
-                ...customizerOverrides.value,
-                [key]: photoUrl,
-            };
-
-            // Persist setting to backend database
-            const updateUrl =
-                typeof route === 'function'
-                    ? route('superadmin.cms.update')
-                    : '/superadmin/cms';
-
-            await fetch(updateUrl, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-XSRF-TOKEN': xsrfToken,
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-                body: JSON.stringify({
-                    settings: {
-                        [key]: photoUrl,
-                    },
-                }),
-            });
-
-            // Keep parent CMS drawer in sync if running inside customizer iframe
-            if (
-                isCustomizer.value &&
-                typeof window !== 'undefined' &&
-                window.parent
-            ) {
-                window.parent.postMessage(
-                    {
-                        type: 'KWS_CMS_SETTINGS_UPDATE',
-                        settings: {
-                            [key]: photoUrl,
-                        },
-                    },
-                    '*',
+            if (key) {
+                delete localMemberPhotos.value[key];
+                await persistCmsSettings(
+                    { [key]: photoUrl },
+                    `Foto ${member.name} berhasil diunggah & disimpan secara live ke website!`,
+                );
+            } else {
+                const currentCustom = parsedCustomNodes.value
+                    ? [...parsedCustomNodes.value]
+                    : [];
+                const nextCustom = currentCustom.map((n) =>
+                    String(n.id) === String(member.id)
+                        ? { ...n, photo: photoUrl }
+                        : n,
+                );
+                await persistCmsSettings(
+                    { tree_custom_nodes: nextCustom },
+                    `Foto ${member.name} berhasil diunggah & disimpan secara live ke website!`,
                 );
             }
-
-            showTreeToast(
-                `Foto ${member.name} berhasil diunggah & disimpan secara live ke website!`,
-                'success',
-            );
         } else {
             showTreeToast(data.message || 'Gagal menyimpan foto.', 'error');
         }
-    } catch (err) {
+    } catch {
         showTreeToast('Pratinjau foto langsung aktif di browser.', 'info');
     } finally {
         uploadingMemberId.value = null;
@@ -1101,9 +1247,40 @@ async function handleTreeNodeUpdate(updatedNode: {
     name: string;
     alias?: string;
     spouse?: string;
+    gender?: 'male' | 'female';
+    generation?: number;
+    parentId?: number | string | null;
+    notes?: string;
+    photo?: string;
     isCustom?: boolean;
 }) {
-    if (!isCustomizer.value || updatedNode.isCustom) return;
+    if (!isCustomizer.value) return;
+
+    if (updatedNode.isCustom) {
+        const currentCustom = parsedCustomNodes.value
+            ? [...parsedCustomNodes.value]
+            : [];
+        const nextCustom = currentCustom.map((n) =>
+            String(n.id) === String(updatedNode.id)
+                ? {
+                      ...n,
+                      name: updatedNode.name,
+                      alias: updatedNode.alias || '',
+                      spouse: updatedNode.spouse || '',
+                      gender: updatedNode.gender || n.gender,
+                      generation: updatedNode.generation || n.generation,
+                      parentId: updatedNode.parentId ?? n.parentId,
+                      notes: updatedNode.notes || '',
+                      photo: updatedNode.photo || '',
+                  }
+                : n,
+        );
+        await persistCmsSettings(
+            { tree_custom_nodes: nextCustom },
+            `Data ${updatedNode.name} berhasil disimpan ke website!`,
+        );
+        return;
+    }
 
     const prefix = getMemberSettingPrefix(updatedNode.id);
     if (!prefix) return;
@@ -1112,190 +1289,115 @@ async function handleTreeNodeUpdate(updatedNode: {
         [`${prefix}_name`]: updatedNode.name,
         [`${prefix}_alias`]: updatedNode.alias || '',
         [`${prefix}_spouse`]: updatedNode.spouse || '',
+        [`${prefix}_gender`]: updatedNode.gender || 'male',
+        [`${prefix}_notes`]: updatedNode.notes || '',
     };
-
-    customizerOverrides.value = {
-        ...customizerOverrides.value,
-        ...updates,
-    };
-
-    if (typeof window !== 'undefined' && window.parent) {
-        window.parent.postMessage(
-            {
-                type: 'KWS_CMS_SETTINGS_UPDATE',
-                settings: updates,
-            },
-            '*',
-        );
+    if (!updatedNode.photo) {
+        delete localMemberPhotos.value[`${prefix}_photo`];
+        updates[`${prefix}_photo`] = '';
     }
 
-    try {
-        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
-        const xsrfToken = match ? decodeURIComponent(match[1]) : '';
-        const updateUrl =
-            typeof route === 'function'
-                ? route('superadmin.cms.update')
-                : '/superadmin/cms';
+    await persistCmsSettings(
+        updates,
+        `Data ${updatedNode.name} berhasil disimpan ke website!`,
+    );
+}
 
-        const res = await fetch(updateUrl, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json',
-                'X-XSRF-TOKEN': xsrfToken,
-                'X-Requested-With': 'XMLHttpRequest',
-            },
-            body: JSON.stringify({
-                settings: updates,
-            }),
-        });
+async function handleCustomNodesUpdate(customNodes: FlowNode[]) {
+    if (!isCustomizer.value) return;
+    await persistCmsSettings({ tree_custom_nodes: customNodes }, undefined, '');
+}
 
-        if (res.ok) {
-            showTreeToast(
-                `Data ${updatedNode.name} berhasil disimpan ke website!`,
-                'success',
-            );
-        } else {
-            showTreeToast(
-                'Perubahan tampil di pratinjau. Klik Simpan di panel CMS untuk menyimpan ke database.',
-                'info',
-            );
-        }
-    } catch {
-        showTreeToast(
-            'Perubahan tampil di pratinjau. Klik Simpan di panel CMS untuk menyimpan ke database.',
-            'info',
-        );
+async function handleNodePositionsUpdate(
+    positions: Record<string, { x: number; y: number }>,
+) {
+    if (!isCustomizer.value) return;
+    await persistCmsSettings({ tree_node_positions: positions }, undefined, '');
+}
+
+function handleFocusTreeNode(nodeId: number | string) {
+    const prefix = getMemberSettingPrefix(nodeId);
+    if (prefix) {
+        notifyCustomizer(prefix);
+    } else {
+        notifyCustomizer(`tree_custom_${nodeId}`);
     }
 }
 
-const displayTree = computed<FamilyMember>(() => {
+function hydrateTreeMember(
+    base: FamilyMember,
+    prefix: string,
+    children?: FamilyMember[],
+): FamilyMember {
+    const rawGender = getOptionalTreeSetting(`${prefix}_gender`, base.gender);
     return {
-        ...demoTree,
-        name: getSetting('tree_root_name', demoTree.name),
-        alias: getSetting('tree_root_alias', demoTree.alias),
-        spouse: getSetting('tree_root_spouse', demoTree.spouse),
-        photo: getMemberPhoto(1, demoTree.photo || ''),
-        children: [
-            {
-                ...demoTree.children![0],
-                name: getSetting(
-                    'tree_gen2_c1_name',
-                    demoTree.children![0].name,
-                ),
-                alias: getSetting(
-                    'tree_gen2_c1_alias',
-                    demoTree.children![0].alias,
-                ),
-                spouse: getSetting(
-                    'tree_gen2_c1_spouse',
-                    demoTree.children![0].spouse,
-                ),
-                photo: getMemberPhoto(2, demoTree.children![0].photo || ''),
-                children: [
-                    {
-                        ...demoTree.children![0].children![0],
-                        name: getSetting(
-                            'tree_gen3_c1_name',
-                            demoTree.children![0].children![0].name,
-                        ),
-                        alias: getSetting(
-                            'tree_gen3_c1_alias',
-                            demoTree.children![0].children![0].alias,
-                        ),
-                        photo: getMemberPhoto(
-                            5,
-                            demoTree.children![0].children![0].photo || '',
-                        ),
-                    },
-                    {
-                        ...demoTree.children![0].children![1],
-                        name: getSetting(
-                            'tree_gen3_c2_name',
-                            demoTree.children![0].children![1].name,
-                        ),
-                        alias: getSetting(
-                            'tree_gen3_c2_alias',
-                            demoTree.children![0].children![1].alias,
-                        ),
-                        photo: getMemberPhoto(
-                            6,
-                            demoTree.children![0].children![1].photo || '',
-                        ),
-                    },
-                ],
-            },
-            {
-                ...demoTree.children![1],
-                name: getSetting(
-                    'tree_gen2_c2_name',
-                    demoTree.children![1].name,
-                ),
-                alias: getSetting(
-                    'tree_gen2_c2_alias',
-                    demoTree.children![1].alias,
-                ),
-                spouse: getSetting(
-                    'tree_gen2_c2_spouse',
-                    demoTree.children![1].spouse,
-                ),
-                photo: getMemberPhoto(3, demoTree.children![1].photo || ''),
-                children: [
-                    {
-                        ...demoTree.children![1].children![0],
-                        name: getSetting(
-                            'tree_gen3_c3_name',
-                            demoTree.children![1].children![0].name,
-                        ),
-                        alias: getSetting(
-                            'tree_gen3_c3_alias',
-                            demoTree.children![1].children![0].alias,
-                        ),
-                        photo: getMemberPhoto(
-                            7,
-                            demoTree.children![1].children![0].photo || '',
-                        ),
-                    },
-                ],
-            },
-            {
-                ...demoTree.children![2],
-                name: getSetting(
-                    'tree_gen2_c3_name',
-                    demoTree.children![2].name,
-                ),
-                alias: getSetting(
-                    'tree_gen2_c3_alias',
-                    demoTree.children![2].alias,
-                ),
-                spouse: getSetting(
-                    'tree_gen2_c3_spouse',
-                    demoTree.children![2].spouse,
-                ),
-                photo: getMemberPhoto(4, demoTree.children![2].photo || ''),
-                children: [
-                    {
-                        ...demoTree.children![2].children![0],
-                        name: getSetting(
-                            'tree_gen3_c4_name',
-                            demoTree.children![2].children![0].name,
-                        ),
-                        alias: getSetting(
-                            'tree_gen3_c4_alias',
-                            demoTree.children![2].children![0].alias,
-                        ),
-                        photo: getMemberPhoto(
-                            8,
-                            demoTree.children![2].children![0].photo || '',
-                        ),
-                    },
-                ],
-            },
-        ],
+        ...base,
+        name: getSetting(`${prefix}_name`, base.name),
+        alias: String(
+            getOptionalTreeSetting(`${prefix}_alias`, base.alias || ''),
+        ),
+        spouse: String(
+            getOptionalTreeSetting(`${prefix}_spouse`, base.spouse || ''),
+        ),
+        gender:
+            rawGender === 'female'
+                ? 'female'
+                : rawGender === 'male'
+                  ? 'male'
+                  : base.gender,
+        notes: String(
+            getOptionalTreeSetting(`${prefix}_notes`, base.notes || ''),
+        ),
+        photo: getMemberPhoto(base.id, base.photo || ''),
+        ...(children ? { children } : {}),
     };
+}
+
+const displayTree = computed<FamilyMember>(() => {
+    const gen2_1Children = [
+        hydrateTreeMember(demoTree.children![0].children![0], 'tree_gen3_c1'),
+        hydrateTreeMember(demoTree.children![0].children![1], 'tree_gen3_c2'),
+    ];
+    const gen2_2Children = [
+        hydrateTreeMember(demoTree.children![1].children![0], 'tree_gen3_c3'),
+    ];
+    const gen2_3Children = [
+        hydrateTreeMember(demoTree.children![2].children![0], 'tree_gen3_c4'),
+    ];
+
+    return hydrateTreeMember(demoTree, 'tree_root', [
+        hydrateTreeMember(
+            demoTree.children![0],
+            'tree_gen2_c1',
+            gen2_1Children,
+        ),
+        hydrateTreeMember(
+            demoTree.children![1],
+            'tree_gen2_c2',
+            gen2_2Children,
+        ),
+        hydrateTreeMember(
+            demoTree.children![2],
+            'tree_gen2_c3',
+            gen2_3Children,
+        ),
+    ]);
 });
 
-const allMembers = computed(() => flattenMembers(displayTree.value));
+const allMembers = computed<FamilyMember[]>(() => {
+    const builtIn = flattenMembers(displayTree.value);
+    const customList = (parsedCustomNodes.value || []).map((n) => ({
+        id: n.id,
+        name: n.name,
+        alias: n.alias,
+        gender: n.gender,
+        generation: n.generation,
+        photo: n.photo,
+        spouse: n.spouse,
+        notes: n.notes,
+    }));
+    return [...builtIn, ...customList];
+});
 
 onMounted(() => {
     if (typeof window !== 'undefined') {
@@ -1337,7 +1439,15 @@ onMounted(() => {
                 event.data?.type === 'KWS_CMS_PREVIEW_SYNC' &&
                 event.data.settings
             ) {
-                customizerOverrides.value = { ...event.data.settings };
+                const incoming = { ...event.data.settings };
+                customizerOverrides.value = incoming;
+                for (const photoKey of Object.keys(localMemberPhotos.value)) {
+                    if (
+                        Object.prototype.hasOwnProperty.call(incoming, photoKey)
+                    ) {
+                        delete localMemberPhotos.value[photoKey];
+                    }
+                }
             }
         });
 
@@ -3203,6 +3313,8 @@ function onPreloaderFinished() {
                     <div v-if="displayTree" class="my-8">
                         <FamilyTreeDrawio
                             :initial-tree="displayTree"
+                            :custom-nodes-data="parsedCustomNodes"
+                            :node-positions-data="parsedNodePositions"
                             :can-edit="isCustomizer"
                             :can-edit-photo="canEditTreePhoto"
                             :is-customizer="isCustomizer"
@@ -3210,6 +3322,9 @@ function onPreloaderFinished() {
                             @select-member="openMemberDetail"
                             @upload-photo="handleMemberPhotoUpload"
                             @update-node="handleTreeNodeUpdate"
+                            @update-custom-nodes="handleCustomNodesUpdate"
+                            @update-node-positions="handleNodePositionsUpdate"
+                            @focus-node="handleFocusTreeNode"
                         />
                     </div>
 

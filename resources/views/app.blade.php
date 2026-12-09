@@ -1,10 +1,39 @@
 <!DOCTYPE html>
+@php
+    $seo = \App\Support\SeoMeta::resolveForRequest(request());
+@endphp
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>Beranda - KWS</title>
+        <title inertia>{{ $seo['title'] }}</title>
+        <meta name="description" content="{{ $seo['description'] }}">
+        <meta name="robots" head-key="robots" content="{{ $seo['robots'] }}">
+        <link rel="canonical" href="{{ $seo['canonicalUrl'] }}">
+
+        <!-- Open Graph / Social Link Preview -->
+        <meta property="og:locale" content="{{ $seo['locale'] }}">
+        <meta property="og:type" content="{{ $seo['type'] }}">
+        <meta property="og:site_name" content="{{ $seo['siteName'] }}">
+        <meta property="og:title" content="{{ $seo['title'] }}">
+        <meta property="og:description" content="{{ $seo['description'] }}">
+        <meta property="og:url" content="{{ $seo['canonicalUrl'] }}">
+        <meta property="og:image" content="{{ $seo['imageUrl'] }}">
+        @if (str_starts_with($seo['imageUrl'], 'https://'))
+        <meta property="og:image:secure_url" content="{{ $seo['imageUrl'] }}">
+        @endif
+        <meta property="og:image:type" content="{{ $seo['imageType'] }}">
+        <meta property="og:image:width" content="{{ $seo['imageWidth'] }}">
+        <meta property="og:image:height" content="{{ $seo['imageHeight'] }}">
+        <meta property="og:image:alt" content="{{ $seo['imageAlt'] }}">
+
+        <!-- Twitter Card Preview -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $seo['title'] }}">
+        <meta name="twitter:description" content="{{ $seo['description'] }}">
+        <meta name="twitter:image" content="{{ $seo['imageUrl'] }}">
+        <meta name="twitter:image:alt" content="{{ $seo['imageAlt'] }}">
 
         <!-- Official KWS Favicons -->
         <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=2">

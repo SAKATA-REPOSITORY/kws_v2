@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useIntersectionObserver } from '@vueuse/core';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = withDefaults(
     defineProps<{
@@ -27,8 +27,17 @@ const videoRef = ref<HTMLVideoElement | null>(null);
 const containerRef = ref<HTMLElement | null>(null);
 const isLoaded = ref(false);
 const hasError = ref(false);
+const usedFallback = ref(false);
+
+const activeSrc = computed(() => {
+    if (usedFallback.value && props.fallbackSrc) {
+        return props.fallbackSrc;
+    }
+    return props.src || props.fallbackSrc || '';
+});
 
 function onVideoLoaded() {
+    hasError.value = false;
     isLoaded.value = true;
     if (props.isPlaying && videoRef.value) {
         videoRef.value.play().catch(() => {
@@ -38,19 +47,25 @@ function onVideoLoaded() {
 }
 
 function onVideoError() {
+    if (
+        !usedFallback.value &&
+        props.fallbackSrc &&
+        props.src &&
+        props.src !== props.fallbackSrc
+    ) {
+        usedFallback.value = true;
+        isLoaded.value = false;
+        return;
+    }
     hasError.value = true;
 }
 
 watch(
     () => props.src,
-    (newSrc) => {
-        if (videoRef.value && newSrc) {
-            videoRef.value.src = newSrc;
-            videoRef.value.load();
-            if (props.isPlaying) {
-                videoRef.value.play().catch(() => {});
-            }
-        }
+    () => {
+        usedFallback.value = false;
+        hasError.value = false;
+        isLoaded.value = false;
     },
 );
 
@@ -107,11 +122,16 @@ defineExpose({
         <div
             class="absolute inset-0 rounded-[inherit] bg-cover bg-center transition-opacity duration-1000"
             :class="isLoaded && !hasError ? 'opacity-30' : 'opacity-80'"
-            :style="{ backgroundImage: `url(${poster})`, borderRadius: 'inherit' }"
+            :style="{
+                backgroundImage: `url(${poster})`,
+                borderRadius: 'inherit',
+            }"
         ></div>
 
         <!-- Background Looping Video with Smooth Fade-in & Optimized Brightness -->
         <video
+            v-if="activeSrc"
+            :key="activeSrc"
             ref="videoRef"
             autoplay
             loop
@@ -119,17 +139,14 @@ defineExpose({
             playsinline
             preload="auto"
             :poster="poster"
-            :src="src"
+            :src="activeSrc"
             class="h-full w-full rounded-[inherit] object-cover object-center brightness-[1.12] contrast-[1.05] transition-opacity duration-1000"
             :class="isLoaded && !hasError ? 'opacity-100' : 'opacity-0'"
-            style="border-radius: inherit; transform: translateZ(0);"
+            style="border-radius: inherit; transform: translateZ(0)"
             @canplay="onVideoLoaded"
             @loadeddata="onVideoLoaded"
             @error="onVideoError"
-        >
-            <source :src="src" type="video/mp4" />
-            <source v-if="fallbackSrc" :src="fallbackSrc" type="video/mp4" />
-        </video>
+        ></video>
 
         <!-- Dark Atmospheric Scrim (Deep neutral black shadow overlay with dynamic opacity) -->
         <div
@@ -143,7 +160,7 @@ defineExpose({
         <!-- Soft Radial Vignette for Cinematic Dark Shadow -->
         <div
             class="absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_at_center,_rgba(0,0,0,0.15)_0%,_rgba(0,0,0,0.8)_100%)]"
-            style="border-radius: inherit;"
+            style="border-radius: inherit"
         ></div>
 
         <!-- Genealogy Architectural Grid Texture -->

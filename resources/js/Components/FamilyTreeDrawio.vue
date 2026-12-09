@@ -28,6 +28,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 interface Props {
     initialTree: FamilyMember;
+    customNodesData?: FlowNode[];
+    nodePositionsData?: Record<string, { x: number; y: number }>;
     canEdit?: boolean;
     canEditPhoto?: boolean;
     isCustomizer?: boolean;
@@ -35,6 +37,8 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+    customNodesData: undefined,
+    nodePositionsData: undefined,
     canEdit: false,
     canEditPhoto: false,
     isCustomizer: false,
@@ -51,6 +55,12 @@ const emit = defineEmits<{
     (e: 'uploadPhoto', member: FamilyMember, file: File): void;
     (e: 'triggerFileInput', member: FamilyMember): void;
     (e: 'updateNode', node: FlowNode): void;
+    (e: 'updateCustomNodes', nodes: FlowNode[]): void;
+    (
+        e: 'updateNodePositions',
+        positions: Record<string, { x: number; y: number }>,
+    ): void;
+    (e: 'focusNode', nodeId: number | string): void;
 }>();
 
 // Interface Node Interaktif (Draw.io style node)
@@ -260,65 +270,90 @@ function buildDefaultNodes(root: FamilyMember): FlowNode[] {
 }
 
 /**
- * Muat Node dari localStorage atau dari initialTree
+ * Terapkan peta koordinat posisi ke daftar node tanpa menimpa posisi node yang hilang
  */
-function loadNodes() {
-    if (typeof window === 'undefined') {
-        nodes.value = buildDefaultNodes(props.initialTree);
-        return;
-    }
-
-    // PENGUNJUNG PUBLIK / NON-ADMIN:
-    // Tidak boleh memuat node kustom atau posisi lokal. Wajib tampil bersih sesuai struktur silsilah resmi.
-    if (!canEdit.value) {
-        nodes.value = buildDefaultNodes(props.initialTree);
-        return;
-    }
-
-    try {
-        const savedCustomNodes = localStorage.getItem(STORAGE_NODES_KEY);
-        const savedPositions = localStorage.getItem(STORAGE_POSITIONS_KEY);
-
-        let baseNodes = buildDefaultNodes(props.initialTree);
-
-        if (savedCustomNodes) {
-            const parsedCustom: FlowNode[] = JSON.parse(savedCustomNodes);
-            // Tambahkan custom node yang dibuat user
-            const customOnly = parsedCustom.filter((n) => n.isCustom);
-            baseNodes = [...baseNodes, ...customOnly];
+function applyPositionsToNodes(
+    targetNodes: FlowNode[],
+    posMap?: Record<string, { x: number; y: number }>,
+) {
+    if (!posMap || typeof posMap !== 'object') return;
+    targetNodes.forEach((node) => {
+        const saved = posMap[String(node.id)];
+        if (
+            saved &&
+            typeof saved.x === 'number' &&
+            typeof saved.y === 'number'
+        ) {
+            node.x = saved.x;
+            node.y = saved.y;
         }
-
-        if (savedPositions) {
-            const posMap: Record<string, { x: number; y: number }> =
-                JSON.parse(savedPositions);
-            baseNodes.forEach((node) => {
-                if (posMap[String(node.id)]) {
-                    node.x = posMap[String(node.id)].x;
-                    node.y = posMap[String(node.id)].y;
-                }
-            });
-        }
-
-        nodes.value = baseNodes;
-    } catch (e) {
-        nodes.value = buildDefaultNodes(props.initialTree);
-    }
+    });
 }
 
 /**
- * Simpan posisi node ke localStorage
+ * Muat Node dari props DB (sumber kebenaran utama) lalu fallback ke localStorage admin bila perlu
+ */
+function loadNodes() {
+    let baseNodes = buildDefaultNodes(props.initialTree);
+
+    // Custom nodes dari database (tersedia untuk Superadmin & Pengunjung Publik)
+    if (Array.isArray(props.customNodesData)) {
+        const customFromDb = props.customNodesData
+            .filter((n) => n && n.isCustom)
+            .map((n) => ({ ...n, isCustom: true }));
+        baseNodes = [...baseNodes, ...customFromDb];
+    } else if (canEdit.value && typeof window !== 'undefined') {
+        try {
+            const savedCustomNodes = localStorage.getItem(STORAGE_NODES_KEY);
+            if (savedCustomNodes) {
+                const parsedCustom: FlowNode[] = JSON.parse(savedCustomNodes);
+                baseNodes = [
+                    ...baseNodes,
+                    ...parsedCustom.filter((n) => n.isCustom),
+                ];
+            }
+        } catch {
+            // Abaikan JSON corrupt
+        }
+    }
+
+    // Terapkan koordinat yang tersimpan di DB untuk semua pengguna (publik & admin)
+    if (
+        props.nodePositionsData &&
+        Object.keys(props.nodePositionsData).length > 0
+    ) {
+        applyPositionsToNodes(baseNodes, props.nodePositionsData);
+    } else if (canEdit.value && typeof window !== 'undefined') {
+        try {
+            const savedPositions = localStorage.getItem(STORAGE_POSITIONS_KEY);
+            if (savedPositions) {
+                applyPositionsToNodes(baseNodes, JSON.parse(savedPositions));
+            }
+        } catch {
+            // Abaikan JSON corrupt
+        }
+    }
+
+    nodes.value = baseNodes;
+}
+
+/**
+ * Simpan posisi node ke localStorage & kirim pembaruan sinkronisasi ke parent/Sidebar
  */
 function savePositions() {
-    if (!canEdit.value || typeof window === 'undefined') return;
-    try {
-        const posMap: Record<string, { x: number; y: number }> = {};
-        nodes.value.forEach((n) => {
-            posMap[String(n.id)] = { x: Math.round(n.x), y: Math.round(n.y) };
-        });
-        localStorage.setItem(STORAGE_POSITIONS_KEY, JSON.stringify(posMap));
-    } catch {
-        // Abaikan galat penyimpanan storage
+    if (!canEdit.value) return;
+    const posMap: Record<string, { x: number; y: number }> = {};
+    nodes.value.forEach((n) => {
+        posMap[String(n.id)] = { x: Math.round(n.x), y: Math.round(n.y) };
+    });
+    if (typeof window !== 'undefined') {
+        try {
+            localStorage.setItem(STORAGE_POSITIONS_KEY, JSON.stringify(posMap));
+        } catch {
+            // Abaikan galat penyimpanan storage
+        }
     }
+    emit('updateNodePositions', posMap);
 }
 
 /**
@@ -332,16 +367,24 @@ function debouncedSavePositions() {
 }
 
 /**
- * Simpan daftar custom nodes ke localStorage
+ * Simpan daftar custom nodes ke localStorage & kirim pembaruan sinkronisasi ke parent/Sidebar
  */
 function saveCustomNodes() {
-    if (!canEdit.value || typeof window === 'undefined') return;
-    try {
-        const customNodes = nodes.value.filter((n) => n.isCustom);
-        localStorage.setItem(STORAGE_NODES_KEY, JSON.stringify(customNodes));
-    } catch {
-        // Abaikan galat penyimpanan storage
+    if (!canEdit.value) return;
+    const customNodes = nodes.value
+        .filter((n) => n.isCustom)
+        .map((n) => ({ ...n }));
+    if (typeof window !== 'undefined') {
+        try {
+            localStorage.setItem(
+                STORAGE_NODES_KEY,
+                JSON.stringify(customNodes),
+            );
+        } catch {
+            // Abaikan galat penyimpanan storage
+        }
     }
+    emit('updateCustomNodes', customNodes);
 }
 
 // Watch perubahan status edit / logout untuk mereset node kembali ke state default
@@ -352,11 +395,10 @@ watch(
     },
 );
 
-// Watch initialTree updates (misal dari CMS)
+// Watch initialTree updates (misal dari Sidebar CMS)
 watch(
     () => props.initialTree,
     (newTree) => {
-        // Update photo / name data pada default nodes
         const defaultMap = new Map(
             buildDefaultNodes(newTree).map((n) => [String(n.id), n]),
         );
@@ -367,8 +409,73 @@ watch(
                 node.alias = fresh.alias;
                 node.photo = fresh.photo;
                 node.spouse = fresh.spouse;
+                node.gender = fresh.gender;
+                node.notes = fresh.notes;
             }
         });
+    },
+    { deep: true },
+);
+
+// Watch customNodesData updates (misal edit/hapus/tambah custom node dari Sidebar CMS)
+watch(
+    () => props.customNodesData,
+    (newCustomNodes) => {
+        if (!Array.isArray(newCustomNodes)) return;
+        const baseDefaultNodes = nodes.value.filter((n) => !n.isCustom);
+        const existingPosMap = new Map(
+            nodes.value.map((n) => [String(n.id), { x: n.x, y: n.y }]),
+        );
+        const hydratedCustom = newCustomNodes
+            .filter((n) => n && n.isCustom)
+            .map((n) => {
+                const cloned = { ...n, isCustom: true };
+                const dbPos = props.nodePositionsData?.[String(cloned.id)];
+                const existingPos = existingPosMap.get(String(cloned.id));
+                if (dbPos) {
+                    cloned.x = dbPos.x;
+                    cloned.y = dbPos.y;
+                } else if (existingPos) {
+                    cloned.x = existingPos.x;
+                    cloned.y = existingPos.y;
+                }
+                return cloned;
+            });
+        const merged = [...baseDefaultNodes, ...hydratedCustom];
+        if (JSON.stringify(merged) !== JSON.stringify(nodes.value)) {
+            nodes.value = merged;
+        }
+    },
+    { deep: true },
+);
+
+// Watch nodePositionsData updates (misal saat Reset atau reload sync dari Sidebar CMS)
+watch(
+    () => props.nodePositionsData,
+    (newPositions) => {
+        if (activeDraggingNodeId.value) return;
+        if (!newPositions || Object.keys(newPositions).length === 0) {
+            if (
+                props.nodePositionsData !== undefined &&
+                Object.keys(newPositions || {}).length === 0
+            ) {
+                const defaultMap = new Map(
+                    buildDefaultNodes(props.initialTree).map((n) => [
+                        String(n.id),
+                        n,
+                    ]),
+                );
+                nodes.value.forEach((n) => {
+                    const def = defaultMap.get(String(n.id));
+                    if (def) {
+                        n.x = def.x;
+                        n.y = def.y;
+                    }
+                });
+            }
+            return;
+        }
+        applyPositionsToNodes(nodes.value, newPositions);
     },
     { deep: true },
 );
@@ -496,7 +603,9 @@ function onCanvasPointerDown(e: PointerEvent) {
     // 3. Set Pointer Capture pada kanvas agar semua event gerakan kursor terikat ke kanvas
     try {
         canvasRef.value.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch {
+        // Abaikan jika browser menolak pointer capture
+    }
 
     // Catat pointer aktif (mendukung multi-touch gesture)
     activePointers.set(e.pointerId, {
@@ -584,7 +693,9 @@ function onCanvasPointerUp(e: PointerEvent) {
         if (canvasRef.value?.hasPointerCapture(e.pointerId)) {
             canvasRef.value.releasePointerCapture(e.pointerId);
         }
-    } catch {}
+    } catch {
+        // Abaikan jika pointer capture sudah lepas
+    }
 
     if (activePointers.size < 2) {
         isPinching = false;
@@ -894,6 +1005,8 @@ function resetAllCustomData() {
         localStorage.removeItem(STORAGE_NODES_KEY);
         localStorage.removeItem(STORAGE_POSITIONS_KEY);
         nodes.value = buildDefaultNodes(props.initialTree);
+        emit('updateCustomNodes', []);
+        emit('updateNodePositions', {});
     }
 }
 
@@ -1054,6 +1167,7 @@ function openEditNodeModal(node: FlowNode) {
     };
 
     isAddModalOpen.value = true;
+    emit('focusNode', node.id);
 }
 
 /**
@@ -1078,15 +1192,17 @@ function saveNode() {
             node.parentId = formNode.value.parentId;
             node.spouse = formNode.value.spouse.trim();
             node.notes = formNode.value.notes.trim();
-            if (formNode.value.photo) {
+            if (!formNode.value.photoFile) {
+                node.photo = formNode.value.photo;
+            } else if (formNode.value.photo) {
                 node.photo = formNode.value.photo;
             }
             emit('updateNode', { ...node });
-            if (formNode.value.photoFile && !node.isCustom) {
+            if (formNode.value.photoFile) {
                 emit(
                     'uploadPhoto',
                     {
-                        id: Number(node.id),
+                        id: node.id,
                         name: node.name,
                         alias: node.alias,
                         gender: node.gender,
@@ -1102,6 +1218,7 @@ function saveNode() {
     } else {
         // Tambah node baru
         const newId = `custom_${Date.now()}`;
+        const pendingPhotoFile = formNode.value.photoFile;
         const newNode: FlowNode = {
             id: newId,
             name: formNode.value.name.trim(),
@@ -1111,7 +1228,7 @@ function saveNode() {
             parentId: formNode.value.parentId,
             spouse: formNode.value.spouse.trim(),
             notes: formNode.value.notes.trim(),
-            photo: formNode.value.photo || '',
+            photo: pendingPhotoFile ? '' : formNode.value.photo || '',
             x: formNode.value.dropX || 550,
             y: formNode.value.dropY || 450,
             width: 170,
@@ -1120,6 +1237,30 @@ function saveNode() {
         };
 
         nodes.value.push(newNode);
+        saveCustomNodes();
+        savePositions();
+        if (pendingPhotoFile) {
+            if (formNode.value.photo) {
+                newNode.photo = formNode.value.photo;
+            }
+            emit(
+                'uploadPhoto',
+                {
+                    id: newNode.id,
+                    name: newNode.name,
+                    alias: newNode.alias,
+                    gender: newNode.gender,
+                    generation: newNode.generation,
+                    photo: newNode.photo,
+                    spouse: newNode.spouse,
+                    notes: newNode.notes,
+                },
+                pendingPhotoFile,
+            );
+        }
+        isAddModalOpen.value = false;
+        emit('focusNode', newNode.id);
+        return;
     }
 
     saveCustomNodes();
@@ -1196,13 +1337,12 @@ function onNodeDrop(e: DragEvent, node: FlowNode) {
     if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
         const file = e.dataTransfer.files[0];
         if (file.type.startsWith('image/')) {
-            // Update preview langsung
+            // Preview lokal instan di canvas sebelum foto tersimpan permanen di server
             node.photo = URL.createObjectURL(file);
-            saveCustomNodes();
 
             // Emit event jika parent (Welcome.vue) ingin upload ke server
             const familyObj: FamilyMember = {
-                id: typeof node.id === 'number' ? node.id : 999,
+                id: node.id,
                 name: node.name,
                 alias: node.alias,
                 gender: node.gender,
@@ -1241,6 +1381,7 @@ function handleNodeClick(node: FlowNode) {
     //    TIDAK membuka pop up biodata atau edit. Pop up edit hanya muncul saat tombol Edit diklik!
     if (canEdit.value) {
         selectedNodeId.value = node.id;
+        emit('focusNode', node.id);
         return;
     }
 
@@ -1254,7 +1395,7 @@ function handleNodeClick(node: FlowNode) {
  */
 function previewMemberBiodata(node: FlowNode) {
     const familyObj: FamilyMember = {
-        id: typeof node.id === 'number' ? node.id : 999,
+        id: node.id,
         name: node.name,
         alias: node.alias,
         gender: node.gender,
@@ -2174,12 +2315,27 @@ onUnmounted(() => {
                                 />
                                 <Camera v-else class="h-6 w-6 text-zinc-400" />
                             </div>
-                            <input
-                                type="file"
-                                accept="image/*"
-                                class="text-[11px] text-zinc-500 file:mr-2 file:rounded-xl file:border-0 file:bg-[#1B4D20] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white file:hover:bg-[#153e19] dark:file:bg-[#F5B800] dark:file:text-zinc-950"
-                                @change="onModalPhotoChange"
-                            />
+                            <div
+                                class="flex flex-1 flex-wrap items-center gap-2"
+                            >
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    class="text-[11px] text-zinc-500 file:mr-2 file:rounded-xl file:border-0 file:bg-[#1B4D20] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white file:hover:bg-[#153e19] dark:file:bg-[#F5B800] dark:file:text-zinc-950"
+                                    @change="onModalPhotoChange"
+                                />
+                                <button
+                                    v-if="formNode.photo"
+                                    type="button"
+                                    class="rounded-xl border border-rose-200 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                    @click="
+                                        formNode.photo = '';
+                                        formNode.photoFile = null;
+                                    "
+                                >
+                                    Hapus Foto
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

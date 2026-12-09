@@ -435,4 +435,105 @@ class SuperadminCmsWebBuilderTest extends TestCase
 
         $response->assertRedirect(route('superadmin.login'));
     }
+
+    public function test_superadmin_can_upload_mov_video_for_landing_page(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $quicktimeHeader = "\x00\x00\x00\x14ftypqt  \x00\x00\x02\x00qt  \x00\x00\x00\x08free";
+        $file = UploadedFile::fake()->createWithContent('landing-hero.mov', $quicktimeHeader);
+
+        $uploadResponse = $this->actingAs($superadmin)->postJson(route('superadmin.cms.uploadMedia'), [
+            'file' => $file,
+        ]);
+
+        $uploadResponse->assertStatus(200)
+            ->assertJson(['success' => true]);
+
+        $filename = $uploadResponse->json('filename');
+        $url = $uploadResponse->json('url');
+        $this->assertStringEndsWith('.mov', $filename);
+
+        $updateResponse = $this->actingAs($superadmin)->putJson(route('superadmin.cms.update'), [
+            'settings' => [
+                'hero_video_url' => $url,
+            ],
+        ]);
+
+        $updateResponse->assertStatus(200);
+        $this->assertSame($url, SiteSetting::get('hero_video_url'));
+
+        $homeResponse = $this->get('/');
+        $homeResponse->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Welcome')
+                ->where('siteSettings.hero_video_url', $url)
+            );
+
+        $uploadedPath = public_path('uploads/cms/'.$filename);
+        if (file_exists($uploadedPath)) {
+            @unlink($uploadedPath);
+        }
+    }
+
+    public function test_superadmin_can_sync_tree_custom_nodes_spouses_and_positions(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $customNodes = [
+            [
+                'id' => 'custom_1730000000000',
+                'name' => 'R. Bagus Custom',
+                'alias' => 'Cicit Sukapura',
+                'gender' => 'male',
+                'generation' => 4,
+                'photo' => '/uploads/cms/custom-member.jpg',
+                'spouse' => 'Ny. Rani',
+                'parentId' => 5,
+                'notes' => 'Anggota tambahan dari editor.',
+                'x' => 540,
+                'y' => 700,
+                'width' => 170,
+                'height' => 160,
+                'isCustom' => true,
+            ],
+        ];
+
+        $nodePositions = [
+            '1' => ['x' => 630, 'y' => 50],
+            'custom_1730000000000' => ['x' => 540, 'y' => 700],
+        ];
+
+        $response = $this->actingAs($superadmin)->putJson(route('superadmin.cms.update'), [
+            'settings' => [
+                'tree_gen2_c1_spouse' => 'Hj. Aminah Baru',
+                'tree_gen3_c1_spouse' => 'Neng Sinta',
+                'tree_custom_nodes' => $customNodes,
+                'tree_node_positions' => $nodePositions,
+            ],
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJson(['success' => true]);
+
+        $cmsResponse = $this->actingAs($superadmin)->get(route('superadmin.cms.index'));
+        $cmsResponse->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Superadmin/Cms/Index')
+                ->where('settings.tree_gen2_c1_spouse', 'Hj. Aminah Baru')
+                ->where('settings.tree_gen3_c1_spouse', 'Neng Sinta')
+                ->where('settings.tree_custom_nodes.0.name', 'R. Bagus Custom')
+                ->where('settings.tree_node_positions.1.x', 630)
+            );
+
+        $homeResponse = $this->get('/');
+        $homeResponse->assertStatus(200)
+            ->assertInertia(fn ($page) => $page
+                ->component('Welcome')
+                ->where('siteSettings.tree_gen2_c1_spouse', 'Hj. Aminah Baru')
+                ->where('siteSettings.tree_gen3_c1_spouse', 'Neng Sinta')
+                ->where('siteSettings.tree_custom_nodes.0.id', 'custom_1730000000000')
+                ->where('siteSettings.tree_node_positions.1.y', 50)
+            );
+    }
 }

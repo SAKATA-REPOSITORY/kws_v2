@@ -16,6 +16,7 @@ use App\Models\Faq;
 use App\Models\GalleryItem;
 use App\Models\PublicVisit;
 use App\Models\Testimonial;
+use App\Support\SeoMeta;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -51,6 +52,63 @@ Route::get('/', function () {
 Route::get('/pernyataan-aksesibilitas', function () {
     return Inertia::render('AccessibilityStatement');
 })->name('accessibility.statement');
+
+Route::get('/sitemap.xml', function () {
+    $entries = SeoMeta::publicSitemapEntries();
+
+    $lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ];
+
+    foreach ($entries as $entry) {
+        $loc = htmlspecialchars($entry['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $lastmod = htmlspecialchars($entry['lastmod'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $changefreq = htmlspecialchars($entry['changefreq'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $priority = htmlspecialchars($entry['priority'], ENT_XML1 | ENT_QUOTES, 'UTF-8');
+
+        $lines[] = '    <url>';
+        $lines[] = "        <loc>{$loc}</loc>";
+        $lines[] = "        <lastmod>{$lastmod}</lastmod>";
+        $lines[] = "        <changefreq>{$changefreq}</changefreq>";
+        $lines[] = "        <priority>{$priority}</priority>";
+        $lines[] = '    </url>';
+    }
+
+    $lines[] = '</urlset>';
+
+    return response(implode("\n", $lines)."\n", 200, [
+        'Content-Type' => 'application/xml; charset=UTF-8',
+    ]);
+})->name('sitemap');
+
+Route::get('/robots.txt', function () {
+    $sitemapUrl = url('/sitemap.xml');
+
+    $content = implode("\n", [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /superadmin/',
+        'Disallow: /dashboard',
+        'Disallow: /profile',
+        'Disallow: /login',
+        'Disallow: /register',
+        'Disallow: /pendaftaran-kepala-keluarga',
+        'Disallow: /forgot-password',
+        'Disallow: /reset-password',
+        'Disallow: /verify-email',
+        'Disallow: /confirm-password',
+        'Disallow: /api/',
+        'Disallow: /error/',
+        '',
+        "Sitemap: {$sitemapUrl}",
+        '',
+    ]);
+
+    return response($content, 200, [
+        'Content-Type' => 'text/plain; charset=UTF-8',
+    ]);
+})->name('robots');
 
 Route::get('/laporkan-masalah', function () {
     return Inertia::render('AccessibilityReport');
