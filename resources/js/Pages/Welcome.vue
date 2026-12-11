@@ -57,6 +57,8 @@ import {
     UserCheck,
     Users,
     Video,
+    Volume2,
+    VolumeX,
     X,
 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
@@ -870,10 +872,17 @@ const heroVideoBgRef = ref<InstanceType<typeof HeroVideoBackground> | null>(
     null,
 );
 const isVideoPlaying = ref(true);
+const isVideoMuted = ref(false);
 
 function toggleVideoPlayback() {
     if (heroVideoBgRef.value) {
         heroVideoBgRef.value.togglePlayback();
+    }
+}
+
+function toggleVideoMute() {
+    if (heroVideoBgRef.value) {
+        heroVideoBgRef.value.toggleMute();
     }
 }
 
@@ -1696,6 +1705,8 @@ function onPreloaderFinished() {
                 <HeroVideoBackground
                     ref="heroVideoBgRef"
                     v-model:is-playing="isVideoPlaying"
+                    v-model:is-muted="isVideoMuted"
+                    :default-muted="isCustomizer"
                     :src="getSetting('hero_video_url', '/videos/hero-bg.mp4')"
                     :poster="
                         getSetting(
@@ -2027,33 +2038,70 @@ function onPreloaderFinished() {
                                         />
                                     </div>
 
-                                    <!-- Video Toggle Button on Desktop -->
-                                    <button
-                                        type="button"
-                                        data-video-toggle="true"
-                                        data-tooltip-title="Kendali Video Latar"
-                                        :data-tooltip-desc="
-                                            isVideoPlaying
-                                                ? 'Klik untuk menjeda pemutaran video gerak latar belakang.'
-                                                : 'Klik untuk melanjutkan pemutaran video latar belakang.'
-                                        "
-                                        class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white"
-                                        :title="
-                                            isVideoPlaying
-                                                ? 'Jeda Video Latar'
-                                                : 'Putar Video Latar'
-                                        "
-                                        @click.stop="toggleVideoPlayback"
-                                    >
-                                        <Pause
-                                            v-if="isVideoPlaying"
-                                            class="h-3 w-3 text-[#F5B800]"
-                                        />
-                                        <Play
-                                            v-else
-                                            class="h-3 w-3 text-[#F5B800]"
-                                        />
-                                    </button>
+                                    <!-- Video Audio & Playback Toggle Buttons on Desktop -->
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            data-video-audio-toggle="true"
+                                            data-tooltip-title="Suara Video Latar"
+                                            :data-tooltip-desc="
+                                                isVideoMuted
+                                                    ? 'Klik untuk menyalakan suara backsound video latar.'
+                                                    : 'Klik untuk membisukan suara backsound video latar.'
+                                            "
+                                            class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800]"
+                                            :title="
+                                                isVideoMuted
+                                                    ? 'Nyalakan Suara Video'
+                                                    : 'Bisukan Suara Video'
+                                            "
+                                            :aria-label="
+                                                isVideoMuted
+                                                    ? 'Nyalakan Suara Video Latar'
+                                                    : 'Bisukan Suara Video Latar'
+                                            "
+                                            :aria-pressed="!isVideoMuted"
+                                            @click.stop="toggleVideoMute"
+                                        >
+                                            <VolumeX
+                                                v-if="isVideoMuted"
+                                                class="h-3.5 w-3.5 text-zinc-300"
+                                                aria-hidden="true"
+                                            />
+                                            <Volume2
+                                                v-else
+                                                class="h-3.5 w-3.5 text-[#F5B800]"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            data-video-toggle="true"
+                                            data-tooltip-title="Kendali Video Latar"
+                                            :data-tooltip-desc="
+                                                isVideoPlaying
+                                                    ? 'Klik untuk menjeda pemutaran video gerak latar belakang.'
+                                                    : 'Klik untuk melanjutkan pemutaran video latar belakang.'
+                                            "
+                                            class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/40 text-zinc-300 backdrop-blur-md transition hover:bg-black/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800]"
+                                            :title="
+                                                isVideoPlaying
+                                                    ? 'Jeda Video Latar'
+                                                    : 'Putar Video Latar'
+                                            "
+                                            @click.stop="toggleVideoPlayback"
+                                        >
+                                            <Pause
+                                                v-if="isVideoPlaying"
+                                                class="h-3 w-3 text-[#F5B800]"
+                                            />
+                                            <Play
+                                                v-else
+                                                class="h-3 w-3 text-[#F5B800]"
+                                            />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div
@@ -2143,10 +2191,45 @@ function onPreloaderFinished() {
                             </a>
                         </div>
 
-                        <!-- Mobile-Only Video Play/Pause Glass Button on Far Right (Positioned absolutely so it does not disturb center alignment) -->
+                        <!-- Mobile-Only Video Audio & Play/Pause Glass Buttons on Far Right -->
                         <div
-                            class="absolute right-0 top-1/2 flex -translate-y-1/2 items-center lg:hidden"
+                            class="absolute right-0 top-1/2 flex -translate-y-1/2 items-center gap-1.5 lg:hidden"
                         >
+                            <button
+                                type="button"
+                                data-video-audio-toggle="true"
+                                data-tooltip-title="Suara Video Latar"
+                                :data-tooltip-desc="
+                                    isVideoMuted
+                                        ? 'Klik untuk menyalakan suara backsound video latar.'
+                                        : 'Klik untuk membisukan suara backsound video latar.'
+                                "
+                                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-zinc-300 shadow-lg backdrop-blur-md transition hover:bg-black/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800] active:scale-95"
+                                :title="
+                                    isVideoMuted
+                                        ? 'Nyalakan Suara Video'
+                                        : 'Bisukan Suara Video'
+                                "
+                                :aria-label="
+                                    isVideoMuted
+                                        ? 'Nyalakan Suara Video Latar'
+                                        : 'Bisukan Suara Video Latar'
+                                "
+                                :aria-pressed="!isVideoMuted"
+                                @click.stop="toggleVideoMute"
+                            >
+                                <VolumeX
+                                    v-if="isVideoMuted"
+                                    class="h-3.5 w-3.5 text-zinc-300"
+                                    aria-hidden="true"
+                                />
+                                <Volume2
+                                    v-else
+                                    class="h-3.5 w-3.5 text-[#F5B800]"
+                                    aria-hidden="true"
+                                />
+                            </button>
+
                             <button
                                 type="button"
                                 data-video-toggle="true"
@@ -2156,7 +2239,7 @@ function onPreloaderFinished() {
                                         ? 'Klik untuk menjeda pemutaran video latar.'
                                         : 'Klik untuk memutar video latar.'
                                 "
-                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/50 text-zinc-300 shadow-lg backdrop-blur-md transition hover:bg-black/80 hover:text-white active:scale-95"
+                                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/50 text-zinc-300 shadow-lg backdrop-blur-md transition hover:bg-black/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B800] active:scale-95"
                                 :title="
                                     isVideoPlaying
                                         ? 'Jeda Video Latar'
